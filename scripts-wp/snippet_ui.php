@@ -63,7 +63,7 @@ function tdt_tool_card( $post_id, $sponsored = false ) {
 			<div class="tdt-card__top">
 				<span class="tdt-card__logo">
 					<?php if ( $logo ) : ?>
-						<img src="<?php echo esc_url( $logo ); ?>" alt="" loading="lazy" width="40" height="40">
+						<img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $title ); ?> logo" loading="lazy" width="40" height="40">
 					<?php else : ?>
 						<span class="tdt-card__initial"><?php echo esc_html( mb_substr( $title, 0, 1 ) ); ?></span>
 					<?php endif; ?>
@@ -201,7 +201,7 @@ add_filter( 'the_content', function ( $content ) {
 	<div class="tdt-tool">
 		<div class="tdt-tool__hero">
 			<?php if ( $logo ) : ?>
-				<span class="tdt-tool__logo"><img src="<?php echo esc_url( $logo ); ?>" alt="" width="64" height="64"></span>
+				<span class="tdt-tool__logo"><img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?> logo" width="64" height="64"></span>
 			<?php endif; ?>
 			<div class="tdt-tool__heading">
 				<h1 class="tdt-tool__title"><?php echo esc_html( get_the_title() ); ?></h1>
@@ -410,23 +410,36 @@ function tdt_sponsor_placeholder( $title ) {
 
 add_shortcode( 'curated_section', function ( $atts ) {
 	$a = shortcode_atts( array(
-		'key'        => '',
+		'meta_key'   => '',   // show_featured | show_partner_pick | show_essential_ai
 		'title'      => '',
 		'sponsored'  => 'no',
 		'min_filled' => 3,
+		'limit'      => 8,
 	), $atts );
 
-	$ids  = tdt_get_option( $a['key'], array() );
-	$ids  = is_array( $ids ) ? array_filter( $ids ) : array();
-	$note = tdt_get_option( $a['key'] . '_note', '' );
+	$q = new WP_Query( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => (int) $a['limit'],
+		'orderby'        => 'modified',
+		'order'          => 'DESC',
+		'meta_query'     => array( array(
+			'key'   => $a['meta_key'],
+			'value' => '1',
+		) ),
+	) );
 
 	$out = '<div class="tdt-grid">';
-	foreach ( $ids as $id ) {
-		if ( get_post_status( $id ) === 'publish' ) {
-			$out .= tdt_tool_card( (int) $id, 'yes' === $a['sponsored'] );
+	$found = 0;
+	if ( $q->have_posts() ) {
+		while ( $q->have_posts() ) {
+			$q->the_post();
+			$out .= tdt_tool_card( get_the_ID(), 'yes' === $a['sponsored'] );
+			$found++;
 		}
+		wp_reset_postdata();
 	}
-	$need = max( 0, (int) $a['min_filled'] - count( $ids ) );
+	$need = max( 0, (int) $a['min_filled'] - $found );
 	for ( $i = 0; $i < $need; $i++ ) {
 		$out .= tdt_sponsor_placeholder( $a['title'] );
 	}
@@ -454,7 +467,7 @@ function tdt_deal_card( $post_id ) {
 	ob_start(); ?>
 	<a class="tdt-deal-card" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener nofollow sponsored">
 		<div class="tdt-deal-card__banner">
-			<?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt=""><?php endif; ?>
+			<?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $title ); ?> logo"><?php endif; ?>
 		</div>
 		<div class="tdt-deal-card__body">
 			<h3><?php echo esc_html( $title ); ?></h3>
@@ -485,17 +498,32 @@ function tdt_deal_placeholder() {
 }
 
 add_shortcode( 'deals_section', function ( $atts ) {
-	$a = shortcode_atts( array( 'min_filled' => 3 ), $atts );
-	$ids = tdt_get_option( 'handpicked_discounts', array() );
-	$ids = is_array( $ids ) ? array_filter( $ids ) : array();
+	$a = shortcode_atts( array( 'min_filled' => 3, 'limit' => 8 ), $atts );
+
+	// Any tool with a Discount Code filled in automatically qualifies —
+	// no separate checkbox to remember.
+	$q = new WP_Query( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => (int) $a['limit'],
+		'meta_query'     => array( array(
+			'key'     => 'tool_discount_code',
+			'value'   => '',
+			'compare' => '!=',
+		) ),
+	) );
 
 	$out = '<div class="tdt-deal-grid">';
-	foreach ( $ids as $id ) {
-		if ( get_post_status( $id ) === 'publish' ) {
-			$out .= tdt_deal_card( (int) $id );
+	$found = 0;
+	if ( $q->have_posts() ) {
+		while ( $q->have_posts() ) {
+			$q->the_post();
+			$out .= tdt_deal_card( get_the_ID() );
+			$found++;
 		}
+		wp_reset_postdata();
 	}
-	$need = max( 0, (int) $a['min_filled'] - count( $ids ) );
+	$need = max( 0, (int) $a['min_filled'] - $found );
 	for ( $i = 0; $i < $need; $i++ ) {
 		$out .= tdt_deal_placeholder();
 	}
@@ -580,11 +608,8 @@ add_shortcode( 'discipline_grid', function () {
 } );
 
 function tdt_discipline_tool_count( $term ) {
-	// Parent term counts only include directly-assigned posts; add children.
-	$total = (int) $term->count;
-	$children = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => $term->term_id, 'hide_empty' => false ) );
-	if ( ! is_wp_error( $children ) ) {
-		foreach ( $children as $c ) { $total += (int) $c->count; }
-	}
-	return $total;
+	// Every tool is tagged with both its parent discipline and its
+	// subcategory, so the parent's own term count already reflects the
+	// full total — adding children on top would double-count.
+	return (int) $term->count;
 }

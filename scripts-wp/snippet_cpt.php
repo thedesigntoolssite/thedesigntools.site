@@ -21,7 +21,7 @@ add_action( 'init', function () {
 		'has_archive'   => true,
 		'menu_icon'     => 'dashicons-screenoptions',
 		'menu_position' => 5,
-		'supports'      => array( 'title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'custom-fields' ),
+		'supports'      => array( 'title', 'thumbnail', 'excerpt', 'revisions', 'custom-fields' ),
 		'rewrite'       => array( 'slug' => 'tools', 'with_front' => false ),
 		'show_in_rest'  => true,
 		'rest_base'     => 'tools',
@@ -75,6 +75,9 @@ add_action( 'init', function () {
 		'tool_strengths'    => 'string',
 		'tool_drawbacks'    => 'string',
 		'tool_summary'      => 'string',
+		'show_featured'     => 'boolean',
+		'show_partner_pick' => 'boolean',
+		'show_essential_ai' => 'boolean',
 	);
 	foreach ( $fields as $key => $type ) {
 		register_post_meta( 'tool', $key, array(
@@ -266,19 +269,68 @@ add_filter( 'views_edit-tdt_subscriber', function ( $views ) {
 	return $views;
 } );
 
-/* --------------------------------------------------- homepage curation */
-// A small ACF options page for hand-picking which tools appear in the
-// sponsor / featured / AI-spotlight sections — no code editing required.
-// Leave a field empty and that section shows an "open for partnership"
-// placeholder instead of nothing.
+/* ----------------------------------------------- homepage placement (v2) */
+// Instead of a separate "curation" hub page (confusing — you had to leave
+// the tool, search for it again elsewhere), placement is now a checkbox
+// box right on the tool's own edit screen, in the sidebar next to Publish.
+// Tick a box, hit Update, done. Handpicked Discounts needs no checkbox —
+// any tool with a Discount Code filled in automatically qualifies.
+
+add_action( 'acf/include_fields', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) { return; }
+
+	acf_add_local_field_group( array(
+		'key'    => 'group_tool_homepage',
+		'title'  => 'Show on Homepage',
+		'fields' => array(
+			array(
+				'key'     => 'field_homepage_help',
+				'type'    => 'message',
+				'message' => 'Tick any of these and hit Update — the tool appears in that homepage section immediately. Untick to remove it. No other steps needed.',
+			),
+			array(
+				'key'     => 'field_show_featured',
+				'label'   => 'Featured Design Tools',
+				'name'    => 'show_featured',
+				'type'    => 'true_false',
+				'ui'      => 1,
+				'instructions' => 'Our editorial picks — no sponsorship involved.',
+			),
+			array(
+				'key'     => 'field_show_partner',
+				'label'   => 'Top Partner Picks *',
+				'name'    => 'show_partner_pick',
+				'type'    => 'true_false',
+				'ui'      => 1,
+				'instructions' => 'Marks this as a paid/sponsored placement (shows a "Partner" badge).',
+			),
+			array(
+				'key'     => 'field_show_ai',
+				'label'   => 'Essential AI Tools',
+				'name'    => 'show_essential_ai',
+				'type'    => 'true_false',
+				'ui'      => 1,
+			),
+		),
+		'location' => array( array( array(
+			'param' => 'post_type', 'operator' => '==', 'value' => 'tool',
+		) ) ),
+		'position' => 'side',
+		'style'    => 'default',
+	) );
+} );
+
+/* --------------------------------------------- homepage section subtitles */
+// Just the small intro lines under each section heading — rarely touched,
+// kept separate from per-tool placement so that screen stays uncluttered.
 
 add_action( 'acf/init', function () {
 	if ( ! function_exists( 'acf_add_options_page' ) ) { return; }
 	acf_add_options_page( array(
-		'page_title' => 'Homepage Curation',
-		'menu_title' => 'Homepage Curation',
+		'page_title' => 'Homepage Section Text',
+		'menu_title' => 'Homepage Section Text',
 		'menu_slug'  => 'tdt-curation',
-		'icon_url'   => 'dashicons-star-filled',
+		'icon_url'   => 'dashicons-editor-alignleft',
 		'position'   => 3,
 	) );
 } );
@@ -286,60 +338,35 @@ add_action( 'acf/init', function () {
 add_action( 'acf/include_fields', function () {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) { return; }
 
-	$relationship = function ( $key, $name, $label ) {
-		return array(
-			'key'           => $key,
-			'label'         => $label,
-			'name'          => $name,
-			'type'          => 'relationship',
-			'post_type'     => array( 'tool' ),
-			'filters'       => array( 'search' ),
-			'return_format' => 'id',
-		);
-	};
-
 	acf_add_local_field_group( array(
-		'key'    => 'group_tdt_curation',
-		'title'  => 'Homepage Curation',
+		'key'    => 'group_tdt_section_text',
+		'title'  => 'Homepage Section Text',
 		'fields' => array(
 			array(
-				'key'          => 'field_tpp_note',
-				'label'        => 'Top Partner Picks — subtitle',
-				'name'         => 'top_partner_picks_note',
-				'type'         => 'text',
-				'default_value'=> 'Sponsored placements from our partners.',
+				'key'     => 'field_help_intro',
+				'type'    => 'message',
+				'message' => 'This page only edits the small subtitle line under each homepage heading. To choose which tools appear in a section, open that tool (Tools → All Tools) and tick a box in the "Show on Homepage" panel on the right — much faster than picking from a list here.',
 			),
-			$relationship( 'field_tpp', 'top_partner_picks', 'Top Partner Picks — tools (leave empty to show an "open for sponsorship" placeholder)' ),
-
-			array( 'key' => 'field_ft_divider', 'type' => 'message', 'message' => '<hr>' ),
 			array(
-				'key'          => 'field_ft_note',
-				'label'        => 'Featured Design Tools — subtitle',
-				'name'         => 'featured_tools_note',
-				'type'         => 'text',
-				'default_value'=> 'Our current favorites, hand-picked by the team.',
+				'key' => 'field_ft_note', 'label' => 'Featured Design Tools — subtitle',
+				'name' => 'featured_tools_note', 'type' => 'text',
+				'default_value' => 'Our current favorites, hand-picked by the team.',
 			),
-			$relationship( 'field_ft', 'featured_tools', 'Featured Design Tools — tools' ),
-
-			array( 'key' => 'field_ai_divider', 'type' => 'message', 'message' => '<hr>' ),
 			array(
-				'key'          => 'field_ai_note',
-				'label'        => 'Essential AI Tools — subtitle',
-				'name'         => 'essential_ai_note',
-				'type'         => 'text',
-				'default_value'=> 'The AI tools actually worth paying for right now.',
+				'key' => 'field_ai_note', 'label' => 'Essential AI Tools — subtitle',
+				'name' => 'essential_ai_note', 'type' => 'text',
+				'default_value' => 'The AI tools actually worth paying for right now.',
 			),
-			$relationship( 'field_ai', 'essential_ai', 'Essential AI Tools — tools' ),
-
-			array( 'key' => 'field_deals_divider', 'type' => 'message', 'message' => '<hr>' ),
 			array(
-				'key'          => 'field_deals_note',
-				'label'        => 'Handpicked Partner Discounts — subtitle',
-				'name'         => 'handpicked_discounts_note',
-				'type'         => 'text',
-				'default_value'=> 'Exclusive codes from our partners.',
+				'key' => 'field_tpp_note', 'label' => 'Top Partner Picks — subtitle',
+				'name' => 'top_partner_picks_note', 'type' => 'text',
+				'default_value' => 'Sponsored placements from our partners.',
 			),
-			$relationship( 'field_deals', 'handpicked_discounts', 'Handpicked Partner Discounts — tools (pulls each tool\'s Discount Code field)' ),
+			array(
+				'key' => 'field_deals_note', 'label' => 'Handpicked Partner Discounts — subtitle',
+				'name' => 'handpicked_discounts_note', 'type' => 'text',
+				'default_value' => 'Exclusive codes from our partners.',
+			),
 		),
 		'location' => array( array( array(
 			'param' => 'options_page', 'operator' => '==', 'value' => 'tdt-curation',
