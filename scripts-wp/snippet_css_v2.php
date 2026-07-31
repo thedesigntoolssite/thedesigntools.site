@@ -38,6 +38,68 @@ body::before{
 body a{ text-decoration:none; }
 .wp-site-blocks > *{ margin-block-start:0; }
 
+/* ---------- layout shell ----------
+   The gutter is a variable so the header, hero, sections, archives and
+   Elementor containers all line up on the same vertical edges. Change it
+   here and everything moves together. */
+:root{ --gutter:32px; --rhythm:72px; }
+
+.tdt-section{
+  max-width:var(--max); margin:0 auto;
+  padding:var(--rhythm) var(--gutter) 0;
+}
+.tdt-section:last-child{ padding-bottom:var(--rhythm); }
+
+/* Elementor ships its own kit (Roboto + a blue palette) which would repaint
+   any native Heading/Text widget you drag in. Remapping Elementor's own
+   global custom properties to our tokens means anything added in the editor
+   inherits the design system automatically — no per-widget styling needed.
+   body[class] (0,1,1) outbids Elementor's .elementor-kit-N (0,1,0). */
+body[class]{
+  --e-global-color-primary:var(--ink);
+  --e-global-color-secondary:var(--ink-2);
+  --e-global-color-text:var(--ink-2);
+  --e-global-color-accent:var(--accent);
+  --e-global-typography-primary-font-family:"DMSans";
+  --e-global-typography-secondary-font-family:"DMSans";
+  --e-global-typography-text-font-family:"DMSans";
+  --e-global-typography-accent-font-family:"DMSans";
+}
+.elementor-widget-heading .elementor-heading-title,
+.elementor-widget-text-editor,
+.elementor-widget-button .elementor-button{ font-family:inherit; }
+.elementor-widget-heading .elementor-heading-title{
+  color:var(--ink); letter-spacing:-.025em; }
+
+/* Elementor pages: match the same gutter and max width so an Elementor-built
+   page sits on the identical grid as the archive templates. */
+.elementor-section.elementor-section-boxed > .elementor-container,
+.e-con.e-parent > .e-con-inner,
+.e-con{ max-width:var(--max)!important; }
+.e-con.e-parent{ padding-left:var(--gutter); padding-right:var(--gutter); }
+.elementor-widget{ width:100%; }
+/* Our widgets are full-bleed blocks; kill Elementor's default bottom margin
+   so section rhythm is controlled in one place. */
+.elementor-widget-tdt_tool_grid,
+.elementor-widget-tdt_curated,
+.elementor-widget-tdt_deals,
+.elementor-widget-tdt_discipline_picker,
+.elementor-widget-tdt_section_heading,
+.elementor-widget-tdt_stats,
+.elementor-widget-tdt_browse,
+.elementor-widget-tdt_hero,
+.elementor-widget-tdt_persona_grid{ margin-bottom:0; }
+
+/* Vertical rhythm on Elementor pages. A section heading always opens a new
+   block, so it carries the gap — keeping spacing in one place rather than
+   spread across each container's padding settings. */
+.elementor-widget-tdt_section_heading{ margin-top:var(--rhythm); }
+.elementor-widget-tdt_newsletter{ margin-top:var(--rhythm); margin-bottom:var(--rhythm); }
+.elementor-widget-tdt_stats{ margin-top:4px; }
+/* The gutter already comes from the container; don't double it. */
+.e-con .tdt-hero,
+.e-con .tdt-browse{ padding-left:0; padding-right:0; }
+
 /* ---------- sticky nav with refined spacing ---------- */
 /* backdrop-filter deliberately lives on .tdt-header-inner, not .site-header:
    filter/backdrop-filter on an ancestor creates a new containing block for
@@ -46,7 +108,7 @@ body a{ text-decoration:none; }
    viewport). Keeping it one level down avoids that entirely. */
 .site-header{ background:rgba(247,247,247,.92);
   border-bottom:1px solid var(--line); position:sticky; top:0; z-index:200; }
-.tdt-header-inner{ max-width:var(--max); margin:0 auto; padding:12px 24px;
+.tdt-header-inner{ max-width:var(--max); margin:0 auto; padding:14px var(--gutter);
   display:flex; align-items:center; justify-content:space-between; gap:20px;
   backdrop-filter:saturate(180%) blur(12px); -webkit-backdrop-filter:saturate(180%) blur(12px); }
 .tdt-logo{ font-weight:750; font-size:16px; letter-spacing:-.03em; color:var(--ink)!important; white-space:nowrap; }
@@ -59,20 +121,22 @@ body a{ text-decoration:none; }
 .tdt-nav a.tdt-cta:hover{ background:var(--accent); }
 
 /* ---------- hero: clear value prop ---------- */
-.tdt-hero{ max-width:var(--max); margin:0 auto; padding:80px 24px 48px; text-align:center; }
+.tdt-hero{ max-width:var(--max); margin:0 auto; padding:72px var(--gutter) 4px; text-align:center; }
 .tdt-hero h1{ font-size:clamp(36px,6vw,58px); font-weight:750; letter-spacing:-.04em;
   line-height:1.05; margin:0 0 16px; color:var(--ink); }
 .tdt-hero__lede{ font-size:16px; line-height:1.62; color:var(--sub); max-width:580px; margin:0 auto; }
 
 /* ---------- stats: proof of scale ---------- */
-.tdt-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:32px;
-  justify-content:center; margin:48px 0 0; max-width:640px; margin-left:auto; margin-right:auto; }
+.tdt-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:40px;
+  justify-content:center; margin:40px auto 0; max-width:660px;
+  padding:0 var(--gutter); }
+.tdt-stat{ text-align:center; }
 .tdt-stat b{ display:block; font-size:28px; font-weight:700; letter-spacing:-.02em; color:var(--accent); }
 .tdt-stat span{ font-size:11px; color:var(--sub); text-transform:uppercase; letter-spacing:.08em; font-weight:600; margin-top:4px; }
 
 /* ---------- section head: hierarchy + CTA ---------- */
 .tdt-section-head{ display:flex; justify-content:space-between; align-items:flex-start;
-  gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  gap:16px; flex-wrap:wrap; margin-bottom:24px; }
 .tdt-section-head h2{ font-size:22px; font-weight:700; letter-spacing:-.025em; margin:0 0 6px; }
 .tdt-section-head p{ color:var(--sub); font-size:13.5px; margin:0; max-width:60ch; line-height:1.5; }
 .tdt-section-note{ color:var(--sub); font-size:13px; margin:0 0 12px; font-style:italic; }
@@ -82,7 +146,7 @@ body a{ text-decoration:none; }
 .tdt-see-all:hover{ border-color:var(--accent); background:rgba(36,84,255,.02); }
 
 /* ---------- grid: responsive, breathing ---------- */
-.tdt-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+.tdt-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); gap:16px; }
 .tdt-grid.tdt-deal-grid{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
 
 /* ---------- card: clear hierarchy, sponsored state ---------- */
@@ -140,7 +204,7 @@ body a{ text-decoration:none; }
 .tdt-code-chip--soon{ background:#F1F1F3; color:var(--faint); }
 
 /* ---------- browse: discoverable filters ---------- */
-.tdt-browse{ max-width:var(--max); margin:0 auto; padding:24px; }
+.tdt-browse{ max-width:var(--max); margin:0 auto; padding:32px var(--gutter) var(--rhythm); }
 .tdt-browse__bar{ position:sticky; top:68px; z-index:50; background:var(--canvas);
   padding:14px 0 12px; margin-bottom:6px; }
 .tdt-search{ width:100%; padding:12px 16px; font-size:14px; font-family:inherit;
@@ -158,7 +222,7 @@ body a{ text-decoration:none; }
 .tdt-empty{ text-align:center; color:var(--sub); padding:48px 24px; font-size:14px; }
 
 /* ---------- single tool: refined, focused ---------- */
-.tdt-tool{ max-width:800px; margin:0 auto; padding:0 24px 64px; }
+.tdt-tool{ max-width:820px; margin:0 auto; padding:0 var(--gutter) var(--rhythm); }
 .tdt-tool__hero{ display:flex; align-items:flex-start; gap:18px; flex-wrap:wrap;
   padding:36px 0 28px; border-bottom:1px solid var(--line); margin-bottom:28px; }
 .tdt-tool__logo{ width:64px; height:64px; border-radius:16px; background:var(--paper);
@@ -217,7 +281,7 @@ body a{ text-decoration:none; }
 
 /* ---------- footer: scannable, trustful ---------- */
 .site-footer{ background:var(--ink)!important; }
-.tdt-footer-inner{ max-width:var(--max); margin:0 auto; padding:60px 24px 30px;
+.tdt-footer-inner{ max-width:var(--max); margin:0 auto; padding:72px var(--gutter) 32px;
   display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:36px; }
 .tdt-footer-logo{ font-weight:750; font-size:15px; color:#fff; margin-bottom:10px; letter-spacing:-.02em; }
 .tdt-footer-col p{ color:#8A8A93; font-size:12.5px; line-height:1.65; margin:0; }
@@ -225,31 +289,42 @@ body a{ text-decoration:none; }
   color:#71717A; font-weight:700; margin:0 0 13px; }
 .tdt-footer-col a{ display:block; color:#D4D4D8!important; font-size:13px; margin-bottom:9px; transition:color .15s; }
 .tdt-footer-col a:hover{ color:#fff!important; }
-.tdt-footer-bottom{ border-top:1px solid #27272A; padding:20px 24px 0; text-align:center;
+.tdt-footer-bottom{ border-top:1px solid #27272A; padding:22px var(--gutter) 0; text-align:center;
   color:#71717A; font-size:12px; }
 
+/* ---------- long-form pages (About, Deals) ---------- */
+.tdt-prose{ max-width:760px; margin:0 auto; padding-top:8px; }
+.tdt-prose h2{ font-size:22px; font-weight:700; letter-spacing:-.025em; margin:38px 0 12px; }
+.tdt-prose h3{ font-size:17px; font-weight:650; margin:28px 0 10px; }
+.tdt-prose p{ font-size:15.5px; line-height:1.72; color:var(--ink-2); margin:0 0 16px; }
+.tdt-prose ul,.tdt-prose ol{ margin:0 0 20px; padding-left:22px; }
+.tdt-prose li{ font-size:15px; line-height:1.7; color:var(--ink-2); margin-bottom:8px; }
+.tdt-prose a{ color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+.tdt-prose > *:first-child{ margin-top:0; }
+
 /* ---------- archive: clear hierarchy ---------- */
-.tdt-archive-head{ max-width:var(--max); margin:0 auto; padding:52px 24px 0; }
+.tdt-archive-head{ max-width:var(--max); margin:0 auto; padding:64px var(--gutter) 0; }
 .tdt-archive-head h1{ font-size:36px!important; font-weight:750!important; letter-spacing:-.03em; margin:0 0 10px!important; }
 .tdt-archive-head p{ color:var(--sub); font-size:15px; max-width:60ch; margin:0 0 20px; }
 
-/* ---------- mobile: stack & breathe ---------- */
-@media(max-width:900px){
+/* ---------- responsive: shrink the shared gutter, not each rule ---------- */
+@media(max-width:1100px){
+  :root{ --gutter:28px; --rhythm:64px; }
   .tdt-footer-inner{ grid-template-columns:1fr 1fr; }
 }
 @media(max-width:768px){
-  .tdt-hero{ padding:56px 16px 32px; }
+  :root{ --gutter:20px; --rhythm:52px; }
+  .tdt-hero{ padding:56px var(--gutter) 4px; }
   .tdt-hero h1{ font-size:clamp(28px,5vw,42px); }
-  .tdt-stats{ grid-template-columns:1fr 1fr; gap:24px; }
-  .tdt-grid{ grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+  .tdt-stats{ grid-template-columns:1fr 1fr; gap:28px; }
+  .tdt-grid{ grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:12px; }
   .tdt-grid.tdt-deal-grid{ grid-template-columns:1fr; }
 }
 @media(max-width:640px){
-  .tdt-header-inner{ padding:10px 16px; gap:10px; }
-  .tdt-nav{ gap:0; }
-  .tdt-nav a{ padding:6px 10px; font-size:12px; }
+  :root{ --gutter:16px; --rhythm:44px; }
+  .tdt-header-inner{ gap:10px; }
   .tdt-section-head{ flex-direction:column; }
-  .tdt-section-head h2{ font-size:18px; }
+  .tdt-section-head h2{ font-size:19px; }
   .tdt-tool__title{ font-size:26px!important; }
   .tdt-footer-inner{ grid-template-columns:1fr; gap:24px; }
   .tdt-newsletter__form{ flex-direction:column; }
@@ -257,7 +332,7 @@ body a{ text-decoration:none; }
 }
 
 /* ---------- discipline picker: get to what matters fast ---------- */
-.tdt-disc-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin:40px 0; }
+.tdt-disc-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:0; }
 .tdt-disc-card{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
   padding:24px 12px; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
   text-decoration:none!important; color:inherit!important; transition:all .18s; text-align:center; }
@@ -286,7 +361,7 @@ body a{ text-decoration:none; }
 @media(max-width:768px){
   .tdt-hamburger{ display:flex; }
   .tdt-nav{ display:none; }
-  .tdt-disc-grid{ grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; }
+  .tdt-disc-grid{ grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
 }
 
 /* ---------- override Elementor spacing ---------- */

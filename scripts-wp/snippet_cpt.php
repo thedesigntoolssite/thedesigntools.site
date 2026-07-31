@@ -18,7 +18,12 @@ add_action( 'init', function () {
 			'menu_name'          => 'Tools',
 		),
 		'public'        => true,
-		'has_archive'   => true,
+		// No CPT archive: /tools/ is a real editable Page holding the
+		// searchable directory. With has_archive on, the auto-generated
+		// archive shadowed that page and it became unreachable.
+		// Single-tool URLs (/tools/figma/) come from 'rewrite' below and
+		// are unaffected by this.
+		'has_archive'   => false,
 		'menu_icon'     => 'dashicons-screenoptions',
 		'menu_position' => 5,
 		'supports'      => array( 'title', 'thumbnail', 'excerpt', 'revisions', 'custom-fields' ),
