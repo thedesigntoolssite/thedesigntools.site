@@ -545,3 +545,46 @@ add_shortcode( 'persona_grid', function ( $atts ) {
 	wp_reset_postdata();
 	return $out . '</div>';
 } );
+
+/* --------------------------------------------------- discipline picker */
+// A monogram-badge grid of all disciplines, for the homepage — lets people
+// jump straight to what they need instead of scrolling past every section.
+
+function tdt_discipline_monogram( $name ) {
+	$words = preg_split( '/[\s&]+/', $name, -1, PREG_SPLIT_NO_EMPTY );
+	$letters = array_map( function ( $w ) { return mb_substr( $w, 0, 1 ); }, array_slice( $words, 0, 2 ) );
+	return implode( '', $letters );
+}
+
+add_shortcode( 'discipline_grid', function () {
+	$terms = get_terms( array(
+		'taxonomy'   => 'tool_category',
+		'parent'     => 0,
+		'hide_empty' => true,
+		'orderby'    => 'count',
+		'order'      => 'DESC',
+	) );
+	if ( is_wp_error( $terms ) || ! $terms ) { return ''; }
+
+	$out = '<div class="tdt-disc-grid">';
+	foreach ( $terms as $t ) {
+		$count = tdt_discipline_tool_count( $t );
+		$out  .= '<a class="tdt-disc-card" href="' . esc_url( get_term_link( $t ) ) . '">'
+			. '<span class="tdt-disc-card__mono">' . esc_html( tdt_discipline_monogram( $t->name ) ) . '</span>'
+			. '<span class="tdt-disc-card__name">' . esc_html( $t->name ) . '</span>'
+			. '<span class="tdt-disc-card__count">' . (int) $count . ' tools</span>'
+			. '</a>';
+	}
+	$out .= '</div>';
+	return $out;
+} );
+
+function tdt_discipline_tool_count( $term ) {
+	// Parent term counts only include directly-assigned posts; add children.
+	$total = (int) $term->count;
+	$children = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => $term->term_id, 'hide_empty' => false ) );
+	if ( ! is_wp_error( $children ) ) {
+		foreach ( $children as $c ) { $total += (int) $c->count; }
+	}
+	return $total;
+}
