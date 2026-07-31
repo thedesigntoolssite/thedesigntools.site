@@ -196,3 +196,153 @@ add_action( 'acf/include_fields', function () {
 		'show_in_rest'          => true,
 	) );
 } );
+
+/* ------------------------------------------------------------ newsletter */
+// Self-contained subscriber capture — works today with zero external
+// accounts. Connect Hostinger Reach or another ESP later and this can
+// stay as the on-site record, or be swapped out entirely.
+
+add_action( 'init', function () {
+	register_post_type( 'tdt_subscriber', array(
+		'labels' => array( 'name' => 'Subscribers', 'singular_name' => 'Subscriber', 'menu_name' => 'Subscribers' ),
+		'public'       => false,
+		'show_ui'      => true,
+		'show_in_menu' => 'edit.php?post_type=tool',
+		'supports'     => array( 'title' ),
+		'capability_type' => 'post',
+	) );
+} );
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'tdt/v1', '/subscribe', array(
+		'methods'             => 'POST',
+		'permission_callback' => '__return_true',
+		'args'                => array(
+			'email' => array( 'required' => true, 'type' => 'string' ),
+			'hp'    => array( 'required' => false, 'type' => 'string' ), // honeypot
+		),
+		'callback' => function ( $req ) {
+			$email = sanitize_email( $req->get_param( 'email' ) );
+			$hp    = $req->get_param( 'hp' );
+
+			if ( $hp ) { // bot filled the honeypot field
+				return new WP_REST_Response( array( 'ok' => true ), 200 );
+			}
+			if ( ! is_email( $email ) ) {
+				return new WP_Error( 'invalid_email', 'That email does not look right.', array( 'status' => 400 ) );
+			}
+			$existing = get_page_by_title( $email, OBJECT, 'tdt_subscriber' );
+			if ( $existing ) {
+				return new WP_REST_Response( array( 'ok' => true, 'already' => true ), 200 );
+			}
+			wp_insert_post( array(
+				'post_type'   => 'tdt_subscriber',
+				'post_title'  => $email,
+				'post_status' => 'publish',
+			) );
+			return new WP_REST_Response( array( 'ok' => true ), 200 );
+		},
+	) );
+} );
+
+// One-click CSV export from the Subscribers list screen.
+add_action( 'admin_init', function () {
+	if ( ! isset( $_GET['tdt_export_subscribers'] ) || ! current_user_can( 'manage_options' ) ) { return; }
+	$posts = get_posts( array( 'post_type' => 'tdt_subscriber', 'posts_per_page' => -1, 'orderby' => 'date', 'order' => 'DESC' ) );
+	header( 'Content-Type: text/csv' );
+	header( 'Content-Disposition: attachment; filename="subscribers.csv"' );
+	$out = fopen( 'php://output', 'w' );
+	fputcsv( $out, array( 'email', 'date' ) );
+	foreach ( $posts as $p ) {
+		fputcsv( $out, array( $p->post_title, $p->post_date ) );
+	}
+	fclose( $out );
+	exit;
+} );
+
+add_filter( 'views_edit-tdt_subscriber', function ( $views ) {
+	$url = admin_url( 'edit.php?post_type=tdt_subscriber&tdt_export_subscribers=1' );
+	$views['tdt_export'] = '<a href="' . esc_url( $url ) . '">Export CSV</a>';
+	return $views;
+} );
+
+/* --------------------------------------------------- homepage curation */
+// A small ACF options page for hand-picking which tools appear in the
+// sponsor / featured / AI-spotlight sections — no code editing required.
+// Leave a field empty and that section shows an "open for partnership"
+// placeholder instead of nothing.
+
+add_action( 'acf/init', function () {
+	if ( ! function_exists( 'acf_add_options_page' ) ) { return; }
+	acf_add_options_page( array(
+		'page_title' => 'Homepage Curation',
+		'menu_title' => 'Homepage Curation',
+		'menu_slug'  => 'tdt-curation',
+		'icon_url'   => 'dashicons-star-filled',
+		'position'   => 3,
+	) );
+} );
+
+add_action( 'acf/include_fields', function () {
+	if ( ! function_exists( 'acf_add_local_field_group' ) ) { return; }
+
+	$relationship = function ( $key, $name, $label ) {
+		return array(
+			'key'           => $key,
+			'label'         => $label,
+			'name'          => $name,
+			'type'          => 'relationship',
+			'post_type'     => array( 'tool' ),
+			'filters'       => array( 'search' ),
+			'return_format' => 'id',
+		);
+	};
+
+	acf_add_local_field_group( array(
+		'key'    => 'group_tdt_curation',
+		'title'  => 'Homepage Curation',
+		'fields' => array(
+			array(
+				'key'          => 'field_tpp_note',
+				'label'        => 'Top Partner Picks — subtitle',
+				'name'         => 'top_partner_picks_note',
+				'type'         => 'text',
+				'default_value'=> 'Sponsored placements from our partners.',
+			),
+			$relationship( 'field_tpp', 'top_partner_picks', 'Top Partner Picks — tools (leave empty to show an "open for sponsorship" placeholder)' ),
+
+			array( 'key' => 'field_ft_divider', 'type' => 'message', 'message' => '<hr>' ),
+			array(
+				'key'          => 'field_ft_note',
+				'label'        => 'Featured Design Tools — subtitle',
+				'name'         => 'featured_tools_note',
+				'type'         => 'text',
+				'default_value'=> 'Our current favorites, hand-picked by the team.',
+			),
+			$relationship( 'field_ft', 'featured_tools', 'Featured Design Tools — tools' ),
+
+			array( 'key' => 'field_ai_divider', 'type' => 'message', 'message' => '<hr>' ),
+			array(
+				'key'          => 'field_ai_note',
+				'label'        => 'Essential AI Tools — subtitle',
+				'name'         => 'essential_ai_note',
+				'type'         => 'text',
+				'default_value'=> 'The AI tools actually worth paying for right now.',
+			),
+			$relationship( 'field_ai', 'essential_ai', 'Essential AI Tools — tools' ),
+
+			array( 'key' => 'field_deals_divider', 'type' => 'message', 'message' => '<hr>' ),
+			array(
+				'key'          => 'field_deals_note',
+				'label'        => 'Handpicked Partner Discounts — subtitle',
+				'name'         => 'handpicked_discounts_note',
+				'type'         => 'text',
+				'default_value'=> 'Exclusive codes from our partners.',
+			),
+			$relationship( 'field_deals', 'handpicked_discounts', 'Handpicked Partner Discounts — tools (pulls each tool\'s Discount Code field)' ),
+		),
+		'location' => array( array( array(
+			'param' => 'options_page', 'operator' => '==', 'value' => 'tdt-curation',
+		) ) ),
+	) );
+} );

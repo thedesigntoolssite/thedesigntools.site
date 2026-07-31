@@ -2,7 +2,7 @@ import os
 import json, subprocess, sys, tempfile, os
 
 API = "https://thedesigntools.site/wp-json/wp/v2"
-USER = "hello@thedesigntools.site"
+USER = os.environ.get("WP_USER", "")  # export WP_USER (your wp-admin login email)
 APP_PW = os.environ["WP_APP_PASSWORD"]  # export WP_APP_PASSWORD before running
 
 def api_call(method, path, payload=None):

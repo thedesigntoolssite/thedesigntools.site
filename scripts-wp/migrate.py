@@ -7,7 +7,7 @@ tool_category / tool_persona.
 import os, json, re, subprocess, sys, tempfile, html
 
 API = "https://thedesigntools.site/wp-json/wp/v2"
-USER = "hello@thedesigntools.site"
+USER = os.environ.get("WP_USER", "")  # export WP_USER (your wp-admin login email)
 APP_PW = os.environ["WP_APP_PASSWORD"]
 SCRATCH = os.path.dirname(os.path.abspath(__file__))
 

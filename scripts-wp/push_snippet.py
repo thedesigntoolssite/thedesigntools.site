@@ -2,7 +2,7 @@
 import os, json, subprocess, sys, tempfile, time
 
 BASE = "https://thedesigntools.site/wp-json/code-snippets/v1"
-USER = "hello@thedesigntools.site"
+USER = os.environ.get("WP_USER", "")  # export WP_USER (your wp-admin login email)
 PW = os.environ["WP_APP_PASSWORD"]
 
 

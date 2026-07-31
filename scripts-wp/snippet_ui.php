@@ -41,7 +41,7 @@ function tdt_discipline_slug( $post_id ) {
 
 /* -------------------------------------------------------------- card markup */
 
-function tdt_tool_card( $post_id ) {
+function tdt_tool_card( $post_id, $sponsored = false ) {
 	$title   = get_the_title( $post_id );
 	$link    = get_permalink( $post_id );
 	$summary = get_post_meta( $post_id, 'tool_summary', true );
@@ -56,7 +56,7 @@ function tdt_tool_card( $post_id ) {
 	$logo  = $thumb ? $thumb : tdt_logo_url( $url );
 
 	ob_start(); ?>
-	<article class="tdt-card" data-discipline="<?php echo esc_attr( $disc ); ?>"
+	<article class="tdt-card<?php echo $sponsored ? ' tdt-card--sponsored' : ''; ?>" data-discipline="<?php echo esc_attr( $disc ); ?>"
 	         data-model="<?php echo esc_attr( $model ); ?>"
 	         data-name="<?php echo esc_attr( strtolower( $title ) ); ?>">
 		<a class="tdt-card__link" href="<?php echo esc_url( $link ); ?>">
@@ -70,6 +70,7 @@ function tdt_tool_card( $post_id ) {
 				</span>
 				<span class="tdt-card__tags">
 					<?php
+					if ( $sponsored ) { echo '<span class="tdt-tag tdt-tag--sponsored">Partner</span>'; }
 					echo tdt_price_badge( $model, $price ); // phpcs:ignore
 					if ( $deal ) { echo '<span class="tdt-tag tdt-tag--deal">Deal</span>'; }
 					?>
@@ -373,4 +374,174 @@ add_action( 'pre_get_posts', function ( $q ) {
 		$q->set( 'orderby', 'title' );
 		$q->set( 'order', 'ASC' );
 	}
+} );
+
+/* --------------------------------------------------- curated sections */
+// Cards for the hand-picked homepage sections (Top Partner Picks, Featured
+// Design Tools, Essential AI Tools). Reads its list from the "Homepage
+// Curation" options page — see snippet_cpt.php. Falls back to an elegant
+// "open for partnership" placeholder when nothing has been picked yet.
+
+function tdt_get_option( $key, $default = '' ) {
+	if ( function_exists( 'get_field' ) ) {
+		$v = get_field( $key, 'option' );
+		if ( $v ) { return $v; }
+	}
+	return $default;
+}
+
+function tdt_sponsor_placeholder( $title ) {
+	ob_start(); ?>
+	<article class="tdt-card tdt-card--placeholder">
+		<div class="tdt-card__link">
+			<div class="tdt-card__top">
+				<span class="tdt-card__logo tdt-card__logo--dash">+</span>
+			</div>
+			<h3 class="tdt-card__title">This slot is open</h3>
+			<p class="tdt-card__desc">Want <?php echo esc_html( $title ); ?> placement? We feature a small number of partners per section.</p>
+			<span class="tdt-card__foot">
+				<a class="tdt-tag tdt-tag--freemium" href="mailto:hello@thedesigntools.site?subject=Partner%20inquiry">Inquire &rarr;</a>
+			</span>
+		</div>
+	</article>
+	<?php
+	return ob_get_clean();
+}
+
+add_shortcode( 'curated_section', function ( $atts ) {
+	$a = shortcode_atts( array(
+		'key'        => '',
+		'title'      => '',
+		'sponsored'  => 'no',
+		'min_filled' => 3,
+	), $atts );
+
+	$ids  = tdt_get_option( $a['key'], array() );
+	$ids  = is_array( $ids ) ? array_filter( $ids ) : array();
+	$note = tdt_get_option( $a['key'] . '_note', '' );
+
+	$out = '<div class="tdt-grid">';
+	foreach ( $ids as $id ) {
+		if ( get_post_status( $id ) === 'publish' ) {
+			$out .= tdt_tool_card( (int) $id, 'yes' === $a['sponsored'] );
+		}
+	}
+	$need = max( 0, (int) $a['min_filled'] - count( $ids ) );
+	for ( $i = 0; $i < $need; $i++ ) {
+		$out .= tdt_sponsor_placeholder( $a['title'] );
+	}
+	$out .= '</div>';
+	return $out;
+} );
+
+add_shortcode( 'curated_note', function ( $atts ) {
+	$a = shortcode_atts( array( 'key' => '' ), $atts );
+	$note = tdt_get_option( $a['key'] . '_note', '' );
+	return $note ? '<p class="tdt-section-note">' . esc_html( $note ) . '</p>' : '';
+} );
+
+/* ------------------------------------------------------------- deal cards */
+
+function tdt_deal_card( $post_id ) {
+	$title = get_the_title( $post_id );
+	$code  = get_post_meta( $post_id, 'tool_discount_code', true );
+	$why   = get_post_meta( $post_id, 'tool_summary', true );
+	$url   = get_post_meta( $post_id, 'tool_affiliate_url', true );
+	if ( ! $url ) { $url = get_post_meta( $post_id, 'tool_url', true ); }
+	$logo  = get_the_post_thumbnail_url( $post_id, 'thumbnail' );
+	if ( ! $logo ) { $logo = tdt_logo_url( $url ); }
+
+	ob_start(); ?>
+	<a class="tdt-deal-card" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener nofollow sponsored">
+		<div class="tdt-deal-card__banner">
+			<?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt=""><?php endif; ?>
+		</div>
+		<div class="tdt-deal-card__body">
+			<h3><?php echo esc_html( $title ); ?></h3>
+			<p><?php echo esc_html( wp_trim_words( $why, 16 ) ); ?></p>
+			<?php if ( $code ) : ?>
+				<span class="tdt-code-chip"><?php echo esc_html( $code ); ?></span>
+			<?php else : ?>
+				<span class="tdt-code-chip tdt-code-chip--link">Get the deal &rarr;</span>
+			<?php endif; ?>
+		</div>
+	</a>
+	<?php
+	return ob_get_clean();
+}
+
+function tdt_deal_placeholder() {
+	ob_start(); ?>
+	<div class="tdt-deal-card tdt-deal-card--placeholder">
+		<div class="tdt-deal-card__banner tdt-deal-card__banner--dash">%</div>
+		<div class="tdt-deal-card__body">
+			<h3>Partner discount coming soon</h3>
+			<p>We're finalizing exclusive codes with tool partners &mdash; check back soon.</p>
+			<span class="tdt-code-chip tdt-code-chip--soon">Soon</span>
+		</div>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+add_shortcode( 'deals_section', function ( $atts ) {
+	$a = shortcode_atts( array( 'min_filled' => 3 ), $atts );
+	$ids = tdt_get_option( 'handpicked_discounts', array() );
+	$ids = is_array( $ids ) ? array_filter( $ids ) : array();
+
+	$out = '<div class="tdt-deal-grid">';
+	foreach ( $ids as $id ) {
+		if ( get_post_status( $id ) === 'publish' ) {
+			$out .= tdt_deal_card( (int) $id );
+		}
+	}
+	$need = max( 0, (int) $a['min_filled'] - count( $ids ) );
+	for ( $i = 0; $i < $need; $i++ ) {
+		$out .= tdt_deal_placeholder();
+	}
+	$out .= '</div>';
+	return $out;
+} );
+
+/* --------------------------------------------------------------- newsletter */
+
+add_shortcode( 'newsletter_form', function ( $atts ) {
+	$a = shortcode_atts( array(
+		'title' => 'Never miss a new tool',
+		'note'  => 'Weekly roundups, deep-dive comparisons, and exclusive discounts across every design discipline.',
+	), $atts );
+	ob_start(); ?>
+	<div class="tdt-newsletter">
+		<h2><?php echo esc_html( $a['title'] ); ?></h2>
+		<p><?php echo esc_html( $a['note'] ); ?></p>
+		<form class="tdt-newsletter__form" id="tdt-newsletter-form">
+			<input type="text" name="hp" class="tdt-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+			<input type="email" name="email" required placeholder="you@studio.com" aria-label="Email address">
+			<button type="submit">Subscribe</button>
+		</form>
+		<p class="tdt-newsletter__msg" id="tdt-newsletter-msg" role="status"></p>
+	</div>
+	<?php
+	return ob_get_clean();
+} );
+
+/* ------------------------------------------------------- persona spotlight */
+
+add_shortcode( 'persona_grid', function ( $atts ) {
+	$a = shortcode_atts( array( 'persona' => '', 'limit' => 8 ), $atts );
+	$q = new WP_Query( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => (int) $a['limit'],
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+		'tax_query'      => array( array(
+			'taxonomy' => 'tool_persona', 'field' => 'slug', 'terms' => $a['persona'],
+		) ),
+	) );
+	if ( ! $q->have_posts() ) { return '<p class="tdt-empty">No tools tagged yet.</p>'; }
+	$out = '<div class="tdt-grid">';
+	while ( $q->have_posts() ) { $q->the_post(); $out .= tdt_tool_card( get_the_ID() ); }
+	wp_reset_postdata();
+	return $out . '</div>';
 } );

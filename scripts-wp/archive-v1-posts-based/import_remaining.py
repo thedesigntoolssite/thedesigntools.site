@@ -1,7 +1,7 @@
 import csv, json, subprocess, sys, tempfile, os, re
 
 API = "https://thedesigntools.site/wp-json/wp/v2"
-USER = "hello@thedesigntools.site"
+USER = os.environ.get("WP_USER", "")  # export WP_USER (your wp-admin login email)
 APP_PW = os.environ["WP_APP_PASSWORD"]  # export WP_APP_PASSWORD before running
 CSV_PATH = "/Users/diegobaez/Documents/thedesigntools.site/content/tools-master.csv"
 
