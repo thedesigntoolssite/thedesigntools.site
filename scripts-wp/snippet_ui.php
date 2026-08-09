@@ -12,7 +12,26 @@ if ( ! defined( 'ABSPATH' ) ) { return; }
 function tdt_logo_url( $site_url, $size = 128 ) {
 	$host = wp_parse_url( $site_url, PHP_URL_HOST );
 	if ( ! $host ) { return ''; }
-	return 'https://www.google.com/s2/favicons?domain=' . rawurlencode( $host ) . '&sz=' . (int) $size;
+	// Strip www. — it materially improves the hit rate.
+	$host = preg_replace( '/^www\./i', '', $host );
+	// DuckDuckGo returns real icon data for domains where Google's service
+	// answers with a 301 to a generic globe (napkin.ai, notion.so, otter.ai,
+	// perplexity.ai and many more all failed on Google).
+	return 'https://icons.duckduckgo.com/ip3/' . rawurlencode( $host ) . '.ico';
+}
+
+/* Second-choice icon source, used only when the first one fails in the browser.
+   DuckDuckGo is right far more often, but it fails *silently* on some domains —
+   adobe.com and color.adobe.com both answer 200 with a zero-byte body, which
+   decodes as a broken image rather than a 404. Google covers exactly those, so
+   the two together leave very few tools on the monogram fallback. Checking
+   server-side would mean an HTTP request per tool per page render, so the
+   chain is resolved in the browser instead (see the img onerror in the card). */
+function tdt_logo_url_alt( $site_url, $size = 128 ) {
+	$host = wp_parse_url( $site_url, PHP_URL_HOST );
+	if ( ! $host ) { return ''; }
+	$host = preg_replace( '/^www\./i', '', $host );
+	return 'https://www.google.com/s2/favicons?sz=' . (int) $size . '&domain=' . rawurlencode( $host );
 }
 
 function tdt_price_badge( $model, $price ) {
@@ -30,18 +49,56 @@ function tdt_price_badge( $model, $price ) {
 	return $price ? '<span class="tdt-tag tdt-tag--paid">' . esc_html( $price ) . '</span>' : '';
 }
 
-function tdt_discipline_slug( $post_id ) {
+function tdt_discipline_slug( $post_id, $prefer_top_slug = '' ) {
 	$terms = get_the_terms( $post_id, 'tool_category' );
 	if ( ! $terms || is_wp_error( $terms ) ) { return ''; }
+
+	if ( $prefer_top_slug ) {
+		foreach ( $terms as $t ) {
+			$top = $t->parent ? get_term( $t->parent, 'tool_category' ) : $t;
+			if ( $top && ! is_wp_error( $top ) && $top->slug === $prefer_top_slug ) {
+				return $t->slug;
+			}
+		}
+	}
+
 	foreach ( $terms as $t ) {
 		if ( 0 === (int) $t->parent ) { return $t->slug; }
 	}
 	return $terms[0]->slug;
 }
 
+/* ------------------------------------------- suppress duplicate page title */
+/* The Hostinger theme's block template prints a core/post-title <h1> above the
+   content. Every Elementor page here already supplies its own <h1> via the
+   Page Hero widget, so the template title is both a visible duplicate heading
+   ("All Tools" sitting above "Browse every tool") and a second <h1> competing
+   with the real one for ranking. Scoped to Elementor-built pages only —
+   blog posts, tool pages and taxonomy archives all render a single correct
+   <h1> already and must keep it. */
+add_filter( 'render_block', function ( $html, $block ) {
+	if ( 'core/post-title' !== ( $block['blockName'] ?? '' ) ) { return $html; }
+	if ( ! is_singular( 'page' ) ) { return $html; }
+	if ( ! get_post_meta( get_the_ID(), '_elementor_edit_mode', true ) ) { return $html; }
+	return '';
+}, 10, 2 );
+
 /* -------------------------------------------------------------- card markup */
 
-function tdt_tool_card( $post_id, $sponsored = false ) {
+/* Deterministic pastel hue per tool, so every card gets its own cover tint and
+   the grid reads as colourful rather than 400 identical white rectangles.
+   Derived from the slug via crc32, so a given tool always keeps the same
+   colour across page loads and pagination — a random hue would make cards
+   appear to "change colour" as you browse, which reads as a bug.
+   Values are nudged away from the 55-90 band (muddy yellow-greens at these
+   light levels) to keep every tint looking deliberate. */
+function tdt_tool_hue( $post_id ) {
+	$h = crc32( get_post_field( 'post_name', $post_id ) ?: (string) $post_id ) % 360;
+	if ( $h >= 55 && $h <= 90 ) { $h = ( $h + 60 ) % 360; }
+	return $h;
+}
+
+function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '' ) {
 	$title   = get_the_title( $post_id );
 	$link    = get_permalink( $post_id );
 	$summary = get_post_meta( $post_id, 'tool_summary', true );
@@ -50,38 +107,48 @@ function tdt_tool_card( $post_id, $sponsored = false ) {
 	$model   = get_post_meta( $post_id, 'tool_pricing_model', true );
 	$url     = get_post_meta( $post_id, 'tool_url', true );
 	$deal    = get_post_meta( $post_id, 'tool_discount_code', true );
-	$disc    = tdt_discipline_slug( $post_id );
+	$disc    = tdt_discipline_slug( $post_id, $context_discipline );
 
 	$thumb = get_the_post_thumbnail_url( $post_id, 'thumbnail' );
 	$logo  = $thumb ? $thumb : tdt_logo_url( $url );
 
 	ob_start(); ?>
 	<article class="tdt-card<?php echo $sponsored ? ' tdt-card--sponsored' : ''; ?>" data-discipline="<?php echo esc_attr( $disc ); ?>"
+	         data-oss="<?php echo get_post_meta( $post_id, 'tool_open_source', true ) ? '1' : '0'; ?>"
 	         data-model="<?php echo esc_attr( $model ); ?>"
 	         data-name="<?php echo esc_attr( strtolower( $title ) ); ?>">
 		<a class="tdt-card__link" href="<?php echo esc_url( $link ); ?>">
-			<div class="tdt-card__top">
-				<span class="tdt-card__logo">
+			<div class="tdt-card__cover" style="--tint:<?php echo (int) tdt_tool_hue( $post_id ); ?>">
+				<?php $initial = mb_strtoupper( mb_substr( $title, 0, 1 ) ); ?>
+				<span class="tdt-card__logo<?php echo $logo ? '' : ' no-logo'; ?>"
+				      data-initial="<?php echo esc_attr( $initial ); ?>">
 					<?php if ( $logo ) : ?>
-						<img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $title ); ?> logo" loading="lazy" width="40" height="40">
-					<?php else : ?>
-						<span class="tdt-card__initial"><?php echo esc_html( mb_substr( $title, 0, 1 ) ); ?></span>
+						<?php // Falls back to the alternate icon service once, then to the monogram. ?>
+						<img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $title ); ?> logo"
+						     width="40" height="40" loading="lazy" decoding="async"
+						     <?php if ( ! $thumb && $url ) : ?>data-fb="<?php echo esc_url( tdt_logo_url_alt( $url ) ); ?>"<?php endif; ?>
+						     onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.parentNode.classList.add('no-logo');this.remove();}">
 					<?php endif; ?>
 				</span>
 				<span class="tdt-card__tags">
 					<?php
-					if ( $sponsored ) { echo '<span class="tdt-tag tdt-tag--sponsored">Partner</span>'; }
-					echo tdt_price_badge( $model, $price ); // phpcs:ignore
+					if ( $sponsored ) { echo '<span class="tdt-tag tdt-tag--sponsored">Sponsored</span>'; }
+					if ( get_post_meta( $post_id, 'tool_open_source', true ) ) {
+						$lic = get_post_meta( $post_id, 'tool_license', true );
+						echo '<span class="tdt-tag tdt-tag--oss" title="' . esc_attr( $lic ? 'Open source — ' . $lic : 'Open source' ) . '">Open source</span>';
+					}
 					if ( $deal ) { echo '<span class="tdt-tag tdt-tag--deal">Deal</span>'; }
 					?>
 				</span>
 			</div>
-			<h3 class="tdt-card__title"><?php echo esc_html( $title ); ?></h3>
-			<p class="tdt-card__desc"><?php echo esc_html( wp_trim_words( $summary, 18 ) ); ?></p>
-			<span class="tdt-card__foot">
-				<span class="tdt-card__price"><?php echo esc_html( $price ); ?></span>
-				<span class="tdt-card__arrow" aria-hidden="true">&rarr;</span>
-			</span>
+			<div class="tdt-card__body">
+				<h3 class="tdt-card__title"><?php echo esc_html( $title ); ?></h3>
+				<p class="tdt-card__desc"><?php echo esc_html( wp_trim_words( $summary, 18 ) ); ?></p>
+				<span class="tdt-card__foot">
+					<?php echo tdt_price_badge( $model, $price ); // phpcs:ignore ?>
+					<span class="tdt-card__arrow" aria-hidden="true">&rarr;</span>
+				</span>
+			</div>
 		</a>
 	</article>
 	<?php
@@ -129,51 +196,326 @@ add_shortcode( 'tool_stats', function () {
 	$n     = $tools ? (int) $tools->publish : 0;
 	$terms = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => 0, 'hide_empty' => false ) );
 	$d     = is_wp_error( $terms ) ? 5 : count( $terms );
+
+	// Framed around the curation standard rather than raw volume — anyone
+	// can scrape a bigger list; the promise here is that a person actually
+	// assessed each entry and wrote down its downsides.
 	return '<div class="tdt-stats">'
-		. '<div class="tdt-stat"><b>' . $n . '</b><span>Tools curated</span></div>'
-		. '<div class="tdt-stat"><b>' . $d . '</b><span>Disciplines</span></div>'
-		. '<div class="tdt-stat"><b>Weekly</b><span>New additions</span></div>'
+		. '<div class="tdt-stat"><b>' . $n . '</b><span>Hand-reviewed tools</span></div>'
+		. '<div class="tdt-stat"><b>' . $d . '</b><span>Disciplines covered</span></div>'
+		. '<div class="tdt-stat"><b>Zero</b><span>Pay-to-list entries</span></div>'
 		. '</div>';
 } );
 
+// Short trust statement for the homepage — states the editorial standard
+// plainly so the quality claim is verifiable rather than just asserted.
+add_shortcode( 'quality_note', function () {
+	return '<p class="tdt-quality-note">'
+		. 'Every tool here was assessed individually and written up with its '
+		. '<strong>drawbacks as well as its strengths</strong>. Nobody can buy a listing. '
+		. 'Sponsored placements exist, but they are labelled <em>Sponsored</em> and kept '
+		. 'separate from the directory itself.'
+		. '</p>';
+} );
+
 // Full browsable directory with client-side filtering.
-add_shortcode( 'tools_browse', function () {
-	$disciplines = get_terms( array(
-		'taxonomy'   => 'tool_category',
-		'parent'     => 0,
-		'hide_empty' => true,
-		'orderby'    => 'name',
+/* --------------------------------------------- AJAX-paginated browse API */
+// The full directory used to render all 421+ cards into every page load
+// (500KB+ of markup most visitors never scrolled to). This serves cards in
+// pages of 48 so the initial load is light; [tools_browse] below calls it
+// on search/filter and "load more" instead of filtering a giant pre-rendered
+// DOM client-side.
+add_filter( 'posts_search', function ( $search, $query ) {
+	if ( ! $query->get( 'tdt_title_only' ) || empty( $search ) ) { return $search; }
+	global $wpdb;
+	$term = $query->get( 's' );
+	return $wpdb->prepare( " AND {$wpdb->posts}.post_title LIKE %s ", '%' . $wpdb->esc_like( $term ) . '%' );
+}, 10, 2 );
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'tdt/v1', '/browse', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( $req ) {
+			$page       = max( 1, (int) $req->get_param( 'page' ) );
+			$q_str      = sanitize_text_field( (string) $req->get_param( 'q' ) );
+			$discipline = sanitize_title( (string) $req->get_param( 'discipline' ) );
+			$pricing    = sanitize_key( (string) $req->get_param( 'pricing' ) );
+			$oss        = '1' === (string) $req->get_param( 'open_source' );
+
+			$args = array(
+				'post_type'      => 'tool',
+				'post_status'    => 'publish',
+				'posts_per_page' => 48,
+				'paged'          => $page,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+			);
+			if ( $q_str ) { $args['s'] = $q_str; $args['tdt_title_only'] = true; }
+			if ( $discipline && 'all' !== $discipline ) {
+				$args['tax_query'] = array( array(
+					'taxonomy' => 'tool_category', 'field' => 'slug', 'terms' => $discipline,
+				) );
+			}
+			$meta = array();
+			if ( $pricing && 'all' !== $pricing ) {
+				$meta[] = array( 'key' => 'tool_pricing_model', 'value' => $pricing );
+			}
+			if ( $oss ) {
+				$meta[] = array( 'key' => 'tool_open_source', 'value' => '1' );
+			}
+			if ( $meta ) {
+				$meta['relation'] = 'AND';
+				$args['meta_query'] = $meta;
+			}
+
+			$query = new WP_Query( $args );
+			$html  = '';
+			while ( $query->have_posts() ) {
+				$query->the_post();
+				$html .= tdt_tool_card( get_the_ID(), false, $discipline );
+			}
+			wp_reset_postdata();
+
+			return array(
+				'html'       => $html,
+				'total'      => (int) $query->found_posts,
+				'page'       => $page,
+				'totalPages' => (int) $query->max_num_pages,
+			);
+		},
 	) );
-	$q = new WP_Query( array(
+} );
+
+add_shortcode( 'tools_browse', function () {
+	// Context-aware: on a discipline archive (e.g. /discipline/web-builders-no-code/)
+	// this scopes to that discipline instead of the whole catalogue, and skips
+	// the discipline chip row entirely — [tools_subnav] above it already
+	// covers moving between disciplines, so repeating that choice here would
+	// just be the same decision asked twice on one page.
+	$locked_discipline = '';
+	if ( is_tax( 'tool_category' ) ) {
+		$term = get_queried_object();
+		if ( $term && ! is_wp_error( $term ) ) { $locked_discipline = $term->slug; }
+	}
+
+	$disciplines = array();
+	if ( ! $locked_discipline ) {
+		$disciplines = get_terms( array(
+			'taxonomy'   => 'tool_category',
+			'parent'     => 0,
+			'hide_empty' => true,
+			'orderby'    => 'name',
+		) );
+	}
+
+	// First 48 tools, unfiltered, render server-side — a real, crawlable,
+	// no-JS baseline. Everything past that (search, filters, "load more")
+	// is fetched from /tdt/v1/browse instead of shipping all 421+ cards in
+	// the initial page weight.
+	$q_args = array(
 		'post_type'      => 'tool',
 		'post_status'    => 'publish',
-		'posts_per_page' => -1,
+		'posts_per_page' => 48,
 		'orderby'        => 'title',
 		'order'          => 'ASC',
-	) );
+	);
+	if ( $locked_discipline ) {
+		$q_args['tax_query'] = array( array(
+			'taxonomy' => 'tool_category', 'field' => 'slug', 'terms' => $locked_discipline,
+		) );
+	}
+	$q = new WP_Query( $q_args );
 	if ( ! $q->have_posts() ) { return ''; }
+	if ( $locked_discipline ) {
+		$total_count = (int) $q->found_posts;
+	} else {
+		$total_all   = wp_count_posts( 'tool' );
+		$total_count = $total_all ? (int) $total_all->publish : 0;
+	}
+	$has_more = $q->max_num_pages > 1;
+
+	$pricing = array(
+		'free'         => 'Free',
+		'freemium'     => 'Freemium',
+		'subscription' => 'Paid',
+		'one-time'     => 'One-time',
+		'quote'        => 'Quote',
+	);
 
 	ob_start(); ?>
-	<div class="tdt-browse">
+	<div class="tdt-browse" data-locked-discipline="<?php echo esc_attr( $locked_discipline ); ?>">
 		<div class="tdt-browse__bar">
 			<input type="search" class="tdt-search" id="tdt-search" placeholder="Search tools&hellip;" autocomplete="off">
-			<div class="tdt-filters" id="tdt-filters">
+		</div>
+		<?php if ( ! $locked_discipline ) : ?>
+		<div class="tdt-filter-group">
+			<span class="tdt-filter-group__label">Discipline</span>
+			<div class="tdt-filters" id="tdt-filters-discipline" data-group="discipline">
 				<button class="tdt-chip is-active" data-filter="all">All</button>
 				<?php if ( ! is_wp_error( $disciplines ) ) : foreach ( $disciplines as $d ) : ?>
 					<button class="tdt-chip" data-filter="<?php echo esc_attr( $d->slug ); ?>"><?php echo esc_html( $d->name ); ?></button>
 				<?php endforeach; endif; ?>
-				<button class="tdt-chip" data-filter="free" data-type="model">Free</button>
 			</div>
 		</div>
-		<p class="tdt-count" id="tdt-count"></p>
-		<div class="tdt-grid" id="tdt-browse-grid">
-			<?php while ( $q->have_posts() ) : $q->the_post(); echo tdt_tool_card( get_the_ID() ); endwhile; wp_reset_postdata(); ?>
+		<?php endif; ?>
+		<div class="tdt-filter-group">
+			<span class="tdt-filter-group__label">Pricing</span>
+			<div class="tdt-filters" id="tdt-filters-pricing" data-group="pricing">
+				<button class="tdt-chip is-active" data-filter="all">All</button>
+				<?php foreach ( $pricing as $slug => $label ) : ?>
+					<button class="tdt-chip" data-filter="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $label ); ?></button>
+				<?php endforeach; ?>
+			</div>
 		</div>
-		<p class="tdt-empty" id="tdt-empty" hidden>No tools match that search.</p>
+		<div class="tdt-filter-row">
+			<button type="button" class="tdt-toggle" id="tdt-oss-toggle" aria-pressed="false">
+				<span class="tdt-toggle__dot" aria-hidden="true"></span>
+				Open source only
+			</button>
+			<button type="button" class="tdt-clear" id="tdt-clear" hidden>Clear filters</button>
+		</div>
+		<p class="tdt-count" id="tdt-count" role="status" aria-live="polite"><?php echo (int) $total_count; ?> tools</p>
+		<div class="tdt-grid" id="tdt-browse-grid">
+			<?php while ( $q->have_posts() ) : $q->the_post(); echo tdt_tool_card( get_the_ID(), false, $locked_discipline ); endwhile; wp_reset_postdata(); ?>
+		</div>
+		<div class="tdt-empty" id="tdt-empty" hidden>
+			<p class="tdt-empty__title">No tools match those filters</p>
+			<p class="tdt-empty__hint">Try removing a filter, or search by a different term.</p>
+			<button type="button" class="tdt-empty__reset" id="tdt-empty-reset">Clear all filters</button>
+		</div>
+		<button class="tdt-load-more" id="tdt-load-more"<?php echo $has_more ? '' : ' hidden'; ?>>Load more tools</button>
 	</div>
 	<?php
-	return ob_get_clean();
+	return tdt_no_autop( ob_get_clean() );
 } );
+
+add_action( 'wp_footer', function () {
+	?>
+	<script id="tdt-browse-script">
+	(function(){
+		var search = document.getElementById('tdt-search');
+		var grid = document.getElementById('tdt-browse-grid');
+		var count = document.getElementById('tdt-count');
+		var empty = document.getElementById('tdt-empty');
+		var loadMore = document.getElementById('tdt-load-more');
+		if (!grid) { return; }
+		var lockedDiscipline = document.querySelector('.tdt-browse').dataset.lockedDiscipline || '';
+		var groups = Array.prototype.slice.call(document.querySelectorAll('.tdt-filters'));
+		var state = { q: '', discipline: lockedDiscipline || 'all', pricing: 'all', oss: false, page: 1 };
+		var ossToggle = document.getElementById('tdt-oss-toggle');
+		var clearBtn = document.getElementById('tdt-clear');
+		var reqToken = 0;
+		var endpoint = '<?php echo esc_url_raw( rest_url( 'tdt/v1/browse' ) ); ?>';
+
+		function fetchPage(page, append){
+			var token = ++reqToken;
+			var url = endpoint + '?page=' + page
+				+ '&q=' + encodeURIComponent(state.q)
+				+ '&discipline=' + encodeURIComponent(state.discipline)
+				+ '&pricing=' + encodeURIComponent(state.pricing)
+				+ (state.oss ? '&open_source=1' : '');
+			loadMore.textContent = 'Loading\u2026';
+			loadMore.disabled = true;
+			if (! append) { grid.classList.add('is-loading'); }
+			fetch(url).then(function(r){ return r.json(); }).then(function(data){
+				grid.classList.remove('is-loading');
+				if (token !== reqToken) { return; } // a newer request superseded this one
+				if (append) {
+					grid.insertAdjacentHTML('beforeend', data.html);
+				} else {
+					grid.innerHTML = data.html;
+				}
+				state.page = data.page;
+				count.textContent = data.total + (1 === data.total ? ' tool' : ' tools');
+				empty.hidden = 0 !== data.total;
+				var more = data.page < data.totalPages;
+				loadMore.hidden = ! more;
+				loadMore.disabled = false;
+				loadMore.textContent = 'Load more tools';
+			}).catch(function(){
+				grid.classList.remove('is-loading');
+				loadMore.disabled = false;
+				loadMore.textContent = 'Load more tools';
+			});
+		}
+
+		var debounceTimer;
+		function debouncedSearch(){
+			clearTimeout(debounceTimer);
+			debounceTimer = setTimeout(function(){
+				state.q = search.value.trim();
+				syncClearVisibility();
+				fetchPage(1, false);
+			}, 300);
+		}
+
+		if (search) { search.addEventListener('input', debouncedSearch); }
+
+		groups.forEach(function(wrap){
+			var key = wrap.dataset.group === 'pricing' ? 'pricing' : 'discipline';
+			wrap.addEventListener('click', function(e){
+				var btn = e.target.closest('.tdt-chip');
+				if (! btn || ! wrap.contains(btn)) { return; }
+				wrap.querySelectorAll('.tdt-chip').forEach(function(c){ c.classList.remove('is-active'); });
+				btn.classList.add('is-active');
+				state[key] = btn.dataset.filter;
+				syncClearVisibility();
+				fetchPage(1, false);
+			});
+		});
+
+		function syncClearVisibility(){
+			var disciplineChanged = state.discipline !== (lockedDiscipline || 'all');
+			var active = state.q || state.oss || disciplineChanged || state.pricing !== 'all';
+			if (clearBtn) { clearBtn.hidden = ! active; }
+		}
+
+		if (ossToggle) {
+			ossToggle.addEventListener('click', function(){
+				state.oss = ! state.oss;
+				ossToggle.classList.toggle('is-active', state.oss);
+				ossToggle.setAttribute('aria-pressed', state.oss ? 'true' : 'false');
+				syncClearVisibility();
+				fetchPage(1, false);
+			});
+		}
+
+		function resetAll(){
+			state.q = ''; state.discipline = lockedDiscipline || 'all'; state.pricing = 'all'; state.oss = false;
+			if (search) { search.value = ''; }
+			ossToggle.classList.remove('is-active');
+			ossToggle.setAttribute('aria-pressed', 'false');
+			groups.forEach(function(wrap){
+				wrap.querySelectorAll('.tdt-chip').forEach(function(c, i){
+					c.classList.toggle('is-active', 0 === i);
+				});
+			});
+			syncClearVisibility();
+			fetchPage(1, false);
+		}
+		var emptyReset = document.getElementById('tdt-empty-reset');
+		if (emptyReset) { emptyReset.addEventListener('click', resetAll); }
+
+		if (clearBtn) {
+			clearBtn.addEventListener('click', resetAll);
+		}
+
+		if (loadMore) {
+			loadMore.addEventListener('click', function(){
+				fetchPage(state.page + 1, true);
+			});
+		}
+	})();
+	</script>
+	<?php
+}, 20 );
+
+function tdt_affiliate_notice( $is_affiliate ) {
+	if ( ! $is_affiliate ) { return ''; }
+	return '<p class="tdt-aff-notice">Affiliate link &mdash; we may earn a commission '
+		. 'if you subscribe, at no extra cost to you. It does not affect our review.</p>';
+}
 
 /* ------------------------------------------------- single tool page content */
 
@@ -188,6 +530,9 @@ add_filter( 'the_content', function ( $content ) {
 	$model     = get_post_meta( $id, 'tool_pricing_model', true );
 	$url       = get_post_meta( $id, 'tool_url', true );
 	$aff       = get_post_meta( $id, 'tool_affiliate_url', true );
+	$oss       = get_post_meta( $id, 'tool_open_source', true );
+	$license   = get_post_meta( $id, 'tool_license', true );
+	$repo      = get_post_meta( $id, 'tool_repo_url', true );
 	$deal      = get_post_meta( $id, 'tool_discount_code', true );
 	$platforms = get_post_meta( $id, 'tool_platforms', true );
 	$strengths = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( $id, 'tool_strengths', true ) ) ) );
@@ -222,8 +567,23 @@ add_filter( 'the_content', function ( $content ) {
 				<a class="tdt-btn" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="noopener nofollow sponsored">
 					Visit <?php echo esc_html( get_the_title() ); ?> &nbsp;&rarr;
 				</a>
+				<?php echo tdt_affiliate_notice( (bool) $aff ); // phpcs:ignore ?>
 			<?php endif; ?>
 		</div>
+
+		<?php if ( $oss ) : ?>
+			<div class="tdt-oss-panel">
+				<span class="tdt-oss-panel__label">Open source</span>
+				<div class="tdt-oss-panel__body">
+					<?php if ( $license ) : ?>
+						<span class="tdt-oss-panel__lic"><?php echo esc_html( $license ); ?></span>
+					<?php endif; ?>
+					<?php if ( $repo ) : ?>
+						<a href="<?php echo esc_url( $repo ); ?>" target="_blank" rel="noopener">View source &rarr;</a>
+					<?php endif; ?>
+				</div>
+			</div>
+		<?php endif; ?>
 
 		<?php if ( $deal ) : ?>
 			<div class="tdt-deal">
@@ -302,8 +662,11 @@ add_filter( 'the_content', function ( $content ) {
 				<a class="tdt-btn tdt-btn--lg" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="noopener nofollow sponsored">
 					Visit <?php echo esc_html( get_the_title() ); ?> &nbsp;&rarr;
 				</a>
+				<?php echo tdt_affiliate_notice( (bool) $aff ); // phpcs:ignore ?>
 			</div>
 		<?php endif; ?>
+
+		<?php echo do_shortcode( '[trademark_notice]' ); // phpcs:ignore ?>
 	</div>
 	<?php
 	return ob_get_clean();
@@ -394,14 +757,16 @@ function tdt_sponsor_placeholder( $title ) {
 	ob_start(); ?>
 	<article class="tdt-card tdt-card--placeholder">
 		<div class="tdt-card__link">
-			<div class="tdt-card__top">
+			<div class="tdt-card__cover">
 				<span class="tdt-card__logo tdt-card__logo--dash">+</span>
 			</div>
-			<h3 class="tdt-card__title">This slot is open</h3>
-			<p class="tdt-card__desc">Want <?php echo esc_html( $title ); ?> placement? We feature a small number of partners per section.</p>
-			<span class="tdt-card__foot">
-				<a class="tdt-tag tdt-tag--freemium" href="mailto:hello@thedesigntools.site?subject=Partner%20inquiry">Inquire &rarr;</a>
-			</span>
+			<div class="tdt-card__body">
+				<h3 class="tdt-card__title">This slot is open</h3>
+				<p class="tdt-card__desc">Want <?php echo esc_html( $title ); ?> placement? We feature a small number of partners per section.</p>
+				<span class="tdt-card__foot">
+					<a class="tdt-tag tdt-tag--freemium" href="mailto:hello@thedesigntools.site?subject=Partner%20inquiry">Inquire &rarr;</a>
+				</span>
+			</div>
 		</div>
 	</article>
 	<?php
@@ -531,6 +896,64 @@ add_shortcode( 'deals_section', function ( $atts ) {
 	return $out;
 } );
 
+/* ------------------------------------------------------- partner offers */
+// Referral/affiliate links the owner has personally signed up for (hosting,
+// freelance marketplaces, etc.) — not directory tools, so this deliberately
+// reuses the deal-card visual language rather than tdt_tool_card. A small
+// "Referral" badge and a disclosure line are baked in here rather than left
+// to be remembered per-page: FTC/EU rules require the disclosure to sit near
+// the link, not just once somewhere on the site.
+
+function tdt_partner_card( $post_id ) {
+	$title   = get_the_title( $post_id );
+	$tagline = get_post_meta( $post_id, 'partner_tagline', true );
+	$url     = get_post_meta( $post_id, 'partner_url', true );
+	$cta     = get_post_meta( $post_id, 'partner_cta', true );
+	if ( ! $cta ) { $cta = 'Get started'; }
+	$logo = get_the_post_thumbnail_url( $post_id, 'thumbnail' );
+	if ( ! $logo ) { $logo = tdt_logo_url( $url ); }
+
+	ob_start(); ?>
+	<a class="tdt-deal-card tdt-partner-card" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener nofollow sponsored">
+		<div class="tdt-deal-card__banner">
+			<?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $title ); ?> logo"><?php endif; ?>
+			<span class="tdt-tag tdt-tag--sponsored tdt-partner-card__badge">Referral</span>
+		</div>
+		<div class="tdt-deal-card__body">
+			<h3><?php echo esc_html( $title ); ?></h3>
+			<p><?php echo esc_html( $tagline ); ?></p>
+			<span class="tdt-code-chip tdt-code-chip--link"><?php echo esc_html( $cta ); ?> &rarr;</span>
+		</div>
+	</a>
+	<?php
+	return ob_get_clean();
+}
+
+add_shortcode( 'partner_offers', function ( $atts ) {
+	$a = shortcode_atts( array( 'limit' => 6 ), $atts );
+	$q = new WP_Query( array(
+		'post_type'      => 'tdt_partner',
+		'post_status'    => 'publish',
+		'posts_per_page' => (int) $a['limit'],
+		'meta_key'       => 'partner_order',
+		'orderby'        => 'meta_value_num',
+		'order'          => 'ASC',
+	) );
+	if ( ! $q->have_posts() ) { wp_reset_postdata(); return ''; }
+
+	$out = '<div class="tdt-grid tdt-deal-grid">';
+	while ( $q->have_posts() ) {
+		$q->the_post();
+		$out .= tdt_partner_card( get_the_ID() );
+	}
+	wp_reset_postdata();
+	$out .= '</div>';
+	$out .= '<p class="tdt-partner-disclosure">Referral links: if you sign up through one of these, '
+		. 'thedesigntools.site may earn a commission at no extra cost to you. '
+		. 'We only link services we actually use ourselves.</p>';
+	return $out;
+} );
+
 /* --------------------------------------------------------------- newsletter */
 
 add_shortcode( 'newsletter_form', function ( $atts ) {
@@ -578,10 +1001,30 @@ add_shortcode( 'persona_grid', function ( $atts ) {
 // A monogram-badge grid of all disciplines, for the homepage — lets people
 // jump straight to what they need instead of scrolling past every section.
 
-function tdt_discipline_monogram( $name ) {
-	$words = preg_split( '/[\s&]+/', $name, -1, PREG_SPLIT_NO_EMPTY );
-	$letters = array_map( function ( $w ) { return mb_substr( $w, 0, 1 ); }, array_slice( $words, 0, 2 ) );
-	return implode( '', $letters );
+function tdt_discipline_monogram( $name, $slug = '' ) {
+	// Auto-derived initials looked inconsistent — a single-word discipline
+	// like "Architecture" produced one letter while everything else got two,
+	// and "AI & Vibe Coding" derived to "AV" rather than the more readable
+	// "AI". A fixed map keeps every badge the same two-character shape.
+	$map = array(
+		'architecture'               => 'AR',
+		'ai-vibe-coding'             => 'AI',
+		'cross-discipline-workflow'  => 'CD',
+		'design-systems-ui-kits'     => 'DS',
+		'digital-product-design'     => 'DP',
+		'graphic-design'             => 'GD',
+		'learning-certification'     => 'LC',
+		'physical-product-design'    => 'PP',
+		'web-builders-no-code'       => 'WB',
+	);
+	if ( $slug && isset( $map[ $slug ] ) ) { return $map[ $slug ]; }
+
+	// Fallback for any future discipline added without a map entry — always
+	// returns exactly two characters so new badges stay visually consistent.
+	$words   = preg_split( '/[\s&]+/', $name, -1, PREG_SPLIT_NO_EMPTY );
+	$letters = array_map( function ( $w ) { return mb_strtoupper( mb_substr( $w, 0, 1 ) ); }, array_slice( $words, 0, 2 ) );
+	$mono    = implode( '', $letters );
+	return mb_substr( $mono . mb_strtoupper( $name ), 0, 2 );
 }
 
 add_shortcode( 'discipline_grid', function () {
@@ -594,11 +1037,26 @@ add_shortcode( 'discipline_grid', function () {
 	) );
 	if ( is_wp_error( $terms ) || ! $terms ) { return ''; }
 
+	// Hue is assigned by rank, not by hashing. A hash (or golden-angle stepping
+	// off term_id) spreads fine across 450+ tool cards, but across only nine
+	// disciplines both left near-duplicate pairs — a hash put five of nine in
+	// the greens, golden-angle still produced 35°/51° and 343°/358° pairs that
+	// are indistinguishable at this lightness. Dividing the wheel by the actual
+	// term count guarantees the maximum possible separation. Ordered by term_id
+	// so the assignment is stable across page loads; adding a tenth discipline
+	// re-spaces all nine, which is the correct trade for a set that changes
+	// roughly never.
+	$ordered = wp_list_pluck( $terms, 'term_id' );
+	sort( $ordered );
+	$positions = array_flip( $ordered );
+	$step      = 360 / max( 1, count( $ordered ) );
+
 	$out = '<div class="tdt-disc-grid">';
 	foreach ( $terms as $t ) {
 		$count = tdt_discipline_tool_count( $t );
-		$out  .= '<a class="tdt-disc-card" href="' . esc_url( get_term_link( $t ) ) . '">'
-			. '<span class="tdt-disc-card__mono">' . esc_html( tdt_discipline_monogram( $t->name ) ) . '</span>'
+		$hue   = (int) round( $positions[ $t->term_id ] * $step ) % 360;
+		$out  .= '<a class="tdt-disc-card" href="' . esc_url( get_term_link( $t ) ) . '" style="--tint:' . (int) $hue . '">'
+			. '<span class="tdt-disc-card__mono">' . esc_html( tdt_discipline_monogram( $t->name, $t->slug ) ) . '</span>'
 			. '<span class="tdt-disc-card__name">' . esc_html( $t->name ) . '</span>'
 			. '<span class="tdt-disc-card__count">' . (int) $count . ' tools</span>'
 			. '</a>';
@@ -613,3 +1071,502 @@ function tdt_discipline_tool_count( $term ) {
 	// full total — adding children on top would double-count.
 	return (int) $term->count;
 }
+
+function tdt_no_autop( $html ) {
+	// The old version only collapsed whitespace strictly BETWEEN two tags
+	// (>\s+<). That misses whitespace/newlines sitting around a TEXT node
+	// inside a tag — e.g. "<button>\n\tOpen source only\n</button>" — and
+	// wpautop() keys off exactly those leftover newlines to insert stray
+	// <p>/<br> tags, which is what broke the open-source toggle button on
+	// discipline archive pages (a <br> landed inside it, and the injected
+	// closing/opening <p> around it desynced the DOM from what the click
+	// handler expected).
+	//
+	// Fix: collapse ALL whitespace runs to a single space everywhere,
+	// except inside <script> blocks, where JS can rely on ASI and a
+	// collapsed newline could silently glue two statements together.
+	$parts = preg_split( '/(<script\b[^>]*>.*?<\/script>)/is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+	foreach ( $parts as $i => $part ) {
+		if ( 0 === $i % 2 ) { // even index = HTML outside <script>...</script>
+			$part = preg_replace( '/\s+/', ' ', trim( $part ) );
+			$parts[ $i ] = preg_replace( '/>\s+</', '><', $part );
+		}
+	}
+	return implode( '', $parts );
+}
+
+/* ================================================ open-source landing page
+
+   Two shortcodes powering /open-source/. The alternatives table is the
+   reason this page exists: "open source alternative to X" is a high-intent
+   query a new domain can realistically compete on, unlike head terms such
+   as "design tools" where established directories are unassailable.
+
+   Pairs are written honestly — where the open-source option is genuinely
+   weaker, the note says so. A swap table that oversells is worthless to
+   the reader and gets bounced, which defeats the SEO purpose anyway. */
+
+add_shortcode( 'open_source_alternatives', function () {
+	// Pulled from the tdt_alt CPT (Editable content snippet) instead of a
+	// hardcoded array — see /wp-admin/edit.php?post_type=tdt_alt to edit.
+	// Paid/alt tools are ACF post_object links to the Tool CPT, so a slug
+	// change on either side never silently breaks this table.
+	$q = new WP_Query( array(
+		'post_type'      => 'tdt_alt',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'meta_key'       => 'alt_order',
+		'orderby'        => 'meta_value_num',
+		'order'          => 'ASC',
+	) );
+
+	$pairs = array();
+	foreach ( $q->posts as $post ) {
+		$alts = array();
+		foreach ( array( 'alt_option_1', 'alt_option_2', 'alt_option_3' ) as $key ) {
+			$id = (int) get_post_meta( $post->ID, $key, true );
+			if ( $id ) {
+				$alts[] = array( get_the_title( $id ), get_permalink( $id ) );
+			}
+		}
+		if ( ! $alts ) { continue; }
+
+		$paid_tool_id = (int) get_post_meta( $post->ID, 'alt_paid_tool', true );
+		$pairs[]      = array(
+			'paid_name' => get_post_meta( $post->ID, 'alt_paid_name', true ),
+			'paid_url'  => $paid_tool_id ? get_permalink( $paid_tool_id ) : '',
+			'alts'      => $alts,
+			'note'      => get_post_meta( $post->ID, 'alt_note', true ),
+		);
+	}
+	wp_reset_postdata();
+
+	if ( ! $pairs ) { return ''; }
+
+	ob_start(); ?>
+	<div class="tdt-swap">
+		<?php foreach ( $pairs as $p ) : ?>
+			<div class="tdt-swap__row">
+				<div class="tdt-swap__from">
+					<span class="tdt-swap__label">Instead of</span>
+					<?php if ( $p['paid_url'] ) : ?>
+						<a href="<?php echo esc_url( $p['paid_url'] ); ?>"><?php echo esc_html( $p['paid_name'] ); ?></a>
+					<?php else : ?>
+						<span class="tdt-swap__plain"><?php echo esc_html( $p['paid_name'] ); ?></span>
+					<?php endif; ?>
+				</div>
+				<div class="tdt-swap__arrow" aria-hidden="true">&rarr;</div>
+				<div class="tdt-swap__to">
+					<span class="tdt-swap__label">Try</span>
+					<span class="tdt-swap__alts">
+						<?php foreach ( $p['alts'] as $i => $a ) : ?><?php echo $i ? '<span class="tdt-swap__sep">or</span>' : ''; ?><a href="<?php echo esc_url( $a[1] ); ?>"><?php echo esc_html( $a[0] ); ?></a><?php endforeach; ?>
+					</span>
+					<p class="tdt-swap__note"><?php echo esc_html( $p['note'] ); ?></p>
+				</div>
+			</div>
+		<?php endforeach; ?>
+	</div>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );
+
+add_shortcode( 'open_source_stats', function () {
+	$q = new WP_Query( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'meta_query'     => array( array( 'key' => 'tool_open_source', 'value' => '1' ) ),
+	) );
+	$total    = count( $q->posts );
+	$licenses = array();
+	foreach ( $q->posts as $id ) {
+		$l = get_post_meta( $id, 'tool_license', true );
+		if ( $l ) { $licenses[ $l ] = ( $licenses[ $l ] ?? 0 ) + 1; }
+	}
+	arsort( $licenses );
+	wp_reset_postdata();
+
+	ob_start(); ?>
+	<div class="tdt-oss-stats">
+		<div class="tdt-oss-stat">
+			<span class="tdt-oss-stat__n"><?php echo (int) $total; ?></span>
+			<span class="tdt-oss-stat__l">open-source tools</span>
+		</div>
+		<div class="tdt-oss-stat">
+			<span class="tdt-oss-stat__n"><?php echo count( $licenses ); ?></span>
+			<span class="tdt-oss-stat__l">different licences</span>
+		</div>
+		<div class="tdt-oss-stat">
+			<span class="tdt-oss-stat__n">&euro;0</span>
+			<span class="tdt-oss-stat__l">to use any of them</span>
+		</div>
+	</div>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );
+
+/* ------------------------------------------------ trademark attribution */
+// Displaying several hundred third-party marks relies on nominative /
+// referential fair use (US: the three-part test; EU: Art. 14(1)(c) EUTMR).
+// Two of the three prongs are satisfied by design here — the tools cannot be
+// identified without naming them, and only a small site icon is shown rather
+// than full brand artwork. This notice addresses the third: making explicit
+// that no endorsement or affiliation is claimed.
+add_shortcode( 'trademark_notice', function () {
+	return '<p class="tdt-tm-notice">'
+		. 'All product names, logos and brands referenced on this site are the property of '
+		. 'their respective owners. They are used here for identification purposes only, to '
+		. 'describe the tools being reviewed. Their use does not imply any affiliation with, '
+		. 'endorsement by, or sponsorship of The Design Tools by those owners.'
+		. '</p>';
+} );
+
+/* ------------------------------------------------------ FAQ accordion */
+
+add_shortcode( 'faq_section', function () {
+	// Pulled from the tdt_faq CPT (Editable content snippet) instead of a
+	// hardcoded array — see /wp-admin/edit.php?post_type=tdt_faq to edit.
+	$q = new WP_Query( array(
+		'post_type'      => 'tdt_faq',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'meta_key'       => 'faq_order',
+		'orderby'        => 'meta_value_num',
+		'order'          => 'ASC',
+	) );
+
+	$faqs = array();
+	foreach ( $q->posts as $post ) {
+		$faqs[] = array(
+			'q' => get_the_title( $post ),
+			'a' => get_post_meta( $post->ID, 'faq_answer', true ),
+		);
+	}
+	wp_reset_postdata();
+
+	if ( ! $faqs ) { return ''; }
+
+	ob_start(); ?>
+	<div class="tdt-faq">
+		<?php foreach ( $faqs as $i => $f ) : ?>
+			<div class="tdt-faq-item<?php echo 0 === $i ? ' is-open' : ''; ?>">
+				<button type="button" class="tdt-faq-trigger" aria-expanded="<?php echo 0 === $i ? 'true' : 'false'; ?>">
+					<?php echo esc_html( $f['q'] ); ?>
+				</button>
+				<div class="tdt-faq-answer"><p><?php echo esc_html( $f['a'] ); ?></p></div>
+			</div>
+		<?php endforeach; ?>
+	</div>
+	<script>
+	(function(){
+		document.querySelectorAll('.tdt-faq-trigger').forEach(function(btn){
+			btn.addEventListener('click', function(){
+				var item = btn.closest('.tdt-faq-item');
+				var open = item.classList.contains('is-open');
+				item.classList.toggle('is-open', ! open);
+				btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+			});
+		});
+	})();
+	</script>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );
+
+/* -------------------------------------------------------- submit a tool */
+
+add_shortcode( 'submit_tool_form', function () {
+	$cats = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => 0, 'hide_empty' => false, 'orderby' => 'name' ) );
+
+	ob_start(); ?>
+	<div class="tdt-form-section">
+	<p class="tdt-form-intro">Tell us about a tool that belongs in the directory. We read every submission by hand — there is no pay-to-list option and no automatic acceptance.</p>
+	<form class="tdt-form" id="tdt-submit-form" novalidate>
+		<div class="tdt-form-group">
+			<label for="tsf-name">Tool name <span class="req">*</span></label>
+			<input type="text" id="tsf-name" name="tool_name" required autocomplete="off">
+		</div>
+		<div class="tdt-form-group">
+			<label for="tsf-url">Website <span class="req">*</span></label>
+			<input type="url" id="tsf-url" name="tool_url" placeholder="https://" required>
+		</div>
+		<div class="tdt-form-group">
+			<label for="tsf-cat">Category <span class="req">*</span></label>
+			<select id="tsf-cat" name="tool_category" required>
+				<option value="">Choose a discipline&hellip;</option>
+				<?php if ( ! is_wp_error( $cats ) ) foreach ( $cats as $c ) : ?>
+					<option value="<?php echo esc_attr( $c->slug ); ?>"><?php echo esc_html( $c->name ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</div>
+		<div class="tdt-form-group">
+			<label for="tsf-desc">Short description <span class="req">*</span></label>
+			<textarea id="tsf-desc" name="tool_desc" rows="2" required
+				placeholder="One or two sentences on what it does."></textarea>
+		</div>
+		<div class="tdt-form-group">
+			<label for="tsf-price">Pricing <span class="req">*</span></label>
+			<select id="tsf-price" name="tool_price" required>
+				<option value="">Choose one&hellip;</option>
+				<option value="free">Free</option>
+				<option value="freemium">Freemium</option>
+				<option value="subscription">Paid / Subscription</option>
+				<option value="one-time">One-time purchase</option>
+			</select>
+		</div>
+		<div class="tdt-form-group">
+			<label for="tsf-why">Why it deserves a listing <span class="req">*</span></label>
+			<textarea id="tsf-why" name="tool_why" rows="3" required
+				placeholder="What makes it worth including?"></textarea>
+		</div>
+		<div class="tdt-form-group">
+			<label for="tsf-email">Your email <span class="tdt-form-hint">(optional — in case we have questions)</span></label>
+			<input type="email" id="tsf-email" name="submitter_email" autocomplete="off">
+		</div>
+		<input type="text" name="tsf_hp" class="tdt-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+		<button type="submit" class="tdt-form-submit">Submit for review</button>
+		<p class="tdt-form-note">We read every submission by hand and reply only if it's a fit.</p>
+		<div class="tdt-form-msg" id="tdt-form-msg" hidden></div>
+	</form>
+	</div>
+	<script>
+	(function(){
+		var form = document.getElementById('tdt-submit-form');
+		if (!form) return;
+		var msg = document.getElementById('tdt-form-msg');
+		form.addEventListener('submit', function(e){
+			e.preventDefault();
+			if (form.tsf_hp.value) return; // honeypot tripped, silently drop
+			var btn = form.querySelector('.tdt-form-submit');
+			btn.disabled = true; btn.textContent = 'Sending…';
+			var body = new URLSearchParams();
+			body.set('action', 'tdt_submit_tool');
+			new FormData(form).forEach(function(v,k){ body.set(k, v); });
+			fetch('<?php echo esc_url( admin_url( "admin-ajax.php" ) ); ?>', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: body.toString()
+			}).then(function(r){ return r.json(); }).then(function(d){
+				msg.hidden = false;
+				if (d && d.success) {
+					msg.className = 'tdt-form-msg tdt-form-msg--ok';
+					msg.textContent = "Thanks — we'll take a look and follow up if it's a fit.";
+					form.reset();
+					form.hidden = true;
+				} else {
+					msg.className = 'tdt-form-msg tdt-form-msg--err';
+					msg.textContent = (d && d.data) ? d.data : 'Something went wrong — please try again.';
+					btn.disabled = false; btn.textContent = 'Submit for review';
+				}
+			}).catch(function(){
+				msg.hidden = false;
+				msg.className = 'tdt-form-msg tdt-form-msg--err';
+				msg.textContent = 'Network error — please try again.';
+				btn.disabled = false; btn.textContent = 'Submit for review';
+			});
+		});
+	})();
+	</script>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );
+
+add_action( 'wp_ajax_tdt_submit_tool', 'tdt_handle_tool_submission' );
+add_action( 'wp_ajax_nopriv_tdt_submit_tool', 'tdt_handle_tool_submission' );
+function tdt_handle_tool_submission() {
+	if ( ! empty( $_POST['tsf_hp'] ) ) {
+		wp_send_json_error( 'Rejected', 400 );
+	}
+	// Rate limit: 3 tool submissions per IP per hour. Submissions are
+	// reviewed by hand, so there is no legitimate reason to send more than
+	// a handful — but without this, one script could flood the inbox.
+	if ( function_exists( 'tdt_rate_limit_ok' ) && ! tdt_rate_limit_ok( 'submit_tool', 3, HOUR_IN_SECONDS ) ) {
+		wp_send_json_error( 'Too many submissions from this connection. Please try again later.', 429 );
+	}
+	$name  = sanitize_text_field( wp_unslash( $_POST['tool_name'] ?? '' ) );
+	$url   = esc_url_raw( wp_unslash( $_POST['tool_url'] ?? '' ) );
+	$cat   = sanitize_text_field( wp_unslash( $_POST['tool_category'] ?? '' ) );
+	$desc  = sanitize_textarea_field( wp_unslash( $_POST['tool_desc'] ?? '' ) );
+	$price = sanitize_text_field( wp_unslash( $_POST['tool_price'] ?? '' ) );
+	$why   = sanitize_textarea_field( wp_unslash( $_POST['tool_why'] ?? '' ) );
+	$email = sanitize_email( wp_unslash( $_POST['submitter_email'] ?? '' ) );
+
+	if ( ! $name || ! $url || ! $cat || ! $desc || ! $price || ! $why ) {
+		wp_send_json_error( 'Please fill in all the required fields.', 400 );
+	}
+
+	$body = "New tool submission for thedesigntools.site\n\n"
+		. "Tool: {$name}\nWebsite: {$url}\nCategory: {$cat}\nPricing: {$price}\n\n"
+		. "Description:\n{$desc}\n\nWhy it deserves a listing:\n{$why}\n\n"
+		. 'Submitter email: ' . ( $email ?: '(not provided)' );
+
+	wp_mail( 'hello@thedesigntools.site', 'Tool submission: ' . $name, $body );
+
+	wp_send_json_success();
+}
+
+/* =============================================== LLM ranking (AI page) =====
+   Pulls trending text-generation models from the public, unauthenticated
+   Hugging Face Hub API (https://huggingface.co/api/models). This is real
+   model-trending data, not editorial opinion — the "strengths/drawbacks"
+   promise made elsewhere on the site doesn't apply to this table, so it is
+   labelled as third-party data with a source link and a last-updated stamp.
+   Refreshed twice a day by WP-Cron; a stale cache is served (not hidden) if
+   the API call ever fails, so one outage never blanks the section. */
+
+if ( ! defined( 'TDT_LLM_OPTION' ) ) { define( 'TDT_LLM_OPTION', 'tdt_llm_ranking_cache' ); }
+
+function tdt_llm_ranking_fetch() {
+	$resp = wp_remote_get(
+		'https://huggingface.co/api/models?pipeline_tag=text-generation&sort=downloads&direction=-1&limit=20',
+		array( 'timeout' => 12, 'headers' => array( 'Accept' => 'application/json' ) )
+	);
+	if ( is_wp_error( $resp ) || 200 !== wp_remote_retrieve_response_code( $resp ) ) {
+		return false;
+	}
+	$data = json_decode( wp_remote_retrieve_body( $resp ), true );
+	if ( ! is_array( $data ) ) { return false; }
+
+	$models = array();
+	foreach ( $data as $m ) {
+		if ( empty( $m['id'] ) ) { continue; }
+		$models[] = array(
+			'id'        => $m['id'],
+			'likes'     => (int) ( $m['likes'] ?? 0 ),
+			'downloads' => (int) ( $m['downloads'] ?? 0 ),
+			'tags'      => array_slice( (array) ( $m['tags'] ?? array() ), 0, 3 ),
+		);
+	}
+	if ( ! $models ) { return false; }
+
+	$payload = array( 'models' => $models, 'fetched_at' => time() );
+	update_option( TDT_LLM_OPTION, $payload, false );
+	return $payload;
+}
+
+add_action( 'tdt_refresh_llm_ranking', 'tdt_llm_ranking_fetch' );
+
+// Manual override for the twice-daily cron — lets an editor force a refresh
+// (e.g. right after changing the fetch query) instead of waiting up to 12h.
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'tdt/v1', '/refresh-llm-ranking', array(
+		'methods'             => 'POST',
+		'permission_callback' => function () { return current_user_can( 'edit_posts' ); },
+		'callback'            => function () {
+			$result = tdt_llm_ranking_fetch();
+			return array( 'ok' => (bool) $result, 'count' => $result ? count( $result['models'] ) : 0 );
+		},
+	) );
+} );
+if ( ! wp_next_scheduled( 'tdt_refresh_llm_ranking' ) ) {
+	wp_schedule_event( time() + 300, 'twicedaily', 'tdt_refresh_llm_ranking' );
+}
+
+function tdt_llm_ranking_get() {
+	$cached = get_option( TDT_LLM_OPTION );
+	// Refresh in-band if the cache is missing or older than 12 hours —
+	// covers the case where cron hasn't fired yet on a fresh install.
+	if ( ! $cached || ( time() - ( $cached['fetched_at'] ?? 0 ) ) > 12 * HOUR_IN_SECONDS ) {
+		$fresh = tdt_llm_ranking_fetch();
+		if ( $fresh ) { return $fresh; }
+	}
+	return $cached ?: false;
+}
+
+function tdt_format_count( $n ) {
+	if ( $n >= 1000000 ) { return round( $n / 1000000, 1 ) . 'M'; }
+	if ( $n >= 1000 ) { return round( $n / 1000, 1 ) . 'K'; }
+	return (string) $n;
+}
+
+add_shortcode( 'llm_ranking', function () {
+	// Scoped to the AI discipline only — everywhere else this renders nothing.
+	if ( is_tax( 'tool_category' ) ) {
+		$term = get_queried_object();
+		$slug = $term ? $term->slug : '';
+		$is_ai = ( 'ai-vibe-coding' === $slug );
+		if ( ! $is_ai && $term && $term->parent ) {
+			$parent = get_term( $term->parent, 'tool_category' );
+			$is_ai  = $parent && 'ai-vibe-coding' === $parent->slug;
+		}
+		if ( ! $is_ai ) { return ''; }
+	} else {
+		return '';
+	}
+
+	$data = tdt_llm_ranking_get();
+	if ( ! $data || empty( $data['models'] ) ) { return ''; }
+
+	$rows_json = wp_json_encode( array_map( function ( $m ) {
+		return array(
+			'id'        => $m['id'],
+			'downloads' => $m['downloads'],
+			'likes'     => $m['likes'],
+		);
+	}, $data['models'] ) );
+
+	ob_start(); ?>
+	<div class="tdt-llm-ranking">
+		<div class="tdt-llm-ranking__head">
+			<h2>Trending language models</h2>
+			<p>Live from the Hugging Face Hub API — the top 20 text-generation models by downloads, re-sortable by either real metric below. Updated automatically twice a day. This is community usage data, not a benchmark of model quality — Hugging Face doesn't publish a live, free "intelligence" score, so this table doesn't claim to rank capability.</p>
+			<div class="tdt-llm-sort" role="group" aria-label="Sort by">
+				<button type="button" class="tdt-llm-sort-btn is-active" data-sort="downloads">Sort by downloads</button>
+				<button type="button" class="tdt-llm-sort-btn" data-sort="likes">Sort by likes</button>
+			</div>
+		</div>
+		<div class="tdt-llm-table">
+			<div class="tdt-llm-row tdt-llm-row--head">
+				<span>#</span><span>Model</span><span>Downloads</span><span>Likes</span>
+			</div>
+			<div id="tdt-llm-rows" data-models="<?php echo esc_attr( $rows_json ); ?>">
+				<?php foreach ( array_slice( $data['models'], 0, 12 ) as $i => $m ) : ?>
+					<a class="tdt-llm-row" href="<?php echo esc_url( 'https://huggingface.co/' . $m['id'] ); ?>" target="_blank" rel="noopener nofollow">
+						<span class="tdt-llm-rank">#<?php echo (int) $i + 1; ?></span>
+						<span class="tdt-llm-name"><?php echo esc_html( $m['id'] ); ?></span>
+						<span class="tdt-llm-stat"><?php echo esc_html( tdt_format_count( $m['downloads'] ) ); ?></span>
+						<span class="tdt-llm-stat">&#9733; <?php echo esc_html( tdt_format_count( $m['likes'] ) ); ?></span>
+					</a>
+				<?php endforeach; ?>
+			</div>
+		</div>
+		<p class="tdt-llm-source">
+			Source: <a href="https://huggingface.co/models?pipeline_tag=text-generation&sort=downloads" target="_blank" rel="noopener nofollow">Hugging Face Hub</a>
+			&middot; last updated <?php echo esc_html( human_time_diff( $data['fetched_at'] ) ); ?> ago
+		</p>
+	</div>
+	<script>
+	(function(){
+		var wrap = document.getElementById('tdt-llm-rows');
+		if (!wrap) { return; }
+		var models = JSON.parse(wrap.dataset.models || '[]');
+		var buttons = document.querySelectorAll('.tdt-llm-sort-btn');
+		function fmt(n){
+			if (n >= 1000000) { return (Math.round(n/100000)/10) + 'M'; }
+			if (n >= 1000) { return (Math.round(n/100)/10) + 'K'; }
+			return String(n);
+		}
+		function render(key){
+			var sorted = models.slice().sort(function(a,b){ return b[key] - a[key]; }).slice(0, 12);
+			wrap.innerHTML = sorted.map(function(m, i){
+				return '<a class="tdt-llm-row" href="https://huggingface.co/' + m.id + '" target="_blank" rel="noopener nofollow">'
+					+ '<span class="tdt-llm-rank">#' + (i+1) + '</span>'
+					+ '<span class="tdt-llm-name">' + m.id + '</span>'
+					+ '<span class="tdt-llm-stat">' + fmt(m.downloads) + '</span>'
+					+ '<span class="tdt-llm-stat">\u2605 ' + fmt(m.likes) + '</span>'
+					+ '</a>';
+			}).join('');
+		}
+		buttons.forEach(function(btn){
+			btn.addEventListener('click', function(){
+				buttons.forEach(function(b){ b.classList.remove('is-active'); });
+				btn.classList.add('is-active');
+				render(btn.dataset.sort);
+			});
+		});
+	})();
+	</script>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );

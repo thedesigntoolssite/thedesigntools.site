@@ -83,6 +83,13 @@ add_action( 'init', function () {
 		'show_featured'     => 'boolean',
 		'show_partner_pick' => 'boolean',
 		'show_essential_ai' => 'boolean',
+		// Open source is orthogonal to price: plenty of OSS tools are free,
+		// but some (Penpot Cloud, Ghost Pro) charge for hosting while the
+		// software itself stays open. Kept as its own flag rather than a
+		// pricing_model value so both can be true at once.
+		'tool_open_source'  => 'boolean',
+		'tool_license'      => 'string',
+		'tool_repo_url'     => 'string',
 	);
 	foreach ( $fields as $key => $type ) {
 		register_post_meta( 'tool', $key, array(
@@ -135,6 +142,38 @@ add_action( 'acf/include_fields', function () {
 					'quote'        => 'Quote / usage based',
 				),
 				'allow_null' => 1,
+			),
+			array(
+				'key'          => 'field_tool_open_source',
+				'label'        => 'Open source',
+				'name'         => 'tool_open_source',
+				'type'         => 'true_false',
+				'ui'           => 1,
+				'instructions' => 'Tick if the source code is publicly available under an open licence.',
+			),
+			array(
+				'key'               => 'field_tool_license',
+				'label'             => 'Licence',
+				'name'              => 'tool_license',
+				'type'              => 'text',
+				'instructions'      => 'e.g. MIT, GPL-3.0, Apache-2.0',
+				'conditional_logic' => array( array( array(
+					'field'    => 'field_tool_open_source',
+					'operator' => '==',
+					'value'    => '1',
+				) ) ),
+			),
+			array(
+				'key'               => 'field_tool_repo_url',
+				'label'             => 'Source repository',
+				'name'              => 'tool_repo_url',
+				'type'              => 'url',
+				'instructions'      => 'Link to GitHub / GitLab / self-hosted repo.',
+				'conditional_logic' => array( array( array(
+					'field'    => 'field_tool_open_source',
+					'operator' => '==',
+					'value'    => '1',
+				) ) ),
 			),
 			array(
 				'key'   => 'field_tool_url',
@@ -236,6 +275,16 @@ add_action( 'rest_api_init', function () {
 			if ( $hp ) { // bot filled the honeypot field
 				return new WP_REST_Response( array( 'ok' => true ), 200 );
 			}
+			// Rate limit: 3 signups per IP per 10 minutes. function_exists
+			// so the form still works if the security snippet is ever
+			// deactivated — fails open rather than blocking real people.
+			if ( function_exists( 'tdt_rate_limit_ok' ) && ! tdt_rate_limit_ok( 'subscribe', 3, 10 * MINUTE_IN_SECONDS ) ) {
+				return new WP_Error(
+					'tdt_rate_limited',
+					'Too many signups from this connection. Please try again in a few minutes.',
+					array( 'status' => 429 )
+				);
+			}
 			if ( ! is_email( $email ) ) {
 				return new WP_Error( 'invalid_email', 'That email does not look right.', array( 'status' => 400 ) );
 			}
@@ -243,15 +292,44 @@ add_action( 'rest_api_init', function () {
 			if ( $existing ) {
 				return new WP_REST_Response( array( 'ok' => true, 'already' => true ), 200 );
 			}
+			// Local record first — this is the backup of record. If the Brevo
+			// call below fails for any reason (key revoked, API outage), the
+			// signup is never silently lost; it just needs a manual push from
+			// the CSV export until whatever broke gets fixed.
 			wp_insert_post( array(
 				'post_type'   => 'tdt_subscriber',
 				'post_title'  => $email,
 				'post_status' => 'publish',
 			) );
+			tdt_push_to_brevo( $email );
 			return new WP_REST_Response( array( 'ok' => true ), 200 );
 		},
 	) );
 } );
+
+function tdt_push_to_brevo( $email ) {
+	$api_key = get_option( 'tdt_brevo_api_key' );
+	$list_id = (int) get_option( 'tdt_brevo_list_id' );
+	if ( ! $api_key || ! $list_id ) { return; }
+
+	$resp = wp_remote_post( 'https://api.brevo.com/v3/contacts', array(
+		'timeout' => 8,
+		'headers' => array(
+			'api-key'      => $api_key,
+			'Content-Type' => 'application/json',
+			'Accept'       => 'application/json',
+		),
+		'body' => wp_json_encode( array(
+			'email'         => $email,
+			'listIds'       => array( $list_id ),
+			'updateEnabled' => true,
+		) ),
+	) );
+
+	if ( is_wp_error( $resp ) ) {
+		error_log( 'Brevo subscribe failed for ' . $email . ': ' . $resp->get_error_message() );
+	}
+}
 
 // One-click CSV export from the Subscribers list screen.
 add_action( 'admin_init', function () {
@@ -378,3 +456,4 @@ add_action( 'acf/include_fields', function () {
 		) ) ),
 	) );
 } );
+

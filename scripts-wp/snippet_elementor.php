@@ -11,6 +11,27 @@ if ( ! defined( 'ABSPATH' ) ) { return; }
 
 /* --------------------------------------------------------------- helpers */
 
+/**
+ * Render a shortcode for a widget, failing loudly instead of silently
+ * leaking the raw "[shortcode ...]" text into the Elementor canvas.
+ *
+ * This happened because the snippet registering the shortcodes was scoped
+ * "front-end", while Elementor builds its widget preview in an admin
+ * context — so do_shortcode() found nothing registered and echoed the tag
+ * back verbatim.
+ */
+function tdt_widget_shortcode( $tag, $shortcode ) {
+	if ( ! shortcode_exists( $tag ) ) {
+		return '<div style="padding:16px;border:1px dashed #d4d4d8;border-radius:12px;'
+			. 'color:#71717A;font-size:13px;line-height:1.5">'
+			. 'This block can\'t render right now: the <strong>Tool rendering</strong> snippet '
+			. 'is not loaded. In wp-admin go to <strong>Snippets</strong>, open '
+			. '"Tool rendering (cards, single, shortcodes)" and set its scope to '
+			. '<strong>Run everywhere</strong>.</div>';
+	}
+	return do_shortcode( $shortcode );
+}
+
 function tdt_discipline_options( $include_all = true ) {
 	$out   = $include_all ? array( '' => '— All disciplines —' ) : array();
 	$terms = get_terms( array(
@@ -81,7 +102,14 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 
 			protected function render() {
 				$s = $this->get_settings_for_display();
-				echo '<div class="tdt-hero">';
+				$n = wp_count_posts( 'tool' );
+				$n = $n ? (int) $n->publish : 0;
+				echo '<div class="tdt-hero-wrap"><div class="tdt-hero">';
+				if ( $n ) {
+					echo '<span class="tdt-pill tdt-pill--live">'
+						. '<span class="tdt-pill__dot"></span>'
+						. esc_html( $n ) . '+ tools, reviewed by hand</span>';
+				}
 				if ( ! empty( $s['title'] ) ) {
 					// nl2br so the editor's Enter key maps to a visual line break.
 					echo '<h1>' . nl2br( esc_html( $s['title'] ) ) . '</h1>';
@@ -89,7 +117,7 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 				if ( ! empty( $s['subtitle'] ) ) {
 					echo '<p class="tdt-hero__lede">' . esc_html( $s['subtitle'] ) . '</p>';
 				}
-				echo '</div>';
+				echo '</div></div>';
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Hero() );
@@ -141,7 +169,7 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 				$s     = $this->get_settings_for_display();
 				$limit = isset( $s['limit']['size'] ) ? (int) $s['limit']['size'] : 8;
 				$order = ( 'title' === $s['orderby'] ) ? 'ASC' : 'DESC';
-				echo do_shortcode( sprintf(
+				echo tdt_widget_shortcode( 'tools_grid', sprintf(
 					'[tools_grid discipline="%s" limit="%d" orderby="%s" order="%s"]',
 					esc_attr( $s['discipline'] ), $limit, esc_attr( $s['orderby'] ), $order
 				) );
@@ -203,7 +231,7 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 				);
 				$key   = $s['which'];
 				$spons = ( 'show_partner_pick' === $key ) ? 'yes' : 'no';
-				echo do_shortcode( sprintf(
+				echo tdt_widget_shortcode( 'curated_section', sprintf(
 					'[curated_section meta_key="%s" title="%s" sponsored="%s" limit="%d" min_filled="%d"]',
 					esc_attr( $key ), esc_attr( $titles[ $key ] ?? '' ), $spons, $limit, $min
 				) );
@@ -289,7 +317,7 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 			}
 
 			protected function render() {
-				echo do_shortcode( '[discipline_grid]' );
+				echo tdt_widget_shortcode( 'discipline_grid', '[discipline_grid]' );
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Disciplines() );
@@ -330,10 +358,48 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 				$s     = $this->get_settings_for_display();
 				$limit = isset( $s['limit']['size'] ) ? (int) $s['limit']['size'] : 6;
 				$min   = isset( $s['min_filled']['size'] ) ? (int) $s['min_filled']['size'] : 3;
-				echo do_shortcode( sprintf( '[deals_section limit="%d" min_filled="%d"]', $limit, $min ) );
+				echo tdt_widget_shortcode( 'deals_section', sprintf( '[deals_section limit="%d" min_filled="%d"]', $limit, $min ) );
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Deals() );
+	}
+
+	/* ---------------------------------------------- 5b. Partner Offers */
+	// Separate from Partner Discounts above: this pulls from the Partner
+	// Offers CPT (referral/affiliate links the owner personally holds, e.g.
+	// hosting or freelance marketplaces) rather than from Tool discount
+	// codes. Kept as its own widget so it can be dropped on any page
+	// independently of the tool directory.
+	if ( ! class_exists( 'TDT_Widget_Partners' ) ) {
+		class TDT_Widget_Partners extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_partners'; }
+			public function get_title() { return 'Partner Offers'; }
+			public function get_icon() { return 'eicon-price-list'; }
+			public function get_categories() { return array( 'tdt' ); }
+
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'Partner Offers' ) );
+				$this->add_control( 'note', array(
+					'type' => \Elementor\Controls_Manager::RAW_HTML,
+					'raw'  => 'Shows your referral/affiliate partners (hosting, freelance marketplaces &mdash; things you personally get a commission from, not directory tools). Manage them under <strong>Partner Offers</strong> in the left admin menu.',
+					'content_classes' => 'elementor-descriptor',
+				) );
+				$this->add_control( 'limit', array(
+					'label'   => 'Maximum offers',
+					'type'    => \Elementor\Controls_Manager::SLIDER,
+					'range'   => array( 'px' => array( 'min' => 1, 'max' => 12, 'step' => 1 ) ),
+					'default' => array( 'size' => 6 ),
+				) );
+				$this->end_controls_section();
+			}
+
+			protected function render() {
+				$s     = $this->get_settings_for_display();
+				$limit = isset( $s['limit']['size'] ) ? (int) $s['limit']['size'] : 6;
+				echo tdt_widget_shortcode( 'partner_offers', sprintf( '[partner_offers limit="%d"]', $limit ) );
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_Partners() );
 	}
 
 	/* --------------------------------------------------- 6. Newsletter */
@@ -367,13 +433,138 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 
 			protected function render() {
 				$s = $this->get_settings_for_display();
-				echo do_shortcode( sprintf(
+				echo tdt_widget_shortcode( 'newsletter_form', sprintf(
 					'[newsletter_form title="%s" note="%s"]',
 					esc_attr( $s['title'] ), esc_attr( $s['note'] )
 				) );
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Newsletter() );
+	}
+
+	/* ------------------------------------- 6b. Editorial trust statement */
+	if ( ! class_exists( 'TDT_Widget_Quality_Note' ) ) {
+		class TDT_Widget_Quality_Note extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_quality_note'; }
+			public function get_title() { return 'Curation Standard'; }
+			public function get_icon() { return 'eicon-check-circle'; }
+			public function get_categories() { return array( 'tdt' ); }
+
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'Curation Standard' ) );
+				$this->add_control( 'note', array(
+					'type' => \Elementor\Controls_Manager::RAW_HTML,
+					'raw'  => 'States the editorial promise: hand-reviewed, drawbacks published, no paid listings. Edit the wording in Snippets \u2192 Tool rendering \u2192 quality_note.',
+					'content_classes' => 'elementor-descriptor',
+				) );
+				$this->end_controls_section();
+			}
+
+			protected function render() {
+				echo tdt_widget_shortcode( 'quality_note', '[quality_note]' );
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_Quality_Note() );
+	}
+
+	/* ------------------------------------------------- 6c. FAQ Accordion */
+	if ( ! class_exists( 'TDT_Widget_FAQ' ) ) {
+		class TDT_Widget_FAQ extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_faq'; }
+			public function get_title() { return 'FAQ Accordion'; }
+			public function get_icon() { return 'eicon-help-o'; }
+			public function get_categories() { return array( 'tdt' ); }
+
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'FAQ' ) );
+				$this->add_control( 'note', array(
+					'type' => \Elementor\Controls_Manager::RAW_HTML,
+					'raw'  => 'Questions and answers are edited in Snippets \u2192 Tool rendering \u2192 faq_section.',
+					'content_classes' => 'elementor-descriptor',
+				) );
+				$this->end_controls_section();
+			}
+
+			protected function render() {
+				echo tdt_widget_shortcode( 'faq_section', '[faq_section]' );
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_FAQ() );
+	}
+
+	/* ------------------------------------------- 6d. Submit a Tool form */
+	if ( ! class_exists( 'TDT_Widget_Submit_Form' ) ) {
+		class TDT_Widget_Submit_Form extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_submit_form'; }
+			public function get_title() { return 'Submit-a-Tool Form'; }
+			public function get_icon() { return 'eicon-form-horizontal'; }
+			public function get_categories() { return array( 'tdt' ); }
+
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'Submission Form' ) );
+				$this->add_control( 'note', array(
+					'type' => \Elementor\Controls_Manager::RAW_HTML,
+					'raw'  => 'The form fields and email destination are edited in Snippets \u2192 Tool rendering \u2192 submit_tool_form.',
+					'content_classes' => 'elementor-descriptor',
+				) );
+				$this->end_controls_section();
+			}
+
+			protected function render() {
+				echo tdt_widget_shortcode( 'submit_tool_form', '[submit_tool_form]' );
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_Submit_Form() );
+	}
+
+	/* -------------------------------------- 6e. Open-source alternatives */
+	if ( ! class_exists( 'TDT_Widget_OSS_Alternatives' ) ) {
+		class TDT_Widget_OSS_Alternatives extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_open_source_alternatives'; }
+			public function get_title() { return 'Open-Source Alternatives'; }
+			public function get_icon() { return 'eicon-exchange'; }
+			public function get_categories() { return array( 'tdt' ); }
+
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'Alternatives' ) );
+				$this->add_control( 'note', array(
+					'type' => \Elementor\Controls_Manager::RAW_HTML,
+					'raw'  => 'The swap pairs are edited in Snippets \u2192 Tool rendering \u2192 open_source_alternatives.',
+					'content_classes' => 'elementor-descriptor',
+				) );
+				$this->end_controls_section();
+			}
+
+			protected function render() {
+				echo tdt_widget_shortcode( 'open_source_alternatives', '[open_source_alternatives]' );
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_OSS_Alternatives() );
+	}
+
+	/* --------------------------------------------- 6f. Open-source stats */
+	if ( ! class_exists( 'TDT_Widget_OSS_Stats' ) ) {
+		class TDT_Widget_OSS_Stats extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_open_source_stats'; }
+			public function get_title() { return 'Open-Source Stats'; }
+			public function get_icon() { return 'eicon-counter'; }
+			public function get_categories() { return array( 'tdt' ); }
+
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'Stats' ) );
+				$this->add_control( 'note', array(
+					'type' => \Elementor\Controls_Manager::RAW_HTML,
+					'raw'  => 'Counts are calculated live from the directory \u2014 nothing to configure.',
+					'content_classes' => 'elementor-descriptor',
+				) );
+				$this->end_controls_section();
+			}
+
+			protected function render() {
+				echo tdt_widget_shortcode( 'open_source_stats', '[open_source_stats]' );
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_OSS_Stats() );
 	}
 
 	/* ------------------------------------------------------- 7. Stats */
@@ -395,7 +586,7 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 			}
 
 			protected function render() {
-				echo do_shortcode( '[tool_stats]' );
+				echo tdt_widget_shortcode( 'tool_stats', '[tool_stats]' );
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Stats() );
@@ -420,7 +611,7 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 			}
 
 			protected function render() {
-				echo do_shortcode( '[tools_browse]' );
+				echo tdt_widget_shortcode( 'tools_browse', '[tools_browse]' );
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Browse() );
@@ -454,7 +645,7 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 			protected function render() {
 				$s     = $this->get_settings_for_display();
 				$limit = isset( $s['limit']['size'] ) ? (int) $s['limit']['size'] : 8;
-				echo do_shortcode( sprintf(
+				echo tdt_widget_shortcode( 'persona_grid', sprintf(
 					'[persona_grid persona="%s" limit="%d"]', esc_attr( $s['persona'] ), $limit
 				) );
 			}

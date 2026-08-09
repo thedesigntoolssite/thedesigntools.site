@@ -1,16 +1,44 @@
 <!-- wp:html -->
 <header class="tdt-header">
   <div class="tdt-header-inner">
-    <a href="/" class="tdt-logo">the<b>design</b>tools</a>
+    <a href="/" class="tdt-logo">
+      <svg class="tdt-logo__mark" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect width="34" height="34" rx="9" fill="url(#tdtLogoGrad)"/>
+        <circle cx="13" cy="13" r="5.5" fill="#fff" fill-opacity=".96"/>
+        <rect x="16.5" y="16.5" width="11" height="11" rx="2.5" fill="#fff" fill-opacity=".96"/>
+        <defs>
+          <linearGradient id="tdtLogoGrad" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#2454FF"/>
+            <stop offset="1" stop-color="#7C3AED"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="tdt-logo__word">the<b>design</b>tools</span>
+    </a>
     <nav class="tdt-nav">
       <a href="/tools/">All Tools</a>
-      <a href="/discipline/ai-vibe-coding/">AI</a>
-      <a href="/discipline/digital-product-design/">Digital</a>
-      <a href="/discipline/graphic-design/">Graphic</a>
-      <a href="/discipline/web-builders-no-code/">No-Code</a>
-      <a href="/discipline/learning-certification/">Learn</a>
+      <div class="tdt-nav-dropdown">
+        <button type="button" class="tdt-nav-dropdown__trigger" id="tdt-disciplines-trigger" aria-expanded="false" aria-controls="tdt-disciplines-menu">
+          Disciplines
+          <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true"><path d="M1 1L4.5 5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="tdt-nav-dropdown__menu" id="tdt-disciplines-menu" role="menu">
+          <a role="menuitem" href="/discipline/ai-vibe-coding/">AI &amp; Vibe Coding</a>
+          <a role="menuitem" href="/discipline/digital-product-design/">Digital Product Design</a>
+          <a role="menuitem" href="/discipline/graphic-design/">Graphic Design</a>
+          <a role="menuitem" href="/discipline/physical-product-design/">Physical Product Design</a>
+          <a role="menuitem" href="/discipline/architecture/">Architecture</a>
+          <a role="menuitem" href="/discipline/web-builders-no-code/">Web Builders &amp; No-Code</a>
+          <a role="menuitem" href="/discipline/design-systems-ui-kits/">Design Systems &amp; UI Kits</a>
+          <a role="menuitem" href="/discipline/learning-certification/">Learning &amp; Certification</a>
+          <a role="menuitem" href="/discipline/cross-discipline-workflow/">Cross-Discipline</a>
+        </div>
+      </div>
+      <a href="/open-source/">Open Source</a>
+      <a href="/blog/">Blog</a>
       <a href="/about/">About</a>
-      <a href="/deals/" class="tdt-cta">Deals</a>
+      <a href="/deals/">Deals</a>
+      <a href="/submit-tool/" class="tdt-cta">Submit a Tool</a>
     </nav>
     <button class="tdt-hamburger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -27,8 +55,11 @@
     <a href="/discipline/design-systems-ui-kits/">Design Systems &amp; UI Kits</a>
     <a href="/discipline/learning-certification/">Learning &amp; Certification</a>
     <a href="/discipline/cross-discipline-workflow/">Cross-Discipline</a>
+    <a href="/open-source/">Open Source</a>
+    <a href="/blog/">Blog</a>
     <a href="/about/">About</a>
     <a href="/deals/">Deals</a>
+    <a href="/submit-tool/">Submit a Tool</a>
   </nav>
 </header>
 <!-- /wp:html -->

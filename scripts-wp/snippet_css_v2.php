@@ -19,22 +19,37 @@ add_action( 'wp_head', function () { ?>
   --deal-bg:#FDF0E3;
   --sponsored:#7C3AED;
   --sponsored-bg:#F3E8FF;
+  --oss:#0F766E;
+  --oss-bg:#E6F4F1;
   --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px;
   --shadow:0 1px 2px rgba(23,23,23,.04), 0 8px 24px rgba(23,23,23,.06);
   --shadow-lg:0 2px 4px rgba(23,23,23,.04), 0 16px 40px rgba(23,23,23,.10);
   --max:1280px;
 }
 
-body{ background:var(--canvas); color:var(--ink);
+body{ color:var(--ink);
   font-family:"DMSans",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;
   -webkit-font-smoothing:antialiased;
   position:relative;
+  /* Soft tinted wash from the top gives the flat canvas some depth without
+     introducing a coloured band. Fixed attachment so it stays put on scroll. */
+  background-color:var(--canvas);
+  background-image:
+    radial-gradient(ellipse 120% 70% at 50% -10%, rgba(36,84,255,.065), transparent 62%),
+    radial-gradient(ellipse 90% 50% at 85% 5%, rgba(124,58,237,.045), transparent 60%);
+  background-repeat:no-repeat;
+  background-attachment:fixed;
 }
+/* Film-grain overlay. feTurbulence rather than a tiled PNG so it stays sharp
+   at any density and costs no extra request. pointer-events:none keeps it
+   from swallowing clicks. */
 body::before{
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:9999;
-  opacity:.035; mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:9998;
+  opacity:.08; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+@media (prefers-reduced-motion: reduce){ body::before{ opacity:.045; } }
+@media (prefers-color-scheme: dark){ body::before{ opacity:.12; mix-blend-mode:overlay; } }
 body a{ text-decoration:none; }
 .wp-site-blocks > *{ margin-block-start:0; }
 
@@ -43,6 +58,14 @@ body a{ text-decoration:none; }
    Elementor containers all line up on the same vertical edges. Change it
    here and everything moves together. */
 :root{ --gutter:32px; --rhythm:72px; }
+
+/* Every one of our components sizes with border-box. Without this the header
+   and footer used content-box, so their max-width:1280 + 2x32 gutter came to
+   1344px total and their content landed 32px left of every Elementor section —
+   the misaligned vertical edge that read as "crooked". */
+[class*="tdt-"]{ box-sizing:border-box; }
+[class*="tdt-"]::before,
+[class*="tdt-"]::after{ box-sizing:border-box; }
 
 .tdt-section{
   max-width:var(--max); margin:0 auto;
@@ -78,6 +101,10 @@ body[class]{
 .e-con{ max-width:var(--max)!important; }
 .e-con.e-parent{ padding-left:var(--gutter); padding-right:var(--gutter); }
 .elementor-widget{ width:100%; }
+.e-con .tdt-browse,
+.e-con .tdt-tool,
+.e-con .tdt-archive-head,
+.e-con .tdt-section{ padding-left:0; padding-right:0; }
 /* Our widgets are full-bleed blocks; kill Elementor's default bottom margin
    so section rhythm is controlled in one place. */
 .elementor-widget-tdt_tool_grid,
@@ -98,7 +125,6 @@ body[class]{
 .elementor-widget-tdt_stats{ margin-top:4px; }
 /* The gutter already comes from the container; don't double it. */
 .e-con .tdt-hero,
-.e-con .tdt-browse{ padding-left:0; padding-right:0; }
 
 /* ---------- sticky nav with refined spacing ---------- */
 /* backdrop-filter deliberately lives on .tdt-header-inner, not .site-header:
@@ -106,13 +132,32 @@ body[class]{
    position:fixed descendants, which would break the fixed-position mobile
    nav panel (it would anchor to the header's own box instead of the
    viewport). Keeping it one level down avoids that entirely. */
-.site-header{ background:rgba(247,247,247,.92);
-  border-bottom:1px solid var(--line); position:sticky; top:0; z-index:200; }
-.tdt-header-inner{ max-width:var(--max); margin:0 auto; padding:14px var(--gutter);
+/* Floating pill header: detached from the viewport edges and rounded, so the
+   tinted page wash reads continuously behind and above it. The bar itself is
+   transparent — the pill is .tdt-header-inner — which is why there is no
+   border-bottom here any more. */
+.site-header{ background:transparent; border-bottom:0;
+  position:sticky; top:0; z-index:200; padding:12px var(--gutter) 0; }
+.tdt-header-inner{ max-width:var(--max); margin:0 auto; padding:11px 12px 11px 18px;
   display:flex; align-items:center; justify-content:space-between; gap:20px;
-  backdrop-filter:saturate(180%) blur(12px); -webkit-backdrop-filter:saturate(180%) blur(12px); }
-.tdt-logo{ font-weight:750; font-size:16px; letter-spacing:-.03em; color:var(--ink)!important; white-space:nowrap; }
+  background:rgba(255,255,255,.78); border:1px solid rgba(255,255,255,.9);
+  border-radius:999px;
+  box-shadow:0 1px 2px rgba(23,23,23,.04), 0 10px 30px rgba(23,23,23,.08);
+  backdrop-filter:saturate(180%) blur(14px); -webkit-backdrop-filter:saturate(180%) blur(14px); }
+@media(max-width:640px){
+  .site-header{ padding:8px var(--gutter) 0; }
+  .tdt-header-inner{ border-radius:var(--r-xl); padding:10px 10px 10px 14px; }
+}
+.tdt-logo{ display:flex; align-items:center; gap:10px; white-space:nowrap; }
+.tdt-logo__mark{ flex:0 0 auto; width:34px; height:34px; border-radius:9px;
+  box-shadow:0 2px 6px rgba(36,84,255,.22); transition:transform .2s cubic-bezier(.4,0,.2,1); }
+.tdt-logo:hover .tdt-logo__mark{ transform:rotate(-6deg) scale(1.04); }
+.tdt-logo__word{ font-weight:750; font-size:19px; letter-spacing:-.03em; color:var(--ink)!important; }
 .tdt-logo b{ color:var(--accent); font-weight:750; }
+@media(max-width:640px){
+  .tdt-logo__mark{ width:30px; height:30px; border-radius:8px; }
+  .tdt-logo__word{ font-size:17px; }
+}
 .tdt-nav{ display:flex; gap:2px; align-items:center; flex-wrap:wrap; }
 .tdt-nav a{ font-size:13px; font-weight:550; color:var(--ink-2)!important;
   padding:8px 13px; border-radius:var(--r-sm); transition:all .15s; }
@@ -120,8 +165,61 @@ body[class]{
 .tdt-nav a.tdt-cta{ background:var(--ink); color:#fff!important; padding:9px 18px; border-radius:999px; font-weight:600; }
 .tdt-nav a.tdt-cta:hover{ background:var(--accent); }
 
+/* ---------- Disciplines dropdown ----------
+   All 9 disciplines live here so every one is one click from anywhere on
+   the site — previously only 5 had top-level links and the other 4
+   (Physical Product Design, Architecture, Design Systems & UI Kits,
+   Cross-Discipline) were reachable only from the mobile menu. */
+.tdt-nav-dropdown{ position:relative; }
+.tdt-nav-dropdown__trigger{
+  display:inline-flex; align-items:center; gap:6px;
+  font:inherit; font-size:13px; font-weight:550; color:var(--ink-2);
+  background:none; border:none; cursor:pointer;
+  padding:8px 13px; border-radius:var(--r-sm); transition:all .15s; }
+.tdt-nav-dropdown__trigger svg{ transition:transform .18s ease; flex:0 0 auto; }
+.tdt-nav-dropdown__trigger:hover,
+.tdt-nav-dropdown.is-open .tdt-nav-dropdown__trigger{ background:rgba(23,23,23,.05); color:var(--ink); }
+.tdt-nav-dropdown.is-open .tdt-nav-dropdown__trigger svg{ transform:rotate(180deg); }
+.tdt-nav-dropdown__menu{
+  position:absolute; top:calc(100% + 8px); left:0; z-index:60;
+  display:none; flex-direction:column; min-width:240px; padding:8px;
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--shadow-lg); }
+.tdt-nav-dropdown.is-open .tdt-nav-dropdown__menu{ display:flex; }
+.tdt-nav-dropdown__menu a{
+  font-size:13.5px!important; font-weight:550!important; padding:9px 12px!important;
+  border-radius:var(--r-sm)!important; color:var(--ink-2)!important; }
+.tdt-nav-dropdown__menu a:hover{ background:var(--oss-bg)!important; color:var(--ink)!important; }
+
 /* ---------- hero: clear value prop ---------- */
-.tdt-hero{ max-width:var(--max); margin:0 auto; padding:72px var(--gutter) 4px; text-align:center; }
+.tdt-hero-wrap{ position:relative; overflow:hidden; }
+.tdt-hero-wrap::before{
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    radial-gradient(ellipse 70% 65% at 12% 8%, rgba(36,84,255,.55), transparent 65%),
+    radial-gradient(ellipse 65% 60% at 90% 0%, rgba(124,58,237,.48), transparent 66%),
+    radial-gradient(ellipse 60% 55% at 58% 95%, rgba(249,115,22,.30), transparent 64%),
+    radial-gradient(ellipse 50% 45% at 38% 50%, rgba(236,72,153,.22), transparent 62%);
+}
+.tdt-hero-wrap::after{
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(23,23,23,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23,23,23,.055) 1px, transparent 1px);
+  background-size:36px 36px;
+  mask-image:radial-gradient(ellipse 85% 75% at 50% 15%, #000 45%, transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 15%, #000 45%, transparent 100%);
+}
+.tdt-hero{ position:relative; z-index:1; max-width:var(--max); margin:0 auto;
+  padding:72px var(--gutter) 4px; text-align:center; }
+.tdt-pill{ display:inline-flex; align-items:center; gap:7px; padding:7px 16px 7px 12px;
+  border-radius:999px; background:var(--paper); border:1px solid var(--line);
+  font-size:12.5px; font-weight:650; color:var(--ink-2); margin-bottom:22px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03); }
+.tdt-pill--live .tdt-pill__dot{ width:7px; height:7px; border-radius:50%;
+  background:var(--free); box-shadow:0 0 0 3px rgba(11,138,87,.15);
+  animation:tdt-pulse 2s ease-in-out infinite; }
+@keyframes tdt-pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.4; } }
 .tdt-hero h1{ font-size:clamp(36px,6vw,58px); font-weight:750; letter-spacing:-.04em;
   line-height:1.05; margin:0 0 16px; color:var(--ink); }
 .tdt-hero__lede{ font-size:16px; line-height:1.62; color:var(--sub); max-width:580px; margin:0 auto; }
@@ -133,6 +231,12 @@ body[class]{
 .tdt-stat{ text-align:center; }
 .tdt-stat b{ display:block; font-size:28px; font-weight:700; letter-spacing:-.02em; color:var(--accent); }
 .tdt-stat span{ font-size:11px; color:var(--sub); text-transform:uppercase; letter-spacing:.08em; font-weight:600; margin-top:4px; }
+
+/* ---------- editorial trust statement ---------- */
+.tdt-quality-note{ max-width:640px; margin:20px auto 0; text-align:center;
+  font-size:13.5px; line-height:1.65; color:var(--sub); }
+.tdt-quality-note strong{ color:var(--ink-2); font-weight:600; }
+.tdt-quality-note em{ font-style:normal; color:var(--sponsored); font-weight:600; }
 
 /* ---------- section head: hierarchy + CTA ---------- */
 .tdt-section-head{ display:flex; justify-content:space-between; align-items:flex-start;
@@ -149,38 +253,89 @@ body[class]{
 .tdt-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); gap:16px; }
 .tdt-grid.tdt-deal-grid{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
 
-/* ---------- card: clear hierarchy, sponsored state ---------- */
+/* ---------- card: cover-led, sponsored state ----------
+   The card leads with a tinted cover rather than a small corner favicon.
+   Rationale: at 4-across, 400+ near-identical white rectangles are very hard
+   to scan — the eye has no anchor. A large coloured cover per tool gives each
+   card a distinct silhouette, which is what makes directory grids browsable.
+   The tint hue comes from the tool slug (see tdt_tool_hue) so it is stable
+   per tool; only lightness/saturation are fixed here, keeping every cover in
+   the same pastel register no matter the hue. */
 .tdt-card{ background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
   transition:border-color .18s, box-shadow .18s, transform .18s; overflow:hidden; }
-.tdt-card:hover{ border-color:#D4D4D8; box-shadow:var(--shadow); transform:translateY(-2px); }
-.tdt-card.tdt-card--sponsored{ border:1.5px solid var(--sponsored); background:linear-gradient(135deg, #fff 0%, rgba(243,232,255,.3) 100%); }
+.tdt-card:hover{ border-color:#D4D4D8; box-shadow:var(--shadow-lg); transform:translateY(-3px); }
+.tdt-card.tdt-card--sponsored{ border:1.5px solid var(--sponsored); }
 .tdt-card.tdt-card--placeholder{ border:1px dashed var(--line); background:rgba(247,247,247,.5); }
 .tdt-card.tdt-card--placeholder:hover{ border-color:var(--line); transform:none; box-shadow:none; }
-.tdt-card__link{ display:flex; flex-direction:column; height:100%; padding:16px; color:inherit!important; }
-.tdt-card__top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px; }
-.tdt-card__logo{ width:44px; height:44px; border-radius:var(--r); background:var(--canvas);
-  border:1px solid var(--line-2); display:grid; place-items:center; flex:0 0 auto; overflow:hidden; }
-.tdt-card__logo--dash{ font-size:22px; font-weight:300; color:var(--faint); }
-.tdt-card__logo img{ width:26px; height:26px; object-fit:contain; display:block; }
-.tdt-card__initial{ font-weight:700; font-size:17px; color:var(--sub); }
-.tdt-card__tags{ display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end; }
+.tdt-card__link{ display:flex; flex-direction:column; height:100%; color:inherit!important; }
+
+.tdt-card__cover{ position:relative; display:grid; place-items:center;
+  height:112px; flex:0 0 auto; overflow:hidden;
+  border-bottom:1px solid var(--line-2);
+  /* Fallback for browsers without hsl() space-separated syntax support. */
+  background:#F4F5F7;
+  background-image:
+    linear-gradient(135deg, hsl(var(--tint,220) 72% 94%) 0%, hsl(calc(var(--tint,220) + 38) 66% 88%) 100%);
+}
+/* A soft light bloom keeps the flat gradient from looking like a solid block. */
+.tdt-card__cover::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse 70% 60% at 50% 12%, rgba(255,255,255,.55), transparent 70%); }
+.tdt-card--placeholder .tdt-card__cover{ background:#FAFAFA; background-image:none; }
+
+/* Favicons vary wildly in padding and shape, so the tile does the visual
+   normalising: fixed size, consistent inset, subtle inner surface. Raised
+   above the cover's ::after bloom so the logo never sits behind the wash. */
+.tdt-card__logo{ position:relative; z-index:1; width:56px; height:56px; border-radius:14px;
+  background:rgba(255,255,255,.92);
+  border:1px solid rgba(255,255,255,.75); display:grid; place-items:center;
+  flex:0 0 auto; overflow:hidden;
+  box-shadow:0 1px 2px rgba(23,23,23,.06), 0 6px 16px rgba(23,23,23,.10);
+  backdrop-filter:saturate(1.4) blur(2px); }
+.tdt-card__logo--dash{ font-size:24px; font-weight:300; color:var(--faint); }
+/* When a favicon 404s the img removes itself and this monogram takes over,
+   so a tile is never left blank. */
+.tdt-card__logo.no-logo::after{
+  content:attr(data-initial); font-weight:700; font-size:22px; color:var(--ink-2); }
+.tdt-card__logo img{ width:30px; height:30px; object-fit:contain; display:block; }
+.tdt-card__initial{ font-weight:700; font-size:22px; color:var(--ink-2); }
+
+/* Tags float over the cover, top-right — this frees the body for title and
+   description, which is what actually gets read. */
+.tdt-card__tags{ position:absolute; z-index:2; top:10px; right:10px;
+  display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end; max-width:calc(100% - 20px); }
+
+.tdt-card__body{ display:flex; flex-direction:column; flex:1 1 auto; padding:14px 16px 16px; }
 .tdt-card__title{ font-size:15px!important; font-weight:650!important; letter-spacing:-.015em;
   margin:0 0 5px!important; color:var(--ink)!important; line-height:1.3; }
-.tdt-card__desc{ font-size:13px; line-height:1.5; color:var(--sub); margin:0 0 auto; flex:1 1 auto; }
-.tdt-card__foot{ display:flex; align-items:center; justify-content:space-between;
+.tdt-card__desc{ font-size:13px; line-height:1.5; color:var(--sub); margin:0 0 auto;
+  flex:1 1 auto; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
+  overflow:hidden; min-height:calc(3 * 1.5em); }
+.tdt-card__foot{ display:flex; align-items:center; justify-content:space-between; gap:8px;
   padding-top:10px; margin-top:10px; border-top:1px solid var(--line-2); }
 .tdt-card__price{ font-size:11.5px; font-weight:600; color:var(--faint); }
 .tdt-card__arrow{ font-size:13px; color:var(--faint); transition:transform .18s,color .18s; }
 .tdt-card:hover .tdt-card__arrow{ transform:translateX(3px); color:var(--accent); }
+/* The cover lifts very slightly on hover — enough to feel responsive without
+   the layout shifting. */
+.tdt-card__cover{ transition:transform .35s cubic-bezier(.2,.7,.3,1); }
+.tdt-card:hover .tdt-card__cover{ transform:scale(1.03); }
+@media (prefers-reduced-motion: reduce){ .tdt-card:hover .tdt-card__cover{ transform:none; } }
 
 /* ---------- tags: priced, typed ---------- */
 .tdt-tag{ display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.06em;
-  text-transform:uppercase; padding:4px 8px; border-radius:6px; white-space:nowrap; }
+  text-transform:uppercase; padding:4px 9px; border-radius:999px; white-space:nowrap; }
 .tdt-tag--free{ background:var(--free-bg); color:var(--free); }
 .tdt-tag--freemium{ background:#EFF3FF; color:var(--accent); }
 .tdt-tag--paid,.tdt-tag--onetime{ background:#F1F1F3; color:var(--sub); }
 .tdt-tag--deal{ background:var(--deal-bg); color:var(--deal); font-weight:750; }
 .tdt-tag--sponsored{ background:var(--sponsored-bg); color:var(--sponsored); font-weight:750; }
+.tdt-tag--oss{ background:var(--oss-bg); color:var(--oss); }
+/* Tags sitting on a tinted cover need to hold their own against an arbitrary
+   hue behind them, so they get an opaque-ish backing and a hairline ring. */
+.tdt-card__tags .tdt-tag{ box-shadow:0 1px 2px rgba(23,23,23,.10), inset 0 0 0 1px rgba(255,255,255,.6); }
+/* The price badge in the card footer sits on white and reads as the primary
+   at-a-glance fact, so it is allowed slightly more presence than a cover tag. */
+.tdt-card__foot .tdt-tag{ font-size:10px; padding:5px 10px; }
 .tdt-tag--tax{ background:#F1F1F3; color:var(--ink-2)!important; text-transform:none;
   letter-spacing:0; font-weight:600; font-size:11.5px; padding:6px 10px; }
 .tdt-tag--tax:hover{ background:var(--ink); color:#fff!important; }
@@ -203,8 +358,13 @@ body[class]{
 .tdt-code-chip--link{ background:var(--accent); color:#fff; }
 .tdt-code-chip--soon{ background:#F1F1F3; color:var(--faint); }
 
+/* ---------- partner offer cards: deal-card layout + disclosure ---------- */
+.tdt-partner-card__badge{ position:absolute; top:10px; right:10px; }
+.tdt-partner-disclosure{ grid-column:1/-1; font-size:11.5px; line-height:1.5;
+  color:var(--faint); margin:12px 0 0; }
+
 /* ---------- browse: discoverable filters ---------- */
-.tdt-browse{ max-width:var(--max); margin:0 auto; padding:32px var(--gutter) var(--rhythm); }
+.tdt-browse{ max-width:var(--max); margin:0 auto; padding:var(--rhythm) var(--gutter); }
 .tdt-browse__bar{ position:sticky; top:68px; z-index:50; background:var(--canvas);
   padding:14px 0 12px; margin-bottom:6px; }
 .tdt-search{ width:100%; padding:12px 16px; font-size:14px; font-family:inherit;
@@ -212,17 +372,26 @@ body[class]{
   color:var(--ink); outline:none; transition:all .15s; }
 .tdt-search:focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(36,84,255,.08); }
 .tdt-search::placeholder{ color:var(--faint); }
-.tdt-filters{ display:flex; gap:7px; flex-wrap:wrap; margin-top:10px; }
+.tdt-filter-group{ margin-top:14px; }
+.tdt-filter-group__label{ display:block; font-size:11px; font-weight:650;
+  text-transform:uppercase; letter-spacing:.06em; color:var(--faint); margin-bottom:8px; }
+.tdt-filters{ display:flex; gap:7px; flex-wrap:wrap; }
 .tdt-chip{ font:inherit; font-size:12.5px; font-weight:550; padding:7px 13px; border-radius:999px;
   border:1px solid var(--line); background:var(--paper); color:var(--ink-2); cursor:pointer;
   transition:all .15s; }
 .tdt-chip:hover{ border-color:var(--ink); }
 .tdt-chip.is-active{ background:var(--ink); border-color:var(--ink); color:#fff; font-weight:600; }
-.tdt-count{ font-size:12px; color:var(--faint); margin:0 0 12px; font-weight:550; }
+.tdt-count{ font-size:12px; color:var(--faint); margin:16px 0 12px; font-weight:550; }
+.tdt-load-more{
+  display:block; margin:28px auto 0; padding:12px 32px; font:inherit; font-size:13.5px;
+  font-weight:650; color:var(--ink); background:var(--paper); border:1px solid var(--line);
+  border-radius:999px; cursor:pointer; transition:all .15s; }
+.tdt-load-more:hover{ border-color:var(--ink); }
+.tdt-load-more:disabled{ opacity:.55; cursor:wait; }
 .tdt-empty{ text-align:center; color:var(--sub); padding:48px 24px; font-size:14px; }
 
 /* ---------- single tool: refined, focused ---------- */
-.tdt-tool{ max-width:820px; margin:0 auto; padding:0 var(--gutter) var(--rhythm); }
+.tdt-tool{ max-width:820px; margin:0 auto; padding:var(--rhythm) var(--gutter); }
 .tdt-tool__hero{ display:flex; align-items:flex-start; gap:18px; flex-wrap:wrap;
   padding:36px 0 28px; border-bottom:1px solid var(--line); margin-bottom:28px; }
 .tdt-tool__logo{ width:64px; height:64px; border-radius:16px; background:var(--paper);
@@ -266,7 +435,8 @@ body[class]{
 
 /* ---------- newsletter: trust + simplicity ---------- */
 .tdt-newsletter{ background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
-  padding:32px 24px; text-align:center; max-width:500px; margin:48px auto; }
+  padding:calc(var(--rhythm) * 0.45) var(--gutter); text-align:center; max-width:500px;
+  margin:calc(var(--rhythm) * 0.66) auto; }
 .tdt-newsletter h2{ font-size:22px; font-weight:700; letter-spacing:-.025em; margin:0 0 12px; }
 .tdt-newsletter p{ color:var(--sub); font-size:14px; line-height:1.6; margin:0 0 20px; }
 .tdt-newsletter__form{ display:flex; gap:8px; }
@@ -281,7 +451,7 @@ body[class]{
 
 /* ---------- footer: scannable, trustful ---------- */
 .site-footer{ background:var(--ink)!important; }
-.tdt-footer-inner{ max-width:var(--max); margin:0 auto; padding:72px var(--gutter) 32px;
+.tdt-footer-inner{ max-width:var(--max); margin:0 auto; padding:var(--rhythm) var(--gutter) calc(var(--rhythm) * 0.44);
   display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:36px; }
 .tdt-footer-logo{ font-weight:750; font-size:15px; color:#fff; margin-bottom:10px; letter-spacing:-.02em; }
 .tdt-footer-col p{ color:#8A8A93; font-size:12.5px; line-height:1.65; margin:0; }
@@ -289,7 +459,7 @@ body[class]{
   color:#71717A; font-weight:700; margin:0 0 13px; }
 .tdt-footer-col a{ display:block; color:#D4D4D8!important; font-size:13px; margin-bottom:9px; transition:color .15s; }
 .tdt-footer-col a:hover{ color:#fff!important; }
-.tdt-footer-bottom{ border-top:1px solid #27272A; padding:22px var(--gutter) 0; text-align:center;
+.tdt-footer-bottom{ border-top:1px solid #27272A; padding:calc(var(--rhythm) * 0.3) var(--gutter); text-align:center;
   color:#71717A; font-size:12px; }
 
 /* ---------- long-form pages (About, Deals) ---------- */
@@ -301,9 +471,51 @@ body[class]{
 .tdt-prose li{ font-size:15px; line-height:1.7; color:var(--ink-2); margin-bottom:8px; }
 .tdt-prose a{ color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
 .tdt-prose > *:first-child{ margin-top:0; }
+.tdt-prose table{ width:100%; border-collapse:collapse; margin:0 0 20px; font-size:14px; }
+.tdt-prose th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em;
+  color:var(--sub); font-weight:650; padding:8px 12px; border-bottom:2px solid var(--line); }
+.tdt-prose td{ padding:10px 12px; border-bottom:1px solid var(--line-2); color:var(--ink-2); vertical-align:top; }
+.tdt-prose td code, .tdt-prose p code{ background:var(--line-2); padding:2px 6px; border-radius:4px; font-size:.9em; }
+
+/* ==================== BLOG (native WP posts) ====================
+   The theme's own single/index block templates already do the job
+   structurally (title, image, content, date, excerpt, pagination) — this
+   just reskins the generic WP block classes so blog posts don't look like
+   a different site glued onto this one. */
+.single-post main, .page-template-default.page-blog main{ max-width:var(--max); margin:0 auto; }
+.hostinger-ai-page-title{ font-weight:750!important; letter-spacing:-.03em!important; }
+.single-post .wp-block-post-content{ max-width:720px; margin:0 auto; }
+.single-post .wp-block-post-content p{ font-size:16px; line-height:1.75; color:var(--ink-2); margin:0 0 20px; }
+.single-post .wp-block-post-content h2{ font-size:24px; font-weight:750; letter-spacing:-.025em;
+  color:var(--ink); margin:42px 0 14px; }
+.single-post .wp-block-post-content h3{ font-size:19px; font-weight:650; letter-spacing:-.015em;
+  color:var(--ink); margin:30px 0 12px; }
+.single-post .wp-block-post-content ul, .single-post .wp-block-post-content ol{ margin:0 0 20px; padding-left:22px; }
+.single-post .wp-block-post-content li{ font-size:16px; line-height:1.7; color:var(--ink-2); margin-bottom:8px; }
+.single-post .wp-block-post-content a{ color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+.single-post .wp-block-post-content table{ width:100%; border-collapse:collapse; margin:8px 0 24px; font-size:14.5px; }
+.single-post .wp-block-post-content th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em;
+  color:var(--sub); font-weight:650; padding:9px 12px; border-bottom:2px solid var(--line); }
+.single-post .wp-block-post-content td{ padding:11px 12px; border-bottom:1px solid var(--line-2); color:var(--ink-2); }
+.single-post .wp-block-post-content strong{ color:var(--ink); font-weight:650; }
+.single-post .wp-block-post-content blockquote{ border-left:3px solid var(--accent); padding:4px 0 4px 18px;
+  margin:0 0 20px; color:var(--sub); font-style:italic; }
+.wp-block-post-date time{ font-size:12.5px; color:var(--faint); font-weight:550; }
+
+/* Archive/index listing (also used for /blog/) */
+.blog main .wp-block-query, .archive main .wp-block-query{ max-width:var(--max); margin:0 auto; padding:0 var(--gutter); }
+.blog main .wp-block-post-template > li, .archive main .wp-block-post-template > li{ list-style:none; padding-bottom:32px; margin-bottom:32px;
+  border-bottom:1px solid var(--line-2); }
+.wp-block-post-title{ font-size:22px!important; font-weight:700!important; letter-spacing:-.02em!important; }
+.wp-block-post-title a{ color:var(--ink)!important; text-decoration:none!important; }
+.wp-block-post-title a:hover{ color:var(--accent)!important; }
+.wp-block-post-excerpt{ font-size:15px; line-height:1.65; color:var(--sub); }
+.wp-block-post-excerpt__more-link{ color:var(--accent)!important; font-weight:600; }
+.wp-block-query-pagination{ margin-top:16px; }
+.wp-block-query-pagination a{ color:var(--accent)!important; font-weight:600; font-size:14px; }
 
 /* ---------- archive: clear hierarchy ---------- */
-.tdt-archive-head{ max-width:var(--max); margin:0 auto; padding:64px var(--gutter) 0; }
+.tdt-archive-head{ max-width:var(--max); margin:0 auto; padding:var(--rhythm) var(--gutter) calc(var(--rhythm) * 0.3); }
 .tdt-archive-head h1{ font-size:36px!important; font-weight:750!important; letter-spacing:-.03em; margin:0 0 10px!important; }
 .tdt-archive-head p{ color:var(--sub); font-size:15px; max-width:60ch; margin:0 0 20px; }
 
@@ -336,10 +548,18 @@ body[class]{
 .tdt-disc-card{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
   padding:24px 12px; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
   text-decoration:none!important; color:inherit!important; transition:all .18s; text-align:center; }
-.tdt-disc-card:hover{ border-color:var(--accent); box-shadow:var(--shadow); transform:translateY(-2px); }
+.tdt-disc-card:hover{ border-color:hsl(var(--tint,220) 60% 72%); box-shadow:var(--shadow-lg); transform:translateY(-3px); }
+/* Per-discipline tint instead of one uniform blue block: nine identical
+   gradients made the grid read as a wall, and colour is what lets someone
+   re-find "their" discipline on a return visit. Deep ink text on a pastel
+   tile keeps contrast well above 4.5:1 at every hue, which white-on-gradient
+   did not for the lighter ones. */
 .tdt-disc-card__mono{ display:flex; align-items:center; justify-content:center; width:56px; height:56px;
-  border-radius:12px; background:linear-gradient(135deg, var(--accent) 0%, #5B7FFF 100%);
-  color:#fff; font-weight:700; font-size:20px; }
+  border-radius:14px;
+  background:hsl(var(--tint,220) 68% 93%);
+  background-image:linear-gradient(135deg, hsl(var(--tint,220) 72% 94%) 0%, hsl(calc(var(--tint,220) + 38) 66% 87%) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+  color:hsl(var(--tint,220) 55% 27%); font-weight:750; font-size:19px; letter-spacing:-.02em; }
 .tdt-disc-card__name{ font-weight:600; font-size:13px; line-height:1.3; }
 .tdt-disc-card__count{ font-size:11px; color:var(--faint); }
 
@@ -368,41 +588,269 @@ body[class]{
 .elementor-widget-spacer{ margin-bottom:0!important; }
 .elementor-widget-text-editor h1,.elementor-widget-text-editor h2,.elementor-widget-text-editor h3{
   margin-block-start:0!important; }
+
+/* ==================== LLM RANKING (AI discipline page) ==================== */
+.tdt-llm-ranking{ max-width:var(--max); margin:0 auto var(--rhythm); padding:0 var(--gutter); }
+.tdt-llm-ranking__head{ margin-bottom:20px; }
+.tdt-llm-ranking__head h2{ font-size:20px; font-weight:750; letter-spacing:-.02em; margin:0 0 6px; }
+.tdt-llm-ranking__head p{ color:var(--sub); font-size:13.5px; line-height:1.6; max-width:64ch; margin:0 0 14px; }
+.tdt-llm-sort{ display:flex; gap:6px; }
+.tdt-llm-sort-btn{ font:inherit; font-size:12px; font-weight:600; padding:6px 12px;
+  border-radius:999px; border:1px solid var(--line); background:var(--paper);
+  color:var(--ink-2); cursor:pointer; transition:all .15s; }
+.tdt-llm-sort-btn:hover{ border-color:var(--ink); }
+.tdt-llm-sort-btn.is-active{ background:var(--ink); border-color:var(--ink); color:#fff; }
+.tdt-llm-table{ border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; background:var(--paper); }
+.tdt-llm-table p{ margin:0; }
+.tdt-llm-row{
+  display:grid; grid-template-columns:44px 1fr 96px 90px; align-items:center;
+  gap:12px; padding:12px 18px; text-decoration:none!important; color:var(--ink)!important;
+  border-bottom:1px solid var(--line-2); transition:background .15s; }
+.tdt-llm-row:last-child{ border-bottom:none; }
+a.tdt-llm-row:hover{ background:var(--line-2); }
+.tdt-llm-row--head{ font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--sub); font-weight:650; padding-top:10px; padding-bottom:10px; }
+.tdt-llm-rank{ font-weight:700; color:var(--accent); font-size:13px; }
+.tdt-llm-name{ font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:13px;
+  font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tdt-llm-stat{ font-size:13px; color:var(--ink-2); font-weight:600; }
+.tdt-llm-source{ font-size:12px; color:var(--faint); margin:12px 2px 0; }
+.tdt-llm-source a{ color:var(--sub); text-decoration:underline; }
+@media(max-width:640px){
+  .tdt-llm-row{ grid-template-columns:32px 1fr 70px; }
+  .tdt-llm-row > *:nth-child(4){ display:none; }
+}
+
+/* ---------- prominent legal callout (GDPR Art. 21(4)) ---------- */
+.tdt-legal-callout{ border:1px solid var(--line); border-left:3px solid var(--accent);
+  border-radius:var(--r); background:var(--paper); padding:22px 24px; margin:32px 0; }
+.tdt-legal-callout h2{ margin-top:0!important; font-size:19px; }
+.tdt-legal-callout p:last-child{ margin-bottom:0; }
+
+/* ---------- trademark attribution ---------- */
+.tdt-tm-notice{ font-size:12.5px; line-height:1.6; color:var(--sub);
+  max-width:70ch; margin:0; }
+.tdt-footer-bottom p{ margin:0; }
+.tdt-footer-tm{ margin-top:8px!important; font-size:11.5px; line-height:1.55;
+  opacity:.75; max-width:80ch; margin-inline:auto!important; }
+.tdt-tool .tdt-tm-notice{ margin:28px auto 0; padding-top:18px;
+  border-top:1px solid var(--line-2); text-align:center; }
+
+/* ---------- cookie consent banner ---------- */
+.tdt-consent{
+  position:fixed; left:0; right:0; bottom:0; z-index:99999;
+  max-width:640px; margin:0 auto 20px; margin-inline:20px;
+  background:var(--ink); color:#fff; border-radius:var(--r-lg);
+  padding:20px 22px; box-shadow:0 12px 40px rgba(0,0,0,.25);
+  animation:tdt-consent-in .3s cubic-bezier(.4,0,.2,1);
+}
+@media(min-width:700px){ .tdt-consent{ margin-inline:auto; left:20px; right:auto; } }
+@keyframes tdt-consent-in{ from{ transform:translateY(16px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
+.tdt-consent p{ margin:0 0 14px; font-size:13.5px; line-height:1.55; color:rgba(255,255,255,.85); }
+.tdt-consent__actions{ display:flex; gap:10px; }
+.tdt-consent__accept, .tdt-consent__decline{
+  font:inherit; font-size:13px; font-weight:650; padding:9px 18px;
+  border-radius:999px; cursor:pointer; border:1px solid transparent; transition:all .15s;
+}
+.tdt-consent__accept{ background:#fff; color:var(--ink); }
+.tdt-consent__accept:hover{ background:var(--accent); color:#fff; }
+.tdt-consent__decline{ background:transparent; color:rgba(255,255,255,.75); border-color:rgba(255,255,255,.25); }
+.tdt-consent__decline:hover{ border-color:#fff; color:#fff; }
+.tdt-consent__link{ margin:12px 0 0!important; }
+.tdt-consent__link a{ font-size:11.5px; color:rgba(255,255,255,.5); text-decoration:underline; }
+
+/* ---------- open-source toggle & clear filters ----------
+   A binary filter reads better as one switch than as an All/Open chip pair,
+   and it keeps the filter bar to two chip rows instead of three. */
+.tdt-filter-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:16px; }
+.tdt-toggle{
+  display:inline-flex; align-items:center; gap:8px;
+  font:inherit; font-size:12.5px; font-weight:600; padding:7px 14px 7px 11px;
+  border-radius:999px; border:1px solid var(--line); background:var(--paper);
+  color:var(--ink-2); cursor:pointer; transition:all .15s; }
+.tdt-toggle__dot{
+  width:9px; height:9px; border-radius:3px; flex:0 0 auto;
+  border:1.5px solid var(--faint); transition:all .15s; }
+.tdt-toggle:hover{ border-color:var(--oss); color:var(--oss); }
+.tdt-toggle:hover .tdt-toggle__dot{ border-color:var(--oss); }
+.tdt-toggle.is-active{ background:var(--oss-bg); border-color:var(--oss); color:var(--oss); }
+.tdt-toggle.is-active .tdt-toggle__dot{ background:var(--oss); border-color:var(--oss); }
+.tdt-toggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.tdt-clear{
+  font:inherit; font-size:12.5px; font-weight:550; padding:7px 12px;
+  border:none; background:none; color:var(--sub); cursor:pointer;
+  text-decoration:underline; text-underline-offset:2px; border-radius:6px; }
+.tdt-clear:hover{ color:var(--ink); }
+.tdt-clear:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ---------- open-source panel on a tool page ---------- */
+.tdt-oss-panel{
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  margin:22px 0 0; padding:13px 16px;
+  background:var(--oss-bg); border:1px solid rgba(15,118,110,.18);
+  border-radius:var(--r); }
+.tdt-oss-panel__label{ font-size:12px; font-weight:700; letter-spacing:.02em;
+  text-transform:uppercase; color:var(--oss); }
+.tdt-oss-panel__body{ display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  font-size:13.5px; color:var(--ink-2); }
+.tdt-oss-panel__lic{ font-family:ui-monospace,"SF Mono",Menlo,monospace;
+  font-size:12.5px; background:rgba(255,255,255,.7); padding:3px 8px;
+  border-radius:5px; color:var(--oss); font-weight:600; }
+.tdt-oss-panel__body a{ color:var(--oss); font-weight:650; text-decoration:underline;
+  text-underline-offset:2px; }
+
+/* ---------- UI polish pass ---------- */
+
+/* Loading: dim and lock the grid while a filter request is in flight, so the
+   swap reads as intentional rather than as a flicker. */
+.tdt-grid.is-loading{ opacity:.4; pointer-events:none; transition:opacity .12s ease; }
+
+/* Empty state — a dead end with no way out is a usability failure, so this
+   gets a shape and an escape hatch instead of one line of grey text. */
+.tdt-empty{ text-align:center; padding:56px 20px; border:1px dashed var(--line);
+  border-radius:var(--r-lg); background:rgba(247,247,247,.4); }
+.tdt-empty__title{ font-size:16px; font-weight:650; color:var(--ink); margin:0 0 6px; }
+.tdt-empty__hint{ font-size:14px; color:var(--sub); margin:0 0 18px; }
+.tdt-empty__reset{
+  font:inherit; font-size:13px; font-weight:650; padding:9px 20px; border-radius:999px;
+  border:1px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer;
+  transition:all .15s; }
+.tdt-empty__reset:hover{ border-color:var(--ink); }
+
+/* Cards: a slightly stronger hover makes the whole card read as the click
+   target, rather than only the title looking interactive. */
+.tdt-card{ transition:border-color .18s, box-shadow .18s, transform .18s; }
+.tdt-card:hover{ transform:translateY(-2px); }
+.tdt-card:focus-within{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* Chips on mobile: three wrapped rows pushed the grid far below the fold.
+   Scrolling them horizontally keeps the filter bar to a predictable height. */
+@media(max-width:640px){
+  .tdt-filters{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
+    -webkit-overflow-scrolling:touch; padding-bottom:2px;
+    /* fade the right edge so it's visibly scrollable rather than cut off */
+    mask-image:linear-gradient(90deg,#000 88%,transparent);
+    -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); }
+  .tdt-filters::-webkit-scrollbar{ display:none; }
+  .tdt-chip{ flex:0 0 auto; }
+  .tdt-browse__bar{ padding-bottom:8px; }
+}
+
+/* Honour the OS-level reduced-motion preference across everything we animate. */
+@media (prefers-reduced-motion: reduce){
+  .tdt-card:hover{ transform:none; }
+  .tdt-consent{ animation:none; }
+  .tdt-logo:hover .tdt-logo__mark{ transform:none; }
+  .tdt-pill--live .tdt-pill__dot{ animation:none; }
+}
+
+/* ---------- open-source landing page ---------- */
+.tdt-oss-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+  margin:0 0 8px; padding:24px; background:var(--oss-bg);
+  border:1px solid rgba(15,118,110,.16); border-radius:var(--r-lg); }
+.tdt-oss-stat{ text-align:center; }
+.tdt-oss-stat__n{ display:block; font-size:30px; font-weight:750; letter-spacing:-.03em; color:var(--oss); }
+.tdt-oss-stat__l{ display:block; font-size:12.5px; color:var(--ink-2); margin-top:2px; }
+
+/* Swap rows: a three-column "instead of X → try Y" reads faster than a table
+   and degrades to stacked blocks on mobile without a horizontal scroll. */
+.tdt-swap{ display:flex; flex-direction:column; gap:2px; }
+.tdt-swap__row{
+  display:grid; grid-template-columns:minmax(150px,1fr) 32px 2fr;
+  align-items:start; gap:14px; padding:18px 20px;
+  border:1px solid var(--line); border-radius:var(--r);
+  background:var(--paper); transition:border-color .15s; }
+.tdt-swap__row:hover{ border-color:#D4D4D8; }
+.tdt-swap__label{ display:block; font-size:10.5px; font-weight:650; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--faint); margin-bottom:4px; }
+.tdt-swap__from a, .tdt-swap__plain{ font-size:15px; font-weight:650; color:var(--ink); }
+.tdt-swap__from a{ text-decoration:none; }
+.tdt-swap__from a:hover{ color:var(--accent); text-decoration:underline; }
+.tdt-swap__arrow{ color:var(--faint); font-size:17px; padding-top:18px; text-align:center; }
+.tdt-swap__alts a{ font-size:15px; font-weight:650; color:var(--oss); text-decoration:none; }
+.tdt-swap__alts a:hover{ text-decoration:underline; }
+.tdt-swap__sep{ color:var(--faint); font-size:13px; font-weight:400; margin:0 7px; }
+.tdt-swap__note{ font-size:13px; line-height:1.6; color:var(--sub); margin:6px 0 0; max-width:62ch; }
+
+@media(max-width:700px){
+  .tdt-oss-stats{ grid-template-columns:1fr; gap:16px; padding:20px; }
+  .tdt-oss-stat{ display:flex; align-items:baseline; justify-content:center; gap:8px; }
+  .tdt-oss-stat__n{ font-size:24px; }
+  .tdt-swap__row{ grid-template-columns:1fr; gap:10px; padding:16px; }
+  /* Rotate the connector so the stacked layout still reads top-to-bottom. */
+  .tdt-swap__arrow{ padding-top:0; text-align:left; transform:rotate(90deg);
+    transform-origin:left center; height:14px; }
+}
+
+/* ---------- FTC affiliate disclosure ----------
+   16 CFR 255 requires this to be as legible as the surrounding copy and
+   adjacent to the link — so deliberately NOT small grey fine print. */
+.tdt-aff-notice{
+  margin:10px 0 0; font-size:13px; line-height:1.5; color:var(--ink-2);
+  max-width:52ch; }
+.tdt-tool__cta .tdt-aff-notice{ margin-inline:auto; text-align:center; }
+
+/* ==================== FAQ ACCORDION ==================== */
+.tdt-faq{ max-width:760px; margin:0 auto; }
+.tdt-faq-item{ border-bottom:1px solid var(--line); }
+.tdt-faq-item:first-child{ border-top:1px solid var(--line); }
+.tdt-faq-trigger{
+  width:100%; padding:20px 0; background:none; border:none; cursor:pointer;
+  display:flex; justify-content:space-between; align-items:center; gap:16px;
+  font-family:inherit; font-size:15.5px; font-weight:650; color:var(--ink);
+  text-align:left; letter-spacing:-.01em; transition:color .18s; }
+.tdt-faq-trigger:hover{ color:var(--accent); }
+.tdt-faq-trigger:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:4px; }
+.tdt-faq-trigger::after{
+  content:""; flex:0 0 auto; width:10px; height:10px; margin-right:4px;
+  border-right:2px solid var(--sub); border-bottom:2px solid var(--sub);
+  transform:rotate(45deg) translate(-2px,-2px); transition:transform .22s ease, border-color .18s; }
+.tdt-faq-trigger:hover::after{ border-color:var(--accent); }
+.tdt-faq-item.is-open .tdt-faq-trigger::after{ transform:rotate(-135deg) translate(-3px,-3px); }
+.tdt-faq-answer{ overflow:hidden; max-height:0; transition:max-height .26s ease; }
+.tdt-faq-item.is-open .tdt-faq-answer{ max-height:420px; }
+.tdt-faq-answer p{ margin:0; padding:0 0 20px; color:var(--sub);
+  font-size:14.5px; line-height:1.7; max-width:65ch; }
+
+/* ==================== SUBMIT-A-TOOL FORM ==================== */
+.tdt-form-section{ max-width:620px; margin:0 auto; }
+.tdt-form-intro{ color:var(--sub); font-size:14.5px; line-height:1.7; margin:0 0 28px; }
+.tdt-form-group{ margin-bottom:20px; }
+.tdt-form-group label{ display:block; font-size:13px; font-weight:650;
+  color:var(--ink-2); margin-bottom:7px; letter-spacing:-.005em; }
+.tdt-form-group .req{ color:var(--deal); }
+.tdt-form-group input,
+.tdt-form-group select,
+.tdt-form-group textarea{
+  width:100%; padding:11px 13px; font-family:inherit; font-size:14px;
+  color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-radius:var(--r);
+  transition:border-color .16s, box-shadow .16s; }
+.tdt-form-group textarea{ resize:vertical; min-height:96px; line-height:1.6; }
+.tdt-form-group input:focus,
+.tdt-form-group select:focus,
+.tdt-form-group textarea:focus{
+  outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(36,84,255,.12); }
+.tdt-form-hint{ font-size:12.5px; color:var(--sub); margin:6px 0 0; }
+.tdt-form-submit{
+  background:var(--ink); color:#fff; border:none; border-radius:999px;
+  padding:13px 28px; font-family:inherit; font-size:14px; font-weight:650;
+  cursor:pointer; transition:background .16s, transform .16s; }
+.tdt-form-submit:hover{ background:var(--accent); transform:translateY(-1px); }
+.tdt-form-submit:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
+.tdt-form-note{ font-size:12.5px; color:var(--sub); margin:14px 0 0; line-height:1.6; }
+.tdt-form-msg{ margin-top:18px; padding:14px 16px; border-radius:var(--r);
+  font-size:14px; line-height:1.6; }
+.tdt-form-msg--ok{ background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; }
+.tdt-form-msg--err{ background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; }
+
 </style>
 <?php } , 99 );
 
-// Filter script for [tools_browse]
+// Newsletter form. [tools_browse]'s own filter script now lives inline in
+// the shortcode output (snippet 7) — two-group discipline+pricing filtering
+// that the old single-select version here couldn't do.
 add_action( 'wp_footer', function () { ?>
-<script id="tdt-filter-v2">
-(function(){
-  const grid=document.getElementById('tdt-browse-grid');
-  if(!grid)return;
-  const search=document.getElementById('tdt-search'),chips=Array.from(document.querySelectorAll('#tdt-filters .tdt-chip')),
-    countEl=document.getElementById('tdt-count'),emptyEl=document.getElementById('tdt-empty'),
-    cards=Array.from(grid.querySelectorAll('.tdt-card'));
-  let filter='all',type=null;
-  function apply(){
-    const q=(search&&search.value||'').trim().toLowerCase();
-    let shown=0;
-    cards.forEach(c=>{
-      const okFilter=filter==='all'||(type==='model'?c.dataset.model===filter:c.dataset.discipline===filter),
-        okSearch=!q||c.dataset.name.indexOf(q)>-1||c.textContent.toLowerCase().indexOf(q)>-1,
-        show=okFilter&&okSearch;
-      c.style.display=show?'':'none';
-      if(show)shown++;
-    });
-    countEl.textContent=shown+(shown===1?' tool':' tools');
-    emptyEl.hidden=shown!==0;
-  }
-  chips.forEach(chip=>chip.addEventListener('click',()=>{
-    chips.forEach(c=>c.classList.remove('is-active'));chip.classList.add('is-active');
-    filter=chip.dataset.filter;type=chip.dataset.type||null;apply();
-  }));
-  if(search)search.addEventListener('input',apply);
-  apply();
-})();
-</script>
-
 <script id="tdt-newsletter">
 document.getElementById('tdt-newsletter-form')?.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -421,20 +869,67 @@ document.getElementById('tdt-newsletter-form')?.addEventListener('submit',async 
 
 // Mobile nav toggle
 add_action( 'wp_footer', function () { ?>
+<script id="tdt-disciplines-dropdown">
+document.addEventListener('DOMContentLoaded', function(){
+  var wrap = document.querySelector('.tdt-nav-dropdown');
+  var trigger = document.getElementById('tdt-disciplines-trigger');
+  if (!wrap || !trigger) { return; }
+
+  function close(){
+    wrap.classList.remove('is-open');
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+  function open(){
+    wrap.classList.add('is-open');
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  trigger.addEventListener('click', function(e){
+    e.stopPropagation();
+    (wrap.classList.contains('is-open') ? close : open)();
+  });
+  document.addEventListener('click', function(e){
+    if (wrap.classList.contains('is-open') && !wrap.contains(e.target)) { close(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if ('Escape' === e.key) { close(); }
+  });
+});
+</script>
+
 <script id="tdt-mobile-nav">
 document.addEventListener('DOMContentLoaded', function(){
   const toggle = document.querySelector('.tdt-hamburger');
   const nav = document.querySelector('.tdt-mobile-nav');
-  if(toggle && nav){
-    toggle.addEventListener('click', ()=>{
-      toggle.classList.toggle('is-open');
-      nav.classList.toggle('is-open');
-    });
-    nav.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=>{
-      toggle.classList.remove('is-open');
-      nav.classList.remove('is-open');
-    }));
+  if(!toggle || !nav){ return; }
+
+  function closeNav(){
+    toggle.classList.remove('is-open');
+    nav.classList.remove('is-open');
+    document.body.classList.remove('nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
   }
+  function openNav(){
+    toggle.classList.add('is-open');
+    nav.classList.add('is-open');
+    document.body.classList.add('nav-open');
+    toggle.setAttribute('aria-expanded', 'true');
+  }
+
+  toggle.addEventListener('click', function(){
+    (nav.classList.contains('is-open') ? closeNav : openNav)();
+  });
+  nav.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', closeNav); });
+  // Tapping the dimmed backdrop (body::after, driven by .nav-open) closes
+  // the menu — previously there was no way to dismiss it except a nav link.
+  document.addEventListener('click', function(e){
+    if (! document.body.classList.contains('nav-open')) { return; }
+    if (nav.contains(e.target) || toggle.contains(e.target)) { return; }
+    closeNav();
+  });
+  document.addEventListener('keydown', function(e){
+    if ('Escape' === e.key) { closeNav(); }
+  });
 });
 </script>
 <?php }, 99 );
