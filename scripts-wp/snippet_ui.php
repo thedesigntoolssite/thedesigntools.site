@@ -910,13 +910,29 @@ function tdt_partner_card( $post_id ) {
 	$url     = get_post_meta( $post_id, 'partner_url', true );
 	$cta     = get_post_meta( $post_id, 'partner_cta', true );
 	if ( ! $cta ) { $cta = 'Get started'; }
-	$logo = get_the_post_thumbnail_url( $post_id, 'thumbnail' );
-	if ( ! $logo ) { $logo = tdt_logo_url( $url ); }
+	// A Featured Image, if set, is a real banner and can fill the frame.
+	// Otherwise we fall back to the site's favicon, which is typically 32px —
+	// far too small to stretch across the banner, so it gets the tile treatment
+	// below instead. The two cases are styled differently on purpose.
+	$thumb   = get_the_post_thumbnail_url( $post_id, 'medium' );
+	$logo    = $thumb ? $thumb : tdt_logo_url( $url );
+	$initial = mb_strtoupper( mb_substr( $title, 0, 1 ) );
 
 	ob_start(); ?>
 	<a class="tdt-deal-card tdt-partner-card" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener nofollow sponsored">
-		<div class="tdt-deal-card__banner">
-			<?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $title ); ?> logo"><?php endif; ?>
+		<div class="tdt-deal-card__banner tdt-partner-card__banner" style="--tint:<?php echo (int) tdt_tool_hue( $post_id ); ?>">
+			<?php if ( $thumb ) : ?>
+				<img src="<?php echo esc_url( $thumb ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy" decoding="async">
+			<?php else : ?>
+				<span class="tdt-partner-card__logo<?php echo $logo ? '' : ' no-logo'; ?>" data-initial="<?php echo esc_attr( $initial ); ?>">
+					<?php if ( $logo ) : ?>
+						<img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $title ); ?> logo"
+						     width="40" height="40" loading="lazy" decoding="async"
+						     <?php if ( $url ) : ?>data-fb="<?php echo esc_url( tdt_logo_url_alt( $url ) ); ?>"<?php endif; ?>
+						     onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}else{this.parentNode.classList.add('no-logo');this.remove();}">
+					<?php endif; ?>
+				</span>
+			<?php endif; ?>
 			<span class="tdt-tag tdt-tag--sponsored tdt-partner-card__badge">Referral</span>
 		</div>
 		<div class="tdt-deal-card__body">
@@ -958,23 +974,61 @@ add_shortcode( 'partner_offers', function ( $atts ) {
 
 add_shortcode( 'newsletter_form', function ( $atts ) {
 	$a = shortcode_atts( array(
-		'title' => 'Never miss a new tool',
-		'note'  => 'Weekly roundups, deep-dive comparisons, and exclusive discounts across every design discipline.',
+		// Copy deliberately makes no frequency promise and no discount claim.
+		// The previous line ("Weekly roundups ... exclusive discounts") offered
+		// two things the site cannot currently deliver: nothing has been sent
+		// on a schedule yet, and there are zero discount codes in the
+		// directory. Overclaiming at the point of signup is the fastest route
+		// to unsubscribes, and it contradicts the drawbacks-first standard the
+		// whole directory is built on.
+		'title'   => 'New tools, worth knowing about',
+		'note'    => 'An occasional email when something genuinely good lands — with its drawbacks, not just the pitch.',
+		'button'  => 'Subscribe',
+		'variant' => '',
 	), $atts );
+
+	$classes = 'tdt-newsletter';
+	if ( 'inline' === $a['variant'] ) { $classes .= ' tdt-newsletter--inline'; }
+
+	// No element IDs: the form can now legitimately appear more than once on a
+	// page (in-article plus a section further down). Duplicate IDs are invalid
+	// HTML and, more practically, the old getElementById handler bound to only
+	// the first one — the second form would fall through to a native submit
+	// and reload the page. Handler now binds by class and scopes its status
+	// message to the closest wrapper.
 	ob_start(); ?>
-	<div class="tdt-newsletter">
+	<div class="<?php echo esc_attr( $classes ); ?>">
 		<h2><?php echo esc_html( $a['title'] ); ?></h2>
 		<p><?php echo esc_html( $a['note'] ); ?></p>
-		<form class="tdt-newsletter__form" id="tdt-newsletter-form">
+		<form class="tdt-newsletter__form">
 			<input type="text" name="hp" class="tdt-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 			<input type="email" name="email" required placeholder="you@studio.com" aria-label="Email address">
-			<button type="submit">Subscribe</button>
+			<button type="submit"><?php echo esc_html( $a['button'] ); ?></button>
 		</form>
-		<p class="tdt-newsletter__msg" id="tdt-newsletter-msg" role="status"></p>
+		<p class="tdt-newsletter__msg" role="status"></p>
+		<p class="tdt-newsletter__fine">No spam, unsubscribe in one click. <a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy</a>.</p>
 	</div>
 	<?php
 	return ob_get_clean();
 } );
+
+/* Signup after every blog post.
+   Added with a the_content filter rather than pasted into each post: it then
+   appears on every future post automatically with nothing to remember at
+   publish time, and the wording lives in exactly one place. Scoped to single
+   blog posts — tool pages, archives and static pages are untouched. Priority
+   20 puts it after wpautop (10) so the markup is never reflowed. */
+add_filter( 'the_content', function ( $content ) {
+	if ( is_admin() || is_feed() || wp_doing_ajax() ) { return $content; }
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
+
+	return $content . do_shortcode(
+		'[newsletter_form variant="inline"'
+		. ' title="Get the next one by email"'
+		. ' note="Occasional, honest write-ups on design tools — including where they fall short."'
+		. ' button="Send it"]'
+	);
+}, 20 );
 
 /* ------------------------------------------------------- persona spotlight */
 
@@ -1570,3 +1624,23 @@ add_shortcode( 'llm_ranking', function () {
 	<?php
 	return tdt_no_autop( ob_get_clean() );
 } );
+
+
+/* Signup at the end of the blog archive.
+   The posts page is WordPress's own Posts page (theme block template), not an
+   Elementor layout, so there is no visual canvas to drop a widget onto. This
+   appends the form after the query block instead — automatic, and it survives
+   any future change to how many posts are listed. Scoped to the blog archive
+   itself so query blocks elsewhere are untouched. */
+add_filter( 'render_block', function ( $html, $block ) {
+	if ( 'core/query' !== ( $block['blockName'] ?? '' ) ) { return $html; }
+	if ( ! is_home() || is_admin() ) { return $html; }
+
+	return $html . do_shortcode(
+		'[newsletter_form'
+		. ' title="Get new write-ups by email"'
+		. ' note="Occasional, honest posts on design tools — including where they fall short."'
+		. ' button="Subscribe"]'
+	);
+}, 10, 2 );
+

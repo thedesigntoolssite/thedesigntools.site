@@ -216,3 +216,4 @@ if ( ! defined( 'DISALLOW_FILE_EDIT' ) ) {
 // Application Passwords stay ON — the deploy tooling for this site depends
 // on them. Noting it explicitly so a future hardening pass doesn't disable
 // them without realising what breaks.
+

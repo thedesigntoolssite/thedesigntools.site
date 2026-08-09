@@ -359,9 +359,30 @@ body[class]{
 .tdt-code-chip--soon{ background:#F1F1F3; color:var(--faint); }
 
 /* ---------- partner offer cards: deal-card layout + disclosure ---------- */
-.tdt-partner-card__badge{ position:absolute; top:10px; right:10px; }
+.tdt-partner-card__badge{ position:absolute; top:10px; right:10px; z-index:2; }
 .tdt-partner-disclosure{ grid-column:1/-1; font-size:11.5px; line-height:1.5;
   color:var(--faint); margin:12px 0 0; }
+/* Partner banners usually hold a favicon, not a wide banner image. The generic
+   .tdt-deal-card__banner img rule stretches images edge-to-edge with
+   object-fit:cover, which turned Fiverr's 32x32 favicon into a badly
+   pixelated smear across a 280px-wide banner. When there is no Featured
+   Image, the logo instead sits at its natural size inside a white tile on a
+   tinted field — the same language as the tool-card covers. A Featured Image,
+   when set, is a real banner and still fills the frame via the generic rule. */
+.tdt-partner-card__banner{
+  background:#F4F5F7;
+  background-image:linear-gradient(135deg, hsl(var(--tint,220) 72% 94%) 0%, hsl(calc(var(--tint,220) + 38) 66% 88%) 100%);
+}
+.tdt-partner-card__logo{ position:relative; z-index:1; width:64px; height:64px; border-radius:16px;
+  background:rgba(255,255,255,.94); border:1px solid rgba(255,255,255,.8);
+  display:grid; place-items:center; overflow:hidden;
+  box-shadow:0 1px 2px rgba(23,23,23,.06), 0 6px 16px rgba(23,23,23,.10); }
+/* Extra class on the ancestor keeps this above the generic banner-img rule
+   without needing !important. */
+.tdt-partner-card .tdt-partner-card__logo img{
+  width:34px; height:34px; object-fit:contain; display:block; }
+.tdt-partner-card__logo.no-logo::after{
+  content:attr(data-initial); font-weight:750; font-size:26px; color:var(--ink-2); }
 
 /* ---------- browse: discoverable filters ---------- */
 .tdt-browse{ max-width:var(--max); margin:0 auto; padding:var(--rhythm) var(--gutter); }
@@ -448,6 +469,58 @@ body[class]{
 .tdt-newsletter__form button:hover{ background:#1843CC; }
 .tdt-hp{ position:absolute; left:-9999px; opacity:0; pointer-events:none; }
 .tdt-newsletter__msg{ font-size:12px; color:var(--faint); margin-top:10px; min-height:16px; }
+/* Fine print sits under the button, where the hesitation actually happens.
+   Naming the exit ("unsubscribe in one click") at the point of commitment
+   lowers the perceived cost of typing an address, and the privacy link is
+   expected for an EU audience. */
+.tdt-newsletter__fine{ font-size:11.5px!important; color:var(--faint)!important;
+  margin:10px 0 0!important; line-height:1.5; }
+.tdt-newsletter__fine a{ color:var(--sub); text-decoration:underline; text-underline-offset:2px; }
+
+/* In-article variant: appears after the body of every blog post. Left-aligned
+   and full-width rather than the centred 500px card, so it reads as the next
+   step in the article instead of a boxed advert the eye skips. The accent top
+   border ties it to the brand without shouting. */
+.tdt-newsletter--inline{ max-width:none; text-align:left; margin:calc(var(--rhythm) * 0.6) 0 0;
+  border-top:3px solid var(--accent); }
+.tdt-newsletter--inline h2{ font-size:19px!important; margin-bottom:8px!important; }
+.tdt-newsletter--inline p{ margin-bottom:16px; }
+.tdt-newsletter--inline .tdt-newsletter__form{ max-width:420px; }
+
+/* ---------- blog: match the directory's card language ----------
+   The posts page is WordPress's own Posts page, not an Elementor layout, so
+   its markup is core block classes (.wp-block-post-*). Styling those directly
+   keeps posts appearing automatically — nothing to rebuild or re-add per post
+   — while making the archive look like the rest of the site rather than a
+   default theme page. */
+.wp-block-post-template{ list-style:none!important; margin:0!important; padding:0!important;
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
+.wp-block-post-template > li.wp-block-post{
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:22px; margin:0; transition:border-color .18s, box-shadow .18s, transform .18s; }
+.wp-block-post-template > li.wp-block-post:hover{
+  border-color:#D4D4D8; box-shadow:var(--shadow-lg); transform:translateY(-3px); }
+.wp-block-post-title{ font-size:17px!important; font-weight:650!important; line-height:1.35!important;
+  letter-spacing:-.02em; margin:0 0 8px!important; }
+.wp-block-post-title a{ color:var(--ink)!important; text-decoration:none!important; }
+.wp-block-post-title a:hover{ color:var(--accent)!important; }
+.wp-block-post-date{ font-size:11.5px!important; color:var(--faint)!important;
+  text-transform:uppercase; letter-spacing:.06em; margin:0 0 10px!important; }
+.wp-block-post-excerpt{ margin:0!important; }
+.wp-block-post-excerpt__excerpt{ font-size:13.5px!important; line-height:1.6!important;
+  color:var(--sub)!important; }
+.wp-block-post-excerpt__more-link{ display:inline-block; margin-top:12px; font-size:12.5px;
+  font-weight:600; color:var(--accent)!important; text-decoration:none!important; }
+.wp-block-post-excerpt__more-link:hover{ text-decoration:underline!important; }
+
+/* Reading measure for the post body. Long lines are the single biggest
+   readability problem on a full-width layout — anything past ~75 characters
+   costs the eye its place on the return sweep. */
+.single-post .wp-block-post-content,
+.single-post .entry-content{ max-width:68ch; margin-left:auto; margin-right:auto; }
+.single-post .entry-content p{ font-size:16px; line-height:1.75; }
+.single-post .entry-content h2{ margin-top:1.8em; letter-spacing:-.02em; }
+.single-post .entry-content h3{ margin-top:1.5em; }
 
 /* ---------- footer: scannable, trustful ---------- */
 .site-footer{ background:var(--ink)!important; }
@@ -852,17 +925,28 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 // that the old single-select version here couldn't do.
 add_action( 'wp_footer', function () { ?>
 <script id="tdt-newsletter">
-document.getElementById('tdt-newsletter-form')?.addEventListener('submit',async e=>{
-  e.preventDefault();
-  const form=e.target,email=form.email.value,msg=document.getElementById('tdt-newsletter-msg');
-  form.email.disabled=true;form.querySelector('button').disabled=true;
-  const r=await fetch('/wp-json/tdt/v1/subscribe',{method:'POST',body:JSON.stringify({email,hp:form.hp.value}),headers:{'Content-Type':'application/json'}});
-  const d=await r.json();
-  form.email.disabled=false;form.querySelector('button').disabled=false;
-  if(r.ok){
-    msg.textContent=d.already?'Already subscribed! 🎉':'Welcome! Check your inbox 📬';
-    form.reset();
-  }else msg.textContent='Hmm, something went wrong. Try again?';
+// Binds every newsletter form on the page, not just the first. The signup now
+// appears in more than one place (after each blog post, plus section blocks),
+// and the previous getElementById version silently left any second form
+// unbound — it would fall through to a native submit and reload the page.
+// Status text is scoped to the closest wrapper so the right form reports back.
+document.querySelectorAll('.tdt-newsletter__form').forEach(function(form){
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var box=form.closest('.tdt-newsletter');
+    var msg=box?box.querySelector('.tdt-newsletter__msg'):null;
+    var btn=form.querySelector('button');
+    form.email.disabled=true;btn.disabled=true;
+    try{
+      var r=await fetch('/wp-json/tdt/v1/subscribe',{method:'POST',body:JSON.stringify({email:form.email.value,hp:form.hp.value}),headers:{'Content-Type':'application/json'}});
+      var d=await r.json();
+      if(msg) msg.textContent=r.ok?(d.already?'Already subscribed! 🎉':'Welcome! Check your inbox 📬'):'Hmm, something went wrong. Try again?';
+      if(r.ok) form.reset();
+    }catch(err){
+      if(msg) msg.textContent='Network hiccup — try again in a moment.';
+    }
+    form.email.disabled=false;btn.disabled=false;
+  });
 });
 </script>
 <?php }, 99 );
@@ -933,3 +1017,6 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 <?php }, 99 );
+
+
+

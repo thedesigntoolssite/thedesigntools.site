@@ -1,8 +1,12 @@
 # 1 — How to Edit The Design Tools
 
-**Last updated:** 3 August 2026
+**Last updated:** 9 August 2026
 **Site:** https://thedesigntools.site
 **Admin:** https://thedesigntools.site/wp-admin
+
+> A shorter, plain-language version of this guide also lives in Notion as the
+> [Site Manual](https://app.notion.com/p/3b7c84d8df1e8196b68ce6861ed410da).
+> This file is the fuller reference and stays with the code.
 
 This is the practical guide. It tells you where every piece of the site lives and
 how to change it **without touching code**. Read section 1 first — it's the map.
@@ -16,7 +20,7 @@ top two, and both are point-and-click.
 
 | Layer | What it controls | How you edit it | Code needed? |
 |---|---|---|---|
-| **A. Content** | The 457 tools, FAQ answers, open-source swaps, subscribers | WordPress admin forms | No |
+| **A. Content** | The tool listings, FAQ answers, open-source swaps, subscribers | WordPress admin forms | No |
 | **B. Page layout** | What appears on each page and in what order | Elementor (drag & drop) | No |
 | **C. Design system** | Colours, spacing, fonts, card styles | Code Snippets → "Design system v2" | Yes (CSS) |
 | **D. Logic** | How tools are queried, filtered, ranked, SEO output | Code Snippets → PHP | Yes (PHP) |
@@ -32,7 +36,7 @@ or an AI assistant (see `4-AI-HANDOFF.md`).
 
 ### 2a. One tool at a time
 
-**WP Admin → Tools → All Tools** (457 published)
+**WP Admin → Tools → All Tools** (458 published)
 
 Click any tool. You get a normal edit screen with these fields under
 **"Tool Details"**:
@@ -65,7 +69,7 @@ There are two more small groups on the same screen:
 
 **WP Admin → Tools → Edit in spreadsheet** (WP Sheet Editor plugin)
 
-This gives you an Excel-like grid of all 457 tools where you can edit cells
+This gives you an Excel-like grid of all your tools where you can edit cells
 directly, filter, find-and-replace across the whole directory, and paste columns
 in from a real spreadsheet. Use this for bulk work — e.g. fixing pricing across
 50 tools, or adding affiliate links in a batch.
@@ -124,6 +128,51 @@ text), renaming a tool never breaks this table.
 
 ---
 
+## 4b. Adding a partner / referral offer
+
+**WP Admin → Partner Offers → Add New**
+
+These are the services *you* earn a referral commission from — hosting,
+freelance marketplaces — as opposed to the reviewed tools in the directory.
+They deliberately live in a separate place so they never mix into the editorial
+listings.
+
+- **Title** — the company name
+- **One-line description** — what it is, in plain language
+- **Referral / affiliate link** — paste your link exactly as the program gave it
+- **Button text** — optional, defaults to "Get started"
+- **Display order** — lower shows first
+
+They appear on the homepage (under "Handpicked Partner Discounts") and on
+`/deals/`. The **"Referral" badge and the legal disclosure line are added
+automatically** — you never write those, and you shouldn't remove them. Logos are
+fetched from the link's domain, same as tools.
+
+---
+
+## 4c. Writing a blog post
+
+**WP Admin → Posts → Add New**
+
+- Title, body, and a **Featured Image** — the image shows on the blog card and
+  when the post is shared on social media.
+- Set a **Category**. Use *Tool Comparisons* for head-to-heads.
+- **Publish**, or set a future date to schedule it.
+
+**The newsletter signup is added to every post automatically.** You don't insert
+it, and you shouldn't — the wording lives in one place so changing it once
+changes every post.
+
+What makes these posts work, based on the ones already written:
+
+- A short verdict near the top. People decide fast.
+- A comparison table with real, current prices.
+- An honest **"where it falls short"** section. This is the whole reason the site
+  is worth reading.
+- Linked sources, and a note saying which month you checked prices.
+
+---
+
 ## 5. Editing page layouts (Elementor)
 
 Every page on the site is built in Elementor with **native custom widgets** —
@@ -142,7 +191,7 @@ Your custom widgets are in the Elementor sidebar under the category
 | Hand-Picked Tools | A curated row (reads the homepage toggles from §2a) |
 | Discipline Picker | The "pick your discipline" grid |
 | Tools For… | The persona grid (Freelancer, Agency, Student…) |
-| Directory Stats | The "457 tools / 9 disciplines" counter block |
+| Directory Stats | The "tools / disciplines" counter block (numbers update themselves) |
 | Partner Discounts | The deals cards |
 | Open-Source Alternatives | The swap table from §4 |
 | Open-Source Stats | The 91-tools / licences / €0 block |

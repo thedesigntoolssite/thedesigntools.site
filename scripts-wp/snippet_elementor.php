@@ -415,13 +415,13 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 				$this->add_control( 'title', array(
 					'label'   => 'Heading',
 					'type'    => \Elementor\Controls_Manager::TEXT,
-					'default' => 'Never miss a new tool',
+					'default' => 'New tools, worth knowing about',
 				) );
 				$this->add_control( 'note', array(
 					'label'   => 'Supporting text',
 					'type'    => \Elementor\Controls_Manager::TEXTAREA,
 					'rows'    => 3,
-					'default' => 'Weekly roundups, deep-dive comparisons, and exclusive discounts across every design discipline.',
+					'default' => 'An occasional email when something genuinely good lands — with its drawbacks, not just the pitch.',
 				) );
 				$this->add_control( 'where', array(
 					'type' => \Elementor\Controls_Manager::RAW_HTML,
@@ -731,3 +731,5 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+
+

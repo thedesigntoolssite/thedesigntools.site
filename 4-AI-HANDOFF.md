@@ -96,7 +96,16 @@ and `tool_persona`.
 `alt_paid_tool`, `alt_option_1/2/3` (all four are ACF `post_object` fields
 pointing at real `tool` posts), `alt_note`, `alt_order`.
 
-**`tdt_subscriber`** (14 posts) — newsletter signups.
+**`tdt_partner`** (2 posts) — referral/affiliate partners the owner personally
+holds (Fiverr, Hostinger). `partner_tagline`, `partner_url`, `partner_cta`,
+`partner_order`. Deliberately **separate from the `tool` CPT**: these are paid
+relationships, not reviewed editorial listings, so they must never appear in the
+directory, search or discipline browsing, and they get no drawbacks section.
+Rendered by `[partner_offers]` / the "Partner Offers" Elementor widget, which
+bakes in the `rel="sponsored nofollow noopener"` and the disclosure line.
+
+**`tdt_subscriber`** (14 posts) — newsletter signups. Not REST-exposed; query it
+in PHP if you need to read it.
 
 ---
 
@@ -206,6 +215,42 @@ Then load the broken page once and `GET` the option via a REST route. This is
 what found the Gutenberg/theme incompatibility in about two minutes flat —
 reading through theme code blind would have taken far longer.
 
+### 8. Creating a post over REST 500s — create minimal, then update
+`POST /wp-json/wp/v2/posts` with content, `featured_media` or categories in the
+same request throws:
+
+```
+Uncaught TypeError: Hostinger\AiTheme\Builder\ImageManager::clean_external_image_data():
+Argument #1 ($post_id) must be of type int, null given
+```
+
+It is a bug in the Hostinger theme's save hook, not in the payload. **Updates
+are unaffected** — only inserts. Workaround: `POST` with `{title, status:"draft"}`
+only, take the returned id, then `POST /posts/{id}` with everything else. Both
+comparison articles were published this way.
+
+### 9. The newsletter form can appear more than once per page
+It renders after every blog post *and* in section blocks, so the markup carries
+**no element IDs** and the submit handler binds with
+`querySelectorAll('.tdt-newsletter__form')`, scoping its status message to the
+closest `.tdt-newsletter` wrapper. The original `getElementById` version bound
+only the first form; any second one fell through to a native submit and reloaded
+the page. If you touch the shortcode markup or the footer script, they must ship
+together — snippet 7 (markup) and snippet 9 (JS).
+
+The post-level signup is injected by a `the_content` filter at priority 20
+(after `wpautop`), scoped to `is_singular('post')`. The blog archive gets one via
+a `render_block` filter on `core/query` scoped to `is_home()` — the posts page is
+a theme block template, not an Elementor layout, so there is no canvas to drop a
+widget onto.
+
+### 10. The blog archive is styled core-block markup, on purpose
+`/blog/` is WordPress's Posts page, so it renders `.wp-block-post-*` classes
+rather than the `tdt-*` design system. Those classes are styled directly in
+snippet 9 to match the directory cards. **Do not "fix" this by rebuilding
+`/blog/` in Elementor** — posts currently appear there automatically, and an
+Elementor rebuild would mean adding every new post by hand forever.
+
 ---
 
 ## Hard constraints — do not violate
@@ -242,18 +287,38 @@ reading through theme code blind would have taken far longer.
 
 ## Current state and what matters next
 
-**Built and working:** 457 tools, search and filtering, SEO, structured data,
-consent-gated analytics, security hardening, newsletter, submission form,
-`/open-source/` landing page, full visual editability.
+*Accurate as of 9 August 2026.*
+
+**Built and working:** 458 tools, search and filtering, SEO, structured data,
+consent-gated analytics, security hardening, newsletter (now on every blog post
+automatically), submission form, `/open-source/` landing page, two live referral
+partners, full visual editability.
+
+**Content:** 1 post published, 4 scheduled through 31 August — the anti-polish
+piece plus three comparison articles (Penpot/Figma, GIMP/Photoshop,
+FreeCAD/SolidWorks), each with an in-house banner and a "Tool Comparisons"
+category.
 
 **Not started:** monetisation. Zero affiliate programs joined, zero affiliate
-links populated, zero real discount codes, ~zero traffic, 14 subscribers, €0
-revenue.
+links populated, zero real discount codes, 14 subscribers, €0 revenue.
+
+**Newly true:** the site began appearing in Google around 9 August 2026 (a
+`site:` search returned nothing on 5 August). Indexing has started; meaningful
+search traffic is still 4–8 months out for a domain this young.
 
 **The bottleneck is not the product — it is traffic and affiliate setup.** If
 asked "what should I work on?", the answer is almost always: affiliate program
-signups, or comparison articles (*X vs Y*) that link back to `/open-source/`.
-Adding more tools is not the constraint.
+signups, or more comparison articles. Adding more tools is not the constraint,
+and neither is redesigning anything.
 
-See `3-TODO-KANBAN.md` for the live task list and `2-BUSINESS-PLAN.md` for
-strategy and projections.
+### Where the planning docs live
+
+The **roadmap, task list and business plan now live in Notion**, not in this
+repo — the owner works from a phone as often as a laptop, and one authoritative
+copy beats two that drift:
+
+- Project HQ — https://app.notion.com/p/3b7c84d8df1e81de85d6c6910a1d99dc
+
+`2-BUSINESS-PLAN.md` and `3-TODO-KANBAN.md` in this repo are pointers to it.
+This file and `1-HOW-TO-EDIT.md` remain the canonical **technical** docs, because
+they belong next to the code.

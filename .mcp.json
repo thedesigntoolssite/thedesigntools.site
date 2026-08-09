@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "wsp-thedesigntools-site": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://thedesigntools.site/wp-json/wsp-mcp/v1/mcp",
+        "--header",
+        "Authorization: Bearer ${WSP_MCP_TOKEN}"
+      ]
+    }
+  }
+}

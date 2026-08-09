@@ -247,3 +247,4 @@ add_action( 'template_redirect', function () {
 add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
 	return 'users' === $name ? false : $provider;
 }, 10, 2 );
+

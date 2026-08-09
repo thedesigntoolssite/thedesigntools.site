@@ -7,20 +7,27 @@ real drawbacks, not just its strengths.
 **Admin:** https://thedesigntools.site/wp-admin
 **Contact:** hello@thedesigntools.site
 
-**457 tools · 9 disciplines · 91 open source · ~€50/year to run**
+**458 tools · 9 disciplines · 91 open source · ~€50/year to run**
 
 ---
 
 ## Start here
 
+**Day-to-day planning lives in Notion:**
+**[The Design Tools — Project HQ](https://app.notion.com/p/3b7c84d8df1e81de85d6c6910a1d99dc)**
+— roadmap, task board, business plan, and a plain-language site manual.
+
+**Technical docs live in this repo, next to the code:**
+
 | File | What it's for |
 |---|---|
 | **[1-HOW-TO-EDIT.md](1-HOW-TO-EDIT.md)** | How to change anything on the site, mostly without touching code |
-| **[2-BUSINESS-PLAN.md](2-BUSINESS-PLAN.md)** | Business model, traffic and revenue projections, roadmap |
-| **[3-TODO-KANBAN.md](3-TODO-KANBAN.md)** | What to work on next |
-| **[4-AI-HANDOFF.md](4-AI-HANDOFF.md)** | Paste this to any AI assistant doing maintenance |
+| **[4-AI-HANDOFF.md](4-AI-HANDOFF.md)** | Paste this to any AI assistant doing maintenance — includes known bugs and traps |
+| [2-BUSINESS-PLAN.md](2-BUSINESS-PLAN.md) | Pointer to Notion + the permanent short version |
+| [3-TODO-KANBAN.md](3-TODO-KANBAN.md) | Pointer to the Notion task board |
 
-If you're only editing content, you just need file 1.
+If you're only editing content, you just need file 1 — or the Site Manual in
+Notion, which covers the same ground more briefly.
 
 ---
 
