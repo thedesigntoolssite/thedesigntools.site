@@ -1018,5 +1018,29 @@ document.addEventListener('DOMContentLoaded', function(){
 </script>
 <?php }, 99 );
 
-
-
+// Crawlable tools index (/all-tools/).
+add_action( 'wp_head', function () { ?>
+<style id="tdt-index-css">
+/* Deliberately dense and plain: this page's job is to give crawlers — and
+   anyone who prefers a list — a path to all 458 tool pages. /tools/ is the
+   browsing experience; this is the map. */
+.tdt-index__count{ max-width:var(--max); margin:0 auto calc(var(--rhythm) * 0.4);
+  padding:0 var(--gutter); color:var(--sub); font-size:14px; }
+.tdt-index{ max-width:var(--max); margin:0 auto; padding:0 var(--gutter) var(--rhythm); }
+.tdt-index__group{ margin:0 0 calc(var(--rhythm) * 0.55); }
+.tdt-index__head{ font-size:15px!important; font-weight:700!important; letter-spacing:-.01em;
+  margin:0 0 14px!important; padding-bottom:10px; border-bottom:1px solid var(--line); }
+.tdt-index__head a{ color:var(--ink)!important; text-decoration:none!important; }
+.tdt-index__head a:hover{ color:var(--accent)!important; }
+.tdt-index__head span{ color:var(--faint); font-weight:600; font-size:12px; margin-left:6px; }
+.tdt-index__list{ list-style:none!important; margin:0!important; padding:0!important;
+  columns:4; column-gap:28px; }
+.tdt-index__list li{ margin:0 0 7px; break-inside:avoid; }
+.tdt-index__list a{ font-size:13.5px; color:var(--ink-2)!important; text-decoration:none!important;
+  line-height:1.45; }
+.tdt-index__list a:hover{ color:var(--accent)!important; text-decoration:underline!important; }
+@media(max-width:980px){ .tdt-index__list{ columns:3; } }
+@media(max-width:720px){ .tdt-index__list{ columns:2; } }
+@media(max-width:460px){ .tdt-index__list{ columns:1; } }
+</style>
+<?php }, 99 );

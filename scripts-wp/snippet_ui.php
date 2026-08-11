@@ -1644,3 +1644,63 @@ add_filter( 'render_block', function ( $html, $block ) {
 	);
 }, 10, 2 );
 
+
+/* ------------------------------------------------------ crawlable index */
+/* Why this exists: /tools/ and the discipline archives render 48 tools and
+   load the rest over AJAX, and there are no /page/2/ URLs. A crawler
+   therefore reaches 48 of 458 tool pages and stops. The XML sitemap helps
+   Google *discover* the rest, but internal links are what actually drive
+   crawling and pass authority — without them the directory's main asset is
+   close to invisible.
+
+   This renders every published tool as a plain <a>, grouped by discipline,
+   with no JavaScript involved. Linked from the footer so it is reachable
+   from every page on the site. */
+
+add_shortcode( 'tools_index', function () {
+	$terms = get_terms( array(
+		'taxonomy'   => 'tool_category',
+		'parent'     => 0,
+		'hide_empty' => true,
+		'orderby'    => 'name',
+		'order'      => 'ASC',
+	) );
+	if ( is_wp_error( $terms ) || ! $terms ) { return ''; }
+
+	$out  = '<div class="tdt-index">';
+	$seen = array(); // a tool can sit in more than one discipline
+
+	foreach ( $terms as $t ) {
+		$q = new WP_Query( array(
+			'post_type'      => 'tool',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+			'tax_query'      => array( array(
+				'taxonomy'         => 'tool_category',
+				'field'            => 'term_id',
+				'terms'            => $t->term_id,
+				'include_children' => true,
+			) ),
+		) );
+		if ( ! $q->have_posts() ) { wp_reset_postdata(); continue; }
+
+		$out .= '<section class="tdt-index__group">'
+			. '<h2 class="tdt-index__head"><a href="' . esc_url( get_term_link( $t ) ) . '">'
+			. esc_html( $t->name ) . '</a> <span>' . (int) $q->post_count . '</span></h2>'
+			. '<ul class="tdt-index__list">';
+
+		while ( $q->have_posts() ) {
+			$q->the_post();
+			$seen[ get_the_ID() ] = true;
+			$out .= '<li><a href="' . esc_url( get_permalink() ) . '">' . esc_html( get_the_title() ) . '</a></li>';
+		}
+		wp_reset_postdata();
+		$out .= '</ul></section>';
+	}
+
+	$out .= '</div>';
+	return '<p class="tdt-index__count">' . count( $seen ) . ' tools, every one reviewed by hand.</p>' . $out;
+} );
