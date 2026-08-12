@@ -1044,3 +1044,4 @@ add_action( 'wp_head', function () { ?>
 @media(max-width:460px){ .tdt-index__list{ columns:1; } }
 </style>
 <?php }, 99 );
+

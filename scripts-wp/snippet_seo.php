@@ -14,7 +14,12 @@ function tdt_seo_description() {
 			$lic     = get_post_meta( $id, 'tool_license', true );
 			$summary = trim( $summary ) . ( $lic ? ' Open source under ' . $lic . '.' : ' Open source.' );
 		}
-		return wp_strip_all_tags( $summary );
+		// Google shows roughly 155-160 characters. Anything longer is cut
+		// mid-sentence in the result, which reads as sloppy and wastes the
+		// space that should be persuading someone to click. Summaries are
+		// written for the tool page body first, so they are trimmed here at
+		// a word boundary rather than being shortened at the source.
+		return tdt_truncate_at_word( wp_strip_all_tags( $summary ), 158 );
 	}
 	if ( is_tax( 'tool_category' ) || is_tax( 'tool_persona' ) ) {
 		$term = get_queried_object();
@@ -32,6 +37,10 @@ function tdt_seo_description() {
 		$ex = get_the_excerpt();
 		if ( $ex ) { return wp_strip_all_tags( $ex ); }
 	}
+	if ( is_home() && ! is_front_page() ) {
+		return 'Honest head-to-head comparisons and reviews of design tools — '
+			. 'including where the cheaper option genuinely falls short.';
+	}
 	if ( is_page() ) {
 		$ex = get_the_excerpt();
 		if ( $ex ) { return wp_strip_all_tags( $ex ); }
@@ -39,17 +48,42 @@ function tdt_seo_description() {
 	return get_bloginfo( 'description' );
 }
 
+function tdt_truncate_at_word( $text, $max_chars ) {
+	$text = trim( $text );
+	if ( mb_strlen( $text ) <= $max_chars ) { return $text; }
+	$cut = mb_substr( $text, 0, $max_chars );
+	$sp  = mb_strrpos( $cut, ' ' );
+	if ( false !== $sp && $sp > 0 ) { $cut = mb_substr( $cut, 0, $sp ); }
+	return rtrim( $cut, ' ;,.-–—' );
+}
+
 function tdt_seo_title() {
 	if ( is_singular( 'tool' ) ) {
 		$id    = get_the_ID();
+		$name  = get_the_title();
 		$price = get_post_meta( $id, 'tool_price', true );
-		$bit   = $price ? ' — ' . $price : '';
-		// "open source" is a high-intent search modifier; surfacing it in the
-		// title is worth more than the few characters it costs.
-		if ( get_post_meta( $id, 'tool_open_source', true ) ) {
-			$bit = ' — Open Source' . ( $price ? ', ' . $price : '' );
+		$os    = get_post_meta( $id, 'tool_open_source', true );
+
+		$prefix = $os ? ' — Open Source' . ( $price ? ', ' : '' ) : ( $price ? ' — ' : '' );
+		$suffix = ' | The Design Tools';
+
+		// The price field is meant for the tool page body, where a full
+		// sentence like "Free Apprentice for non-commercial; Indie and
+		// commercial licences paid" reads fine. In a title tag it doesn't:
+		// Google truncates around ~60 characters, and a title cut mid-word
+		// looks broken in search results and hurts click-through. So the
+		// price bit gets its own budget and is trimmed at a word boundary —
+		// the tool's actual name is never truncated, since matching the
+		// searcher's query is worth more than showing the full price.
+		$budget = 60 - mb_strlen( $name . $prefix . $suffix );
+		if ( $price && $budget > 8 ) {
+			$price = tdt_truncate_at_word( $price, $budget );
+		} else {
+			$price = '';
 		}
-		return get_the_title() . $bit . ' | The Design Tools';
+
+		$bit = $os ? ' — Open Source' . ( $price ? ', ' . $price : '' ) : ( $price ? ' — ' . $price : '' );
+		return $name . $bit . $suffix;
 	}
 	if ( is_tax( 'tool_category' ) || is_tax( 'tool_persona' ) ) {
 		$term = get_queried_object();
@@ -57,6 +91,12 @@ function tdt_seo_title() {
 	}
 	if ( is_singular( 'post' ) ) {
 		return get_the_title() . ' | The Design Tools Blog';
+	}
+	// The posts page is is_home(), not is_page(), so it fell through to the
+	// generic site-name branch and shipped a title identical to the homepage.
+	// Two pages competing on one title wastes both.
+	if ( is_home() && ! is_front_page() ) {
+		return 'Design Tool Comparisons & Reviews | The Design Tools';
 	}
 	// This page targets "open source alternative to X" queries, so the title
 	// carries the modifier and the count rather than repeating the H1.
@@ -247,4 +287,5 @@ add_action( 'template_redirect', function () {
 add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
 	return 'users' === $name ? false : $provider;
 }, 10, 2 );
+
 

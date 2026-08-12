@@ -1704,3 +1704,4 @@ add_shortcode( 'tools_index', function () {
 	$out .= '</div>';
 	return '<p class="tdt-index__count">' . count( $seen ) . ' tools, every one reviewed by hand.</p>' . $out;
 } );
+
