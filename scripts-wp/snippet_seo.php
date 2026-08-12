@@ -35,7 +35,7 @@ function tdt_seo_description() {
 	}
 	if ( is_singular( 'post' ) ) {
 		$ex = get_the_excerpt();
-		if ( $ex ) { return wp_strip_all_tags( $ex ); }
+		if ( $ex ) { return tdt_truncate_at_word( wp_strip_all_tags( $ex ), 158 ); }
 	}
 	if ( is_home() && ! is_front_page() ) {
 		return 'Honest head-to-head comparisons and reviews of design tools — '
@@ -43,7 +43,7 @@ function tdt_seo_description() {
 	}
 	if ( is_page() ) {
 		$ex = get_the_excerpt();
-		if ( $ex ) { return wp_strip_all_tags( $ex ); }
+		if ( $ex ) { return tdt_truncate_at_word( wp_strip_all_tags( $ex ), 158 ); }
 	}
 	return get_bloginfo( 'description' );
 }
@@ -287,5 +287,6 @@ add_action( 'template_redirect', function () {
 add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
 	return 'users' === $name ? false : $provider;
 }, 10, 2 );
+
 
 
