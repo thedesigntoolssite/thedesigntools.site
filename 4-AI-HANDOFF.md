@@ -280,6 +280,16 @@ update 400s. Send real `true` / `false`. This silently broke 10 of 15 tool
 imports before it was spotted — the create succeeded and only the content
 update failed, leaving title-only drafts.
 
+### 15. Core only emits canonicals on singular views
+`rel_canonical()` runs on `is_singular()` only, so the posts page and all 46
+taxonomy archives shipped with **no canonical at all** — indexable, in the
+sitemap, nothing declaring the authoritative URL. Snippet 10 now emits one for
+non-singular views, deliberately scoped with an early `is_singular()` return so
+core keeps ownership of what it already handles and no page gets two.
+
+Paged archives canonicalise to *themselves* (`/page/2/`), not to page 1 —
+pointing them all at page 1 hides the deeper posts from indexing.
+
 ### 14. `curl` inside a piped `while read` loop eats the loop's stdin
 A `jq -c '.[]' file | while read -r x; do ... curl ...; done` loop hangs after
 the first iteration. Redirect curl's stdin (`curl ... </dev/null`) or use an

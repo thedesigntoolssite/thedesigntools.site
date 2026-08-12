@@ -29,9 +29,11 @@ function tdt_seo_description() {
 	if ( is_front_page() ) {
 		$counts = wp_count_posts( 'tool' );
 		$n      = $counts ? (int) $counts->publish : 0;
-		return 'A hand-reviewed directory of ' . $n . '+ design tools for product designers, '
-			. 'graphic designers, industrial designers, architects, and creative directors — '
-			. 'every entry assessed individually, strengths and drawbacks both.';
+		// Kept under ~158 characters and front-loaded. The previous version ran
+		// to 214, so Google cut it mid-list and the differentiator — reviewed by
+		// hand, drawbacks included — was the part that never got shown.
+		return $n . ' design tools, each reviewed by hand with its real drawbacks, not just '
+			. 'the strengths. For product and graphic designers, architects and creative directors.';
 	}
 	if ( is_singular( 'post' ) ) {
 		$ex = get_the_excerpt();
@@ -108,7 +110,9 @@ function tdt_seo_title() {
 		) );
 		$n = count( $q->posts );
 		wp_reset_postdata();
-		return $n . ' Free Open Source Design Tools (Alternatives to Photoshop, Figma & More)';
+		// Was 74 characters and truncated in results, cutting the "alternatives
+		// to" phrase — which is the high-intent part people actually search.
+		return $n . ' Open Source Alternatives to Figma, Photoshop & More';
 	}
 	// Every ordinary WP Page (/tools/, /about/, /submit-tool/, /deals/...)
 	// was falling through to this generic branch and sharing one title with
@@ -289,4 +293,35 @@ add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
 }, 10, 2 );
 
 
+
+
+/* ---------------------------------------------- canonical for archive views */
+/* WordPress core's rel_canonical() only fires on singular views. That left the
+   posts page and all 46 taxonomy archives with no canonical at all — indexable,
+   in the sitemap, but with nothing telling Google which URL is authoritative.
+   Any variant (tracking parameters, pagination) could then be treated as a
+   separate page competing with the original.
+
+   Scoped to non-singular views only, so core keeps ownership of everything it
+   already handles and no page ends up with two canonical tags. */
+add_action( 'wp_head', function () {
+	if ( is_singular() || is_404() || is_search() || is_feed() ) { return; }
+
+	$url = '';
+	if ( is_home() && ! is_front_page() ) {
+		$pid = (int) get_option( 'page_for_posts' );
+		$url = $pid ? get_permalink( $pid ) : home_url( '/' );
+	} elseif ( is_tax() || is_category() || is_tag() ) {
+		$term = get_queried_object();
+		if ( $term && ! is_wp_error( $term ) ) { $url = get_term_link( $term ); }
+	}
+	if ( ! $url || is_wp_error( $url ) ) { return; }
+
+	// Page 2+ of an archive is its own page and should point at itself, not at
+	// page 1 — pointing them all at page 1 hides the deeper posts from indexing.
+	$paged = (int) get_query_var( 'paged' );
+	if ( $paged > 1 ) { $url = trailingslashit( $url ) . 'page/' . $paged . '/'; }
+
+	echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
+}, 9 );
 
