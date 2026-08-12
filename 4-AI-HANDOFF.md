@@ -7,7 +7,7 @@ site.** It's written to be self-contained.
 
 ## The project
 
-**thedesigntools.site** — a curated directory of 457 design tools across 9
+**thedesigntools.site** — a curated directory of 473 design tools across 9
 disciplines. Monetised by affiliate links and sponsorship, driven by organic
 search only. Run by one non-technical owner.
 
@@ -79,7 +79,7 @@ The live site wins. Re-sync before assuming a local file is current.
 
 ## Content model
 
-**`tool`** (457 posts) — the directory. ACF fields:
+**`tool`** (473 posts) — the directory. ACF fields:
 `tool_summary`, `tool_price`, `tool_pricing_model` (Free/Freemium/Paid/Quote),
 `tool_open_source` (bool), `tool_license`, `tool_repo_url`, `tool_url`,
 `tool_affiliate_url` *(takes priority over `tool_url` when set)*,
@@ -109,7 +109,7 @@ in PHP if you need to read it.
 
 ---
 
-## Five things that will waste your time if you don't know them
+## Things that will waste your time if you don't know them
 
 ### 1. Never put `<script>` inside shortcode output
 WordPress's `wpautop()` injects `<p>` and `<br>` tags into script blocks that
@@ -251,6 +251,42 @@ snippet 9 to match the directory cards. **Do not "fix" this by rebuilding
 `/blog/` in Elementor** — posts currently appear there automatically, and an
 Elementor rebuild would mean adding every new post by hand forever.
 
+### 11. Title/description length is enforced in code, not in the data
+`tool_price` and `tool_summary` are written for the **page body**, where a full
+sentence reads fine. `tdt_seo_title()` and `tdt_seo_description()` in snippet 10
+budget and trim them for search results via `tdt_truncate_at_word()`:
+
+- **Title:** the price fragment gets `60 - len(name + prefix + suffix)`
+  characters. The tool name is **never** truncated — matching the searcher's
+  query is worth more than showing the full price string.
+- **Description:** trimmed at 158 characters.
+
+An audit on 11 Aug 2026 found 30 of 473 titles over 60 chars (worst 99) and 58
+descriptions over 160, all being cut mid-word in search results. Do **not** fix
+this class of problem by shortening the source fields — that degrades the page
+for humans to satisfy a crawler. Trim at render time.
+
+### 12. `/blog/` is `is_home()`, not `is_page()`
+It was falling through `tdt_seo_title()` to the generic site-name branch and
+shipping a title *identical to the homepage*. Both title and description now
+have an explicit `is_home() && ! is_front_page()` branch. Any new
+page-type-specific SEO logic needs that same guard or it will silently miss the
+posts page.
+
+### 13. `tool_open_source` is a REST **boolean**
+Sending `"1"` is coerced and works; sending `""` for false throws
+`rest_invalid_type: meta.tool_open_source is not of type boolean` and the whole
+update 400s. Send real `true` / `false`. This silently broke 10 of 15 tool
+imports before it was spotted — the create succeeded and only the content
+update failed, leaving title-only drafts.
+
+### 14. `curl` inside a piped `while read` loop eats the loop's stdin
+A `jq -c '.[]' file | while read -r x; do ... curl ...; done` loop hangs after
+the first iteration. Redirect curl's stdin (`curl ... </dev/null`) or use an
+index loop. Cost two multi-minute timeouts before diagnosis. Bulk writes are
+also slow enough (~2.3s each) that anything over ~20 items should run via
+`run_in_background`.
+
 ---
 
 ## Hard constraints — do not violate
@@ -289,7 +325,7 @@ Elementor rebuild would mean adding every new post by hand forever.
 
 *Accurate as of 9 August 2026.*
 
-**Built and working:** 458 tools, search and filtering, SEO, structured data,
+**Built and working:** 473 tools, search and filtering, SEO, structured data,
 consent-gated analytics, security hardening, newsletter (now on every blog post
 automatically), submission form, `/open-source/` landing page, two live referral
 partners, full visual editability.

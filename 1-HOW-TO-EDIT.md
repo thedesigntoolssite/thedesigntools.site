@@ -36,7 +36,7 @@ or an AI assistant (see `4-AI-HANDOFF.md`).
 
 ### 2a. One tool at a time
 
-**WP Admin → Tools → All Tools** (458 published)
+**WP Admin → Tools → All Tools** (473 published)
 
 Click any tool. You get a normal edit screen with these fields under
 **"Tool Details"**:
@@ -78,6 +78,26 @@ in from a real spreadsheet. Use this for bulk work — e.g. fixing pricing acros
 > interactive password login, which I can't do). The plugin is installed and
 > active. If the columns you want aren't showing, use the **Columns** button in
 > its toolbar to switch them on.
+
+### 2d. How the Google title and description are built
+
+You don't manage SEO by hand — every tool page generates its own Google title,
+description and structured data from the fields you already fill in.
+
+**Google title** = `Tool name — price info | The Design Tools`
+**Google description** = the `tool_summary` field
+
+**The one thing worth knowing:** Google only displays about 60 characters of a
+title and about 155 of a description. Write `tool_price` and `tool_summary` for
+a **human reading the page** — a full sentence like *"Free Apprentice for
+non-commercial; Indie and commercial licences paid"* is fine.
+
+The site trims them automatically for search results, cutting at a whole word,
+and never truncates the tool's name. So write for clarity, not for length.
+
+*(Before 11 August 2026 this wasn't handled: 30 titles were being cut mid-word
+in Google results, the worst at 99 characters. It's now enforced in code, so it
+can't happen again.)*
 
 ### 2c. Adding a brand new tool
 

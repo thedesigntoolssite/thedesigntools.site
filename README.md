@@ -7,7 +7,7 @@ real drawbacks, not just its strengths.
 **Admin:** https://thedesigntools.site/wp-admin
 **Contact:** hello@thedesigntools.site
 
-**458 tools · 9 disciplines · 91 open source · ~€50/year to run**
+**473 tools · 9 disciplines · 91 open source · ~€50/year to run**
 
 ---
 
