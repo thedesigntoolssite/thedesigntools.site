@@ -487,31 +487,102 @@ body[class]{
 .tdt-newsletter--inline p{ margin-bottom:16px; }
 .tdt-newsletter--inline .tdt-newsletter__form{ max-width:420px; }
 
-/* ---------- blog: match the directory's card language ----------
+/* ---------- blog archive: wide card grid ----------
    The posts page is WordPress's own Posts page, not an Elementor layout, so
    its markup is core block classes (.wp-block-post-*). Styling those directly
-   keeps posts appearing automatically — nothing to rebuild or re-add per post
-   — while making the archive look like the rest of the site rather than a
-   default theme page. */
-.wp-block-post-template{ list-style:none!important; margin:0!important; padding:0!important;
-  display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; }
+   keeps posts appearing automatically — nothing to rebuild or re-add per post.
+
+   Layout notes, since this went through two wrong versions first:
+   - A narrow centred column (760px) was tried and looked thin and unbalanced
+     on a 1440px screen with acres of empty space either side.
+   - The container is now the site's own --max, so the archive lines up with
+     the tool directory and every other page instead of inventing its own width.
+   - Posts carry no images, so the cards lean on type and a coloured accent bar
+     for rhythm. The first post spans two columns as a lead story, which gives
+     the page a focal point without needing a hero image. */
+/* The theme already applies its own global padding to .wp-block-query. Adding
+   var(--gutter) on top produced a 44px gutter on tablet where the rest of the
+   site uses 20px, so the blog sat visibly narrower than /tools/. Padding is
+   left to the theme; only the max-width and centring are overridden here. */
+.blog .wp-block-query{ max-width:var(--max)!important; margin-left:auto!important;
+  margin-right:auto!important;
+  /* main already supplies the outer gutter; the theme's has-global-padding
+     applies it a second time here, which pushed the blog grid 44px in on
+     tablet where the rest of the site sits at ~20px. */
+  padding-left:0!important; padding-right:0!important; }
+.wp-block-post-template{
+  list-style:none!important;
+  padding:0!important;
+  margin:0!important;
+  /* The theme's is-layout-constrained rule caps children of .wp-block-query at
+     --wp--style--global--content-size (700px). Without releasing that, the grid
+     stays a 700px column no matter how wide its parent is. */
+  max-width:none!important;
+  width:100%;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  gap:22px;
+  align-items:stretch;
+}
 .wp-block-post-template > li.wp-block-post{
-  background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
-  padding:22px; margin:0; transition:border-color .18s, box-shadow .18s, transform .18s; }
+  position:relative; display:flex; flex-direction:column;
+  margin:0; padding:26px 24px 24px;
+  background:var(--paper);
+  border:1px solid var(--line); border-radius:var(--r-lg);
+  overflow:hidden;
+  transition:border-color .18s, box-shadow .18s, transform .18s;
+}
+/* Accent bar stands in for the thumbnail these posts do not have. Rotating by
+   position keeps consecutive cards distinct without needing any per-post data. */
+.wp-block-post-template > li.wp-block-post::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:4px;
+  background:linear-gradient(90deg, hsl(212 78% 60%), hsl(258 72% 66%));
+}
+.wp-block-post-template > li.wp-block-post:nth-child(3n+2)::before{
+  background:linear-gradient(90deg, hsl(158 62% 46%), hsl(190 70% 52%)); }
+.wp-block-post-template > li.wp-block-post:nth-child(3n+3)::before{
+  background:linear-gradient(90deg, hsl(22 84% 60%), hsl(340 72% 62%)); }
 .wp-block-post-template > li.wp-block-post:hover{
   border-color:#D4D4D8; box-shadow:var(--shadow-lg); transform:translateY(-3px); }
-.wp-block-post-title{ font-size:17px!important; font-weight:650!important; line-height:1.35!important;
-  letter-spacing:-.02em; margin:0 0 8px!important; }
+
+/* No lead-story span. A full-width first card left most of its own row empty
+   on the right, and with a small post count it also stranded an empty column.
+   A uniform grid fills exactly at 3 and 6 posts, which is where this blog is.
+   Worth revisiting once there are enough posts to carry a featured row the way
+   larger design blogs do. */
+
+.wp-block-post-date{ font-size:11px!important; color:var(--faint)!important;
+  text-transform:uppercase; letter-spacing:.08em; font-weight:700;
+  margin:0 0 9px!important; }
+.wp-block-post-title{ font-size:19px!important; font-weight:700!important;
+  line-height:1.28!important; letter-spacing:-.025em; margin:0 0 9px!important; }
 .wp-block-post-title a{ color:var(--ink)!important; text-decoration:none!important; }
 .wp-block-post-title a:hover{ color:var(--accent)!important; }
-.wp-block-post-date{ font-size:11.5px!important; color:var(--faint)!important;
-  text-transform:uppercase; letter-spacing:.06em; margin:0 0 10px!important; }
-.wp-block-post-excerpt{ margin:0!important; }
-.wp-block-post-excerpt__excerpt{ font-size:13.5px!important; line-height:1.6!important;
-  color:var(--sub)!important; }
-.wp-block-post-excerpt__more-link{ display:inline-block; margin-top:12px; font-size:12.5px;
-  font-weight:600; color:var(--accent)!important; text-decoration:none!important; }
+
+.wp-block-post-excerpt{ margin:0 0 auto!important; }
+.wp-block-post-excerpt__excerpt{ font-size:14px!important; line-height:1.6!important;
+  color:var(--sub)!important; display:-webkit-box; -webkit-line-clamp:3;
+  -webkit-box-orient:vertical; overflow:hidden; }
+.wp-block-post-excerpt__more-link{ display:inline-block; margin-top:16px; font-size:13px;
+  font-weight:650; color:var(--accent)!important; text-decoration:none!important; }
 .wp-block-post-excerpt__more-link:hover{ text-decoration:underline!important; }
+
+/* Featured images are hidden in the listing, not deleted. Only some posts have
+   one, and a grid where a single card carries a large image and the rest do not
+   reads as broken rather than varied. The image still appears on the post
+   itself and is still what social platforms use when a URL is shared. */
+.blog .wp-block-post-featured-image{ display:none!important; }
+
+/* Archive heading, aligned to the same container as the grid. */
+.blog main h1{ max-width:var(--max)!important; margin-left:auto!important;
+  margin-right:auto!important; margin-bottom:6px!important;
+  font-size:36px!important; font-weight:800!important; letter-spacing:-.035em; }
+
+@media(max-width:640px){
+  .wp-block-post-template{ grid-template-columns:1fr; gap:18px; }
+  .blog main h1{ font-size:27px!important; }
+  .wp-block-post-title{ font-size:18px!important; }
+}
 
 /* Reading measure for the post body. Long lines are the single biggest
    readability problem on a full-width layout — anything past ~75 characters
@@ -577,13 +648,12 @@ body[class]{
 
 /* Archive/index listing (also used for /blog/) */
 .blog main .wp-block-query, .archive main .wp-block-query{ max-width:var(--max); margin:0 auto; padding:0 var(--gutter); }
-.blog main .wp-block-post-template > li, .archive main .wp-block-post-template > li{ list-style:none; padding-bottom:32px; margin-bottom:32px;
-  border-bottom:1px solid var(--line-2); }
-.wp-block-post-title{ font-size:22px!important; font-weight:700!important; letter-spacing:-.02em!important; }
-.wp-block-post-title a{ color:var(--ink)!important; text-decoration:none!important; }
-.wp-block-post-title a:hover{ color:var(--accent)!important; }
-.wp-block-post-excerpt{ font-size:15px; line-height:1.65; color:var(--sub); }
-.wp-block-post-excerpt__more-link{ color:var(--accent)!important; font-weight:600; }
+/* NOTE: the archive listing rules that used to live here duplicated the
+   "blog archive: centred editorial list" block above and, being later in
+   the file with equal specificity, silently overrode it — post titles
+   rendered at 22px instead of 27px. Removed; the block above is the single
+   source of truth for the archive. Pagination rules below are kept because
+   that block does not cover them. */
 .wp-block-query-pagination{ margin-top:16px; }
 .wp-block-query-pagination a{ color:var(--accent)!important; font-weight:600; font-size:14px; }
 
@@ -1044,4 +1114,5 @@ add_action( 'wp_head', function () { ?>
 @media(max-width:460px){ .tdt-index__list{ columns:1; } }
 </style>
 <?php }, 99 );
+
 
