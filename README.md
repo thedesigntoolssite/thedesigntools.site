@@ -25,6 +25,8 @@ real drawbacks, not just its strengths.
 | **[4-AI-HANDOFF.md](4-AI-HANDOFF.md)** | Paste this to any AI assistant doing maintenance — includes known bugs and traps |
 | [2-BUSINESS-PLAN.md](2-BUSINESS-PLAN.md) | Pointer to Notion + the permanent short version |
 | [3-TODO-KANBAN.md](3-TODO-KANBAN.md) | Pointer to the Notion task board |
+| [5-INSPIRATIONS.md](5-INSPIRATIONS.md) | Reference sites for design/UX, with what to take from each |
+| [6-CONTENT-CALENDAR.md](6-CONTENT-CALENDAR.md) | The next 12 articles, one per week through November |
 
 If you're only editing content, you just need file 1 — or the Site Manual in
 Notion, which covers the same ground more briefly.
