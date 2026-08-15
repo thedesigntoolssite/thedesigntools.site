@@ -66,7 +66,7 @@ below is ≤36 characters.
 | Date | Post | Discipline | Long-tail target |
 |---|---|---|---|
 | **15 Aug — published** | MCP Servers for Design & Engineering (pillar) | Cross-discipline | mcp servers for designers |
-| 18 Aug | MCP for Industrial Designers | Physical Product Design | rhino mcp, grasshopper mcp |
+| 18 Aug — **written, draft id 1075** | MCP for Industrial Designers | Physical Product Design | rhino mcp, grasshopper mcp |
 | 21 Aug | MCP for Mechanical Engineers | Physical Product Design | onshape mcp, freecad mcp, fusion 360 mcp |
 | 25 Aug | MCP Servers for Product Design | Digital Product Design | figma mcp server, dev mode mcp |
 | 28 Aug | MCP Servers for Graphic Design | Graphic Design | adobe mcp, photoshop mcp |
@@ -76,6 +76,16 @@ below is ≤36 characters.
 | 11 Sep | MCP Servers for Architects | Architecture | revit mcp, archicad mcp |
 
 Dates skip 24 Aug, 31 Aug and 7 Sep, which already carry comparison posts.
+
+**Scheduling needs the app password.** The WebSensePro MCP's `wsp_create_post`
+and `wsp_update_post` have no date field, so a future publish date cannot be set
+through it. Posts written that way land as drafts; either set the date in
+wp-admin (Publish → Edit → pick the date, which is two clicks and visual) or
+schedule over the WP REST API with `WP_APP_PASSWORD`, which is how the eight
+comparison posts were scheduled.
+
+Article sources are kept in `content/drafts/` so an unpublished piece is
+recoverable if something happens to the site copy.
 
 **Research warning on the last three:** the tools for the first six are verified
 against primary sources. Whether meaningful MCP servers exist for Webflow, Framer,

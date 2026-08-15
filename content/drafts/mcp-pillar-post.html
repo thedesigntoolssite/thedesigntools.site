@@ -1,0 +1,190 @@
+<p>Every few weeks a new list of "MCP servers for designers" goes around. Most of them share the same problem: they treat every connector as if it were the same kind of thing. A connector built and maintained by Figma's own engineering team gets listed next to a weekend project by one person on GitHub, with the same confident tone and the same "just add this to your config" instructions.</p>
+
+<p>That distinction matters more than any feature list. It decides whether the thing still works in six months, whether anyone fixes it when it breaks, and whether you should point it at a client file.</p>
+
+<p>So this guide is sorted by who actually built it — not by how impressive the demo looks. We also cover the part almost every list skips: CAD and mechanical engineering. <a href="/discipline/physical-product-design/">Industrial designers and mechanical engineers</a> have real MCP options now, and the picture there is very different from the Figma-shaped one.</p>
+
+<h2>First, what an MCP server actually is</h2>
+
+<p>MCP stands for Model Context Protocol. In plain terms, it is a standard way to let an AI assistant talk to a piece of software you already use.</p>
+
+<p>Without it, you copy something out of Figma, paste it into a chat window, and describe what you want. With it, the assistant can read the file directly — or in some cases, change it.</p>
+
+<p>The important word is <em>standard</em>. Because every MCP server speaks the same protocol, one that works in Claude generally works in Cursor, VS Code, and other MCP-capable tools. You are not locking yourself into a single assistant.</p>
+
+<p>Two things are worth knowing before you install anything:</p>
+
+<ul>
+<li><strong>Most of these run on your own machine.</strong> They are not cloud services. They are small programs on your computer that the assistant is allowed to call.</li>
+<li><strong>Many of them work by running code inside your design app.</strong> That is how they get so much power — and it is also the security trade-off we come back to at the end.</li>
+</ul>
+
+<h2>The three tiers, and why you should care</h2>
+
+<p>Here is the framework we use for everything below.</p>
+
+<p><strong>Tier 1 — Built by the vendor.</strong> The company that makes the software also makes the connector. There is a support channel, a documentation page, and a roadmap. If it breaks, someone is paid to fix it.</p>
+
+<p><strong>Tier 2 — Community, but established.</strong> Not official, but with a clear maintainer, real usage, and a visible history. Usable, with the understanding that it depends on volunteers.</p>
+
+<p><strong>Tier 3 — Community, and crowded.</strong> Several competing versions exist, none is canonical, and you have to pick one and hope. Common in CAD.</p>
+
+<p>One correction while we are here, because it circulates a lot: <strong>Blender MCP is not official.</strong> It is a community plugin by Siddharth Ahuja, and its own documentation says it is not made or supported by the Blender Foundation. It is good software. It is not a vendor product, and you should plan accordingly.</p>
+
+<h2>Design tools: Figma, Adobe, Mobbin</h2>
+
+<h3>Figma — Tier 1</h3>
+
+<p><a href="/tools/figma/">Figma</a>'s Dev Mode MCP server is the strongest example of a vendor-built connector. It lets an assistant read your design context — layout, variables, components — instead of guessing from a screenshot.</p>
+
+<p>It is generally available for reading. There is a remote version that needs nothing installed, and a local one that runs through the desktop app.</p>
+
+<p><strong>Where it falls short:</strong> the desktop server requires a Dev or Full seat on a paid plan, so it is not available to Starter users. Writing back to the canvas is still in beta and should not be pointed at production files yet. And reading design context is not the same as generating good code — it removes the guesswork, not the review.</p>
+
+<h3>Adobe — Tier 1, but read the label</h3>
+
+<p>Adobe has more than one thing called an MCP server, and they are not equivalent.</p>
+
+<p>The main one is <strong>Adobe for Creativity</strong>, a remote connector that has been generally available in Claude since 28 April 2026, with 50+ tools spanning Photoshop, Lightroom, Firefly, Express, Premiere, and Adobe Stock.</p>
+
+<p>Separately, <strong>Illustrator Beta</strong> ships a built-in MCP server — but only in the Beta build, not stable Illustrator.</p>
+
+<p><strong>Where it falls short:</strong> the remote connector is closer to Express-tier editing and Firefly generation than to full Photoshop scripting. If you were expecting an assistant that can drive advanced compositing, that is not what this is yet. And the Illustrator server being beta-only means production teams cannot rely on it. Community alternatives exist with far more tools, but you are then back in Tier 2 territory.</p>
+
+<h3>Mobbin — Tier 1</h3>
+
+<p>Mobbin's official connector gives an assistant access to their library of real, shipped app screens. The pitch is straightforward and genuinely useful: instead of an AI inventing a plausible-looking checkout flow, it can reference patterns from products that actually shipped.</p>
+
+<p><strong>Where it falls short:</strong> MCP access sits behind a paid Mobbin plan. There is no free path here, which matters if you are evaluating it. It is also a reference tool, not a production tool — it informs what you make, it does not make it.</p>
+
+<h2>3D and industrial design: Blender and Rhino</h2>
+
+<h3>Blender — Tier 2</h3>
+
+<p><a href="/tools/blender/">Blender</a> MCP is the connector most people have seen in demo videos. It creates and modifies objects from plain-English prompts, applies materials, sets up lighting and cameras, and can pull assets from Poly Haven.</p>
+
+<p>It works with Claude, Cursor, and local models through Ollama, and needs Blender 3.0 or newer.</p>
+
+<p><strong>Where it falls short:</strong> as noted, it is not a Blender Foundation product. It is a community plugin with a small maintainer base. Blender's Python API changes between major releases, and when it does, community add-ons break until a volunteer fixes them. For hobby and exploration work this is fine. For a studio with deadlines, have a manual fallback.</p>
+
+<h3>Rhino and Grasshopper — Tier 2</h3>
+
+<p>This is the one industrial designers and architects should look at, and it is badly under-covered.</p>
+
+<p>Several RhinoMCP implementations exist, and one is listed on Food4Rhino, the official Rhino plugin marketplace — which is a meaningful signal even though the plugin itself is community-made. Between them they offer 30+ tools: geometry creation, layer management, document inspection, and Grasshopper definition building.</p>
+
+<p>The interesting part is the Grasshopper side. Parametric definitions are exactly the kind of structured, fiddly work where describing intent in words genuinely beats wiring nodes by hand.</p>
+
+<p><strong>Where it falls short:</strong> the more capable versions work by generating and executing RhinoCommon C# code inside your session. That is powerful and it is exactly as risky as it sounds — see the security section. There is also no canonical implementation, so you are choosing between several similar projects with different levels of activity.</p>
+
+<h2>CAD and mechanical engineering: the part everyone skips</h2>
+
+<p>If you design physical products for a living, the design-tool lists above mostly do not apply to you. Here is what actually exists.</p>
+
+<h3>Onshape — Tier 1, and the surprise of this list</h3>
+
+<p><a href="/tools/onshape/">Onshape</a> Labs ships a <strong>FeatureScript MCP server</strong>, and it is genuinely official. It lets engineers create custom Onshape features by describing them in natural language rather than writing FeatureScript by hand.</p>
+
+<p>There are also connectors that wrap the Onshape REST API into a set of semantic tools, handling authentication, caching, and rate limits.</p>
+
+<p>This is the strongest official story in CAD right now, and almost nobody writes about it.</p>
+
+<p><strong>Where it falls short:</strong> it is focused on FeatureScript authoring, not general modelling — it is a tool for people extending Onshape, more than for people using it casually. It is cloud-only by nature, so if your workflow is offline or your IP policy forbids cloud CAD, this is a non-starter. API rate limits are a real constraint on heavy use.</p>
+
+<h3>FreeCAD — Tier 3</h3>
+
+<p><a href="/tools/freecad/">FreeCAD</a> has the most MCP implementations of any tool here, and that is precisely the problem. There are at least five actively published servers, and none of them is the official one, because there is no official one.</p>
+
+<p>Between them, capabilities include geometry creation, boolean operations, document management, and running custom scripts. Some go further with containerised headless execution and vision-based analysis of the model.</p>
+
+<p><strong>Where it falls short:</strong> choosing is genuinely hard, and a wrong choice costs you an afternoon. Some are Node-based, some Python, with different setup paths and different prerequisites. FreeCAD's own API has historically shifted between versions, so a server built against one release may not work on yours. Check the commit history before you commit your time — a repo that has not been touched in months is a warning, not a detail.</p>
+
+<h3>Fusion 360 — Tier 2, community only</h3>
+
+<p>Autodesk has not shipped an official <a href="/tools/fusion-360/">Fusion 360</a> MCP server. What exists are community projects that let an assistant issue sketching, modelling, assembly, and export commands, generally by running Python through the Fusion API.</p>
+
+<p>There is a thoughtful critique worth reading that argues Fusion MCP makes CAD faster without addressing the actual bottleneck in engineering work — which is usually decision-making and review, not the modelling itself. That is a fair point about all of these tools, not just Fusion.</p>
+
+<p><strong>Where it falls short:</strong> no vendor backing, and Autodesk's API terms and release cadence are outside the maintainers' control. Treat it as an experiment, not infrastructure.</p>
+
+<h2>The security part nobody puts in the listicle</h2>
+
+<p>This deserves its own section because it is the single most under-reported thing about design and CAD MCP servers.</p>
+
+<p>Most of the powerful ones work by <strong>executing code inside your application</strong> — Python in Blender, Fusion, and FreeCAD; C# in Rhino. That is the mechanism that makes them impressive. It also means that when you connect one, you are allowing an AI assistant to run generated code against your files.</p>
+
+<p>Three practical consequences:</p>
+
+<ul>
+<li><strong>Save first, and version your work.</strong> An assistant that can create geometry can also delete it. Undo is not a backup strategy.</li>
+<li><strong>Be careful with client and NDA work.</strong> Know whether a given server sends anything off your machine. Local servers generally do not, but "generally" is not a policy — check the specific project.</li>
+<li><strong>Read the repo before you install it.</strong> For Tier 3 tools especially, you are installing code from a stranger that will run inside the app holding your work. Check the commit history, the issue tracker, and whether anyone else is actually using it.</li>
+</ul>
+
+<p>None of this means avoid them. It means treat a Tier 3 CAD connector with the same caution you would treat any unknown plugin — because that is exactly what it is.</p>
+
+<h2>How to set one up</h2>
+
+<p>The pattern is similar across most of them:</p>
+
+<ol>
+<li><strong>Install the host application</strong> and check the version requirement. Most CAD servers are picky about this.</li>
+<li><strong>Install the prerequisites.</strong> Many use <code>uv</code> (from Astral) for Python servers; others need Node 18+.</li>
+<li><strong>Add the server to your assistant's config.</strong> In Claude Desktop this is <code>claude_desktop_config.json</code>. Remote servers like Adobe's and Mobbin's skip this entirely — you authorise them in the app.</li>
+<li><strong>Restart the assistant,</strong> then confirm the tools appear before assuming it worked.</li>
+</ol>
+
+<p>If a server does not show up, the cause is almost always a wrong path in the config or a version mismatch — not the assistant.</p>
+
+<h2>What to actually do with this</h2>
+
+<p>If you want the short version:</p>
+
+<ul>
+<li><strong><a href="/discipline/digital-product-design/">UI and product design</a>:</strong> start with Figma's official server. It is the most mature thing on this list.</li>
+<li><strong><a href="/discipline/graphic-design/">Graphic and image work</a>:</strong> Adobe's remote connector is real and supported, but check it does what you need before rearranging your workflow around it.</li>
+<li><strong>Industrial design:</strong> Rhino and Grasshopper is the most interesting option, with the caveat that it runs code.</li>
+<li><strong>Mechanical engineering:</strong> Onshape has the only genuinely official CAD connector. If you are on Onshape already, it is the clear starting point.</li>
+<li><strong>Free and open-source CAD:</strong> FreeCAD works, but budget time for picking an implementation.</li>
+</ul>
+
+<p>This is the first article in a nine-part series covering MCP server support discipline by discipline. You can browse every tool mentioned here in the <a href="/tools/">full directory</a>.</p>
+
+<p>And the general rule: the further down the tiers you go, the more you should verify before you rely on it.</p>
+
+<h2>Frequently asked questions</h2>
+
+<h3>Do I need to be a developer to use an MCP server?</h3>
+
+<p>For the remote ones — Adobe's and Mobbin's — no. You authorise them in the app and they work. For local ones, you will need to edit a configuration file and use a terminal at least once. That is not programming, but it is not zero-friction either.</p>
+
+<h3>Are MCP servers free?</h3>
+
+<p>The community ones are free and open source. The official ones often are not: Figma's desktop server needs a paid seat, and Mobbin's MCP access requires a paid plan. The connector being free does not mean access to the underlying product is.</p>
+
+<h3>Does an MCP server work with assistants other than Claude?</h3>
+
+<p>Usually yes. That is the point of a shared protocol. Most of these work with Cursor, VS Code, and other MCP-capable clients, and several support local models through Ollama.</p>
+
+<h3>Is there an official Blender MCP server?</h3>
+
+<p>No. The widely used Blender MCP is a community plugin and is not made or supported by the Blender Foundation, despite frequently being described as official.</p>
+
+<h3>What about SolidWorks, SketchUp, or Revit?</h3>
+
+<p>Coverage is thin to nonexistent compared with the tools above. If your workflow depends on them, the honest answer today is that MCP is not yet a realistic part of it.</p>
+
+<h2>Sources and when we checked them</h2>
+
+<p>All claims verified in August 2026. Availability in this category changes quickly — particularly anything marked beta.</p>
+
+<ul>
+<li><a href="https://www.figma.com/blog/introducing-figma-mcp-server/" rel="nofollow noopener" target="_blank">Figma — Introducing our Dev Mode MCP server</a> and the <a href="https://developers.figma.com/docs/figma-mcp-server/" rel="nofollow noopener" target="_blank">Figma MCP server developer docs</a></li>
+<li><a href="https://helpx.adobe.com/in/illustrator/desktop/connect-with-other-apps-and-tools/about-using-ai-tools-with-illustrator.html" rel="nofollow noopener" target="_blank">Adobe — MCP server in Adobe Illustrator</a></li>
+<li><a href="https://mobbin.com/mcp" rel="nofollow noopener" target="_blank">Mobbin MCP</a></li>
+<li><a href="https://github.com/ahujasid/blender-mcp" rel="nofollow noopener" target="_blank">ahujasid/blender-mcp on GitHub</a> — the community Blender plugin</li>
+<li><a href="https://www.onshape.com/en/blog/featurescript-mcp-server-enables-text-code-cad" rel="nofollow noopener" target="_blank">Onshape — How Onshape Labs FeatureScript MCP Server enables text-to-code-to-CAD</a></li>
+<li><a href="https://www.food4rhino.com/en/app/rhinoai-grasshopperai-rhinomcp" rel="nofollow noopener" target="_blank">RhinoAI / GrasshopperAI / RhinoMCP on Food4Rhino</a></li>
+<li><a href="https://github.com/neka-nat/freecad-mcp" rel="nofollow noopener" target="_blank">neka-nat/freecad-mcp</a> and <a href="https://github.com/bonninr/freecad_mcp" rel="nofollow noopener" target="_blank">bonninr/freecad_mcp</a> — two of several FreeCAD implementations</li>
+<li><a href="https://www.colabsoftware.com/post/autodesk-fusion-mcp-faster-cad-same-bottleneck" rel="nofollow noopener" target="_blank">Autodesk Fusion MCP: Faster CAD, Same Bottleneck</a> — the critique referenced above</li>
+</ul>

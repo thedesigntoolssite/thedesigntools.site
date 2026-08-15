@@ -1,0 +1,124 @@
+<p>Every roundup of AI connectors for designers is written for people who make screens. Figma this, Mobbin that. If your work ends as a physical object — a housing, a handle, a surface someone will actually hold — almost none of it applies to you.</p>
+
+<p>This is the second article in our series on <a href="/mcp-servers-designers-engineers-cad/">MCP servers, discipline by discipline</a>. This one is only about industrial design: what genuinely exists, what it does badly, and where it fits in a real product development process rather than a demo video.</p>
+
+<p>The short version: the parametric side is further along than you would expect, the rendering side works, and anything claiming to "control" a direct modeller deserves a closer look before you believe it.</p>
+
+<h2>A note on what "official" means here</h2>
+
+<p>None of the tools below ship a vendor-built MCP server. Every one is a community project.</p>
+
+<p>That is not a reason to avoid them, but it does change how you should treat them. There is no support channel, no compatibility guarantee when the host application updates, and no one obliged to fix anything. Check when the repository was last touched before you build a process around it — a project untouched for eight months is a warning, not a detail.</p>
+
+<p>This matters more in CAD than in UI design, because CAD applications break plugin APIs between major versions more often than design tools do.</p>
+
+<h2>Rhino and Grasshopper: the strongest case in industrial design</h2>
+
+<p><a href="/tools/rhinoceros-3d/">Rhinoceros 3D</a> is where this gets genuinely interesting, and it is barely covered anywhere.</p>
+
+<p>Several RhinoMCP implementations exist. One is listed on Food4Rhino, the official Rhino plugin marketplace — which is a meaningful signal about quality even though the plugin itself is community-made. Between them they offer geometry creation, layer management, document inspection and code execution, with one project advertising more than thirty tools.</p>
+
+<p>In practice, an assistant connected to Rhino can read what is already in your document and then act on it: build geometry, reorganise layers, or run RhinoCommon C# against the model.</p>
+
+<p><strong>Where it falls short:</strong> the more capable implementations work by generating and executing C# inside your live session. That is exactly as powerful and exactly as risky as it sounds. There is also no canonical implementation, so you are picking between several similar projects with different levels of maintenance.</p>
+
+<h3>Grasshopper is the part that actually changes your day</h3>
+
+<p><a href="/tools/grasshopper/">Grasshopper</a> is where the real gain is, and it is worth understanding why.</p>
+
+<p>Parametric definitions are tedious in a very specific way: you know exactly what relationship you want, and expressing it means finding the right components and wiring them correctly. That translation step is pure friction, and it is the thing language models are unusually good at removing.</p>
+
+<p>The Grasshopper MCP Bridge runs as two pieces: a Grasshopper plugin written in C# that exposes a TCP interface, and a Python bridge that translates between the assistant and Grasshopper's command interface. It carries a component knowledge base so the assistant understands what components exist and how their inputs and outputs legitimately connect, plus intent recognition intended to turn a short description into a working component pattern.</p>
+
+<p>Describing a louvre array or an attractor-driven panel layout in a sentence, and getting a wired definition back, is a genuine change in how that work feels.</p>
+
+<p><strong>Where it falls short:</strong> two moving parts means two things that can break, and the C# plugin is version-sensitive. Generated definitions also tend to be correct rather than elegant — they work, but they are often not how an experienced Grasshopper user would have built them, which matters when someone else has to maintain the file. Treat the output as a first draft to refactor, not a finished definition.</p>
+
+<h2>KeyShot: rendering, which is half the job</h2>
+
+<p>Industrial design does not end at the model. It ends at an image someone signs off on, and <a href="/tools/keyshot/">KeyShot</a> is where a lot of that happens.</p>
+
+<p>A KeyShot MCP server exists and does the useful things: rendering images, inspecting the cameras and parts in a scene, applying materials to parts programmatically, and importing model files including OBJ, FBX and STEP. It requires KeyShot 11 or newer.</p>
+
+<p>The strongest use is not "make me a render." It is the repetitive work around it — applying the same material across many parts, setting up a consistent camera for a family of products, or batching variants.</p>
+
+<p><strong>Where it falls short:</strong> material and lighting judgement is the actual skill in rendering, and that is not something an assistant supplies. It removes the clicking, not the art direction. The KeyShot 11 requirement also rules out older installations, which are common in studios that bought a perpetual licence years ago.</p>
+
+<h2>Shapr3D: read the mechanism before you believe the label</h2>
+
+<p>There is a Shapr3D MCP server, and it is a good example of why the mechanism matters more than the name.</p>
+
+<p>It does not drive <a href="/tools/shapr3d/">Shapr3D</a>. It builds geometry programmatically using build123d on the OpenCascade kernel, exports a STEP file, and Shapr3D imports that as editable solid bodies.</p>
+
+<p>That is genuinely useful — you get a parametrically generated part you can then push and pull directly. But it is a code-to-STEP pipeline with Shapr3D at the end, not an assistant operating your modeller. If you expected to describe a change to a model you already have open and watch it happen, this is not that.</p>
+
+<p><strong>Where it falls short:</strong> it is one-way. Your existing Shapr3D model is not visible to the assistant, so it cannot read, modify or reason about work in progress. Round-tripping is manual.</p>
+
+<h2>Blender and SketchUp: the neighbours</h2>
+
+<p><a href="/tools/blender/">Blender</a> MCP is the connector most people have seen, and for industrial design its place is concept and visualisation rather than engineering. It creates and modifies objects from plain-English prompts, handles materials, lighting and cameras, and can pull assets from Poly Haven. It is a community plugin, not a Blender Foundation product, despite frequently being described as official.</p>
+
+<p><strong>Where it falls short:</strong> Blender is a mesh modeller. It has no concept of engineering tolerances, and nothing you build in it is manufacturing data. It complements your CAD, it does not replace it.</p>
+
+<p>A <a href="/tools/sketchup/">SketchUp</a> MCP server also exists, which is worth knowing if your concept work starts there.</p>
+
+<h2>Where this actually fits in an industrial design process</h2>
+
+<p>Being blunt about the shape of the gain:</p>
+
+<ul>
+<li><strong>Early concept and parametric exploration:</strong> the strongest fit by far. Grasshopper definitions, pattern studies, variant generation. The work is structured, the intent is easy to describe, and being wrong is cheap.</li>
+<li><strong>Repetitive scene and material setup:</strong> a real time saving in KeyShot, low risk, easily checked.</li>
+<li><strong>Detailed engineering and tolerancing:</strong> not yet. Nothing here understands fits, draft angles or manufacturing constraints, and confident-sounding output is more dangerous in this part of the process than anywhere else.</li>
+<li><strong>Manufacturing documentation:</strong> no. Drawings, GD&amp;T and supplier packages are unaffected by all of this.</li>
+</ul>
+
+<p>There is a fair criticism doing the rounds that AI in CAD makes modelling faster without touching the real bottleneck, which in most product development is decision-making and review rather than the modelling itself. That criticism holds here. If your projects are slow because approvals are slow, none of this will help.</p>
+
+<h2>Before you connect anything</h2>
+
+<p>Most of these servers work by executing code inside your application — Python in Blender, C# in Rhino. That is how they do anything useful, and it is also the risk.</p>
+
+<ul>
+<li><strong>Version your files before you connect.</strong> An assistant that can create geometry can delete it. Undo is not a backup.</li>
+<li><strong>Think about client work.</strong> Industrial design runs on NDAs and unreleased products. Check whether a given server sends anything off your machine, and do not assume.</li>
+<li><strong>Read the repository first.</strong> You are installing a stranger's code that will run inside the application holding your work. Check the commit history and the issue tracker.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+
+<h3>Is there an official Rhino MCP server?</h3>
+
+<p>No. McNeel has not shipped one. Several community implementations exist and one is listed on Food4Rhino, the official plugin marketplace, but the plugins themselves are community-made.</p>
+
+<h3>Can an AI assistant build a Grasshopper definition from a description?</h3>
+
+<p>Yes, and this is the most convincing use case in industrial design right now. The Grasshopper MCP Bridge uses a component knowledge base and intent recognition to create and connect components from a plain description. Expect a working first draft that benefits from being tidied up rather than a definition you would have written yourself.</p>
+
+<h3>Does the Shapr3D MCP server let Claude control Shapr3D?</h3>
+
+<p>Not directly. It generates geometry with build123d on the OpenCascade kernel and exports STEP, which Shapr3D then imports as editable solids. Useful, but it cannot see or modify a model you already have open.</p>
+
+<h3>What about Gravity Sketch, Womp or Solid Edge?</h3>
+
+<p>No meaningful MCP support at the time of writing. If your workflow centres on <a href="/tools/gravity-sketch/">Gravity Sketch</a> or <a href="/tools/womp/">Womp</a>, this whole category is not yet relevant to you, and it is better to hear that than to lose an afternoon confirming it.</p>
+
+<h3>Should I use this for production parts?</h3>
+
+<p>For generating and exploring geometry, yes, with review. For anything that becomes manufacturing data, treat every output as a draft requiring the same checks you would apply to a junior's model — because that is roughly the level of judgement involved.</p>
+
+<h2>Sources and when we checked them</h2>
+
+<p>All claims verified in August 2026. This category moves quickly and community projects change status without notice.</p>
+
+<ul>
+<li><a href="https://www.food4rhino.com/en/app/rhinoai-grasshopperai-rhinomcp" rel="nofollow noopener" target="_blank">RhinoAI / GrasshopperAI / RhinoMCP on Food4Rhino</a></li>
+<li><a href="https://github.com/jingcheng-chen/rhinomcp" rel="nofollow noopener" target="_blank">jingcheng-chen/rhinomcp</a> — one of several Rhino implementations</li>
+<li><a href="https://mcpmarket.com/server/grasshopper" rel="nofollow noopener" target="_blank">Grasshopper MCP Bridge</a></li>
+<li><a href="https://lobehub.com/mcp/pentatonic-ltd-keyshot-mcp" rel="nofollow noopener" target="_blank">KeyShot MCP server</a></li>
+<li><a href="https://github.com/Alfredoalv13/shapr3d-mcp" rel="nofollow noopener" target="_blank">Alfredoalv13/shapr3d-mcp</a> — the build123d and STEP pipeline described above</li>
+<li><a href="https://github.com/ahujasid/blender-mcp" rel="nofollow noopener" target="_blank">ahujasid/blender-mcp</a> — the community Blender plugin</li>
+<li><a href="https://www.colabsoftware.com/post/autodesk-fusion-mcp-faster-cad-same-bottleneck" rel="nofollow noopener" target="_blank">Autodesk Fusion MCP: Faster CAD, Same Bottleneck</a> — the criticism referenced above</li>
+</ul>
+
+<p>Next in this series: MCP for mechanical engineers, covering <a href="/tools/onshape/">Onshape</a>, <a href="/tools/freecad/">FreeCAD</a> and <a href="/tools/fusion-360/">Fusion 360</a>, and the licence restrictions that catch people out. In the meantime, the <a href="/solidworks-alternatives/">SolidWorks alternatives</a> guide covers the same tools from a different angle.</p>
