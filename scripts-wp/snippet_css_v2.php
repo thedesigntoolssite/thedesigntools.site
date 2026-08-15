@@ -20,6 +20,13 @@ add_action( 'wp_head', function () { ?>
   --canvas:#F7F7F7;
   --line:#E6E6E6;
   --line-2:#EFEFEF;
+  /* Subtle inset tint for placeholder surfaces: the "coming soon" deal cards,
+     their banner gradient and the soon chip. These were hard-coded to
+     #F1F1F3 / #f0f0f2 / rgba(247,247,247,.5), which stayed near-white in dark
+     mode while the text on them switched to the dark palette — the partner
+     "coming soon" cards were the worst of it, effectively white-on-white. */
+  --wash:#FAFAFB;
+  --line-hover:#D4D4D8;
   --accent:#2454FF;
   --accent-ink:#FFFFFF;
   --free:#076B43;
@@ -87,6 +94,8 @@ add_action( 'wp_head', function () { ?>
   --canvas:#0B0D12;
   --line:rgba(255,255,255,.10);
   --line-2:rgba(255,255,255,.06);
+  --wash:rgba(255,255,255,.07);
+  --line-hover:rgba(255,255,255,.28);
   --accent:#7D9BFF;
   --accent-ink:#0B0D12;
   --free:#4ADE80;
@@ -124,59 +133,19 @@ add_action( 'wp_head', function () { ?>
   color-scheme:dark;
 }
 
-/* The same tokens again for visitors whose OS is set to dark and who have
-   made no explicit choice. Without this the un-stamped document keeps the
-   light palette, so a dark-mode visitor got a white site and the toggle's
-   first click appeared to do nothing (it was 'correcting' to the light
-   theme already on screen). Guarded with :not([data-theme="light"]) so an
-   explicit light choice still beats a dark OS. */
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-  --ink:#E9ECF4;
-  --ink-2:#C3C9D8;
-  --sub:#9AA2B5;
-  --faint:#828B9E;
-  --paper:#151A24;
-  --canvas:#0B0D12;
-  --line:rgba(255,255,255,.10);
-  --line-2:rgba(255,255,255,.06);
-  --accent:#7D9BFF;
-  --accent-ink:#0B0D12;
-  --free:#4ADE80;
-  --free-bg:rgba(74,222,128,.13);
-  --deal:#F0A868;
-  --deal-bg:rgba(240,168,104,.13);
-  --sponsored:#C4A6FF;
-  --sponsored-bg:rgba(196,166,255,.14);
-  --oss:#5EEAD4;
-  --oss-bg:rgba(94,234,212,.13);
-  --glass:rgba(28,34,48,.62);
-  --glass-line:rgba(255,255,255,.09);
-  --solid:#E9ECF4;
-  --solid-ink:#0B0D12;
-  --header-bg:rgba(26,33,48,.72);
-  --header-line:rgba(255,255,255,.10);
-  --header-hover:rgba(255,255,255,.07);
-  --footer-bg:#0F131B;
-  --footer-ink:#F4F6FA;
-  --footer-muted:#9AA2B5;
-  --footer-head:#8891A3;
-  --footer-link:#C3C9D8;
-  --footer-line:rgba(255,255,255,.08);
-  --scrim:rgba(28,34,48,.92);
-  --hero-wash:.42;
-  --hero-grid:rgba(255,255,255,.05);
-  --glass-fill:rgba(18,22,32,.55);
-  --glass-border:rgba(255,255,255,.14);
-  --glass-hi:rgba(255,255,255,.10);
-  --glass-shadow:0 20px 44px rgba(0,0,0,.55);
-  --noise-opacity:.05;
-  --noise-blend:overlay;
-  --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.4);
-  --shadow-lg:0 2px 4px rgba(0,0,0,.5), 0 18px 44px rgba(0,0,0,.55);
-  color-scheme:dark;
-}
-}
+/* Light is the default theme, deliberately.
+
+   This block used to re-declare the dark palette under
+   @media (prefers-color-scheme: dark) for visitors who had made no explicit
+   choice, so a dark-OS visitor landed on a dark site. The owner asked for
+   light by default instead: the directory's cards, screenshots and tool logos
+   were designed against a white ground and read better there, and a first-time
+   visitor now always sees the same site the screenshots show.
+
+   Dark mode is still fully supported — it is now opt-in via the toggle, which
+   stamps data-theme="dark" and persists it in localStorage. The boot script in
+   wp_head re-stamps it before first paint, so anyone who chooses dark keeps it
+   with no white flash. Only the automatic OS-following behaviour is gone. */
 
 body{ color:var(--ink);
   font-family:"DMSans",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;
@@ -513,10 +482,10 @@ body[class]{
 /* ---------- deal card: image-forward, trust-building ---------- */
 .tdt-deal-card{ display:flex; flex-direction:column; background:var(--paper); border:1px solid var(--line);
   border-radius:var(--r-lg); overflow:hidden; transition:all .18s; text-decoration:none!important; color:inherit!important; }
-.tdt-deal-card:hover{ border-color:#D4D4D8; box-shadow:var(--shadow); transform:translateY(-2px); }
-.tdt-deal-card.tdt-deal-card--placeholder{ border:1px dashed var(--line); background:rgba(247,247,247,.5); }
+.tdt-deal-card:hover{ border-color:var(--line-hover); box-shadow:var(--shadow); transform:translateY(-2px); }
+.tdt-deal-card.tdt-deal-card--placeholder{ border:1px dashed var(--line); background:var(--wash); }
 .tdt-deal-card.tdt-deal-card--placeholder:hover{ transform:none; box-shadow:none; }
-.tdt-deal-card__banner{ height:120px; background:linear-gradient(135deg, var(--canvas) 0%, #f0f0f2 100%);
+.tdt-deal-card__banner{ height:120px; background:linear-gradient(135deg, var(--canvas) 0%, var(--wash) 100%);
   display:grid; place-items:center; overflow:hidden; position:relative; }
 .tdt-deal-card__banner--dash{ font-size:48px; font-weight:300; color:var(--faint); }
 .tdt-deal-card__banner img{ width:100%; height:100%; object-fit:cover; }
@@ -526,7 +495,10 @@ body[class]{
 .tdt-code-chip{ display:inline-block; background:var(--deal-bg); color:var(--deal); font-size:11px;
   font-weight:700; padding:6px 10px; border-radius:6px; margin-top:10px; letter-spacing:.04em; }
 .tdt-code-chip--link{ background:var(--accent); color:#fff; }
-.tdt-code-chip--soon{ background:#F1F1F3; color:var(--faint); }
+/* Measured, not eyeballed. --sub on --wash is 4.63:1 in light and 5.63:1 in
+   dark, both clearing AA for this 11px text. --faint was the original colour
+   and lands at 4.21:1 in dark, so it is deliberately not used here. */
+.tdt-code-chip--soon{ background:var(--wash); color:var(--sub); }
 
 /* ---------- partner offer cards: deal-card layout + disclosure ---------- */
 .tdt-partner-card__badge{ position:absolute; top:10px; right:10px; z-index:2; }
@@ -1385,8 +1357,8 @@ add_action( 'wp_head', function () { ?>
   try{
     var t = localStorage.getItem('tdt-theme');
     // Only an explicit stored choice stamps the attribute. With nothing
-    // stored the page stays unstamped and follows the OS, which is what
-    // most visitors expect.
+    // stored the page stays unstamped, which now means light — the site no
+    // longer follows the OS setting.
     if (t === 'dark' || t === 'light') {
       document.documentElement.setAttribute('data-theme', t);
     }
@@ -1405,7 +1377,12 @@ add_action( 'wp_footer', function () { ?>
   function current(){
     var explicit = root.getAttribute('data-theme');
     if (explicit) { return explicit; }
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    // Light is the default. The CSS no longer follows prefers-color-scheme, so
+    // an unstamped document is always light and this must agree with it — if
+    // it reported 'dark' on a dark-OS machine the toggle's first click would
+    // appear to do nothing, which is the bug this file previously had in
+    // reverse.
+    return 'light';
   }
   function label(){
     var next = current() === 'dark' ? 'light' : 'dark';
@@ -1423,12 +1400,8 @@ add_action( 'wp_footer', function () { ?>
       label();
     });
   });
-  // Follow the OS while the visitor has not chosen explicitly.
-  try{
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
-      if (!localStorage.getItem('tdt-theme')) { label(); }
-    });
-  }catch(e){}
+  // No OS listener: the site no longer follows prefers-color-scheme, so an
+  // OS theme change must not alter the page or relabel the button.
   label();
 })();
 </script>

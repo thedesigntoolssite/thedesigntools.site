@@ -65,7 +65,26 @@ function tdt_discipline_slug( $post_id, $prefer_top_slug = '' ) {
 	foreach ( $terms as $t ) {
 		if ( 0 === (int) $t->parent ) { return $t->slug; }
 	}
-	return $terms[0]->slug;
+
+	/* No top-level term is assigned, only sub-categories. Returning the child
+	   slug here — which is what this used to do — put values like
+	   "motion-graphics-animation" and "component-libraries" into the card's
+	   data-discipline attribute. The browse filter matches against the nine
+	   top-level disciplines, so those 39 tools matched no filter button at all
+	   and silently vanished whenever a visitor narrowed by discipline.
+
+	   Walk up to the top-level ancestor instead, so a tool tagged only
+	   "motion-graphics-animation" still filters correctly under its parent
+	   discipline. Guarded against a malformed term loop. */
+	$t    = $terms[0];
+	$hops = 0;
+	while ( $t && ! is_wp_error( $t ) && (int) $t->parent && $hops < 10 ) {
+		$parent = get_term( (int) $t->parent, 'tool_category' );
+		if ( ! $parent || is_wp_error( $parent ) ) { break; }
+		$t = $parent;
+		$hops++;
+	}
+	return ( $t && ! is_wp_error( $t ) ) ? $t->slug : $terms[0]->slug;
 }
 
 /* ------------------------------------------- suppress duplicate page title */
