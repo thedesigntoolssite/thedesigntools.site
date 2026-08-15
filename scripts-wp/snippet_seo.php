@@ -394,7 +394,20 @@ add_action( 'wp_head', function () {
 	if ( ! is_page() ) { return; }
 
 	$post = get_post();
-	if ( ! $post || ! has_shortcode( (string) $post->post_content, 'faq_section' ) ) { return; }
+	if ( ! $post ) { return; }
+
+	/* The FAQ reaches a page two ways and both must be detected, or the schema
+	   silently never fires. /about/ is built in Elementor and renders the
+	   accordion through the tdt_faq *widget*, so the questions live in the
+	   _elementor_data JSON, not in post_content — checking only for the
+	   shortcode matched nothing there. */
+	$has_shortcode = has_shortcode( (string) $post->post_content, 'faq_section' );
+	$has_widget    = false;
+	$eldata        = get_post_meta( $post->ID, '_elementor_data', true );
+	if ( is_string( $eldata ) && '' !== $eldata ) {
+		$has_widget = ( false !== strpos( $eldata, '"widgetType":"tdt_faq"' ) );
+	}
+	if ( ! $has_shortcode && ! $has_widget ) { return; }
 
 	$faqs = get_posts( array(
 		'post_type'      => 'tdt_faq',

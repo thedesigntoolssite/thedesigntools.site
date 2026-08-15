@@ -385,26 +385,40 @@ edit the same thing.
 content automatically; rebuilding either visually would mean hand-adding every
 new post and tool forever. Leave them.
 
-### 22. Rank Math owns the sitemap, and it is missing 519 URLs
-**This is the largest open SEO problem on the site.** Rank Math SEO is active
-and has taken over sitemap duty: `wp-sitemap.xml` now 301s to
-`/sitemap_index.xml`, and `robots.txt` points there.
+### 22. Rank Math owns the sitemap — fixed 15 Aug 2026, and how
+Rank Math has taken over sitemap duty: `wp-sitemap.xml` 301s to
+`/sitemap_index.xml`, and `robots.txt` points there. Core's
+`wp-sitemap-posts-tool-1.xml` used to cover the 473 tools; after the handover it
+redirected, and Rank Math was not configured to include the `tool` post type, so
+**that coverage was lost silently**. The index carried 22 URLs: no tool pages, no
+discipline archives.
 
-That index contains only `post-sitemap.xml`, `page-sitemap.xml` and
-`category-sitemap.xml` — **22 URLs in total**. The `tool` post type (473
-entries) and the `tool_category` / `tool_persona` taxonomies (46 archives) are
-not included at all. Verified: zero `/tools/x/` URLs and zero `/discipline/x/`
-URLs across all three sitemaps.
+Now 551 URLs across post, page, `tool-sitemap1/2/3` (473, paginated at 200),
+category, `tool_category` (46) and `tool_persona` (10).
 
-Core's `wp-sitemap-posts-tool-1.xml` *did* cover the 473 tools before Rank Math
-took over; it now redirects, so that coverage was silently lost. The
-`wp_sitemaps_add_provider` filter in `snippet_seo.php` targets core's sitemap
-and is therefore dead code now, though harmless.
+The settings live in the `rank-math-options-sitemap` option, keyed
+`pt_{post_type}_sitemap` and `tax_{taxonomy}_sitemap` with values `on`/`off`.
+`pt_tool_sitemap` was **absent entirely** rather than set to `off` — Rank Math
+had never been saved since the CPT was registered. Setting the three keys is
+equivalent to ticking the boxes in Rank Math → Sitemap Settings, so the setting
+is still visible and editable there.
 
-**The fix is a Rank Math setting, not code:** Rank Math → Sitemap Settings →
-Post Types → Tools → include in sitemap; and the same under Taxonomies for
-`tool_category` and `tool_persona`. It cannot be done through the WebSensePro
-MCP, which only exposes per-post SEO fields, not plugin settings.
+Two traps if this ever needs redoing:
+
+- **The options cache lies.** After `update_option` succeeded, a fresh request
+  still read the old value, because the option is autoloaded and served from the
+  object cache. `update_option` then returns `false` on the second attempt
+  because the value is already correct — which reads like a failure and is not.
+  Check the database directly before concluding a write failed.
+- **The index is cached separately from the sitemaps.** The per-type sitemaps
+  started returning 200 immediately, but `sitemap_index.xml` kept listing only
+  the old three until `\RankMath\Sitemap\Cache::invalidate_storage()` ran.
+
+This was done with a temporary snippet (id 26) that has since been deleted.
+The WebSensePro MCP cannot do it — it exposes per-post SEO fields, not settings.
+
+The `wp_sitemaps_add_provider` filter in `snippet_seo.php` targets core's
+sitemap and is dead code now, though harmless.
 
 ### 23. Rank Math and `snippet_seo.php` both emit meta — Rank Math wins
 Both are active. Rank Math outputs first, so **its values are the ones Google
