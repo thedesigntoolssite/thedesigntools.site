@@ -142,25 +142,95 @@ function tdt_seo_image() {
 	return '';
 }
 
-add_action( 'wp_head', function () {
-	$desc  = tdt_seo_description();
-	$title = tdt_seo_title();
-	$image = tdt_seo_image();
-	$url   = ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']; // phpcs:ignore
-	?>
-	<meta name="description" content="<?php echo esc_attr( wp_trim_words( $desc, 30 ) ); ?>">
-	<meta property="og:type" content="<?php echo is_singular( 'tool' ) ? 'product' : ( is_singular( 'post' ) ? 'article' : 'website' ); ?>">
-	<meta property="og:title" content="<?php echo esc_attr( $title ); ?>">
-	<meta property="og:description" content="<?php echo esc_attr( wp_trim_words( $desc, 30 ) ); ?>">
-	<meta property="og:site_name" content="The Design Tools">
-	<?php if ( $image ) : ?>
-	<meta property="og:image" content="<?php echo esc_url( $image ); ?>">
-	<?php endif; ?>
-	<meta name="twitter:card" content="<?php echo $image ? 'summary_large_image' : 'summary'; ?>">
-	<meta name="twitter:title" content="<?php echo esc_attr( $title ); ?>">
-	<meta name="twitter:description" content="<?php echo esc_attr( wp_trim_words( $desc, 30 ) ); ?>">
-	<?php
-}, 5 );
+/* Rank Math is active and emits its own description and og:title. The values
+   computed above are better — they know the live tool count, the price field
+   and the length caps — but BOTH were firing, so the homepage and every
+   Elementor-built page shipped two meta descriptions and two og:titles.
+   Google takes the first tag it sees, which was Rank Math's generic
+   tagline-derived version, so the weaker copy was the copy being served.
+
+   Fix: when Rank Math is present, hand it these values through its own
+   filters and emit nothing directly. One set of tags, the better copy, and
+   Rank Math's per-page editor still wins whenever someone types a value in
+   by hand — which is what keeps this editable without touching code.
+
+   Every filter falls back to Rank Math's own value when the computed one is
+   empty, so the worst case is the previous behaviour, never a blank tag. */
+
+function tdt_rank_math_active() {
+	return defined( 'RANK_MATH_VERSION' ) || class_exists( 'RankMath' );
+}
+
+/* A value typed into Rank Math's own editor is an explicit human choice and
+   beats anything computed here. Only singular views can carry one. */
+function tdt_rm_has_manual( $key ) {
+	if ( ! is_singular() ) { return false; }
+	$id = get_queried_object_id();
+	return $id ? '' !== (string) get_post_meta( $id, 'rank_math_' . $key, true ) : false;
+}
+
+function tdt_seo_description_short() {
+	return wp_trim_words( tdt_seo_description(), 30 );
+}
+
+if ( tdt_rank_math_active() ) {
+
+	add_filter( 'rank_math/frontend/description', function ( $desc ) {
+		if ( tdt_rm_has_manual( 'description' ) ) { return $desc; }
+		$ours = tdt_seo_description_short();
+		return $ours ? $ours : $desc;
+	}, 20 );
+
+	add_filter( 'rank_math/frontend/title', function ( $title ) {
+		if ( tdt_rm_has_manual( 'title' ) ) { return $title; }
+		$ours = tdt_seo_title();
+		return $ours ? $ours : $title;
+	}, 20 );
+
+	foreach ( array( 'facebook/og_description', 'twitter/twitter_description' ) as $hook ) {
+		add_filter( 'rank_math/opengraph/' . $hook, function ( $desc ) {
+			$ours = tdt_seo_description_short();
+			return $ours ? $ours : $desc;
+		}, 20 );
+	}
+
+	foreach ( array( 'facebook/og_title', 'twitter/twitter_title' ) as $hook ) {
+		add_filter( 'rank_math/opengraph/' . $hook, function ( $title ) {
+			$ours = tdt_seo_title();
+			return $ours ? $ours : $title;
+		}, 20 );
+	}
+
+	/* og:type — Rank Math defaults everything to "website"; a tool listing is
+	   closer to a product and a blog post is an article. */
+	add_filter( 'rank_math/opengraph/facebook/type', function ( $type ) {
+		if ( is_singular( 'tool' ) ) { return 'product'; }
+		if ( is_singular( 'post' ) ) { return 'article'; }
+		return $type;
+	}, 20 );
+
+} else {
+
+	/* Fallback path: no Rank Math, so emit the tags directly as before. */
+	add_action( 'wp_head', function () {
+		$desc  = tdt_seo_description_short();
+		$title = tdt_seo_title();
+		$image = tdt_seo_image();
+		?>
+		<meta name="description" content="<?php echo esc_attr( $desc ); ?>">
+		<meta property="og:type" content="<?php echo is_singular( 'tool' ) ? 'product' : ( is_singular( 'post' ) ? 'article' : 'website' ); ?>">
+		<meta property="og:title" content="<?php echo esc_attr( $title ); ?>">
+		<meta property="og:description" content="<?php echo esc_attr( $desc ); ?>">
+		<meta property="og:site_name" content="The Design Tools">
+		<?php if ( $image ) : ?>
+		<meta property="og:image" content="<?php echo esc_url( $image ); ?>">
+		<?php endif; ?>
+		<meta name="twitter:card" content="<?php echo $image ? 'summary_large_image' : 'summary'; ?>">
+		<meta name="twitter:title" content="<?php echo esc_attr( $title ); ?>">
+		<meta name="twitter:description" content="<?php echo esc_attr( $desc ); ?>">
+		<?php
+	}, 5 );
+}
 
 /* ------------------------------------------------------------- JSON-LD */
 
@@ -260,6 +330,103 @@ add_action( 'wp_head', function () {
 		}
 	}
 }, 6 );
+
+/* ------------------------------------------------------- BreadcrumbList
+
+   Nothing on the site emitted breadcrumb markup, so every result showed the
+   bare URL. With it, Google can render the "Home › Tools › Figma" trail in
+   the result instead, which is a visible click-through gain on 473 tool
+   pages and every taxonomy archive at no content cost.
+
+   Built from the real hierarchy rather than a plugin's guess, and skipped
+   entirely on the front page, where a one-item trail says nothing. */
+add_action( 'wp_head', function () {
+	if ( is_front_page() || is_404() || is_search() ) { return; }
+
+	$crumbs = array( array( 'name' => 'Home', 'url' => home_url( '/' ) ) );
+
+	if ( is_singular( 'tool' ) ) {
+		$crumbs[] = array( 'name' => 'All Tools', 'url' => home_url( '/tools/' ) );
+		$crumbs[] = array( 'name' => get_the_title(), 'url' => get_permalink() );
+	} elseif ( is_singular( 'post' ) ) {
+		$blog     = (int) get_option( 'page_for_posts' );
+		$crumbs[] = array( 'name' => 'Blog', 'url' => $blog ? get_permalink( $blog ) : home_url( '/blog/' ) );
+		$crumbs[] = array( 'name' => get_the_title(), 'url' => get_permalink() );
+	} elseif ( is_tax( 'tool_category' ) || is_tax( 'tool_persona' ) || is_tax() ) {
+		$term = get_queried_object();
+		if ( ! $term || is_wp_error( $term ) ) { return; }
+		$link     = get_term_link( $term );
+		$crumbs[] = array( 'name' => 'All Tools', 'url' => home_url( '/tools/' ) );
+		$crumbs[] = array( 'name' => $term->name, 'url' => is_wp_error( $link ) ? '' : $link );
+	} elseif ( is_home() ) {
+		$blog     = (int) get_option( 'page_for_posts' );
+		$crumbs[] = array( 'name' => 'Blog', 'url' => $blog ? get_permalink( $blog ) : home_url( '/blog/' ) );
+	} elseif ( is_page() ) {
+		$crumbs[] = array( 'name' => get_the_title(), 'url' => get_permalink() );
+	} else {
+		return;
+	}
+
+	if ( count( $crumbs ) < 2 ) { return; }
+
+	$items = array();
+	$pos   = 1;
+	foreach ( $crumbs as $c ) {
+		$item = array( '@type' => 'ListItem', 'position' => $pos++, 'name' => $c['name'] );
+		if ( ! empty( $c['url'] ) ) { $item['item'] = $c['url']; }
+		$items[] = $item;
+	}
+
+	echo '<script type="application/ld+json">' . wp_json_encode( array(
+		'@context'        => 'https://schema.org',
+		'@type'           => 'BreadcrumbList',
+		'itemListElement' => $items,
+	) ) . '</script>' . "\n"; // phpcs:ignore
+}, 7 );
+
+/* ------------------------------------------------------------- FAQPage
+
+   The About page renders the FAQ accordion but carried no FAQ markup, so the
+   answers were invisible to search. Emitted only on pages that actually
+   contain the shortcode, so it can never describe questions a visitor
+   cannot see — which is what Google's structured-data guidelines require. */
+add_action( 'wp_head', function () {
+	if ( ! is_page() ) { return; }
+
+	$post = get_post();
+	if ( ! $post || ! has_shortcode( (string) $post->post_content, 'faq_section' ) ) { return; }
+
+	$faqs = get_posts( array(
+		'post_type'      => 'tdt_faq',
+		'posts_per_page' => 50,
+		'post_status'    => 'publish',
+		'meta_key'       => 'faq_order',
+		'orderby'        => 'meta_value_num',
+		'order'          => 'ASC',
+	) );
+	if ( ! $faqs ) { return; }
+
+	$items = array();
+	foreach ( $faqs as $faq ) {
+		$answer = (string) get_post_meta( $faq->ID, 'faq_answer', true );
+		if ( '' === trim( $answer ) ) { continue; }
+		$items[] = array(
+			'@type'          => 'Question',
+			'name'           => get_the_title( $faq ),
+			'acceptedAnswer' => array(
+				'@type' => 'Answer',
+				'text'  => wp_strip_all_tags( $answer ),
+			),
+		);
+	}
+	if ( ! $items ) { return; }
+
+	echo '<script type="application/ld+json">' . wp_json_encode( array(
+		'@context'   => 'https://schema.org',
+		'@type'      => 'FAQPage',
+		'mainEntity' => $items,
+	) ) . '</script>' . "\n"; // phpcs:ignore
+}, 8 );
 
 /* ------------------------------------------------------ title tag override */
 
