@@ -70,10 +70,10 @@ below is ≤36 characters.
 | 21 Aug — **scheduled** | MCP for Mechanical Engineers | Physical Product Design | onshape mcp, freecad mcp, solidworks mcp |
 | 25 Aug — **scheduled** | MCP Servers for Product Design | Digital Product Design | figma mcp server, dev mode mcp |
 | 28 Aug — **scheduled** | MCP Servers for Graphic Design | Graphic Design | adobe mcp, photoshop mcp |
-| 1 Sep | MCP Servers for Vibe Coding | AI & Vibe Coding | cursor mcp, claude code mcp |
-| 4 Sep | MCP for Design Systems | Design Systems & UI Kits | storybook mcp, design token mcp |
-| 8 Sep | MCP for Web Builders & No-Code | Web Builders & No-Code | webflow mcp, framer mcp |
-| 11 Sep | MCP Servers for Architects | Architecture | revit mcp, archicad mcp |
+| 1 Sep — **scheduled** | MCP Servers for Vibe Coding | AI & Vibe Coding | cursor mcp, claude code mcp |
+| 4 Sep — **scheduled** | MCP for Design Systems | Design Systems & UI Kits | storybook mcp, design token mcp |
+| 8 Sep — **scheduled** | MCP for Web Builders & No-Code | Web Builders & No-Code | webflow mcp, framer mcp |
+| 11 Sep — **scheduled** | MCP Servers for Architects | Architecture | revit mcp, archicad mcp |
 
 Dates skip 24 Aug, 31 Aug and 7 Sep, which already carry comparison posts.
 
@@ -87,11 +87,18 @@ comparison posts were scheduled.
 Article sources are kept in `content/drafts/` so an unpublished piece is
 recoverable if something happens to the site copy.
 
-**Research warning on the last three:** the tools for the first six are verified
-against primary sources. Whether meaningful MCP servers exist for Webflow, Framer,
-Storybook, Revit or ArchiCAD is **not** yet verified. If those turn out thin, the
-honest move is to fold them into one shorter combined post rather than pad three
-articles with community projects nobody uses — the same call made on the Qwen piece.
+**All nine verified and scheduled as of 15 Aug 2026.** The last three turned out
+far richer than expected rather than thin: Webflow, Storybook and Revit all ship
+**official** servers, and Autodesk's Revit Public MCP Server (138 tools, Revit
+2027) is the single biggest official release in the category. Framer and ArchiCAD
+have nothing official, which the posts state plainly.
+
+**The best cross-cutting finding — the tool ceiling.** Cursor has a soft ceiling
+around 40 active tools; past roughly 50 visible tools models start selecting the
+wrong one. So four to six servers, not fifteen, and a 138-tool server is
+something to scope down rather than a feature. No competing design-focused
+roundup mentions this, and it reframes every "best MCP servers" list as asking
+the wrong question.
 
 **The editorial angle, established by the pillar:** sort by *who built it*, not by
 features. Vendor-built (Figma, Adobe, Mobbin, Onshape) / established community

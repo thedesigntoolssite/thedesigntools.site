@@ -1,0 +1,79 @@
+<p>This category has the cleanest split in the entire series. One of the two dominant visual web builders shipped an official, open-source MCP server. The other has nothing official at all.</p>
+
+<p>That single fact should drive your expectations more than any feature comparison, so we will start there.</p>
+
+<p>This is the eighth article in our series on <a href="/mcp-servers-designers-engineers-cad/">MCP servers, discipline by discipline</a>.</p>
+
+<h2>Webflow: official, open source, and remote</h2>
+
+<p><a href="/tools/webflow/">Webflow</a> launched its official MCP server in early 2026, making it one of the first website-building platforms to ship one. Three things about it are unusually good:</p>
+
+<ul>
+<li>It is <strong>built and maintained by Webflow</strong>, not a community wrapper.</li>
+<li>It is <strong>open source under an MIT licence</strong>, so you can read exactly what it does.</li>
+<li>It is <strong>hosted remotely</strong> at <code>mcp.webflow.com</code>, so there is nothing to install.</li>
+</ul>
+
+<p>Functionally it converts natural-language requests into real Webflow API calls: reading and updating sites, managing CMS collections and content, creating elements and editing pages. Any MCP-compatible assistant can use it.</p>
+
+<p>The remote-hosted part deserves emphasis for this audience. Every CAD connector in this series requires installing something, editing a config file and matching versions. This one requires authorising a URL. For a designer who does not want to touch a terminal, that difference is the whole story.</p>
+
+<p><strong>Where it falls short:</strong> it operates through Webflow's API, which means it can do what the API can do and nothing beyond it. Fine-grained visual design work is not an API operation — this is far stronger at CMS and content work than at pushing pixels. Bulk CMS edits through an assistant are also genuinely destructive if you get them wrong, and there is no undo for a bad bulk update in the way there is for a canvas edit. And an assistant with write access to a live site is exactly as risky as that sounds: work on a staging site first.</p>
+
+<h2>Framer: community only</h2>
+
+<p>There is no official, first-party <a href="/tools/framer/">Framer</a> MCP server as of mid-2026. What exists is community-built plugins and open-source projects, with the variability in quality, support and longevity that implies.</p>
+
+<p>This is not a knock on Framer as a tool. It is a statement about what you can rely on. If your Webflow-versus-Framer decision includes AI workflow integration as a factor, this is currently a real and one-sided difference.</p>
+
+<p><strong>Where it falls short:</strong> beyond the absence of a first-party option, community connectors here depend on interfaces Framer can change without notice, and Framer ships quickly.</p>
+
+<h2>What this category is actually good for</h2>
+
+<p>Being specific, because "control your website with AI" is doing a lot of work in most write-ups:</p>
+
+<ul>
+<li><strong>CMS content operations.</strong> The clearest win by a distance. Creating, updating and reorganising collection items in bulk is tedious, structured, and exactly what an API-backed connector is for.</li>
+<li><strong>Content audits.</strong> Asking which pages are missing meta descriptions, which collection items lack images, where alt text is absent. Reading and reporting is low-risk and immediately useful.</li>
+<li><strong>Repetitive page assembly.</strong> Building many similar pages from a pattern.</li>
+</ul>
+
+<p>And where it is not:</p>
+
+<ul>
+<li><strong>Visual design.</strong> Layout, hierarchy and craft are not API calls, and an assistant working through an API has no eyes on the result.</li>
+<li><strong>Anything on production without review.</strong> Web builders publish. A mistake here is public immediately, which is not true of a CAD file or a Figma frame.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+
+<h3>Is there an official Webflow MCP server?</h3>
+
+<p>Yes. Webflow launched it in early 2026, built and maintained by Webflow, open source under MIT, and hosted remotely at <code>mcp.webflow.com</code> so nothing needs installing.</p>
+
+<h3>Is there an official Framer MCP server?</h3>
+
+<p>No. As of mid-2026 only community-built options exist, so quality and longevity vary.</p>
+
+<h3>Do I need to install anything for Webflow's server?</h3>
+
+<p>No. It is remote-hosted — you authorise it rather than install it, which makes it the most approachable connector in this series.</p>
+
+<h3>Can it design pages for me?</h3>
+
+<p>Not meaningfully. It works through Webflow's API, so it is strong at CMS and content operations and weak at visual design work, which is not something an API expresses.</p>
+
+<h3>Is it safe to point at a live site?</h3>
+
+<p>It has write access, so treat it accordingly. Use a staging site while you learn what it does, and be especially careful with bulk CMS operations, which are hard to reverse.</p>
+
+<h2>Sources and when we checked them</h2>
+
+<p>All claims verified in August 2026.</p>
+
+<ul>
+<li><a href="https://glama.ai/mcp/servers/@webflow/mcp-server" rel="nofollow noopener" target="_blank">Webflow MCP server (official repository listing)</a></li>
+<li><a href="https://www.sanjeewa.works/blog/what-is-the-webflow-mcp-server" rel="nofollow noopener" target="_blank">What Is the Webflow MCP Server? Complete 2026 Guide</a></li>
+</ul>
+
+<p>Next, and last in this series: MCP for architects, where the biggest official release in this whole category landed with almost no coverage in design media. If you are still choosing between the two platforms here, the Framer versus Webflow comparison is on our <a href="/blog/">blog</a>.</p>

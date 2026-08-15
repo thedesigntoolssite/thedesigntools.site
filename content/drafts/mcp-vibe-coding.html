@@ -1,0 +1,85 @@
+<p>Almost every guide to MCP servers for coding assistants is a list of servers to install. This one starts with the opposite advice: <strong>install fewer.</strong></p>
+
+<p>That is not contrarianism. It is the single most practical thing to know about this category, and it is missing from nearly every roundup.</p>
+
+<p>This is the sixth article in our series on <a href="/mcp-servers-designers-engineers-cad/">MCP servers, discipline by discipline</a>.</p>
+
+<h2>The tool ceiling, and why more servers makes your assistant worse</h2>
+
+<p>Every MCP server you connect adds its tools to a shared pool the model chooses from. That pool has a practical limit, and it is lower than people expect.</p>
+
+<p>Cursor has a soft ceiling of roughly <strong>40 active tools</strong> across all connected servers combined. Claude Code raised its ceiling in early 2026, but past roughly <strong>50 visible tools the model starts picking the wrong one</strong>.</p>
+
+<p>This is the part that catches people out. The failure is not an error message. It is your assistant quietly reaching for a search tool when it should have read a file, or picking the wrong one of three similar-sounding database tools. It looks like the model getting dumber. It is actually the model being handed too many near-identical options.</p>
+
+<p>The practical guidance is to run <strong>four to six servers, not fifteen</strong>. A server advertising ninety tools is not a bargain — it is most of your budget.</p>
+
+<p>This is worth internalising before anything else in this article, because it turns "which servers exist" into the much better question: which four do I actually need?</p>
+
+<h2>The categories worth a slot</h2>
+
+<p>Servers in this space cluster into a handful of jobs. Most people need one from a few of these, not all of them.</p>
+
+<ul>
+<li><strong>Code and repository access</strong> — filesystem, Git, GitHub. The foundational slot; almost everyone wants one of these.</li>
+<li><strong>Databases</strong> — Postgres, SQLite. Letting the assistant read your actual schema rather than guess at it removes a whole class of confident, wrong output.</li>
+<li><strong>Web grounding</strong> — search and fetch. The difference between an assistant reasoning from training data and one reading today's documentation.</li>
+<li><strong>Reasoning aids</strong> — memory, sequential thinking. Useful, and the easiest category to over-install.</li>
+<li><strong>Team systems</strong> — Slack, Linear, Notion, Sentry. High value if your context genuinely lives there, pure tool-budget waste if it does not.</li>
+<li><strong>Browser automation</strong> — Playwright. The one designers tend to underrate: an assistant that can open your work and look at it closes the loop.</li>
+</ul>
+
+<h2>Where this sits for designers specifically</h2>
+
+<p>This series is written for designers, so the honest framing is that this discipline is not primarily about design tools at all — it is about the assistant that builds the thing.</p>
+
+<p>Two combinations matter most if you design and ship:</p>
+
+<p><strong>Design context plus browser automation.</strong> <a href="/tools/figma/">Figma</a>'s server supplies accurate design context; Playwright lets the assistant open the result and compare. That closes a loop that was previously entirely manual, and it is the closest thing here to an assistant that can check its own work.</p>
+
+<p><strong>Design context plus a component library.</strong> Covered properly in the next article, but the short version is that pairing a design-side connector with a live component library is where generated code stops being generic.</p>
+
+<h2>The ecosystem numbers, and what they are worth</h2>
+
+<p>MCP passed 97 million SDK downloads per month in early 2026, and the public registry has grown past 9,400 servers. Every major coding platform now supports the protocol — Claude Code, Cursor, Windsurf, VS Code Copilot and JetBrains AI.</p>
+
+<p>Treat the registry number as a warning rather than a feature. Nine thousand servers means the median one is unmaintained, and the tool ceiling means you can afford perhaps five. Selectivity is not caution here; it is the whole skill.</p>
+
+<h2>What actually goes wrong</h2>
+
+<ul>
+<li><strong>Tool collisions.</strong> Two servers exposing similarly named tools is a reliable way to get unpredictable behaviour. Symptom: the assistant does the right thing about seventy per cent of the time.</li>
+<li><strong>Silent staleness.</strong> A server that stops returning useful data does not necessarily error — the assistant just proceeds with less context and sounds equally confident.</li>
+<li><strong>Over-broad filesystem access.</strong> Scope it to the project. An assistant with read access to your whole home directory is a bad idea for reasons that have nothing to do with AI safety and everything to do with accidentally pasting a config file into a chat.</li>
+<li><strong>Credentials in config files.</strong> Several servers want API tokens in a config that is easy to commit by accident. Check your <code>.gitignore</code> before, not after.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+
+<h3>How many MCP servers should I install?</h3>
+
+<p>Four to six. Cursor has a soft ceiling around 40 active tools and models start mis-selecting past roughly 50 visible tools, so every additional server costs accuracy on the ones you actually use.</p>
+
+<h3>Why did my assistant get worse after I added servers?</h3>
+
+<p>Almost certainly the tool ceiling. Too many similar options makes selection unreliable, and it presents as vague incompetence rather than an error. Disable servers until you are back under the limit — the effect is usually immediate.</p>
+
+<h3>Do MCP servers work outside Claude?</h3>
+
+<p>Yes. Claude Code, Cursor, Windsurf, VS Code Copilot and JetBrains AI all support the protocol, which is the point of it being a standard.</p>
+
+<h3>Is a server with more tools better?</h3>
+
+<p>Usually worse, for the reason above. Tool count is a packaging decision, and a large surface consumes a budget you cannot expand.</p>
+
+<h2>Sources and when we checked them</h2>
+
+<p>All claims verified in August 2026. Ceilings and platform support in this category change quickly.</p>
+
+<ul>
+<li><a href="https://codersera.com/blog/best-mcp-servers-claude-code-cursor-2026/" rel="nofollow noopener" target="_blank">Best MCP Servers for Claude Code &amp; Cursor (2026)</a> — source of the tool-ceiling figures</li>
+<li><a href="https://www.firecrawl.dev/blog/best-mcp-servers-for-developers" rel="nofollow noopener" target="_blank">10 Best MCP Servers for Developers in 2026</a></li>
+<li><a href="https://www.figma.com/blog/introducing-figma-mcp-server/" rel="nofollow noopener" target="_blank">Figma — Introducing our Dev Mode MCP server</a></li>
+</ul>
+
+<p>Next in this series: MCP for design systems, where the structure of a good component library turns out to be exactly what makes generated code stop being generic.</p>

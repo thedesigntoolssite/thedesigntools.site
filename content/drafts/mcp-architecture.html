@@ -1,0 +1,89 @@
+<p>The biggest official release in this entire category landed in architecture, and design media barely noticed.</p>
+
+<p>Autodesk shipped a first-party, supported MCP server for Revit. Not a community wrapper, not a beta buried in a preview build — an official product with 138 tools. For a discipline usually served last by new tooling, that is a genuine reversal.</p>
+
+<p>This is the final article in our series on <a href="/mcp-servers-designers-engineers-cad/">MCP servers, discipline by discipline</a>.</p>
+
+<h2>Revit: the official server, and the version catch</h2>
+
+<p>The Revit Public MCP Server is Autodesk's official, supported connector, announced in June 2026. It gives an assistant a structured way to read and understand your models, and MCP-compatible tools can read, create, modify and delete elements in real time.</p>
+
+<p>It exposes <strong>138 tools</strong> spanning project information, model analysis, element creation, batch operations and data export.</p>
+
+<p>The catch is the version. It is for <strong><a href="/tools/autodesk-revit/">Revit</a> 2027</strong>. If you are on 2024 or 2025 — as a great many practices are, because BIM upgrade cycles are tied to project delivery rather than release dates — the official server is not available to you.</p>
+
+<p><strong>Where it falls short:</strong> beyond the version requirement, 138 tools is far more than any assistant can hold in working memory at once. The <a href="/mcp-servers-vibe-coding-cursor/">tool ceiling</a> applies with unusual force here: models begin mis-selecting past roughly 50 visible tools, so a 138-tool server is not a bonus, it is something to scope down. And read operations are much safer than write operations in a BIM model where elements carry downstream data — deleting an element is not a local action.</p>
+
+<h3>If you are not on Revit 2027</h3>
+
+<p>Community implementations cover the older releases. One publishes 80+ automation tools with support for <strong>Revit 2023 to 2026</strong>, which is precisely the gap the official server leaves.</p>
+
+<p>The usual community caveats apply — no vendor support, and an Autodesk update can break it — but for practices that cannot upgrade mid-project, this is the realistic option rather than a compromise.</p>
+
+<h2>ArchiCAD and open BIM</h2>
+
+<p>Graphisoft has not shipped an official server. What exists for <a href="/tools/graphisoft-archicad/">ArchiCAD</a> is emerging prototypes rather than anything production-ready, so if ArchiCAD is your primary tool, this category is not yet meaningfully available to you.</p>
+
+<p>The more interesting activity is in <strong>open BIM</strong>. Implementations exist across IfcOpenShell, Bonsai and WebIFC/Fragments, working on IFC data directly rather than through a proprietary application.</p>
+
+<p>That approach is worth understanding even if you do not use those tools, because it sidesteps the version problem entirely. A connector that reads IFC is not tied to anyone's release cycle.</p>
+
+<p>There is also published research proposing a modular reference architecture for BIM MCP servers, in which a sandboxed BIM Execution Service exposes HTTP endpoints and the MCP server delegates all model operations to it through a strict adapter contract — letting Revit, ArchiCAD and IfcOpenShell sit behind one interface. That is a notably more careful design than most connectors in this series, which execute generated code directly inside the host application.</p>
+
+<h2>Rhino and Grasshopper, again</h2>
+
+<p>Plenty of architectural work happens in <a href="/tools/rhinoceros-3d/">Rhino</a> and <a href="/tools/grasshopper/">Grasshopper</a> rather than in BIM, and that is covered in depth in the <a href="/mcp-industrial-designers-rhino-grasshopper/">industrial design article</a> — the connectors are the same.</p>
+
+<p>The short version for architects: several community RhinoMCP implementations exist, one listed on Food4Rhino, and the Grasshopper bridge is the most convincing use of this technology anywhere in design. Describing a parametric relationship and getting a wired definition back is a real change in how facade studies and massing work feel.</p>
+
+<h2>What this is good for in practice</h2>
+
+<ul>
+<li><strong>Model interrogation.</strong> Asking questions of a model — what types are used where, which elements lack a parameter, what changed. Reading is low-risk and where the immediate value sits.</li>
+<li><strong>Schedules and data export.</strong> Structured, tedious, verifiable. The best possible fit.</li>
+<li><strong>Batch operations.</strong> Real time saved, and real risk. Check on a detached copy first.</li>
+<li><strong>Parametric exploration.</strong> Grasshopper, as above.</li>
+</ul>
+
+<p>And where it is not:</p>
+
+<ul>
+<li><strong>Design judgement.</strong> Unchanged, and unlikely to change.</li>
+<li><strong>Code compliance.</strong> An assistant that sounds authoritative about fire egress or accessibility requirements is a liability. Regulations are jurisdictional, they change, and being confidently wrong here has consequences beyond a rework.</li>
+<li><strong>Coordination sign-off.</strong> Clash detection tools already do this deterministically. Do not replace a deterministic check with a probabilistic one.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+
+<h3>Is there an official Revit MCP server?</h3>
+
+<p>Yes. The Revit Public MCP Server is Autodesk's official, supported connector, announced June 2026, exposing 138 tools for project info, model analysis, element creation, batch operations and data export. It requires Revit 2027.</p>
+
+<h3>What if I am on an older Revit?</h3>
+
+<p>Community servers cover Revit 2023 to 2026, one with 80+ tools. No vendor support, but it fills exactly the gap the official server leaves.</p>
+
+<h3>Is there an ArchiCAD MCP server?</h3>
+
+<p>Nothing official from Graphisoft, and only emerging prototypes otherwise. Open BIM connectors working on IFC directly are the more practical route today.</p>
+
+<h3>Is 138 tools better than 80?</h3>
+
+<p>No. Models start mis-selecting past roughly 50 visible tools, so a very large server is something to scope down rather than a feature.</p>
+
+<h3>Can I use this for code compliance checks?</h3>
+
+<p>No. Regulations are jurisdictional and change, and a confident wrong answer here carries real professional risk. Use it to find and report, never to certify.</p>
+
+<h2>Sources and when we checked them</h2>
+
+<p>All claims verified in August 2026.</p>
+
+<ul>
+<li><a href="https://www.autodesk.com/blogs/aec/2026/06/17/revit-public-mcp-server/" rel="nofollow noopener" target="_blank">Autodesk — Introducing the Revit Public MCP Server</a></li>
+<li><a href="https://github.com/LuDattilo/revit-mcp-server" rel="nofollow noopener" target="_blank">LuDattilo/revit-mcp-server</a> — 80+ tools, Revit 2023–2026</li>
+<li><a href="https://arxiv.org/html/2601.00809v1" rel="nofollow noopener" target="_blank">A Modular Reference Architecture for MCP Servers Enabling Agentic BIM Interaction</a></li>
+<li><a href="https://www.food4rhino.com/en/app/rhinoai-grasshopperai-rhinomcp" rel="nofollow noopener" target="_blank">RhinoAI / GrasshopperAI / RhinoMCP on Food4Rhino</a></li>
+</ul>
+
+<p>That closes this series. The <a href="/mcp-servers-designers-engineers-cad/">overview article</a> covers all nine disciplines and the question that runs through all of them: who actually built the thing you are about to install.</p>
