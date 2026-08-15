@@ -1,0 +1,100 @@
+<p>Digital product design is the discipline every MCP roundup is written about, and it is also the one where the gap between the promise and the reality is widest.</p>
+
+<p>The promise is design-to-code: point an assistant at your Figma file and get a working component out. The reality is that the connectors are genuinely good at the part everyone underestimates — giving the assistant accurate context — and have no opinion at all about the part everyone cares about, which is whether the resulting code is any good.</p>
+
+<p>This is the fourth article in our series on <a href="/mcp-servers-designers-engineers-cad/">MCP servers, discipline by discipline</a>, after <a href="/mcp-industrial-designers-rhino-grasshopper/">industrial design</a> and <a href="/mcp-mechanical-engineers-onshape-solidworks/">mechanical engineering</a>.</p>
+
+<h2>Figma: the most mature connector in any discipline</h2>
+
+<p><a href="/tools/figma/">Figma</a>'s Dev Mode MCP server is the strongest example of a vendor-built connector anywhere in design, and it is worth being precise about what it does.</p>
+
+<p>It gives an assistant your actual design context — layout, variables, components — rather than a screenshot to guess from. That distinction matters more than it sounds. A model working from an image is inferring that a gap is 16px; a model with the file knows it, and knows the variable it came from.</p>
+
+<p>There are two ways in. The remote server needs nothing installed and is already available. The local one runs through the Figma desktop app.</p>
+
+<p>Reading design context is generally available and free during the beta period. Writing back to the canvas is still in beta.</p>
+
+<p><strong>Where it falls short:</strong> the desktop server requires a Dev or Full seat on a paid plan, so Starter users are excluded — which is precisely the group most likely to be experimenting. Write-back being in beta means you should not point it at production files yet. And most importantly: accurate context removes the guesswork, not the review. The code still needs reading by someone who knows your codebase, because the server knows your design system and nothing whatsoever about your architecture.</p>
+
+<h2>Mobbin: reference material, not production</h2>
+
+<p>Mobbin's official connector gives an assistant access to their library of screens from shipped products. The argument for it is sound: left alone, a model will invent a plausible-looking checkout flow from an average of everything it has seen. Given real references, it can work from patterns that actually shipped.</p>
+
+<p>For competitive teardowns and pattern research it removes a lot of manual browsing.</p>
+
+<p><strong>Where it falls short:</strong> MCP access sits behind a paid Mobbin plan, so there is no free way to evaluate it. It is also a reference tool — it informs what you make, it does not make anything. Treating a library of existing patterns as a source of decisions is how products end up looking like every other product.</p>
+
+<h2>Sketch</h2>
+
+<p><a href="/tools/sketch/">Sketch</a> documents an MCP server in its own official documentation, which puts it in the vendor-built tier alongside Figma rather than the community tier. If you are on Sketch, start at their docs rather than a third-party wrapper.</p>
+
+<p><strong>Where it falls short:</strong> the same platform constraint that governs Sketch generally — macOS only. Any connector inherits that.</p>
+
+<h2>What is genuinely missing, and worth saying out loud</h2>
+
+<p>Roundups in this category tend to pad the list. Being straight about the gaps:</p>
+
+<ul>
+<li><strong>Prototyping tools.</strong> <a href="/tools/protopie/">Protopie</a> and <a href="/tools/origami-studio/">Origami Studio</a> are where real interaction logic lives, and that logic — conditions, variables, sensor input — is exactly the kind of structured work an assistant should be good at. There is no meaningful MCP support to point you at.</li>
+<li><strong>Research and testing tools.</strong> Synthesising interview notes or survey results is one of the clearest genuine uses for a language model in product design, and it is not served by connectors here.</li>
+<li><strong>Open source design tools.</strong> <a href="/tools/penpot/">Penpot</a> is the obvious candidate for a community connector given it is open source and self-hostable, and its absence is more surprising than anything else on this list.</li>
+</ul>
+
+<p>If your workflow centres on any of those, this category is not yet relevant to you, and it is better to know that than to lose an afternoon confirming it.</p>
+
+<h2>The design-to-code reality check</h2>
+
+<p>The honest framing is that these connectors solve an input problem, not an output problem.</p>
+
+<p>Before MCP, the weak link was that the model could not see your file properly. That is now largely fixed. What has not changed is that generated code has no knowledge of your component library's conventions, your state management, your accessibility requirements or the twelve decisions your team made last year that are not written down anywhere.</p>
+
+<p>Where this genuinely pays off:</p>
+
+<ul>
+<li><strong>First-draft components from a well-built design system.</strong> The more disciplined your variables and components, the better the output, because there is more real structure to read.</li>
+<li><strong>Answering questions about a file.</strong> Which components use this colour, what spacing scale is in play, where does this variable get overridden.</li>
+<li><strong>Reducing translation errors.</strong> Fewer eyeballed values, fewer near-miss spacing bugs.</li>
+</ul>
+
+<p>Where it does not:</p>
+
+<ul>
+<li><strong>Shipping without review.</strong> Nobody credible is claiming this, but it is worth stating.</li>
+<li><strong>Rescuing a messy file.</strong> A design system held together with detached instances and one-off styles gives the assistant nothing structural to work from. Garbage in applies here with unusual force.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+
+<h3>Do I need a paid Figma plan to use the MCP server?</h3>
+
+<p>For the desktop server, yes — a Dev or Full seat on a paid plan. There is also a remote server that requires nothing to be installed. Check Figma's own documentation for the current split, as this has changed more than once.</p>
+
+<h3>Can it write changes back into my Figma file?</h3>
+
+<p>That capability exists but is in beta. Reading design context is the generally available part. Do not point write-back at production files yet.</p>
+
+<h3>Will this replace a front-end developer?</h3>
+
+<p>No, and the reason is specific rather than diplomatic: the server supplies design context, not codebase context. It knows your spacing scale and nothing about your architecture, conventions or the reasons behind them.</p>
+
+<h3>Is there an MCP server for Penpot, Protopie or Origami Studio?</h3>
+
+<p>Not that we could verify. If that changes we will update this page rather than leave it stale.</p>
+
+<h3>Which should I start with?</h3>
+
+<p>If you use Figma, its own server — it is the most mature connector in any design discipline. Add Mobbin only if you will genuinely use pattern research often enough to justify the plan.</p>
+
+<h2>Sources and when we checked them</h2>
+
+<p>All claims verified in August 2026. Availability in this category changes quickly, particularly anything marked beta, and plan requirements change too — check the vendor's own page before committing.</p>
+
+<ul>
+<li><a href="https://www.figma.com/blog/introducing-figma-mcp-server/" rel="nofollow noopener" target="_blank">Figma — Introducing our Dev Mode MCP server</a></li>
+<li><a href="https://developers.figma.com/docs/figma-mcp-server/" rel="nofollow noopener" target="_blank">Figma MCP server developer docs</a></li>
+<li><a href="https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server" rel="nofollow noopener" target="_blank">Figma Learn — Guide to the Figma MCP server</a></li>
+<li><a href="https://mobbin.com/mcp" rel="nofollow noopener" target="_blank">Mobbin MCP</a></li>
+<li><a href="https://www.sketch.com/docs/mcp-server/" rel="nofollow noopener" target="_blank">Sketch — MCP Server documentation</a></li>
+</ul>
+
+<p>Next in this series: MCP servers for graphic design, covering Adobe's official connector and what it can and cannot actually do. If you are weighing a move off Figma entirely, the <a href="/figma-alternatives/">Figma alternatives</a> guide covers the same tools on price and platform rather than AI tooling.</p>

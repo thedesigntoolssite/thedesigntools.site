@@ -68,8 +68,8 @@ below is ≤36 characters.
 | **15 Aug — published** | MCP Servers for Design & Engineering (pillar) | Cross-discipline | mcp servers for designers |
 | 18 Aug — **scheduled** | MCP for Industrial Designers | Physical Product Design | rhino mcp, grasshopper mcp |
 | 21 Aug — **scheduled** | MCP for Mechanical Engineers | Physical Product Design | onshape mcp, freecad mcp, solidworks mcp |
-| 25 Aug | MCP Servers for Product Design | Digital Product Design | figma mcp server, dev mode mcp |
-| 28 Aug | MCP Servers for Graphic Design | Graphic Design | adobe mcp, photoshop mcp |
+| 25 Aug — **scheduled** | MCP Servers for Product Design | Digital Product Design | figma mcp server, dev mode mcp |
+| 28 Aug — **scheduled** | MCP Servers for Graphic Design | Graphic Design | adobe mcp, photoshop mcp |
 | 1 Sep | MCP Servers for Vibe Coding | AI & Vibe Coding | cursor mcp, claude code mcp |
 | 4 Sep | MCP for Design Systems | Design Systems & UI Kits | storybook mcp, design token mcp |
 | 8 Sep | MCP for Web Builders & No-Code | Web Builders & No-Code | webflow mcp, framer mcp |

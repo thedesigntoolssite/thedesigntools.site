@@ -1,0 +1,90 @@
+<p>Adobe has more than one thing called an MCP server, they do substantially different jobs, and most write-ups treat them as interchangeable. That single confusion is responsible for most of the disappointment in this category.</p>
+
+<p>This is the fifth article in our series on <a href="/mcp-servers-designers-engineers-cad/">MCP servers, discipline by discipline</a>. This one covers graphic design: what Adobe actually ships, what the community has built around it, and why the tool counts you see advertised tell you almost nothing.</p>
+
+<h2>The two Adobe servers, and which one you actually want</h2>
+
+<h3>Adobe for Creativity — the official remote connector</h3>
+
+<p>This is the main one. It is a remote connector, generally available in Claude since 28 April 2026, exposing 50+ tools spanning Photoshop, Lightroom, Firefly, Express, Premiere and Adobe Stock.</p>
+
+<p>Because it is remote there is nothing to install — you authorise it and it works, which makes it by far the most approachable option in this article for anyone who does not want to edit a configuration file.</p>
+
+<p><strong>Where it falls short:</strong> and this is the part that matters. It sits closer to Express-tier editing and Firefly generation than to full <a href="/tools/adobe-photoshop/">Photoshop</a> scripting. If you were picturing an assistant driving advanced compositing, frequency separation or complex masking, that is not what this is. It is genuinely useful for generation, quick edits and asset workflows, and genuinely not a replacement for knowing Photoshop.</p>
+
+<h3>Illustrator's built-in server — real, but beta only</h3>
+
+<p><a href="/tools/adobe-illustrator/">Illustrator</a> ships an MCP server built into the application, which lets desktop AI tools connect and perform supported tasks directly.</p>
+
+<p>The catch is in the version. It is in the <strong>Beta build</strong> — Illustrator Beta 30.4 and up — not stable Illustrator.</p>
+
+<p><strong>Where it falls short:</strong> beta-only means production teams cannot depend on it. Running the Beta build alongside your production install is fine for evaluation and a bad idea for client work. Treat this as a preview of where Adobe is heading rather than something to build a process on today.</p>
+
+<h2>The community servers, and the tool-count trap</h2>
+
+<p>A number of community projects wrap Adobe applications more aggressively than Adobe's own connector does. Between them they cover Photoshop, Illustrator, InDesign and Premiere, typically by driving the applications' scripting interfaces.</p>
+
+<p>They advertise large numbers. One Photoshop server lists 102 tools; one Illustrator server lists 63 and describes itself as doing everything the official Illustrator MCP does and more, on stable Illustrator rather than the Beta build.</p>
+
+<p><strong>Ignore the counts.</strong> Tool count is a packaging decision, not a capability measure — one project's single flexible tool is another's twelve narrow ones. A large surface that nobody has touched in six months is worth less than a small, maintained one.</p>
+
+<p><strong>Where they fall short:</strong> no vendor backing, so an Adobe update can break them with nobody obliged to fix it. They also generally require the desktop application running locally, which rules out the install-nothing convenience of Adobe's remote connector. The genuine argument for them is stable-Illustrator support and depth the official connector does not offer — if you need that, you are accepting the maintenance risk knowingly.</p>
+
+<h2>What about everything that is not Adobe?</h2>
+
+<p>Graphic design is not only Creative Cloud, and the honest picture outside it is thin.</p>
+
+<p>We could not verify meaningful MCP support for <a href="/tools/canva/">Canva</a>, <a href="/tools/affinity/">Affinity</a>, <a href="/tools/gimp/">GIMP</a> or <a href="/tools/inkscape/">Inkscape</a>. For the open source tools in particular this is a little surprising — GIMP and Inkscape both have mature scripting interfaces that a connector could sit on top of, and neither has attracted one the way <a href="/tools/blender/">Blender</a> and FreeCAD have.</p>
+
+<p>If your work runs on those tools, this category is not yet relevant to you. That is a more useful thing to be told than a padded list.</p>
+
+<h2>Where this genuinely helps in graphic design</h2>
+
+<ul>
+<li><strong>Asset generation and variation.</strong> Firefly generation through the official connector, with the usual caveat that generated imagery needs the same licensing thought as any stock.</li>
+<li><strong>Repetitive production work.</strong> Resizing, exporting, applying the same treatment across many files — the work that is tedious precisely because it is mechanical.</li>
+<li><strong>Getting unstuck.</strong> Asking how to achieve an effect, with the assistant able to act rather than only describe.</li>
+</ul>
+
+<p>And where it does not:</p>
+
+<ul>
+<li><strong>Typography and composition.</strong> These are judgement, and nothing here supplies it.</li>
+<li><strong>Print production.</strong> Colour management, spot colours, bleed and preflight remain yours. An assistant confidently exporting the wrong colour profile costs real money at the printer.</li>
+<li><strong>Brand consistency.</strong> The connector has no model of your brand guidelines beyond what you tell it each time.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+
+<h3>Is there an official Adobe MCP server?</h3>
+
+<p>Yes — Adobe for Creativity, a remote connector generally available in Claude since April 2026, with 50+ tools across Photoshop, Lightroom, Firefly, Express, Premiere and Adobe Stock. Illustrator additionally ships a built-in server, but only in the Beta build.</p>
+
+<h3>Can it do full Photoshop editing?</h3>
+
+<p>Not in the way most people mean. The official remote connector is closer to Express-tier editing and Firefly generation than to deep Photoshop work. Community servers go further but come without support.</p>
+
+<h3>Do I need Creative Cloud?</h3>
+
+<p>For the Adobe connectors, yes — they operate on Adobe's applications and services, so a subscription is the underlying requirement regardless of the connector being free to add.</p>
+
+<h3>Is there an MCP server for Canva, Affinity, GIMP or Inkscape?</h3>
+
+<p>Not that we could verify at the time of writing. If that changes we will update this page rather than leave it stale.</p>
+
+<h3>Should I use a community Adobe server instead of the official one?</h3>
+
+<p>Only if you specifically need something the official connector cannot do — most commonly stable-Illustrator support rather than the Beta build. Check the repository's recent activity first; an abandoned project driving your design application is a liability.</p>
+
+<h2>Sources and when we checked them</h2>
+
+<p>All claims verified in August 2026. This category moves quickly and beta status in particular changes without notice — check Adobe's own documentation before relying on anything here.</p>
+
+<ul>
+<li><a href="https://helpx.adobe.com/in/illustrator/desktop/connect-with-other-apps-and-tools/about-using-ai-tools-with-illustrator.html" rel="nofollow noopener" target="_blank">Adobe — MCP server in Adobe Illustrator</a></li>
+<li><a href="https://github.com/ie3jp/illustrator-mcp-server" rel="nofollow noopener" target="_blank">ie3jp/illustrator-mcp-server</a> — the 63-tool community Illustrator server</li>
+<li><a href="https://github.com/alisaitteke/photoshop-mcp" rel="nofollow noopener" target="_blank">alisaitteke/photoshop-mcp</a> — the 102-tool community Photoshop server</li>
+<li><a href="https://github.com/matrayu/adobe-mcp" rel="nofollow noopener" target="_blank">matrayu/adobe-mcp</a> — unified Creative Suite wrapper</li>
+</ul>
+
+<p>Next in this series: MCP servers for AI and vibe coding. If you are weighing a move off Creative Cloud, the <a href="/photoshop-alternatives/">Photoshop alternatives</a> and <a href="/illustrator-alternatives/">Illustrator alternatives</a> guides cover the same tools on price and licensing rather than AI tooling.</p>
