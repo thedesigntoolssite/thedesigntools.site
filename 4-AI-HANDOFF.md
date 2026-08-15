@@ -364,6 +364,27 @@ systems parse it badly.
 Both call sites guard with `function_exists()` so the templates still render if
 snippet 24 is ever deactivated.
 
+### 21. Visual editability is a standing requirement, not a nice-to-have
+The owner is non-technical and has stated repeatedly that routine content must
+be changeable from wp-admin without touching code. Treat this as a constraint on
+every new feature, the same way accessibility is.
+
+Practically, when adding an Elementor widget: any **copy a human might want to
+reword** gets a control, with the current wording as the `default` so existing
+pages render identically until someone edits them. Data that must not drift from
+reality — the live tool count, discipline count, anything computed — stays
+computed and is *not* exposed, so the site can never claim more than it has.
+
+Widgets that legitimately have no text controls are the ones rendering a CPT the
+owner already edits elsewhere: FAQ Accordion (`tdt_faq`), Partner Offers
+(`tdt_partner`), Open-Source Alternatives (`tdt_alt`), Discipline Picker
+(taxonomy). Those are correct as-is — adding controls would create two places to
+edit the same thing.
+
+`/blog/` and `/all-tools/` are deliberately **not** Elementor pages. Both list
+content automatically; rebuilding either visually would mean hand-adding every
+new post and tool forever. Leave them.
+
 ## Hard constraints — do not violate
 
 1. **Never expose the owner's personal email or name** anywhere public. The only

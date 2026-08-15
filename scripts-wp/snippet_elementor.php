@@ -452,16 +452,20 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 
 			protected function register_controls() {
 				$this->start_controls_section( 'content', array( 'label' => 'Curation Standard' ) );
-				$this->add_control( 'note', array(
-					'type' => \Elementor\Controls_Manager::RAW_HTML,
-					'raw'  => 'States the editorial promise: hand-reviewed, drawbacks published, no paid listings. Edit the wording in Snippets \u2192 Tool rendering \u2192 quality_note.',
-					'content_classes' => 'elementor-descriptor',
+				$this->add_control( 'text', array(
+					'label'       => 'Statement',
+					'type'        => \Elementor\Controls_Manager::TEXTAREA,
+					'rows'        => 5,
+					'default'     => 'Every tool here was assessed individually and written up with its <strong>drawbacks as well as its strengths</strong>. Nobody can buy a listing. Sponsored placements exist, but they are labelled <em>Sponsored</em> and kept separate from the directory itself.',
+					'description' => 'The trust statement under the stats. &lt;strong&gt; and &lt;em&gt; are allowed.',
 				) );
 				$this->end_controls_section();
 			}
 
 			protected function render() {
-				echo tdt_widget_shortcode( 'quality_note', '[quality_note]' );
+				$s = $this->get_settings_for_display();
+				echo tdt_widget_shortcode( 'quality_note',
+					'[quality_note text="' . esc_attr( $s['text'] ?? '' ) . '"]' );
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Quality_Note() );
@@ -501,17 +505,20 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 			public function get_categories() { return array( 'tdt' ); }
 
 			protected function register_controls() {
-				$this->start_controls_section( 'content', array( 'label' => 'Submission Form' ) );
-				$this->add_control( 'note', array(
-					'type' => \Elementor\Controls_Manager::RAW_HTML,
-					'raw'  => 'The form fields and email destination are edited in Snippets \u2192 Tool rendering \u2192 submit_tool_form.',
-					'content_classes' => 'elementor-descriptor',
+				$this->start_controls_section( 'content', array( 'label' => 'Submit a Tool' ) );
+				$this->add_control( 'intro', array(
+					'label'   => 'Intro paragraph',
+					'type'    => \Elementor\Controls_Manager::TEXTAREA,
+					'rows'    => 3,
+					'default' => 'Tell us about a tool that belongs in the directory. We read every submission by hand — there is no pay-to-list option and no automatic acceptance.',
 				) );
 				$this->end_controls_section();
 			}
 
 			protected function render() {
-				echo tdt_widget_shortcode( 'submit_tool_form', '[submit_tool_form]' );
+				$s = $this->get_settings_for_display();
+				echo tdt_widget_shortcode( 'submit_tool_form',
+					'[submit_tool_form intro="' . esc_attr( $s['intro'] ?? '' ) . '"]' );
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Submit_Form() );
@@ -576,17 +583,42 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 			public function get_categories() { return array( 'tdt' ); }
 
 			protected function register_controls() {
-				$this->start_controls_section( 'content', array( 'label' => 'Stats' ) );
+				$this->start_controls_section( 'content', array( 'label' => 'Directory Stats' ) );
 				$this->add_control( 'note', array(
 					'type' => \Elementor\Controls_Manager::RAW_HTML,
-					'raw'  => 'Live counts of published tools and disciplines. Updates itself as the directory grows.',
+					'raw'  => 'The tool count and discipline count are counted live from the database and cannot be edited &mdash; that is deliberate, so they can never claim more than is really there. Only the labels below are editable.',
 					'content_classes' => 'elementor-descriptor',
+				) );
+				$this->add_control( 'label_tools', array(
+					'label' => 'Label under the tool count',
+					'type' => \Elementor\Controls_Manager::TEXT,
+					'default' => 'Hand-reviewed tools',
+				) );
+				$this->add_control( 'label_disciplines', array(
+					'label' => 'Label under the discipline count',
+					'type' => \Elementor\Controls_Manager::TEXT,
+					'default' => 'Disciplines covered',
+				) );
+				$this->add_control( 'third_value', array(
+					'label' => 'Third stat &mdash; big text',
+					'type' => \Elementor\Controls_Manager::TEXT,
+					'default' => 'Zero',
+				) );
+				$this->add_control( 'third_label', array(
+					'label' => 'Third stat &mdash; label',
+					'type' => \Elementor\Controls_Manager::TEXT,
+					'default' => 'Pay-to-list entries',
 				) );
 				$this->end_controls_section();
 			}
 
 			protected function render() {
-				echo tdt_widget_shortcode( 'tool_stats', '[tool_stats]' );
+				$s = $this->get_settings_for_display();
+				echo tdt_widget_shortcode( 'tool_stats', sprintf(
+					'[tool_stats label_tools="%s" label_disciplines="%s" third_value="%s" third_label="%s"]',
+					esc_attr( $s['label_tools'] ?? '' ), esc_attr( $s['label_disciplines'] ?? '' ),
+					esc_attr( $s['third_value'] ?? '' ), esc_attr( $s['third_label'] ?? '' )
+				) );
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Stats() );

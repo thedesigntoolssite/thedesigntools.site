@@ -191,7 +191,7 @@ add_shortcode( 'tools_grid', function ( $atts ) {
 	return $out . '</div>';
 } );
 
-add_shortcode( 'tool_stats', function () {
+add_shortcode( 'tool_stats', function ( $atts ) {
 	$tools = wp_count_posts( 'tool' );
 	$n     = $tools ? (int) $tools->publish : 0;
 	$terms = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => 0, 'hide_empty' => false ) );
@@ -200,22 +200,36 @@ add_shortcode( 'tool_stats', function () {
 	// Framed around the curation standard rather than raw volume — anyone
 	// can scrape a bigger list; the promise here is that a person actually
 	// assessed each entry and wrote down its downsides.
+	// Numbers stay computed — they must never drift from reality. Only the
+	// labels and the third stat are editable.
+	$a = shortcode_atts( array(
+		'label_tools'       => 'Hand-reviewed tools',
+		'label_disciplines' => 'Disciplines covered',
+		'third_value'       => 'Zero',
+		'third_label'       => 'Pay-to-list entries',
+	), $atts );
 	return '<div class="tdt-stats">'
-		. '<div class="tdt-stat"><b>' . $n . '</b><span>Hand-reviewed tools</span></div>'
-		. '<div class="tdt-stat"><b>' . $d . '</b><span>Disciplines covered</span></div>'
-		. '<div class="tdt-stat"><b>Zero</b><span>Pay-to-list entries</span></div>'
+		. '<div class="tdt-stat"><b>' . $n . '</b><span>' . esc_html( $a['label_tools'] ) . '</span></div>'
+		. '<div class="tdt-stat"><b>' . $d . '</b><span>' . esc_html( $a['label_disciplines'] ) . '</span></div>'
+		. '<div class="tdt-stat"><b>' . esc_html( $a['third_value'] ) . '</b><span>' . esc_html( $a['third_label'] ) . '</span></div>'
 		. '</div>';
 } );
 
 // Short trust statement for the homepage — states the editorial standard
 // plainly so the quality claim is verifiable rather than just asserted.
-add_shortcode( 'quality_note', function () {
-	return '<p class="tdt-quality-note">'
-		. 'Every tool here was assessed individually and written up with its '
-		. '<strong>drawbacks as well as its strengths</strong>. Nobody can buy a listing. '
-		. 'Sponsored placements exist, but they are labelled <em>Sponsored</em> and kept '
-		. 'separate from the directory itself.'
-		. '</p>';
+add_shortcode( 'quality_note', function ( $atts ) {
+	// Editable from the Elementor widget rather than locked in code. The
+	// default is the exact previous wording, so existing pages are unchanged
+	// until someone deliberately edits them.
+	$a = shortcode_atts( array(
+		'text' => 'Every tool here was assessed individually and written up with its '
+			. '<strong>drawbacks as well as its strengths</strong>. Nobody can buy a listing. '
+			. 'Sponsored placements exist, but they are labelled <em>Sponsored</em> and kept '
+			. 'separate from the directory itself.',
+	), $atts );
+	// Limited tags only — this is a trust statement, not a place for markup.
+	$allowed = array( 'strong' => array(), 'em' => array(), 'b' => array(), 'i' => array(), 'a' => array( 'href' => array() ) );
+	return '<p class="tdt-quality-note">' . wp_kses( $a['text'], $allowed ) . '</p>';
 } );
 
 // Full browsable directory with client-side filtering.
@@ -1335,12 +1349,15 @@ add_shortcode( 'faq_section', function () {
 
 /* -------------------------------------------------------- submit a tool */
 
-add_shortcode( 'submit_tool_form', function () {
+add_shortcode( 'submit_tool_form', function ( $atts ) {
+	$a = shortcode_atts( array(
+		'intro' => 'Tell us about a tool that belongs in the directory. We read every submission by hand — there is no pay-to-list option and no automatic acceptance.',
+	), $atts );
 	$cats = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => 0, 'hide_empty' => false, 'orderby' => 'name' ) );
 
 	ob_start(); ?>
 	<div class="tdt-form-section">
-	<p class="tdt-form-intro">Tell us about a tool that belongs in the directory. We read every submission by hand — there is no pay-to-list option and no automatic acceptance.</p>
+	<p class="tdt-form-intro"><?php echo esc_html( $a['intro'] ); ?></p>
 	<form class="tdt-form" id="tdt-submit-form" novalidate>
 		<div class="tdt-form-group">
 			<label for="tsf-name">Tool name <span class="req">*</span></label>
