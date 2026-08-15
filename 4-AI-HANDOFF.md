@@ -31,7 +31,10 @@ drawbacks, not just strengths. Never remove or soften this to inflate tool count
 | Security | All-In-One Security (AIOS) only — Wordfence was removed Aug 2026 |
 | Bulk editing | WP Sheet Editor |
 
-**Never activate the Gutenberg plugin or "Ultimate Addons for Gutenberg."** They
+**Never activate the Gutenberg plugin, "Ultimate Addons for Gutenberg"/Spectra,
+or Kadence Blocks.** (Kadence was found active but unused on 14 Aug 2026 — 0
+pages, 0 posts — and deactivated. It is the same class of plugin and slipped
+past the rule because its name does not contain "Gutenberg".) They
 crashed the entire site (every front-end page, 500 error) on 4 August 2026 — a
 type mismatch between the Hostinger AI theme's `WebsiteBuilder` class and
 Gutenberg's newer `theme.json` handling. The site doesn't need either: everything
