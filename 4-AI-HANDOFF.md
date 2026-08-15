@@ -385,6 +385,71 @@ edit the same thing.
 content automatically; rebuilding either visually would mean hand-adding every
 new post and tool forever. Leave them.
 
+### 22. Rank Math owns the sitemap, and it is missing 519 URLs
+**This is the largest open SEO problem on the site.** Rank Math SEO is active
+and has taken over sitemap duty: `wp-sitemap.xml` now 301s to
+`/sitemap_index.xml`, and `robots.txt` points there.
+
+That index contains only `post-sitemap.xml`, `page-sitemap.xml` and
+`category-sitemap.xml` — **22 URLs in total**. The `tool` post type (473
+entries) and the `tool_category` / `tool_persona` taxonomies (46 archives) are
+not included at all. Verified: zero `/tools/x/` URLs and zero `/discipline/x/`
+URLs across all three sitemaps.
+
+Core's `wp-sitemap-posts-tool-1.xml` *did* cover the 473 tools before Rank Math
+took over; it now redirects, so that coverage was silently lost. The
+`wp_sitemaps_add_provider` filter in `snippet_seo.php` targets core's sitemap
+and is therefore dead code now, though harmless.
+
+**The fix is a Rank Math setting, not code:** Rank Math → Sitemap Settings →
+Post Types → Tools → include in sitemap; and the same under Taxonomies for
+`tool_category` and `tool_persona`. It cannot be done through the WebSensePro
+MCP, which only exposes per-post SEO fields, not plugin settings.
+
+### 23. Rank Math and `snippet_seo.php` both emit meta — Rank Math wins
+Both are active. Rank Math outputs first, so **its values are the ones Google
+reads**, and every one of its fields was empty until 15 Aug 2026, meaning the
+site served `"Page Title - Site Name"` plus the generic tagline on all nine
+Elementor pages. Those fields are now filled in (title, description, focus
+keyword) and are editable in wp-admin, which is the right place for them.
+
+The duplication itself only affects the nine **pages** — Rank Math does not
+output on the `tool` CPT or on posts, so those emit a single clean set. The
+`snippet_seo.php` change that routes the computed values through Rank Math's own
+filters instead of emitting a second set is written and committed but **not yet
+deployed**, because the Code Snippets REST API needs a WordPress application
+password and the MCP bearer token returns 401 there.
+
+### 24. Publishing without an application password
+`scripts-wp/publish.py` drives the WebSensePro MCP endpoint over plain HTTP
+JSON-RPC and can create posts, pages, categories and Rank Math SEO fields
+without the app password. Two things to know:
+
+- The handshake is `initialize` → `notifications/initialized`, then calls carry
+  the `Mcp-Session-Id` header. Sessions expire aggressively; `tool()` re-handshakes
+  once and retries automatically.
+- Notifications legitimately return HTTP 202 with an empty body. Treat an empty
+  response as success for `notifications/*` only.
+- It **cannot** touch Code Snippets, plugin settings, or Rank Math's sitemap
+  configuration. Anything in `scripts-wp/*.php` still needs `WP_APP_PASSWORD`.
+
+### 25. The `/alternatives/` cluster and why it exists
+Tool pages average **242 words** and compete directly with the vendor's own
+site; nobody searching "figma" will find this directory above figma.com. That is
+most of the site's page count producing very little organic traffic.
+
+The `/X-alternatives/` pages target the query pattern where a curated directory
+genuinely can win, because the searcher wants exactly a comparison list. Built
+15 Aug 2026: `/alternatives/` hub plus Figma, Photoshop, Illustrator, SolidWorks
+and AutoCAD, 567–765 words each.
+
+`scripts-wp/alternatives.py` regenerates them. Its `link()` helper resolves tool
+names against live directory data and **raises on a miss**, which is deliberate —
+it makes it impossible to publish a recommendation for a tool the directory does
+not actually list. Extend the `PAGES` list to add more; keep writing the real
+drawback for every entry, since that is the whole reason these pages are worth
+reading.
+
 ## Hard constraints — do not violate
 
 1. **Never expose the owner's personal email or name** anywhere public. The only
