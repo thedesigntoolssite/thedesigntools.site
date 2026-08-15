@@ -3,28 +3,179 @@
 
 add_action( 'wp_head', function () { ?>
 <style id="tdt-design-system-v2">
+/* Light theme is the bare :root. Three values were changed on
+   13 Aug 2026 because they failed WCAG AA contrast, measured against
+   the surface each is actually painted on:
+     --faint  #A1A1AA on #FFFFFF  2.56:1  -> #6B7280  4.83:1
+     --deal   #B4530A on #FDF0E3  4.48:1  -> #9A4708  5.72:1
+     --free   #0B8A57 on #E7F6EF  3.93:1  -> #076B43  5.90:1
+   --faint was the worst: it sets dates, captions and card meta text
+   on every page of the site. */
 :root{
   --ink:#171717;
   --ink-2:#3F3F42;
   --sub:#71717A;
-  --faint:#A1A1AA;
+  --faint:#6B7280;
   --paper:#FFFFFF;
   --canvas:#F7F7F7;
   --line:#E6E6E6;
   --line-2:#EFEFEF;
   --accent:#2454FF;
-  --free:#0B8A57;
+  --accent-ink:#FFFFFF;
+  --free:#076B43;
   --free-bg:#E7F6EF;
-  --deal:#B4530A;
+  --deal:#9A4708;
   --deal-bg:#FDF0E3;
   --sponsored:#7C3AED;
   --sponsored-bg:#F3E8FF;
   --oss:#0F766E;
   --oss-bg:#E6F4F1;
+  --glass:rgba(255,255,255,.72);
+  --glass-line:rgba(23,23,23,.08);
+  /* --ink was doing two jobs: text colour AND the dark surface behind solid
+     pills and the footer. Those coincide in light mode and must diverge in
+     dark, so the surface roles get their own tokens. Without this the footer
+     background flipped to near-white while its text stayed white. */
+  --solid:#171717;          /* high-contrast pill: Submit a Tool, active chips */
+  --solid-ink:#FFFFFF;
+  --header-bg:rgba(255,255,255,.78);
+  --header-line:rgba(255,255,255,.9);
+  --header-hover:rgba(23,23,23,.05);
+  --footer-bg:#171717;
+  --footer-ink:#FFFFFF;
+  --footer-muted:#8A8A93;
+  --footer-head:#8A8A93;    /* was #71717A — 3.71:1, fails AA at 10px */
+  --footer-link:#D4D4D8;
+  --footer-line:#27272A;
+  --scrim:rgba(255,255,255,.92);
+  --hero-wash:1;
+  --hero-grid:rgba(23,23,23,.055);
+  /* Glass system. The spec's rgba(255,255,255,.12) fill assumes a dark or
+     vivid backdrop; over a near-white page it is invisible and text loses
+     its ground. Each theme therefore gets a fill tuned to its own surface
+     while keeping the same edge-light construction. */
+  --glass-fill:rgba(255,255,255,.62);
+  --glass-border:rgba(255,255,255,.75);
+  --glass-hi:rgba(255,255,255,.85);      /* inset top edge — specular */
+  --glass-shadow:0 20px 40px rgba(23,23,23,.10);
+  --glass-blur:blur(20px) saturate(180%);
+  --ease-spring:cubic-bezier(.16,1,.3,1);
+  --r-glass:22px;
+  --noise-opacity:.035;
+  --noise-blend:multiply;
   --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px;
   --shadow:0 1px 2px rgba(23,23,23,.04), 0 8px 24px rgba(23,23,23,.06);
   --shadow-lg:0 2px 4px rgba(23,23,23,.04), 0 16px 40px rgba(23,23,23,.10);
   --max:1280px;
+}
+
+/* ---------------------------------------------------------- dark theme
+   The whole site already styles through these variables, so redefining
+   the token values here gives every page dark mode without touching a
+   single component rule. Every foreground below was measured against
+   --paper #151A24 and clears 4.5:1:
+     ink 14.74  ink-2 10.51  sub 6.81  faint 5.09  accent 6.64
+     free 10.00  deal 8.72  sponsored 8.50  oss 11.78
+   --accent shifts from #2454FF (only 3.14:1 on the dark surface) to a
+   lighter blue; the brand blue stays exactly as-is in light mode. */
+:root[data-theme="dark"]{
+  --ink:#E9ECF4;
+  --ink-2:#C3C9D8;
+  --sub:#9AA2B5;
+  --faint:#828B9E;
+  --paper:#151A24;
+  --canvas:#0B0D12;
+  --line:rgba(255,255,255,.10);
+  --line-2:rgba(255,255,255,.06);
+  --accent:#7D9BFF;
+  --accent-ink:#0B0D12;
+  --free:#4ADE80;
+  --free-bg:rgba(74,222,128,.13);
+  --deal:#F0A868;
+  --deal-bg:rgba(240,168,104,.13);
+  --sponsored:#C4A6FF;
+  --sponsored-bg:rgba(196,166,255,.14);
+  --oss:#5EEAD4;
+  --oss-bg:rgba(94,234,212,.13);
+  --glass:rgba(28,34,48,.62);
+  --glass-line:rgba(255,255,255,.09);
+  --solid:#E9ECF4;
+  --solid-ink:#0B0D12;
+  --header-bg:rgba(26,33,48,.72);
+  --header-line:rgba(255,255,255,.10);
+  --header-hover:rgba(255,255,255,.07);
+  --footer-bg:#0F131B;
+  --footer-ink:#F4F6FA;
+  --footer-muted:#9AA2B5;
+  --footer-head:#8891A3;
+  --footer-link:#C3C9D8;
+  --footer-line:rgba(255,255,255,.08);
+  --scrim:rgba(28,34,48,.92);
+  --hero-wash:.42;
+  --hero-grid:rgba(255,255,255,.05);
+  --glass-fill:rgba(18,22,32,.55);
+  --glass-border:rgba(255,255,255,.14);
+  --glass-hi:rgba(255,255,255,.10);
+  --glass-shadow:0 20px 44px rgba(0,0,0,.55);
+  --noise-opacity:.05;
+  --noise-blend:overlay;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.4);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.5), 0 18px 44px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+
+/* The same tokens again for visitors whose OS is set to dark and who have
+   made no explicit choice. Without this the un-stamped document keeps the
+   light palette, so a dark-mode visitor got a white site and the toggle's
+   first click appeared to do nothing (it was 'correcting' to the light
+   theme already on screen). Guarded with :not([data-theme="light"]) so an
+   explicit light choice still beats a dark OS. */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+  --ink:#E9ECF4;
+  --ink-2:#C3C9D8;
+  --sub:#9AA2B5;
+  --faint:#828B9E;
+  --paper:#151A24;
+  --canvas:#0B0D12;
+  --line:rgba(255,255,255,.10);
+  --line-2:rgba(255,255,255,.06);
+  --accent:#7D9BFF;
+  --accent-ink:#0B0D12;
+  --free:#4ADE80;
+  --free-bg:rgba(74,222,128,.13);
+  --deal:#F0A868;
+  --deal-bg:rgba(240,168,104,.13);
+  --sponsored:#C4A6FF;
+  --sponsored-bg:rgba(196,166,255,.14);
+  --oss:#5EEAD4;
+  --oss-bg:rgba(94,234,212,.13);
+  --glass:rgba(28,34,48,.62);
+  --glass-line:rgba(255,255,255,.09);
+  --solid:#E9ECF4;
+  --solid-ink:#0B0D12;
+  --header-bg:rgba(26,33,48,.72);
+  --header-line:rgba(255,255,255,.10);
+  --header-hover:rgba(255,255,255,.07);
+  --footer-bg:#0F131B;
+  --footer-ink:#F4F6FA;
+  --footer-muted:#9AA2B5;
+  --footer-head:#8891A3;
+  --footer-link:#C3C9D8;
+  --footer-line:rgba(255,255,255,.08);
+  --scrim:rgba(28,34,48,.92);
+  --hero-wash:.42;
+  --hero-grid:rgba(255,255,255,.05);
+  --glass-fill:rgba(18,22,32,.55);
+  --glass-border:rgba(255,255,255,.14);
+  --glass-hi:rgba(255,255,255,.10);
+  --glass-shadow:0 20px 44px rgba(0,0,0,.55);
+  --noise-opacity:.05;
+  --noise-blend:overlay;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.4);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.5), 0 18px 44px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
 }
 
 body{ color:var(--ink);
@@ -45,11 +196,24 @@ body{ color:var(--ink);
    from swallowing clicks. */
 body::before{
   content:""; position:fixed; inset:0; pointer-events:none; z-index:9998;
-  opacity:.08; mix-blend-mode:multiply;
+  /* Driven by tokens so the theme toggle changes it. The previous version
+     hard-coded opacity here and adjusted it in a prefers-color-scheme
+     block, which meant it never responded to an explicit theme choice —
+     dark grain settings simply never applied to a toggled-dark page. */
+  opacity:var(--noise-opacity);
+  mix-blend-mode:var(--noise-blend);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-@media (prefers-reduced-motion: reduce){ body::before{ opacity:.045; } }
-@media (prefers-color-scheme: dark){ body::before{ opacity:.12; mix-blend-mode:overlay; } }
+@media (prefers-reduced-motion: reduce){ body::before{ opacity:calc(var(--noise-opacity) * .6); } }
+/* The tinted wash above was tuned for a near-white canvas; at dark-theme
+   luminance the same blue/purple radials read as muddy patches, so they are
+   strengthened and re-centred rather than left to wash out. */
+:root[data-theme="dark"] body{
+  background-image:
+    radial-gradient(ellipse 120% 70% at 50% -10%, rgba(125,155,255,.10), transparent 62%),
+    radial-gradient(ellipse 90% 50% at 85% 5%, rgba(196,166,255,.07), transparent 60%);
+}
+
 body a{ text-decoration:none; }
 .wp-site-blocks > *{ margin-block-start:0; }
 
@@ -140,7 +304,7 @@ body[class]{
   position:sticky; top:0; z-index:200; padding:12px var(--gutter) 0; }
 .tdt-header-inner{ max-width:var(--max); margin:0 auto; padding:11px 12px 11px 18px;
   display:flex; align-items:center; justify-content:space-between; gap:20px;
-  background:rgba(255,255,255,.78); border:1px solid rgba(255,255,255,.9);
+  background:var(--header-bg); border:1px solid var(--header-line);
   border-radius:999px;
   box-shadow:0 1px 2px rgba(23,23,23,.04), 0 10px 30px rgba(23,23,23,.08);
   backdrop-filter:saturate(180%) blur(14px); -webkit-backdrop-filter:saturate(180%) blur(14px); }
@@ -161,8 +325,8 @@ body[class]{
 .tdt-nav{ display:flex; gap:2px; align-items:center; flex-wrap:wrap; }
 .tdt-nav a{ font-size:13px; font-weight:550; color:var(--ink-2)!important;
   padding:8px 13px; border-radius:var(--r-sm); transition:all .15s; }
-.tdt-nav a:hover{ background:rgba(23,23,23,.05); color:var(--ink)!important; }
-.tdt-nav a.tdt-cta{ background:var(--ink); color:#fff!important; padding:9px 18px; border-radius:999px; font-weight:600; }
+.tdt-nav a:hover{ background:var(--header-hover); color:var(--ink)!important; }
+.tdt-nav a.tdt-cta{ background:var(--solid); color:var(--solid-ink)!important; padding:9px 18px; border-radius:999px; font-weight:600; }
 .tdt-nav a.tdt-cta:hover{ background:var(--accent); }
 
 /* ---------- Disciplines dropdown ----------
@@ -193,8 +357,14 @@ body[class]{
 
 /* ---------- hero: clear value prop ---------- */
 .tdt-hero-wrap{ position:relative; overflow:hidden; }
+/* Hero colour wash. Both layers were literal light-mode colours, which is
+   why the hero was the last thing still wrong in dark mode: the wash kept
+   its full-strength saturation against a near-black ground, and the grid
+   drew dark lines on a dark surface so it vanished entirely. Alpha values
+   and the grid colour are tokenised so each theme gets its own weight. */
 .tdt-hero-wrap::before{
   content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  opacity:var(--hero-wash);
   background-image:
     radial-gradient(ellipse 70% 65% at 12% 8%, rgba(36,84,255,.55), transparent 65%),
     radial-gradient(ellipse 65% 60% at 90% 0%, rgba(124,58,237,.48), transparent 66%),
@@ -204,8 +374,8 @@ body[class]{
 .tdt-hero-wrap::after{
   content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
   background-image:
-    linear-gradient(rgba(23,23,23,.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23,23,23,.055) 1px, transparent 1px);
+    linear-gradient(var(--hero-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hero-grid) 1px, transparent 1px);
   background-size:36px 36px;
   mask-image:radial-gradient(ellipse 85% 75% at 50% 15%, #000 45%, transparent 100%);
   -webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 15%, #000 45%, transparent 100%);
@@ -217,7 +387,7 @@ body[class]{
   font-size:12.5px; font-weight:650; color:var(--ink-2); margin-bottom:22px;
   box-shadow:0 1px 2px rgba(0,0,0,.03); }
 .tdt-pill--live .tdt-pill__dot{ width:7px; height:7px; border-radius:50%;
-  background:var(--free); box-shadow:0 0 0 3px rgba(11,138,87,.15);
+  background:var(--free); box-shadow:0 0 0 3px color-mix(in srgb, var(--free) 18%, transparent);
   animation:tdt-pulse 2s ease-in-out infinite; }
 @keyframes tdt-pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.4; } }
 .tdt-hero h1{ font-size:clamp(36px,6vw,58px); font-weight:750; letter-spacing:-.04em;
@@ -286,7 +456,7 @@ body[class]{
    normalising: fixed size, consistent inset, subtle inner surface. Raised
    above the cover's ::after bloom so the logo never sits behind the wash. */
 .tdt-card__logo{ position:relative; z-index:1; width:56px; height:56px; border-radius:14px;
-  background:rgba(255,255,255,.92);
+  background:var(--scrim);
   border:1px solid rgba(255,255,255,.75); display:grid; place-items:center;
   flex:0 0 auto; overflow:hidden;
   box-shadow:0 1px 2px rgba(23,23,23,.06), 0 6px 16px rgba(23,23,23,.10);
@@ -338,7 +508,7 @@ body[class]{
 .tdt-card__foot .tdt-tag{ font-size:10px; padding:5px 10px; }
 .tdt-tag--tax{ background:#F1F1F3; color:var(--ink-2)!important; text-transform:none;
   letter-spacing:0; font-weight:600; font-size:11.5px; padding:6px 10px; }
-.tdt-tag--tax:hover{ background:var(--ink); color:#fff!important; }
+.tdt-tag--tax:hover{ background:var(--solid); color:var(--solid-ink)!important; }
 
 /* ---------- deal card: image-forward, trust-building ---------- */
 .tdt-deal-card{ display:flex; flex-direction:column; background:var(--paper); border:1px solid var(--line);
@@ -374,7 +544,7 @@ body[class]{
   background-image:linear-gradient(135deg, hsl(var(--tint,220) 72% 94%) 0%, hsl(calc(var(--tint,220) + 38) 66% 88%) 100%);
 }
 .tdt-partner-card__logo{ position:relative; z-index:1; width:64px; height:64px; border-radius:16px;
-  background:rgba(255,255,255,.94); border:1px solid rgba(255,255,255,.8);
+  background:var(--scrim); border:1px solid var(--header-line);
   display:grid; place-items:center; overflow:hidden;
   box-shadow:0 1px 2px rgba(23,23,23,.06), 0 6px 16px rgba(23,23,23,.10); }
 /* Extra class on the ancestor keeps this above the generic banner-img rule
@@ -401,7 +571,7 @@ body[class]{
   border:1px solid var(--line); background:var(--paper); color:var(--ink-2); cursor:pointer;
   transition:all .15s; }
 .tdt-chip:hover{ border-color:var(--ink); }
-.tdt-chip.is-active{ background:var(--ink); border-color:var(--ink); color:#fff; font-weight:600; }
+.tdt-chip.is-active{ background:var(--solid); border-color:var(--solid); color:var(--solid-ink); font-weight:600; }
 .tdt-count{ font-size:12px; color:var(--faint); margin:16px 0 12px; font-weight:550; }
 .tdt-load-more{
   display:block; margin:28px auto 0; padding:12px 32px; font:inherit; font-size:13.5px;
@@ -422,7 +592,7 @@ body[class]{
 .tdt-tool__title{ font-size:32px!important; font-weight:750!important; letter-spacing:-.03em;
   margin:0 0 8px!important; line-height:1.1; }
 .tdt-tool__meta{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-.tdt-btn{ display:inline-block; background:var(--ink); color:#fff!important; font-weight:600;
+.tdt-btn{ display:inline-block; background:var(--solid); color:var(--solid-ink)!important; font-weight:600;
   font-size:13px; padding:11px 22px; border-radius:999px; transition:all .15s; cursor:pointer; border:none; }
 .tdt-btn:hover{ background:var(--accent); transform:translateY(-1px); }
 .tdt-btn--lg{ font-size:14px; padding:13px 28px; }
@@ -594,17 +764,17 @@ body[class]{
 .single-post .entry-content h3{ margin-top:1.5em; }
 
 /* ---------- footer: scannable, trustful ---------- */
-.site-footer{ background:var(--ink)!important; }
+.site-footer{ background:var(--footer-bg)!important; }
 .tdt-footer-inner{ max-width:var(--max); margin:0 auto; padding:var(--rhythm) var(--gutter) calc(var(--rhythm) * 0.44);
   display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:36px; }
-.tdt-footer-logo{ font-weight:750; font-size:15px; color:#fff; margin-bottom:10px; letter-spacing:-.02em; }
-.tdt-footer-col p{ color:#8A8A93; font-size:12.5px; line-height:1.65; margin:0; }
+.tdt-footer-logo{ font-weight:750; font-size:15px; color:var(--footer-ink); margin-bottom:10px; letter-spacing:-.02em; }
+.tdt-footer-col p{ color:var(--footer-muted); font-size:12.5px; line-height:1.65; margin:0; }
 .tdt-footer-col h3{ font-size:10px; text-transform:uppercase; letter-spacing:.08em;
-  color:#71717A; font-weight:700; margin:0 0 13px; }
-.tdt-footer-col a{ display:block; color:#D4D4D8!important; font-size:13px; margin-bottom:9px; transition:color .15s; }
-.tdt-footer-col a:hover{ color:#fff!important; }
-.tdt-footer-bottom{ border-top:1px solid #27272A; padding:calc(var(--rhythm) * 0.3) var(--gutter); text-align:center;
-  color:#71717A; font-size:12px; }
+  color:var(--footer-head); font-weight:700; margin:0 0 13px; }
+.tdt-footer-col a{ display:block; color:var(--footer-link)!important; font-size:13px; margin-bottom:9px; transition:color .15s; }
+.tdt-footer-col a:hover{ color:var(--footer-ink)!important; }
+.tdt-footer-bottom{ border-top:1px solid var(--footer-line); padding:calc(var(--rhythm) * 0.3) var(--gutter); text-align:center;
+  color:var(--footer-head); font-size:12px; }
 
 /* ---------- long-form pages (About, Deals) ---------- */
 .tdt-prose{ max-width:760px; margin:0 auto; padding-top:8px; }
@@ -742,7 +912,7 @@ body[class]{
   border-radius:999px; border:1px solid var(--line); background:var(--paper);
   color:var(--ink-2); cursor:pointer; transition:all .15s; }
 .tdt-llm-sort-btn:hover{ border-color:var(--ink); }
-.tdt-llm-sort-btn.is-active{ background:var(--ink); border-color:var(--ink); color:#fff; }
+.tdt-llm-sort-btn.is-active{ background:var(--solid); border-color:var(--solid); color:var(--solid-ink); }
 .tdt-llm-table{ border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; background:var(--paper); }
 .tdt-llm-table p{ margin:0; }
 .tdt-llm-row{
@@ -783,7 +953,7 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-consent{
   position:fixed; left:0; right:0; bottom:0; z-index:99999;
   max-width:640px; margin:0 auto 20px; margin-inline:20px;
-  background:var(--ink); color:#fff; border-radius:var(--r-lg);
+  background:var(--footer-bg); color:var(--footer-ink); border-radius:var(--r-lg);
   padding:20px 22px; box-shadow:0 12px 40px rgba(0,0,0,.25);
   animation:tdt-consent-in .3s cubic-bezier(.4,0,.2,1);
 }
@@ -795,7 +965,7 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
   font:inherit; font-size:13px; font-weight:650; padding:9px 18px;
   border-radius:999px; cursor:pointer; border:1px solid transparent; transition:all .15s;
 }
-.tdt-consent__accept{ background:#fff; color:var(--ink); }
+.tdt-consent__accept{ background:var(--solid); color:var(--solid-ink); }
 .tdt-consent__accept:hover{ background:var(--accent); color:#fff; }
 .tdt-consent__decline{ background:transparent; color:rgba(255,255,255,.75); border-color:rgba(255,255,255,.25); }
 .tdt-consent__decline:hover{ border-color:#fff; color:#fff; }
@@ -862,8 +1032,8 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 
 /* Cards: a slightly stronger hover makes the whole card read as the click
    target, rather than only the title looking interactive. */
-.tdt-card{ transition:border-color .18s, box-shadow .18s, transform .18s; }
-.tdt-card:hover{ transform:translateY(-2px); }
+/* card transition + hover consolidated into one rule further down —
+   three separate declarations were overriding each other. */
 .tdt-card:focus-within{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* Chips on mobile: three wrapped rows pushed the grid far below the fold.
@@ -976,7 +1146,7 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
   outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(36,84,255,.12); }
 .tdt-form-hint{ font-size:12.5px; color:var(--sub); margin:6px 0 0; }
 .tdt-form-submit{
-  background:var(--ink); color:#fff; border:none; border-radius:999px;
+  background:var(--solid); color:var(--solid-ink); border:none; border-radius:999px;
   padding:13px 28px; font-family:inherit; font-size:14px; font-weight:650;
   cursor:pointer; transition:background .16s, transform .16s; }
 .tdt-form-submit:hover{ background:var(--accent); transform:translateY(-1px); }
@@ -1115,4 +1285,283 @@ add_action( 'wp_head', function () { ?>
 </style>
 <?php }, 99 );
 
+
+
+// Theme toggle + glass surfaces.
+add_action( 'wp_head', function () { ?>
+<style id="tdt-theme-ui">
+/* ---------- theme toggle ---------- */
+.tdt-theme{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:34px; height:34px; flex:none; margin-left:4px;
+  border-radius:999px; cursor:pointer;
+  background:transparent; border:1px solid var(--line); color:var(--ink-2);
+  transition:border-color .15s, color .15s, background .15s;
+}
+.tdt-theme:hover{ border-color:var(--accent); color:var(--accent); }
+.tdt-theme:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.tdt-theme svg{ width:16px; height:16px; display:block; }
+/* Only one icon shows at a time — the other is removed from the box entirely
+   so the button never reflows between themes. */
+.tdt-theme .i-moon{ display:none; }
+:root[data-theme="dark"] .tdt-theme .i-moon{ display:block; }
+:root[data-theme="dark"] .tdt-theme .i-sun{ display:none; }
+
+/* Mobile nav variant: a full-width row matching the links above it,
+   rather than the round icon button used in the desktop header. */
+.tdt-theme--mobile{
+  width:100%; height:auto; justify-content:flex-start; gap:10px;
+  margin:6px 0 0; padding:10px 0; border:0; border-top:1px solid var(--line);
+  border-radius:0; font:inherit; font-size:15px; color:var(--ink);
+}
+.tdt-theme--mobile:hover{ border-color:var(--line); color:var(--accent); }
+.tdt-theme__label{ font-weight:600; }
+
+/* ---------- glass filter bar on /tools/ ---------- */
+.tdt-browse__bar{
+  background:var(--glass)!important;
+  border:1px solid var(--glass-line)!important;
+  border-radius:var(--r)!important;
+  backdrop-filter:blur(14px) saturate(170%);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);
+  box-shadow:var(--shadow);
+}
+/* Without backdrop-filter the bar is simply translucent, and sticky content
+   scrolling underneath shows through the controls. Fall back to opaque. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .tdt-browse__bar{ background:var(--paper)!important; }
+}
+
+/* ---------- card polish ---------- */
+/* transform and box-shadow only: both are compositor-friendly. Animating
+   border-color alone would repaint, so it rides along with the transform. */
+/* One authoritative card interaction. Spring easing (a fast overshoot that
+   settles) reads as physical rather than linear. transform and box-shadow
+   only — both composite, so hover never triggers layout. No backdrop-filter
+   here on purpose: with up to 473 cards the compositor would re-sample the
+   backdrop per card per frame, and they sit on an opaque page anyway. */
+.tdt-card{
+  transition:transform .34s var(--ease-spring),
+             box-shadow .34s var(--ease-spring),
+             border-color .34s var(--ease-spring);
+  box-shadow:inset 0 1px 0 0 var(--glass-hi), 0 1px 2px rgba(23,23,23,.04);
+}
+.tdt-card:hover{
+  transform:translateY(-4px) scale(1.015);
+  box-shadow:inset 0 1px 0 0 var(--glass-hi), var(--shadow-lg);
+  border-color:color-mix(in srgb, var(--accent) 38%, var(--line));
+}
+.tdt-card:active{ transform:translateY(-1px) scale(1.004); }
+.tdt-card:focus-within{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* Card covers are generated pastels tuned for a white page. On a dark ground
+   they glare, so they are dimmed rather than recoloured — the per-tool hue
+   still reads, just at dark-appropriate luminance. */
+:root[data-theme="dark"] .tdt-card__cover{ filter:brightness(.62) saturate(.85); }
+:root[data-theme="dark"] .tdt-card__logo{ background:rgba(255,255,255,.90); }
+
+/* ---------- partner row on /tools/ ---------- */
+.tdt-partner-row{ max-width:var(--max); margin:0 auto calc(var(--rhythm) * .4); padding:0 var(--gutter); }
+.tdt-partner-row__head{
+  display:flex; align-items:baseline; gap:10px; margin:0 0 14px;
+  font-size:12px; font-weight:750; letter-spacing:.09em; text-transform:uppercase; color:var(--faint);
+}
+.tdt-partner-row__grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+/* Sized to however many partners exist. With two, they sit as a pair rather
+   than leaving ghost slots — the /deals/ placeholder mistake, not repeated. */
+.tdt-partner-row .tdt-deal-card{ margin:0; }
+@media(max-width:640px){ .tdt-partner-row__grid{ grid-template-columns:1fr; } }
+</style>
+<?php }, 99 );
+
+// Theme toggle behaviour.
+// Two separate pieces on purpose:
+//   1. wp_head at priority 0 — sets data-theme BEFORE first paint, so a
+//      dark-mode visitor never sees a white flash on every page load.
+//   2. wp_footer — wires the buttons once the DOM exists.
+add_action( 'wp_head', function () { ?>
+<script id="tdt-theme-boot">
+(function(){
+  try{
+    var t = localStorage.getItem('tdt-theme');
+    // Only an explicit stored choice stamps the attribute. With nothing
+    // stored the page stays unstamped and follows the OS, which is what
+    // most visitors expect.
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  }catch(e){}
+})();
+</script>
+<?php }, 0 );
+
+add_action( 'wp_footer', function () { ?>
+<script id="tdt-theme-toggle">
+(function(){
+  var root = document.documentElement;
+  var btns = document.querySelectorAll('.tdt-theme');
+  if (!btns.length) { return; }
+
+  function current(){
+    var explicit = root.getAttribute('data-theme');
+    if (explicit) { return explicit; }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function label(){
+    var next = current() === 'dark' ? 'light' : 'dark';
+    btns.forEach(function(b){
+      b.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+      var span = b.querySelector('.tdt-theme__label');
+      if (span) { span.textContent = next === 'dark' ? 'Dark mode' : 'Light mode'; }
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try{ localStorage.setItem('tdt-theme', next); }catch(e){}
+      label();
+    });
+  });
+  // Follow the OS while the visitor has not chosen explicitly.
+  try{
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
+      if (!localStorage.getItem('tdt-theme')) { label(); }
+    });
+  }catch(e){}
+  label();
+})();
+</script>
+<?php }, 99 );
+
+
+
+
+// Apple-style glass surfaces + interaction polish.
+add_action( 'wp_head', function () { ?>
+<style id="tdt-glass">
+/* ============================================================
+   GLASS SURFACES
+   Applied only to page chrome — six elements, each rendered once
+   per page. backdrop-filter is genuinely expensive: the compositor
+   samples and blurs everything behind the element on each frame it
+   changes. That is affordable for a header; it is not affordable
+   for a grid of 473 cards, which is why the cards get the edge
+   light and spring physics but no blur.
+   ============================================================ */
+.tdt-header-inner,
+.tdt-browse__bar,
+.tdt-consent,
+.tdt-newsletter,
+.tdt-deal-card.tdt-partner-card{
+  background:var(--glass-fill)!important;
+  border:1px solid var(--glass-border)!important;
+  box-shadow:inset 0 1px 0 0 var(--glass-hi), var(--glass-shadow)!important;
+  backdrop-filter:var(--glass-blur);
+  -webkit-backdrop-filter:var(--glass-blur);
+}
+/* Without backdrop-filter these become plain translucent panels and text
+   sits on whatever scrolls underneath. Fall back to an opaque surface. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .tdt-header-inner,.tdt-browse__bar,.tdt-consent,
+  .tdt-newsletter,.tdt-deal-card.tdt-partner-card{
+    background:var(--paper)!important;
+  }
+}
+
+/* Continuous curvature reads softer than a plain rounded rect. Safari
+   supports the real squircle; everyone else gets a generous radius. */
+.tdt-header-inner{ border-radius:999px!important; }
+.tdt-browse__bar,.tdt-consent,.tdt-newsletter{ border-radius:var(--r-glass)!important; }
+@supports (corner-shape: squircle){
+  .tdt-browse__bar,.tdt-consent,.tdt-newsletter,.tdt-card,.tdt-deal-card{
+    corner-shape:squircle;
+  }
+}
+
+/* ---------- hover illumination ---------- */
+/* Border brightens and the panel lifts a fraction — the light-through-glass
+   cue. Scale stays under 1.02 so text never visibly resamples. */
+.tdt-deal-card.tdt-partner-card{
+  transition:transform .34s var(--ease-spring), box-shadow .34s var(--ease-spring),
+             border-color .34s var(--ease-spring);
+}
+.tdt-deal-card.tdt-partner-card:hover{
+  transform:translateY(-4px) scale(1.015);
+  border-color:color-mix(in srgb, var(--accent) 55%, var(--glass-border))!important;
+  box-shadow:inset 0 1px 0 0 var(--glass-hi), 0 26px 52px rgba(23,23,23,.16)!important;
+}
+
+/* Buttons get the same spring, plus a press state so clicks feel physical. */
+.tdt-btn,.tdt-cta,.tdt-form-submit,.tdt-newsletter__form button,.tdt-chip{
+  transition:transform .28s var(--ease-spring), background .28s var(--ease-spring),
+             border-color .28s var(--ease-spring), box-shadow .28s var(--ease-spring);
+}
+.tdt-btn:hover,.tdt-cta:hover,.tdt-form-submit:hover,.tdt-newsletter__form button:hover{
+  transform:translateY(-1px);
+  box-shadow:0 8px 20px rgba(23,23,23,.16);
+}
+.tdt-btn:active,.tdt-cta:active,.tdt-form-submit:active,
+.tdt-newsletter__form button:active{ transform:translateY(0) scale(.985); }
+
+/* Keyboard users get the same affordance as pointer users. */
+.tdt-card a:focus-visible,.tdt-chip:focus-visible,.tdt-btn:focus-visible,
+.tdt-cta:focus-visible,.tdt-theme:focus-visible{
+  outline:2px solid var(--accent); outline-offset:3px; border-radius:8px;
+}
+
+/* ---------- search affordance ---------- */
+/* The search input sits directly in .tdt-browse__bar with no wrapper, so the
+   script wraps it at runtime to give the hint a positioning context rather
+   than hard-coding an offset that would drift with the layout. */
+.tdt-search-wrap{ position:relative; display:flex; flex:1 1 auto; min-width:0; }
+.tdt-search-wrap .tdt-search{ width:100%; }
+.tdt-kbd{
+  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:var(--faint); background:var(--paper); border:1px solid var(--line);
+  border-radius:5px; padding:4px 7px; pointer-events:none;
+  transition:opacity .2s var(--ease-spring);
+}
+.tdt-search-wrap .tdt-search:focus ~ .tdt-kbd{ opacity:0; }
+@media(max-width:640px){ .tdt-kbd{ display:none; } }
+
+@media (prefers-reduced-motion: reduce){
+  .tdt-card,.tdt-deal-card.tdt-partner-card,.tdt-btn,.tdt-cta,.tdt-chip{
+    transition:none!important;
+  }
+  .tdt-card:hover,.tdt-deal-card.tdt-partner-card:hover{ transform:none!important; }
+}
+</style>
+<?php }, 100 );
+
+// Press "/" to jump to search — standard on directory and docs sites, and
+// it costs nothing for people who never discover it.
+add_action( 'wp_footer', function () { ?>
+<script id="tdt-search-key">
+(function(){
+  var input = document.getElementById('tdt-search');
+  if (!input) { return; }
+  // Wrap so the hint can be positioned against the field itself.
+  var wrap = document.createElement('span');
+  wrap.className = 'tdt-search-wrap';
+  input.parentNode.insertBefore(wrap, input);
+  wrap.appendChild(input);
+  var hint = document.createElement('span');
+  hint.className = 'tdt-kbd';
+  hint.textContent = '/';
+  hint.setAttribute('aria-hidden', 'true');
+  wrap.appendChild(hint);
+  document.addEventListener('keydown', function(e){
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) { return; }
+    var t = e.target.tagName;
+    // Don't hijack the key while someone is typing somewhere else.
+    if (t === 'INPUT' || t === 'TEXTAREA' || e.target.isContentEditable) { return; }
+    e.preventDefault();
+    input.focus();
+    input.select();
+  });
+})();
+</script>
+<?php }, 100 );
 

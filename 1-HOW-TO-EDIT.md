@@ -1,6 +1,6 @@
 # 1 — How to Edit The Design Tools
 
-**Last updated:** 9 August 2026
+**Last updated:** 14 August 2026
 **Site:** https://thedesigntools.site
 **Admin:** https://thedesigntools.site/wp-admin
 
@@ -326,6 +326,49 @@ first letter of the name. So if you see a letter:
 
 Right now every tool on the main listing resolves to a real logo, so a letter
 appearing is a signal worth checking rather than something to ignore.
+
+---
+
+## 7b. Dark mode
+
+The site has a **theme toggle** in the header — the small sun/moon button next to
+"Submit a Tool" (and a "Dark mode" row at the bottom of the mobile menu).
+
+Three states, which is worth understanding:
+
+- **No choice made** — the site follows whatever the visitor's computer is set
+  to. Most people never touch the toggle, so this is what they get.
+- **They click it** — their choice is remembered and overrides their computer.
+- Nothing to configure per page. Every page, including all 473 tool pages, gets
+  dark mode automatically.
+
+### If you add or change colours
+
+Colours are defined once as **tokens** at the top of the design-system snippet
+and every component reads from them. Change a token, the whole site follows.
+
+Two rules if you ever edit them:
+
+1. **Every dark value has to be written twice** — once for people who clicked
+   the toggle, once for people whose computer is set to dark but who never
+   clicked. Miss the second and dark-mode visitors get a white site.
+2. **Never use `--ink` as a background.** It is the *text* colour. It flips to
+   near-white in dark mode, so anything using it as a background turns white
+   with white text on top. Use `--solid` for dark pills and buttons,
+   `--footer-bg` for the footer, `--paper` for cards.
+
+That second one is not hypothetical — it is exactly what made the footer
+disappear the first time dark mode went live.
+
+### Contrast
+
+Every text/background pair on the site has been measured against the WCAG AA
+standard (4.5:1 minimum). Three colours were failing and were fixed:
+small grey text, the deal badge, and the "free" badge.
+
+If you change a colour and are unsure, the safe move is to ask for it to be
+checked rather than eyeball it — pale grey on white is the usual trap and it
+looks fine to people with good eyesight on a good screen.
 
 ---
 

@@ -71,6 +71,8 @@ POST https://thedesigntools.site/wp-json/tdt/v1/purge
 | 13 | Google Analytics 4 | Consent-gated GA4 |
 | 14 | Security hardening | Rate limiting, XML-RPC, headers |
 | 15 | Editable content | `tdt_faq` and `tdt_alt` post types |
+| 22 | Backup status helper | Read-only view of what UpdraftPlus has written to disk |
+| 23 | Anti-scraping & bot hardening | REST lockdown, browse rate limit, bad-bot blocking |
 
 Local copies are in `scripts-wp/`. **They are copies, not the source of truth.**
 The live site wins. Re-sync before assuming a local file is current.
@@ -298,6 +300,50 @@ also slow enough (~2.3s each) that anything over ~20 items should run via
 `run_in_background`.
 
 ---
+
+### 16. The public REST API was the real scraping hole — keep it shut
+`/wp-json/wp/v2/tools?per_page=100` returned every tool with all ACF fields —
+summary, strengths, **drawbacks**, pricing, affiliate URLs — unauthenticated.
+473 tools was five requests away in structured JSON, versus 473 page fetches to
+scrape the same from HTML. Snippet 23 now requires authentication for anything
+under `/wp/v2/`, with an explicit allowlist for the routes the front end needs
+(`/tdt/v1/browse`, `/tdt/v1/subscribe`, `/tdt/v1/submit`, `/wp/v2/types`).
+
+Google does not use the REST API to index a site, so this costs nothing in
+search — verified: Googlebot still gets 200 on the homepage, `/tools/`,
+`/all-tools/`, tool pages and both sitemaps. **Do not reopen `/wp/v2/` to
+anonymous callers.** If a new front-end feature needs data, add a narrow
+`/tdt/v1/` route to the allowlist rather than unlocking core.
+
+### 17. Do not remove `/all-tools/` to deter scrapers
+It has been proposed. It is the wrong lever: it is the only internal link path
+to all 473 tool pages (`/tools/` server-renders 48 and loads the rest by AJAX,
+with no `/page/N/` URLs), so removing it drops Google back to seeing 48 of 473.
+Meanwhile a scraper just reads `wp-sitemap-posts-tool-1.xml` — 473 URLs in one
+request — which has to stay public for indexing. Maximum SEO damage, near-zero
+protection. The REST lockdown above is what actually closed the export path.
+
+### 18. `/favicon.ico` cannot be fixed from PHP on this host
+The web server answers `/favicon.ico` itself before WordPress loads — the
+response carries a static `last-modified` from 2025 and an etag, and no
+`template_redirect` hook fires. `/apple-touch-icon.png` is *not* intercepted, so
+the same hook works there. Fixing the favicon needs a real file dropped in the
+web root via Hostinger's file manager. Cosmetic only: the declared
+`<link rel="icon">` tags work, so browsers show the correct icon.
+
+### 19. Theme tokens must be defined in all three theme states
+The site has light, dark and unstamped (follow-OS). A token defined only under
+`:root[data-theme="dark"]` never applies to a visitor whose OS is dark but who
+has made no explicit choice — they get the light palette on a dark expectation.
+Every dark value therefore appears twice: once under `[data-theme="dark"]` and
+once under `@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) }`.
+
+Related trap that caused real breakage: **`--ink` was doing two jobs** — text
+colour *and* the dark surface behind solid pills and the footer. Those coincide
+in light mode and must diverge in dark, so the footer background flipped to
+near-white while its text stayed white. Surface roles now have their own tokens
+(`--solid`, `--footer-bg`, `--header-bg`, `--scrim`, `--hero-wash`). If you add
+a component, take its background from a surface token, never from `--ink`.
 
 ## Hard constraints — do not violate
 
