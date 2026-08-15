@@ -73,6 +73,7 @@ POST https://thedesigntools.site/wp-json/tdt/v1/purge
 | 15 | Editable content | `tdt_faq` and `tdt_alt` post types |
 | 22 | Backup status helper | Read-only view of what UpdraftPlus has written to disk |
 | 23 | Anti-scraping & bot hardening | REST lockdown, browse rate limit, bad-bot blocking |
+| 24 | Affiliate link automation | `tdt_outbound_url()`, domain rules, admin screen |
 
 Local copies are in `scripts-wp/`. **They are copies, not the source of truth.**
 The live site wins. Re-sync before assuming a local file is current.
@@ -344,6 +345,21 @@ in light mode and must diverge in dark, so the footer background flipped to
 near-white while its text stayed white. Surface roles now have their own tokens
 (`--solid`, `--footer-bg`, `--header-bg`, `--scrim`, `--hero-wash`). If you add
 a component, take its background from a surface token, never from `--ink`.
+
+### 20. All outbound tool links go through `tdt_outbound_url()`
+Snippet 24 owns link resolution. Both the card (`tdt_tool_card`) and the single
+tool template call it, so behaviour cannot drift between them. Precedence is:
+hand-set `tool_affiliate_url` → domain rule from the `tdt_affiliate_rules`
+option → plain `tool_url`. A hand-set link is never overwritten by a rule.
+
+Rules match on registrable domain and walk up subdomains, so one `adobe.com`
+rule covers `firefly.adobe.com`. Query parameters already on the tool's URL win
+over the rule's, and a bare host is normalised to a trailing `/` before the
+query is appended — `https://figma.com?ref=x` is legal but some affiliate
+systems parse it badly.
+
+Both call sites guard with `function_exists()` so the templates still render if
+snippet 24 is ever deactivated.
 
 ## Hard constraints — do not violate
 

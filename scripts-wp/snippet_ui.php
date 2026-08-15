@@ -530,6 +530,10 @@ add_filter( 'the_content', function ( $content ) {
 	$model     = get_post_meta( $id, 'tool_pricing_model', true );
 	$url       = get_post_meta( $id, 'tool_url', true );
 	$aff       = get_post_meta( $id, 'tool_affiliate_url', true );
+	// Central resolver (snippet 24) applies domain-level affiliate rules on
+	// top of the hand-set field. Guarded so this template still renders if
+	// that snippet is ever deactivated.
+	$resolved  = function_exists( 'tdt_outbound_url' ) ? tdt_outbound_url( $id ) : '';
 	$oss       = get_post_meta( $id, 'tool_open_source', true );
 	$license   = get_post_meta( $id, 'tool_license', true );
 	$repo      = get_post_meta( $id, 'tool_repo_url', true );
@@ -537,7 +541,7 @@ add_filter( 'the_content', function ( $content ) {
 	$platforms = get_post_meta( $id, 'tool_platforms', true );
 	$strengths = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( $id, 'tool_strengths', true ) ) ) );
 	$drawbacks = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( $id, 'tool_drawbacks', true ) ) ) );
-	$target    = $aff ? $aff : $url;
+	$target    = $resolved ? $resolved : ( $aff ? $aff : $url );
 
 	$thumb = get_the_post_thumbnail_url( $id, 'medium' );
 	$logo  = $thumb ? $thumb : tdt_logo_url( $url );
@@ -824,7 +828,8 @@ function tdt_deal_card( $post_id ) {
 	$title = get_the_title( $post_id );
 	$code  = get_post_meta( $post_id, 'tool_discount_code', true );
 	$why   = get_post_meta( $post_id, 'tool_summary', true );
-	$url   = get_post_meta( $post_id, 'tool_affiliate_url', true );
+	$url = function_exists( 'tdt_outbound_url' ) ? tdt_outbound_url( $post_id ) : '';
+	if ( ! $url ) { $url = get_post_meta( $post_id, 'tool_affiliate_url', true ); }
 	if ( ! $url ) { $url = get_post_meta( $post_id, 'tool_url', true ); }
 	$logo  = get_the_post_thumbnail_url( $post_id, 'thumbnail' );
 	if ( ! $logo ) { $logo = tdt_logo_url( $url ); }

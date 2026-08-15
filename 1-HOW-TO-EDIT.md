@@ -148,6 +148,44 @@ text), renaming a tool never breaks this table.
 
 ---
 
+## 4a. Turning on affiliate links (the money part)
+
+**WP Admin → Tools → Affiliate Links**
+
+Every one of your 473 tools already links out to its website. This screen turns
+those links into earning links, without editing tools one at a time.
+
+Most affiliate programmes give you a tracking parameter — something like
+`?via=yourname` or `?ref=yourname`. You add **one line per programme**:
+
+```
+webflow.com | ?via=yourid
+framer.com  | ?via=yourid
+notion.so   | ?r=yourid
+```
+
+Save, and every tool whose website matches that domain starts using your
+tracking link immediately. One line can cover a dozen tools.
+
+**Things worth knowing:**
+
+- **A tool's own Affiliate URL field always wins.** If you've pasted a specific
+  link on a tool, a rule will never overwrite it. Rules only fill the gaps.
+- **Subdomains are covered automatically.** A rule for `adobe.com` also applies
+  to `firefly.adobe.com` and `fonts.adobe.com`.
+- **The table underneath shows how many tools each rule matches.** If it says
+  **0**, the domain is misspelled — that's the whole point of the column, since
+  a typo otherwise fails silently.
+- Some programmes give you a full link instead of a parameter. Paste the whole
+  URL after the `|` and it will be used as-is.
+- Links already carry `rel="sponsored nofollow"`, which is what Google requires
+  for paid links. That's automatic — don't remove it.
+
+**This does nothing until you join affiliate programmes.** That remains the one
+task only you can do, and it is what gates all revenue.
+
+---
+
 ## 4b. Adding a partner / referral offer
 
 **WP Admin → Partner Offers → Add New**
