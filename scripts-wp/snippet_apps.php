@@ -1082,19 +1082,402 @@ TDT_CONTRAST_CHECKER_JS
 			'desc'  => 'Build linear, radial and conic CSS gradients visually and copy the code. Multiple stops, live preview, no signup.',
 			'lede'  => 'Build a gradient visually, adjust the stops and angle, and copy production-ready CSS. Everything runs in your browser.',
 			'css' => <<<'TDT_GRADIENT_GENERATOR_CSS'
-.tdt-app *, .tdt-app *::before, .tdt-app *::after{box-sizing:border-box;margin:0;padding:0}.tdt-app, .tdt-app{min-height:100vh;font-family:var(--font-sans);background:var(--canvas);color:var(--ink)}.tdt-app{display:flex;flex-direction:column}.tdt-app .theme-toggle{position:fixed;top:var(--s-4);right:var(--s-4);z-index:50;width:36px;height:36px;border-radius:var(--r-sm);background:var(--paper);border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease-spring);font-size:16px}.tdt-app .theme-toggle:hover{background:var(--wash);color:var(--ink)}.tdt-app .preview-area{width:100%;height:40vh;min-height:240px;position:relative;transition:background .3s var(--ease-spring);overflow:hidden}.tdt-app .preview-area .grain-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:var(--grain-opacity,0.15);mix-blend-mode:overlay}.tdt-app .preview-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}.tdt-app .preview-text{font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:var(--fw-bold);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.3);opacity:0;transition:opacity .3s}.tdt-app .preview-text.show{opacity:1}.tdt-app .main-wrap{flex:1;max-width:1200px;width:100%;margin:0 auto;padding:0 var(--s-5) var(--s-8)}.tdt-app .controls-card{background:var(--paper);border-radius:var(--r-lg);box-shadow:0 4px 24px rgba(0,0,0,.06);padding:var(--s-6);margin-top:-40px;position:relative;z-index:2}.tdt-app .tab-bar{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:var(--s-5);overflow-x:auto}.tdt-app .tab-btn{padding:var(--s-3) var(--s-4);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s var(--ease-spring);white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;font-family:var(--font-sans)}.tdt-app .tab-btn:hover{color:var(--ink-2)}.tdt-app .tab-btn.active{color:var(--ink);border-bottom-color:var(--accent)}.tdt-app .tab-content{display:none}.tdt-app .tab-content.active{display:block}.tdt-app .stops-bar-wrap{position:relative;height:48px;margin-bottom:var(--s-3)}.tdt-app .stops-bar{width:100%;height:24px;border-radius:12px;position:relative;cursor:pointer;border:2px solid var(--line);overflow:visible}.tdt-app .stops-bar-gradient{position:absolute;inset:0;border-radius:var(--r-sm)}.tdt-app .stop-handle{position:absolute;top:50%;width:22px;height:30px;border-radius:var(--r-sm);border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);transform:translate(-50%,-50%);cursor:grab;z-index:5;transition:box-shadow .15s var(--ease-spring)}.tdt-app .stop-handle:hover{box-shadow:0 2px 12px rgba(0,0,0,.5)}.tdt-app .stop-handle.active{box-shadow:0 0 0 3px var(--accent),0 2px 12px rgba(0,0,0,.3)}.tdt-app .type-toggle{display:flex;border:1.5px solid var(--line);border-radius:var(--r-sm);overflow:hidden}.tdt-app .type-btn{padding:var(--s-2) var(--s-4);font-size:var(--fs-sm);font-weight:var(--fw-semi);border:none;background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2);font-family:var(--font-sans)}.tdt-app .type-btn.active{background:var(--ink);color:var(--paper)}.tdt-app .type-btn:hover:not(.active){background:var(--wash)}.tdt-app .angle-section{display:flex;align-items:center;gap:var(--s-3)}.tdt-app .angle-dial{width:48px;height:48px;border-radius:50%;background:conic-gradient(from 0deg,var(--line),var(--line-2),var(--line),var(--line-2),var(--line));position:relative;cursor:pointer;border:2px solid var(--line)}.tdt-app .angle-dial::after{content:'';position:absolute;top:50%;left:50%;width:2px;height:20px;background:var(--ink);transform-origin:bottom center;transform:translate(-50%,-100%) rotate(var(--angle,90deg));border-radius:1px}.tdt-app .angle-input{width:56px;padding:6px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:var(--font-mono);text-align:center;outline:none}.tdt-app .angle-input:focus{border-color:var(--accent)}.tdt-app .stops-list{display:flex;flex-direction:column;gap:var(--s-2);max-height:200px;overflow-y:auto}.tdt-app .stop-row{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);border:1.5px solid var(--line);transition:.15s var(--ease-spring);cursor:pointer}.tdt-app .stop-row:hover{border-color:var(--faint)}.tdt-app .stop-row.active{border-color:var(--accent);background:var(--wash)}.tdt-app .stop-color-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;position:relative;overflow:hidden}.tdt-app .stop-color-dot input[type=color]{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);border:none;cursor:pointer}.tdt-app .stop-hex{flex:1;border:none;outline:none;font-size:var(--fs-sm);font-family:var(--font-mono);font-weight:var(--fw-medium);background:transparent;width:80px}.tdt-app .stop-pos{width:48px;padding:4px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-xs);font-family:var(--font-mono);text-align:center;outline:none}.tdt-app .stop-pos:focus{border-color:var(--accent)}.tdt-app .stop-remove{width:24px;height:24px;border-radius:50%;background:transparent;border:none;color:var(--faint);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:.15s var(--ease-spring)}.tdt-app .stop-remove:hover{background:#fee2e2;color:#dc2626}.tdt-app .add-stop-btn{display:flex;align-items:center;justify-content:center;gap:var(--s-2);padding:var(--s-2);border:1.5px dashed var(--line);border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:var(--fw-semi);color:var(--faint);cursor:pointer;transition:.15s var(--ease-spring);background:transparent;font-family:var(--font-sans)}.tdt-app .add-stop-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--wash)}.tdt-app .anim-panel{background:var(--wash);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-4);margin-top:var(--s-4)}.tdt-app .anim-row{display:flex;gap:var(--s-3);flex-wrap:wrap;align-items:flex-end}.tdt-app .anim-group{display:flex;flex-direction:column;gap:4px}.tdt-app .anim-group label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi)}.tdt-app .anim-group select, .tdt-app .anim-group input{padding:6px 10px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:var(--font-sans);background:var(--paper);color:var(--ink);outline:none}.tdt-app .anim-group select:focus, .tdt-app .anim-group input:focus{border-color:var(--accent)}.tdt-app .anim-group input[type=range]{width:120px;padding:0;height:6px;-webkit-appearance:none;background:var(--line);border:none;border-radius:3px}.tdt-app .anim-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--paper)}.tdt-app .anim-toggle-btn{padding:8px 16px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:.15s var(--ease-spring);border:1.5px solid var(--line);background:var(--paper);color:var(--ink-2);font-family:var(--font-sans)}.tdt-app .anim-toggle-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .anim-toggle-btn:hover:not(.active){background:var(--wash)}.tdt-app .preset-category{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);margin-bottom:var(--s-2);margin-top:var(--s-3)}.tdt-app .preset-category:first-child{margin-top:0}.tdt-app .presets-grid{display:flex;gap:var(--s-2);flex-wrap:wrap}.tdt-app .preset-swatch{width:40px;height:40px;border-radius:var(--r-sm);cursor:pointer;border:2px solid transparent;transition:.15s var(--ease-spring);flex-shrink:0}.tdt-app .preset-swatch:hover{transform:scale(1.1);border-color:var(--faint)}.tdt-app .preset-swatch.active{border-color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.15)}.tdt-app .random-btn{width:40px;height:40px;border-radius:var(--r-sm);background:var(--wash);border:1.5px solid var(--line);color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring);font-size:18px}.tdt-app .random-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .picker-section{display:flex;flex-direction:column;gap:4px}.tdt-app .section-label{font-size:var(--fs-2xs);font-weight:var(--fw-bold);text-transform:uppercase;letter-spacing:var(--ls-caps);color:var(--faint);margin-bottom:var(--s-1)}.tdt-app .picker-canvas-wrap{position:relative;width:100%;aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;cursor:crosshair;border:1px solid var(--line)}.tdt-app .picker-canvas-wrap canvas{width:100%;height:100%;display:block}.tdt-app .picker-cursor{position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none;z-index:2}.tdt-app .hue-slider-wrap{position:relative;height:18px;border-radius:9px;cursor:pointer;overflow:hidden;border:1px solid var(--line)}.tdt-app .hue-slider-wrap canvas{width:100%;height:100%;display:block}.tdt-app .hue-thumb{position:absolute;top:50%;width:10px;height:22px;border-radius:5px;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transform:translate(-50%,-50%);pointer-events:none;z-index:2}.tdt-app .hex-input-wrap{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:var(--s-2) var(--s-3);gap:var(--s-2)}.tdt-app .hex-input-wrap:focus-within{border-color:var(--accent)}.tdt-app .hex-input{flex:1;border:none;outline:none;font-size:var(--fs-base);font-family:var(--font-mono);font-weight:var(--fw-bold);letter-spacing:.5px;background:transparent}.tdt-app .rgba-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-2)}.tdt-app .rgba-field{display:flex;flex-direction:column;align-items:center;gap:2px}.tdt-app .rgba-field label{font-size:var(--fs-2xs);color:var(--faint);font-weight:var(--fw-semi)}.tdt-app .rgba-field input{width:100%;padding:6px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:var(--font-mono);text-align:center;outline:none}.tdt-app .rgba-field input:focus{border-color:var(--accent)}.tdt-app .css-output{background:#1e1e2e;border-radius:var(--r-lg);margin-top:var(--s-5);overflow:hidden}.tdt-app .css-header{display:flex;align-items:center;justify-content:space-between;padding:var(--s-4) var(--s-5);border-bottom:1px solid #2e2e3e;flex-wrap:wrap;gap:var(--s-2)}.tdt-app .css-title{font-family:var(--font-display);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#fff;letter-spacing:var(--ls-caps);text-transform:uppercase}.tdt-app .css-tabs{display:flex;gap:var(--s-1)}.tdt-app .css-tab{padding:4px 12px;border-radius:var(--r-sm);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1px solid #444;background:transparent;color:#888;cursor:pointer;transition:.15s;font-family:var(--font-sans)}.tdt-app .css-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}.tdt-app .css-code{padding:var(--s-4) var(--s-5);font-family:var(--font-mono);font-size:var(--fs-sm);line-height:1.8;color:#a6e3a1;overflow-x:auto;max-height:200px;overflow-y:auto;white-space:pre-wrap}.tdt-app .copy-btn{display:flex;align-items:center;justify-content:center;gap:var(--s-2);width:calc(100% - var(--s-5)*2);margin:var(--s-4) var(--s-5) var(--s-5);padding:var(--s-3);border-radius:var(--r-sm);background:var(--paper);border:none;font-size:var(--fs-base);font-weight:var(--fw-bold);color:var(--ink);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans)}.tdt-app .copy-btn:hover{background:var(--wash);transform:translateY(-1px)}.tdt-app .copy-btn svg{width:18px;height:18px}.tdt-app .preview-modes{display:flex;gap:var(--s-2);margin-top:var(--s-3);flex-wrap:wrap}.tdt-app .preview-mode-btn{padding:6px 12px;border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);color:var(--ink-2);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans)}.tdt-app .preview-mode-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .preview-mode-btn:hover:not(.active){background:var(--wash)}.tdt-app .toast{position:fixed;bottom:var(--s-6);left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--paper);padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-sm);z-index:200;transition:.3s var(--ease-spring);pointer-events:none}.tdt-app .toast.show{transform:translateX(-50%) translateY(0)}.tdt-app .top-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5);margin-bottom:var(--s-5)}.tdt-app .bottom-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s-5)}
+.tdt-app #wp-gradient-tool-wrapper *{
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }.tdt-app #wp-gradient-tool-wrapper{
+            --bg-primary: #0b0d12;
+            --bg-secondary: #14171f;
+            --bg-tertiary: #1c2029;
+            --bg-elevated: #242935;
+            --text-primary: #ffffff;
+            --text-secondary: #8b91a3;
+            --text-muted: #5c6273;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --border: #2d3139;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            padding: clamp(1rem, 3vw, 2rem);
+            border-radius: var(--radius-lg);
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            background-image: radial-gradient(circle at top right, rgba(99, 102, 241, 0.08), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.05), transparent 40%);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-container{
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
 
+        @media (min-width: 900px) {.tdt-app #wp-gradient-tool-wrapper .gg-container{
+                grid-template-columns: 1.2fr 1fr;
+            }
+        }.tdt-app #wp-gradient-tool-wrapper .gg-preview-section{
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-preview-box{
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: crosshair;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.05);
+            min-height: 280px;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-gradient-layer{
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-noise-layer{
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-angle-handle{
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            z-index: 3;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, border-color 0.2s;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-angle-handle:hover{
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.4);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-angle-handle::after{
+            content: '';
+            width: 18px;
+            height: 2px;
+            background: white;
+            border-radius: 2px;
+            transform-origin: center;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-angle-handle:active{
+            cursor: grabbing;
+            transform: scale(0.95);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-presets-tray{
+            display: flex;
+            gap: 0.75rem;
+            overflow-x: auto;
+            padding: 0.25rem 0.25rem 0.75rem 0.25rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--bg-elevated) transparent;
+            scroll-snap-type: x mandatory;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-presets-tray::-webkit-scrollbar{ height: 6px; }.tdt-app #wp-gradient-tool-wrapper .gg-presets-tray::-webkit-scrollbar-track{ background: transparent; }.tdt-app #wp-gradient-tool-wrapper .gg-presets-tray::-webkit-scrollbar-thumb{ background-color: var(--bg-elevated); border-radius: 3px; }.tdt-app #wp-gradient-tool-wrapper .gg-preset-btn{
+            flex: 0 0 auto;
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius-sm);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s var(--transition), border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            scroll-snap-align: start;
+            position: relative;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-preset-btn:hover{
+            transform: translateY(-3px);
+            border-color: rgba(255,255,255,0.3);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-preset-btn.active{
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--bg-primary), 0 0 12px var(--accent-glow);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-stops-bar{
+            position: relative;
+            height: 44px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-stop-handle{
+            position: absolute;
+            top: 0;
+            width: 20px;
+            height: 100%;
+            margin-left: -10px;
+            background: transparent;
+            cursor: ew-resize;
+            z-index: 4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-stop-handle::after{
+            content: '';
+            width: 8px;
+            height: 70%;
+            background: var(--c);
+            border: 2px solid white;
+            border-radius: 4px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.6);
+            transition: height 0.2s;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-stop-handle:hover::after{ height: 90%; }.tdt-app #wp-gradient-tool-wrapper .gg-controls-section{
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-tabs{
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-primary);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-tab-btn{
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 1.1rem 0.5rem;
+            font-size: clamp(0.75rem, 2vw, 0.9rem);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 48px;
+            border-bottom: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-tab-btn:hover{
+            color: var(--text-primary);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-tab-btn.active{
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--accent);
+            background: var(--bg-secondary);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-tab-content{
+            padding: clamp(1rem, 3vw, 1.5rem);
+            display: none;
+            flex-direction: column;
+            gap: 1.25rem;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-tab-content.active{
+            display: flex;
+            animation: gg-fade-in 0.3s ease-out;
+        }
 
-@keyframes gradientFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-@keyframes gradientSpin{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
-@keyframes gradientPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-@keyframes gradientDiag{0%{background-position:0% 0%}50%{background-position:100% 100%}100%{background-position:0% 0%}}
-@keyframes gradientRadial{0%{background-size:100% 100%}50%{background-size:150% 150%}100%{background-size:100% 100%}}.tdt-app .anim-flow{background-size:200% 200%!important;animation:gradientFlow var(--anim-speed,3s) ease infinite}.tdt-app .anim-spin{animation:gradientSpin var(--anim-speed,3s) linear infinite}.tdt-app .anim-pulse{animation:gradientPulse var(--anim-speed,3s) ease-in-out infinite}.tdt-app .anim-diag{background-size:200% 200%!important;animation:gradientDiag var(--anim-speed,3s) ease infinite}.tdt-app .anim-radial{animation:gradientRadial var(--anim-speed,3s) ease-in-out infinite}.tdt-app .grain-controls{background:var(--wash);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-4);margin-top:var(--s-4)}.tdt-app .grain-row{display:flex;gap:var(--s-3);flex-wrap:wrap;align-items:flex-end}.tdt-app .grain-group{display:flex;flex-direction:column;gap:4px}.tdt-app .grain-group label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi)}.tdt-app .grain-group select, .tdt-app .grain-group input{padding:6px 10px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:var(--font-sans);background:var(--paper);color:var(--ink);outline:none}.tdt-app .grain-group select:focus, .tdt-app .grain-group input:focus{border-color:var(--accent)}.tdt-app .grain-group input[type=range]{width:120px;padding:0;height:6px;-webkit-appearance:none;background:var(--line);border:none;border-radius:3px}.tdt-app .grain-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--paper)}.tdt-app .grain-toggle-btn{padding:8px 16px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:.15s var(--ease-spring);border:1.5px solid var(--line);background:var(--paper);color:var(--ink-2);font-family:var(--font-sans)}.tdt-app .grain-toggle-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .grain-toggle-btn:hover:not(.active){background:var(--wash)}.tdt-app .grain-preview{height:80px;border-radius:var(--r-sm);overflow:hidden;position:relative;margin-top:var(--s-3);border:1px solid var(--line)}
+        @keyframes gg-fade-in {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }.tdt-app #wp-gradient-tool-wrapper .gg-control-group{
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }.tdt-app #wp-gradient-tool-wrapper label{
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }.tdt-app #wp-gradient-tool-wrapper span.gg-value-tag{
+            color: var(--text-primary);
+            font-weight: 700;
+            background: var(--bg-elevated);
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+        }.tdt-app #wp-gradient-tool-wrapper input[type="range"]{
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }.tdt-app #wp-gradient-tool-wrapper input[type="range"]::-webkit-slider-thumb{
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--text-primary);
+            border: 4px solid var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }.tdt-app #wp-gradient-tool-wrapper input[type="range"]::-webkit-slider-thumb:hover{
+            transform: scale(1.1);
+            box-shadow: 0 0 0 6px var(--accent-glow);
+        }.tdt-app #wp-gradient-tool-wrapper input[type="range"]::-moz-range-thumb{
+            width: 20px;
+            height: 20px;
+            background: var(--text-primary);
+            border: 4px solid var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }.tdt-app #wp-gradient-tool-wrapper select{
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            cursor: pointer;
+            min-height: 48px;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238b91a3%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 10px;
+            padding-right: 2.5rem;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-color-picker-wrapper{
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--bg-tertiary);
+            padding: 0.5rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }.tdt-app #wp-gradient-tool-wrapper input[type="color"]{
+            -webkit-appearance: none;
+            appearance: none;
+            border: none;
+            width: 44px;
+            height: 44px;
+            background: transparent;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }.tdt-app #wp-gradient-tool-wrapper input[type="color"]::-webkit-color-swatch-wrapper{ padding: 0; }.tdt-app #wp-gradient-tool-wrapper input[type="color"]::-webkit-color-swatch{ border: none; border-radius: var(--radius-sm); }.tdt-app #wp-gradient-tool-wrapper input[type="color"]::-moz-color-swatch{ border: none; border-radius: var(--radius-sm); }.tdt-app #wp-gradient-tool-wrapper .gg-btn{
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.85rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-btn:hover{
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-btn:active{ transform: translateY(0); }.tdt-app #wp-gradient-tool-wrapper .gg-btn-ghost{
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            box-shadow: none;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-btn-ghost:hover{
+            background: var(--bg-elevated);
+            border-color: var(--text-muted);
+            box-shadow: none;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-btn-row{
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-btn-icon{
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0 1rem;
+            min-height: 44px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: bold;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-btn-icon:hover{
+            color: #ef4444;
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-btn-icon:disabled{
+            opacity: 0.3;
+            cursor: not-allowed;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-export-box{
+            position: relative;
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1.2rem;
+            font-family: "SF Mono", Monaco, Menlo, monospace;
+            font-size: 0.85rem;
+            color: #a5d6ff;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 240px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-toast{
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            padding: 0.9rem 1.8rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 9999;
+            font-size: 0.9rem;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-toast.show{
+            transform: translateX(-50%) translateY(0);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-switch{
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }.tdt-app #wp-gradient-tool-wrapper .gg-switch input{ opacity: 0; width: 0; height: 0; }.tdt-app #wp-gradient-tool-wrapper .gg-slider-toggle{
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--bg-tertiary);
+            transition: .3s;
+            border-radius: 26px;
+            border: 1px solid var(--border);
+        }.tdt-app #wp-gradient-tool-wrapper .gg-slider-toggle:before{
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: var(--text-secondary);
+            transition: .3s;
+            border-radius: 50%;
+        }.tdt-app #wp-gradient-tool-wrapper input:checked + .gg-slider-toggle{ 
+            background-color: var(--accent); 
+            border-color: var(--accent);
+        }.tdt-app #wp-gradient-tool-wrapper input:checked + .gg-slider-toggle:before{ 
+            transform: translateX(22px); 
+            background-color: white;
+        }
 
+        
+        @media (max-width: 600px) {.tdt-app #wp-gradient-tool-wrapper .gg-presets-tray{ gap: 0.5rem; }.tdt-app #wp-gradient-tool-wrapper .gg-preset-btn{ width: 44px; height: 44px; }.tdt-app #wp-gradient-tool-wrapper .gg-preview-box{ min-height: 220px; }.tdt-app #wp-gradient-tool-wrapper .gg-tab-content{ padding: 1rem; gap: 1rem; }
+        }
 
-@media(max-width:900px){.tdt-app .preview-area{height:30vh;min-height:180px}.tdt-app .controls-card{padding:var(--s-4);margin-top:-30px;border-radius:var(--r)}.tdt-app .top-grid, .tdt-app .bottom-grid{grid-template-columns:1fr}.tdt-app .picker-canvas-wrap{max-width:250px}
-}
-
+    
 /* Tool-specific tokens the site does not define, scoped to the wrapper. */
 .tdt-app{
   --accent2:#4f6fff;
@@ -1206,207 +1589,201 @@ TDT_CONTRAST_CHECKER_JS
   .tdt-app button,
   .tdt-app .tab{ min-height:44px; }
 }
+
+/* ---------------------------------------------------------------------
+   Gradient generator: adopt the site's design system.
+
+   This tool defines its own palette on #wp-gradient-tool-wrapper — a
+   hard-coded dark theme (--bg-primary:#0b0d12, --accent:#6366f1 indigo)
+   that ignores the site entirely, so it read as a different product
+   embedded in the page and stayed dark even in light mode.
+
+   Nothing here touches markup or behaviour. Its token vocabulary is simply
+   re-pointed at ours, so it inherits the site's colours, spacing and
+   light/dark automatically. Appended after its own CSS, and matching the
+   same selector, so it wins on source order.
+   --------------------------------------------------------------------- */
+.tdt-app #wp-gradient-tool-wrapper{
+  /* Surfaces */
+  --bg-primary:var(--canvas);
+  --bg-secondary:var(--paper);
+  --bg-tertiary:var(--wash);
+  --bg-elevated:var(--paper);
+
+  /* Text — the tool's three levels map cleanly onto ours. */
+  --text-primary:var(--ink);
+  --text-secondary:var(--sub);
+  --text-muted:var(--faint);
+
+  /* Interactive. The tool shipped indigo #6366f1; the site's blue is the
+     one that has been contrast-checked against every surface here. */
+  --accent:var(--accent);
+  --accent-hover:var(--accent);
+  --accent-glow:color-mix(in srgb, var(--accent) 28%, transparent);
+
+  --border:var(--line);
+
+  /* Its radius scale already matched ours in spirit — 8/12/16 — so this is
+     an alias rather than a change, but it keeps one source of truth. */
+  --radius-sm:var(--r-sm);
+  --radius-md:var(--r);
+  --radius-lg:var(--r-lg);
+
+  --transition:all .18s var(--ease-spring);
+
+  /* Inherit the site's typography rather than restating a font stack. */
+  font-family:var(--font-sans);
+  letter-spacing:var(--ls-body);
+  background:transparent;
+  color:var(--ink);
+}
+
+/* Panels become site surfaces: paper, hairline border, soft shadow — the
+   same treatment the other two tools and the tool cards use. */
+.tdt-app .gg-preview-section,
+.tdt-app .gg-controls-section,
+.tdt-app .gg-export-box{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+}
+
+/* Headings inside the tool use the display face, like every other heading
+   on the site. */
+.tdt-app .gg-container h2,
+.tdt-app .gg-container h3,
+.tdt-app .gg-tab{
+  font-family:var(--font-display);
+  letter-spacing:var(--ls-heading);
+}
+
+/* The export box is code, so it gets the site's mono stack. */
+.tdt-app .gg-export-box,
+.tdt-app .gg-export-box code,
+.tdt-app .gg-export-box pre{
+  font-family:var(--font-mono);
+  font-size:var(--fs-sm);
+}
+
+/* Air and width, consistent with the other two tools. */
+.tdt-app .gg-container{
+  max-width:none;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:var(--s-5);
+}
+.tdt-app .gg-preview-box{ border-radius:var(--r-lg); }
+
+/* Touch targets on small screens. */
+@media(max-width:900px){
+  .tdt-app .gg-container{ gap:var(--s-4); }
+  .tdt-app .gg-btn-row button,
+  .tdt-app .gg-tab{ min-height:44px; }
+}
 TDT_GRADIENT_GENERATOR_CSS
 ,
 			'html' => <<<'TDT_GRADIENT_GENERATOR_HTML'
-<div class="preview-area" id="previewArea">
-  <canvas class="grain-overlay" id="grainCanvas"></canvas>
-  <div class="preview-overlay"><span class="preview-text" id="previewText">Gradient Preview</span></div>
+<div id="wp-gradient-tool-wrapper">
+    <div class="gg-container">
+        <!-- LEFT: PREVIEW AREA -->
+        <div class="gg-preview-section">
+            
+            <!-- Presets Tray -->
+            <div class="gg-control-group" style="margin-bottom: -0.5rem;">
+                <label>Quick Presets</label>
+                <div class="gg-presets-tray" id="ggPresetsTray"></div>
+            </div>
+
+            <div class="gg-preview-box" id="ggPreviewBox">
+                <div class="gg-gradient-layer" id="ggGradientLayer"></div>
+                <div class="gg-noise-layer" id="ggNoiseLayer"></div>
+                <div class="gg-angle-handle" id="ggAngleHandle" title="Drag to change angle"></div>
+            </div>
+            
+            <!-- Color Stops Visual Bar -->
+            <div class="gg-stops-bar" id="ggStopsBar"></div>
+            
+            <div class="gg-btn-row">
+                <button class="gg-btn gg-btn-ghost" id="ggAddStop">+ Add Color Stop</button>
+            </div>
+        </div>
+
+        <!-- RIGHT: CONTROLS AREA -->
+        <div class="gg-controls-section">
+            <div class="gg-tabs">
+                <button class="gg-tab-btn active" data-tab="basic">Basic</button>
+                <button class="gg-tab-btn" data-tab="grain">Grain</button>
+                <button class="gg-tab-btn" data-tab="anim">Animation</button>
+                <button class="gg-tab-btn" data-tab="export">Export</button>
+            </div>
+
+            <!-- TAB: BASIC STOPS -->
+            <div class="gg-tab-content active" data-content="basic">
+                <div class="gg-control-group" id="ggStopsContainer">
+                    <label>Color Stops</label>
+                </div>
+                <div class="gg-control-group">
+                    <label>Angle <span class="gg-value-tag" id="ggAngleValue">90°</span></label>
+                    <input type="range" id="ggAngleSlider" min="0" max="360" value="90">
+                </div>
+            </div>
+
+            <!-- TAB: GRAIN EFFECTS -->
+            <div class="gg-tab-content" data-content="grain">
+                <div class="gg-control-group">
+                    <label>Grain Opacity <span class="gg-value-tag" id="ggOpacityValue">0%</span></label>
+                    <input type="range" id="ggOpacitySlider" min="0" max="100" value="0">
+                </div>
+                <div class="gg-control-group">
+                    <label>Grain Density (Size) <span class="gg-value-tag" id="ggDensityValue">0.50</span></label>
+                    <input type="range" id="ggDensitySlider" min="1" max="100" value="50">
+                </div>
+                <div class="gg-control-group">
+                    <label>Blend Mode</label>
+                    <select id="ggBlendMode">
+                        <option value="overlay">Overlay</option>
+                        <option value="soft-light">Soft Light</option>
+                        <option value="multiply">Multiply</option>
+                        <option value="screen">Screen</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- TAB: ANIMATION -->
+            <div class="gg-tab-content" data-content="anim">
+                <div class="gg-control-group">
+                    <label style="display: flex; align-items: center; justify-content: space-between;">
+                        Animate Gradient Angle 
+                        <label class="gg-switch">
+                            <input type="checkbox" id="ggAnimToggle">
+                            <span class="gg-slider-toggle"></span>
+                        </label>
+                    </label>
+                </div>
+                <div class="gg-control-group">
+                    <label>Speed (Seconds per loop) <span class="gg-value-tag" id="ggSpeedValue">5s</span></label>
+                    <input type="range" id="ggSpeedSlider" min="1" max="20" value="5">
+                </div>
+            </div>
+
+            <!-- TAB: EXPORT -->
+            <div class="gg-tab-content" data-content="export">
+                <div class="gg-control-group">
+                    <label>CSS Code</label>
+                    <div class="gg-export-box" id="ggCssOutput"></div>
+                </div>
+                <div class="gg-btn-row">
+                    <button class="gg-btn" id="ggCopyCss">Copy CSS</button>
+                    <button class="gg-btn gg-btn-ghost" id="ggCopyTailwind">Copy Tailwind Config</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="gg-toast" id="ggToast">Copied to clipboard!</div>
 </div>
-<div class="main-wrap">
-  <div class="controls-card">
-    <div class="tab-bar">
-      <button class="tab-btn active" data-tab="editor">Editor</button>
-      <button class="tab-btn" data-tab="animation">Animation</button>
-      <button class="tab-btn" data-tab="grain">Grain</button>
-      <button class="tab-btn" data-tab="presets">Presets</button>
-      <button class="tab-btn" data-tab="preview">Preview</button>
-    </div>
-
-    <!-- Editor Tab -->
-    <div class="tab-content active" id="tab-editor">
-      <div class="top-grid">
-        <div>
-          <div class="stops-bar-wrap"><div class="stops-bar" id="stopsBar"><div class="stops-bar-gradient" id="stopsBarGradient"></div></div><div id="stopHandles"></div></div>
-          <div style="display:flex;gap:var(--s-3);align-items:center;flex-wrap:wrap">
-            <div class="type-toggle"><button class="type-btn active" data-type="linear">Linear</button><button class="type-btn" data-type="radial">Radial</button><button class="type-btn" data-type="conic">Conic</button></div>
-            <div class="angle-section"><input type="number" class="angle-input" id="angleInput" min="0" max="360" value="90"><div class="angle-dial" id="angleDial"></div></div>
-          </div>
-          <div class="stops-list" id="stopsList"></div>
-          <button class="add-stop-btn" onclick="addStop()">+ Add Color Stop <span style="opacity:.6;font-size:10px">(${stops.length}/15)</span></button>
-        </div>
-        <div class="picker-section">
-          <div class="section-label">Color Picker</div>
-          <div class="picker-canvas-wrap" id="pickerWrap"><canvas id="pickerCanvas"></canvas><div class="picker-cursor" id="pickerCursor"></div></div>
-          <div style="height:var(--s-2)"></div>
-          <div class="hue-slider-wrap" id="hueSliderWrap"><canvas id="hueCanvas"></canvas><div class="hue-thumb" id="hueThumb"></div></div>
-          <div style="height:var(--s-3)"></div>
-          <div class="hex-input-wrap"><span style="font-size:var(--fs-sm);color:var(--faint);font-weight:var(--fw-semi)">HEX</span><input type="text" class="hex-input" id="hexInput" value="#630E33" maxlength="9" spellcheck="false"></div>
-          <div style="height:var(--s-3)"></div>
-          <div class="section-label">RGBA</div>
-          <div class="rgba-grid">
-            <div class="rgba-field"><label>R</label><input type="number" id="rInput" min="0" max="255" value="99"></div>
-            <div class="rgba-field"><label>G</label><input type="number" id="gInput" min="0" max="255" value="14"></div>
-            <div class="rgba-field"><label>B</label><input type="number" id="bInput" min="0" max="255" value="51"></div>
-            <div class="rgba-field"><label>A</label><input type="number" id="aInput" min="0" max="100" value="100"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Animation Tab -->
-    <div class="tab-content" id="tab-animation">
-      <div class="anim-panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-3)">
-          <span class="section-label" style="margin:0">Animation Controls</span>
-          <button class="anim-toggle-btn" id="animToggle" onclick="toggleAnimation()">Enable Animation</button>
-        </div>
-        <div class="anim-row">
-          <div class="anim-group">
-            <label>Animation Type</label>
-            <select id="animType" onchange="updateAnimation()">
-              <option value="flow">Flow (background-position)</option>
-              <option value="spin">Hue Rotate</option>
-              <option value="pulse">Pulse (scale)</option>
-              <option value="diag">Diagonal Flow</option>
-              <option value="radial">Radial Pulse</option>
-            </select>
-          </div>
-          <div class="anim-group">
-            <label>Speed</label>
-            <input type="range" id="animSpeed" min="1" max="20" value="3" oninput="updateAnimSpeed()">
-          </div>
-          <div class="anim-group">
-            <label>Duration: <span id="speedVal">3</span>s</label>
-          </div>
-          <div class="anim-group">
-            <label>Easing</label>
-            <select id="animEasing" onchange="updateAnimation()">
-              <option value="ease">Ease</option>
-              <option value="linear">Linear</option>
-              <option value="ease-in">Ease In</option>
-              <option value="ease-out">Ease Out</option>
-              <option value="ease-in-out">Ease In Out</option>
-              <option value="cubic-bezier(.16,1,.3,1)">Spring</option>
-            </select>
-          </div>
-          <div class="anim-group">
-            <label>Direction</label>
-            <select id="animDirection" onchange="updateAnimation()">
-              <option value="normal">Normal</option>
-              <option value="reverse">Reverse</option>
-              <option value="alternate">Alternate</option>
-              <option value="alternate-reverse">Alt Reverse</option>
-            </select>
-          </div>
-        </div>
-        <div style="margin-top:var(--s-3);padding:var(--s-3);background:var(--paper);border-radius:var(--r-sm);border:1px solid var(--line)">
-          <div class="section-label" style="margin-bottom:var(--s-2)">Animation Preview</div>
-          <div style="height:80px;border-radius:var(--r-sm);overflow:hidden" id="animPreviewBox"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Grain Tab -->
-    <div class="tab-content" id="tab-grain">
-      <div class="grain-controls">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-3)">
-          <span class="section-label" style="margin:0">Film Grain / Noise Overlay</span>
-          <button class="grain-toggle-btn" id="grainToggle" onclick="toggleGrain()">Enable Grain</button>
-        </div>
-        <div class="grain-row">
-          <div class="grain-group">
-            <label>Grain Type</label>
-            <select id="grainType" onchange="updateGrain()">
-              <option value="noise">Film Noise</option>
-              <option value="static">Static</option>
-              <option value="dots">Halftone Dots</option>
-              <option value="lines">Scan Lines</option>
-              <option value="paper">Paper Texture</option>
-            </select>
-          </div>
-          <div class="grain-group">
-            <label>Intensity</label>
-            <input type="range" id="grainIntensity" min="1" max="100" value="20" oninput="updateGrain()">
-          </div>
-          <div class="grain-group">
-            <label>Size</label>
-            <input type="range" id="grainSize" min="1" max="10" value="3" oninput="updateGrain()">
-          </div>
-          <div class="grain-group">
-            <label>Speed</label>
-            <input type="range" id="grainSpeed" min="0" max="10" value="5" oninput="updateGrain()">
-          </div>
-          <div class="grain-group">
-            <label>Blend Mode</label>
-            <select id="grainBlend" onchange="updateGrain()">
-              <option value="overlay">Overlay</option>
-              <option value="multiply">Multiply</option>
-              <option value="screen">Screen</option>
-              <option value="soft-light">Soft Light</option>
-              <option value="hard-light">Hard Light</option>
-              <option value="color-dodge">Color Dodge</option>
-            </select>
-          </div>
-        </div>
-        <div style="display:flex;gap:var(--s-3);margin-top:var(--s-3)">
-          <div class="grain-group">
-            <label>Opacity: <span id="grainOpacityVal">20</span>%</label>
-            <input type="range" id="grainOpacity" min="0" max="100" value="20" oninput="updateGrain()">
-          </div>
-          <div class="grain-group">
-            <label>Animate Grain</label>
-            <select id="grainAnimate" onchange="updateGrain()">
-              <option value="off">Off</option>
-              <option value="slow">Slow</option>
-              <option value="medium" selected>Medium</option>
-              <option value="fast">Fast</option>
-            </select>
-          </div>
-        </div>
-        <div style="margin-top:var(--s-3);padding:var(--s-3);background:var(--paper);border-radius:var(--r-sm);border:1px solid var(--line)">
-          <div class="section-label" style="margin-bottom:var(--s-2)">Grain Preview</div>
-          <div class="grain-preview" id="grainPreview"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Presets Tab -->
-    <div class="tab-content" id="tab-presets">
-      <div id="presetsContainer"></div>
-    </div>
-
-    <!-- Preview Tab -->
-    <div class="tab-content" id="tab-preview">
-      <div class="section-label">Preview Mode</div>
-      <div class="preview-modes">
-        <button class="preview-mode-btn active" data-mode="full">Full Background</button>
-        <button class="preview-mode-btn" data-mode="text">Gradient Text</button>
-        <button class="preview-mode-btn" data-mode="card">Card</button>
-        <button class="preview-mode-btn" data-mode="button">Button</button>
-        <button class="preview-mode-btn" data-mode="border">Gradient Border</button>
-      </div>
-      <div style="margin-top:var(--s-4);min-height:200px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)" id="previewModeBox"></div>
-    </div>
-  </div>
-
-  <!-- CSS Output -->
-  <div class="css-output">
-    <div class="css-header">
-      <span class="css-title">CSS Output</span>
-      <div class="css-tabs">
-        <button class="css-tab active" onclick="setCSSTab('css',this)">CSS</button>
-        <button class="css-tab" onclick="setCSSTab('vars',this)">CSS Vars</button>
-        <button class="css-tab" onclick="setCSSTab('tailwind',this)">Tailwind</button>
-        <button class="css-tab" onclick="setCSSTab('scss',this)">SCSS</button>
-        <button class="css-tab" onclick="setCSSTab('animation',this)">Animation</button>
-      </div>
-    </div>
-    <div class="css-code" id="cssCode"></div>
-    <button class="copy-btn" onclick="copyOutput()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy to clipboard</button>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
 TDT_GRADIENT_GENERATOR_HTML
 ,
 			'js' => <<<'TDT_GRADIENT_GENERATOR_JS'
@@ -1447,150 +1824,434 @@ function tdtDownload(href, filename){
 }
 
 
-const html=document.documentElement;
+(function() {
+    'use strict';
 
-const C={hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]},rgbToHex(r,g,b){return'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')},rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;if(max===min){h=s=0}else{const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return[h*360,s*100,l*100]},hslToRgb(h,s,l){h/=360;s/=100;l/=100;let r,g,b;if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const hue=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3)}return[Math.round(r*255),Math.round(g*255),Math.round(b*255)]},hslToHex(h,s,l){const[r,g,b]=this.hslToRgb(h,s,l);return this.rgbToHex(r,g,b)},hexToHsl(hex){const[r,g,b]=this.hexToRgb(hex);return this.rgbToHsl(r,g,b)}};
+    // --- PRESETS DATA ---
+    const presets = [
+        { name: 'Sunset', stops: [{color: '#ff512f', position: 0}, {color: '#dd2476', position: 100}], angle: 45, grain: {opacity: 0, density: 0.5, blendMode: 'overlay'}, animation: {active: false, speed: 5} },
+        { name: 'Ocean', stops: [{color: '#2E3192', position: 0}, {color: '#1BFFFF', position: 100}], angle: 90, grain: {opacity: 0, density: 0.5, blendMode: 'overlay'}, animation: {active: false, speed: 5} },
+        { name: 'Cyberpunk', stops: [{color: '#00dbde', position: 0}, {color: '#fc00ff', position: 100}], angle: 120, grain: {opacity: 15, density: 0.8, blendMode: 'overlay'}, animation: {active: false, speed: 5} },
+        { name: 'Aurora', stops: [{color: '#00c9ff', position: 0}, {color: '#92fe9d', position: 100}], angle: 90, grain: {opacity: 10, density: 0.3, blendMode: 'soft-light'}, animation: {active: true, speed: 8} },
+        { name: 'Deep Space', stops: [{color: '#232526', position: 0}, {color: '#414345', position: 100}], angle: 135, grain: {opacity: 25, density: 0.9, blendMode: 'screen'}, animation: {active: false, speed: 5} },
+        { name: 'Neon Vibes', stops: [{color: '#f10e9c', position: 0}, {color: '#8a2be2', position: 50}, {color: '#00eaff', position: 100}], angle: 90, grain: {opacity: 20, density: 0.6, blendMode: 'overlay'}, animation: {active: true, speed: 4} }
+    ];
 
-let stops=[{color:'#630E33',pos:0},{color:'#94BBE9',pos:100}],activeStop=0,gradType='linear',angle=90,pickerHue=330,pickerSat=82,pickerLit=27,pickerAlpha=100,currentCSS='css',animEnabled=false;
-const presetCategories={
-  Sunset:[['#f5576c','#ff6a00'],['#fa709a','#fee140'],['#ff9a9e','#fecfef'],['#f093fb','#f5576c'],['#ffecd2','#fcb69f'],['#ff6a00','#ee0979'],['#f7971e','#ffd200']],
-  Ocean:[['#667eea','#764ba2'],['#4facfe','#00f2fe'],['#43e97b','#38f9d7'],['#00cdac','#8ddad5'],['#0093E9','#80D0C7'],['#065A82','#4FC3F7'],['#00416A','#4BA3C7']],
-  Neon:[['#00f260','#0575e6'],['#fc5c7d','#6a82fb'],['#11998e','#38ef7d'],['#ee0979','#ff6a00'],['#f7971e','#ffd200'],['#00F260','#0575E6'],['#D946EF','#8B5CF6']],
-  Pastel:[['#e0c3fc','#8ec5fc'],['#f5f7fa','#c3cfe2'],['#fdfcfb','#e2d1c3'],['#ffecd2','#fcb69f'],['#a1c4fd','#c2e9fb'],['#fbc2eb','#a6c1ee'],['#fdcbf1','#e6dee9']],
-  Dark:[['#0f0c29','#302b63','#24243e'],['#1a1a2e','#16213e','#0f3460'],['#000000','#434343'],['#141E30','#243B55'],['#0C0C1D','#1A1A2E'],['#1B1B2F','#162447','#1F4068'],['#0D0D0D','#1A1A2E']],
-  Vivid:[['#f093fb','#f5576c'],['#4facfe','#00f2fe'],['#fa709a','#fee140'],['#a18cd1','#fbc2eb'],['#fad0c4','#ffd1ff'],['#FF3CAC','#784BA0','#2B86C5'],['#00CDAC','#8DDAD5']],
-  Cosmic:[['#2C3E50','#FD746C'],['#0F2027','#203A43','#2C5364'],['#141E30','#243B55'],['#1A2980','#26D0CE'],['#4568DC','#B06AB3'],['#0F0C29','#302B63','#24243E'],['#360033','#0b8793']],
-  Earth:[['#3C3B3F','#605C3C'],['#56ab2f','#a8e063'],['#134E5E','#71B280'],['#C9D6FF','#E2E2E2'],['#D4A574','#C08552'],['#8B7355','#A0522D','#8B4513'],['#2E8B57','#228B22']],
-  Candy:[['#FF6B6B','#FFE66D'],['#A8E6CF','#FFD3B6'],['#FF8C94','#FFDDE1'],['#6C5CE7','#A29BFE'],['#FD79A8','#FDCB6E'],['#E17055','#FDCB6E','#00B894'],['#D63031','#E17055']],
-  Retro:[['#F7DC6F','#F39C12'],['#E74C3C','#C0392B'],['#2ECC71','#27AE60'],['#3498DB','#2980B9'],['#9B59B6','#8E44AD'],['#F1C40F','#E67E22','#E74C3C'],['#1ABC9C','#16A085']],
-  Sunset2:[['#FF512F','#DD2476'],['#F09819','#EDDE5D'],['#FF416C','#FF4B2B'],['#FC5C7D','#6A82FB'],['#D4A574','#C08552'],['#F2994A','#F2C94C','#EB5757'],['#FF7E5F','#FEB47B']],
-  Gradient2:[['#667eea','#764ba2','#f093fb'],['#4facfe','#00f2fe','#43e97b'],['#fa709a','#fee140','#43e97b'],['#a18cd1','#fbc2eb','#fad0c4'],['#ffecd2','#fcb69f','#ff9a9e'],['#4568DC','#B06AB3','#FF6B6B'],['#0F2027','#203A43','#2C5364']]
-};
+    // --- STATE MANAGEMENT ---
+    const state = {
+        stops: [
+            { color: '#4f46e5', position: 0 },
+            { color: '#9333ea', position: 100 }
+        ],
+        angle: 90,
+        grain: { opacity: 0, density: 0.5, blendMode: 'overlay' },
+        animation: { active: false, speed: 5 }
+    };
 
-function getCSS(){const sorted=[...stops].sort((a,b)=>a.pos-b.pos);const cs=sorted.map(s=>{const[r,g,b]=C.hexToRgb(s.color);return`rgba(${r}, ${g}, ${b}, 1) ${s.pos}%`}).join(', ');if(gradType==='linear')return`linear-gradient(${angle}deg, ${cs})`;if(gradType==='radial')return`radial-gradient(circle, ${cs})`;return`conic-gradient(from ${angle}deg, ${cs})`}
-function getCSSVars(){const sorted=[...stops].sort((a,b)=>a.pos-b.pos);return`:root {\n${sorted.map((s,i)=>`  --gradient-${i+1}: ${s.color};`).join('\n')}\n  --gradient: ${getCSS()};\n}`}
-function getAnimationCSS(){const css=getCSS();return`/* Animated Gradient */\n.gradient-animated {\n  background: ${css};\n  background-size: 200% 200%;\n  animation: gradient-${document.getElementById('animType').value} ${document.getElementById('animSpeed').value}s ${document.getElementById('animEasing').value} infinite ${document.getElementById('animDirection').value};\n}\n\n@keyframes gradient-flow {\n  0% { background-position: 0% 50%; }\n  50% { background-position: 100% 50%; }\n  100% { background-position: 0% 50%; }\n}\n\n@keyframes gradient-spin {\n  0% { filter: hue-rotate(0deg); }\n  100% { filter: hue-rotate(360deg); }\n}\n\n@keyframes gradient-pulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.05); }\n}\n\n@keyframes gradient-diag {\n  0% { background-position: 0% 0%; }\n  50% { background-position: 100% 100%; }\n  100% { background-position: 0% 0%; }\n}\n\n@keyframes gradient-radial {\n  0%, 100% { background-size: 100% 100%; }\n  50% { background-size: 150% 150%; }\n}`}
-function getTailwind(){return`// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      backgroundImage: {\n        'custom-gradient': '${getCSS()}',\n      }\n    }\n  }\n}`}
-function getSCSS(){const sorted=[...stops].sort((a,b)=>a.pos-b.pos);const vars=sorted.map((s,i)=>`$gradient-${i+1}: ${s.color};`).join('\n');return`${vars}\n\n$gradient: ${getCSS()};\n\n// Usage: background: $gradient;`}
+    // --- DOM REFERENCES ---
+    const wrapper = document.getElementById('wp-gradient-tool-wrapper');
+    const previewBox = wrapper.querySelector('#ggPreviewBox');
+    const gradientLayer = wrapper.querySelector('#ggGradientLayer');
+    const noiseLayer = wrapper.querySelector('#ggNoiseLayer');
+    const angleHandle = wrapper.querySelector('#ggAngleHandle');
+    const stopsBar = wrapper.querySelector('#ggStopsBar');
+    const stopsContainer = wrapper.querySelector('#ggStopsContainer');
+    const cssOutput = wrapper.querySelector('#ggCssOutput');
+    const toast = wrapper.querySelector('#ggToast');
+    const presetsTray = wrapper.querySelector('#ggPresetsTray');
 
-function renderAll(){const css=getCSS();document.getElementById('previewArea').style.background=css;document.getElementById('stopsBarGradient').style.background=`linear-gradient(90deg, ${[...stops].sort((a,b)=>a.pos-b.pos).map(s=>s.color+' '+s.pos+'%').join(', ')})`;renderHandles();renderStopsList();renderCSS();updateAngleDial();renderPresets();updateAnimation();renderPreviewMode();if(grainEnabled)updateGrain()}
-function renderHandles(){const wrap=document.getElementById('stopHandles');wrap.innerHTML='';stops.forEach((s,i)=>{const h=document.createElement('div');h.className='stop-handle'+(i===activeStop?' active':'');h.style.left=s.pos+'%';h.style.background=s.color;h.style.position='absolute';h.style.top='10px';h.onmousedown=e=>{activeStop=i;startHandleDrag(e,i);renderAll()};h.ontouchstart=e=>{activeStop=i;startHandleDrag(e.touches[0],i);renderAll()};wrap.appendChild(h)})}
-let dragHandle=null;
-function startHandleDrag(e,i){dragHandle=i;const bar=document.getElementById('stopsBar');function onMove(ev){const rect=bar.getBoundingClientRect();stops[i].pos=Math.max(0,Math.min(100,Math.round(((ev.clientX||ev.pageX)-rect.left)/rect.width*100)));renderAll()}function onUp(){dragHandle=null;document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp)}document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp)}
-document.getElementById('stopsBar').addEventListener('click',e=>{const rect=e.currentTarget.getBoundingClientRect();const pct=Math.round((e.clientX-rect.left)/rect.width*100);const sorted=[...stops].sort((a,b)=>a.pos-b.pos);let closest=0,minDist=999;sorted.forEach((s,i)=>{const d=Math.abs(s.pos-pct);if(d<minDist){minDist=d;closest=i}});activeStop=stops.indexOf(sorted[closest]);updatePickerFromColor(stops[activeStop].color);renderAll()});
-function renderStopsList(){document.getElementById('stopsList').innerHTML=stops.map((s,i)=>`<div class="stop-row${i===activeStop?' active':''}" onclick="selectStop(${i})"><div class="stop-color-dot" style="background:${s.color}"><input type="color" value="${s.color}" onchange="changeStopColor(${i},this.value)"></div><input class="stop-hex" value="${s.color.toUpperCase()}" onchange="changeStopColor(${i},this.value)" spellcheck="false"><input class="stop-pos" type="number" min="0" max="100" value="${s.pos}" onchange="changeStopPos(${i},this.value)">${stops.length>2?`<button class="stop-remove" onclick="event.stopPropagation();removeStop(${i})">&times;</button>`:''}</div>`).join('')}
-function selectStop(i){activeStop=i;updatePickerFromColor(stops[i].color);renderAll()}
-function changeStopColor(i,v){if(/^#?[0-9a-fA-F]{3,8}$/.test(v)){if(!v.startsWith('#'))v='#'+v;stops[i].color=v;updatePickerFromColor(v);renderAll()}}
-function changeStopPos(i,v){stops[i].pos=Math.max(0,Math.min(100,parseInt(v)||0));renderAll()}
-function removeStop(i){if(stops.length<=2)return;stops.splice(i,1);if(activeStop>=stops.length)activeStop=stops.length-1;renderAll()}
-function addStop(){if(stops.length>=15){showToast('Maximum 15 color stops reached');return}const sorted=[...stops].sort((a,b)=>a.pos-b.pos);let newPos=50;for(let i=0;i<sorted.length-1;i++){newPos=Math.round((sorted[i].pos+sorted[i+1].pos)/2);break}stops.push({color:'#888888',pos:newPos});activeStop=stops.length-1;updatePickerFromColor('#888888');renderAll()}
-function renderCSS(){let code;switch(currentCSS){case'vars':code=getCSSVars();break;case'tailwind':code=getTailwind();break;case'scss':code=getSCSS();break;case'animation':code=getAnimationCSS();break;default:code='background: '+getCSS()+';'}document.getElementById('cssCode').textContent=code}
-function setCSSTab(tab,el){currentCSS=tab;document.querySelectorAll('.css-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderCSS()}
-function copyOutput(){let code;switch(currentCSS){case'vars':code=getCSSVars();break;case'tailwind':code=getTailwind();break;case'scss':code=getSCSS();break;case'animation':code=getAnimationCSS();break;default:code='background: '+getCSS()+';'}tdtCopy(code).then(()=>showToast('Copied to clipboard!'))}
-function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+    // --- CORE RENDER FUNCTION ---
+    function render() {
+        // 1. Sort stops by position
+        state.stops.sort((a, b) => a.position - b.position);
 
-/* Animation */
-function toggleAnimation(){animEnabled=!animEnabled;const btn=document.getElementById('animToggle');btn.classList.toggle('active',animEnabled);btn.textContent=animEnabled?'Animation On':'Enable Animation';updateAnimation()}
-function updateAnimation(){const preview=document.getElementById('previewArea');const animType=document.getElementById('animType').value;const speed=document.getElementById('animSpeed').value+'s';const easing=document.getElementById('animEasing').value;const dir=document.getElementById('animDirection').value;preview.className='preview-area';preview.style.animation='';preview.style.backgroundSize='';if(animEnabled){preview.style.setProperty('--anim-speed',speed);if(animType==='flow'){preview.style.backgroundSize='200% 200%';preview.style.animation=`gradientFlow ${speed} ${easing} infinite ${dir}`;}else if(animType==='spin'){preview.style.animation=`gradientSpin ${speed} linear infinite ${dir}`;}else if(animType==='pulse'){preview.style.animation=`gradientPulse ${speed} ${easing} infinite ${dir}`;}else if(animType==='diag'){preview.style.backgroundSize='200% 200%';preview.style.animation=`gradientDiag ${speed} ${easing} infinite ${dir}`;}else if(animType==='radial'){preview.style.animation=`gradientRadial ${speed} ${easing} infinite ${dir}`;}}document.getElementById('speedVal').textContent=document.getElementById('animSpeed').value;renderCSS();const box=document.getElementById('animPreviewBox');box.style.background=getCSS();box.style.backgroundSize='200% 200%';box.style.animation=animEnabled?`gradientFlow ${speed} ${easing} infinite ${dir}`:'none'}
-function updateAnimSpeed(){updateAnimation()}
+        // 2. Build CSS Gradient String
+        const stopsString = state.stops.map(s => `${s.color} ${s.position}%`).join(', ');
+        const gradientCSS = `linear-gradient(${state.angle}deg, ${stopsString})`;
+        
+        // 3. Apply to Preview
+        gradientLayer.style.background = gradientCSS;
 
-/* Presets */
-function renderPresets(){const el=document.getElementById('presetsContainer');el.innerHTML=Object.entries(presetCategories).map(([cat,presets])=>`<div class="preset-category">${cat}</div><div class="presets-grid">${presets.map((p,i)=>`<div class="preset-swatch" style="background:linear-gradient(135deg,${p.join(',')})" onclick="applyPreset('${cat}',${i})" title="${p[0]} to ${p[1]}"></div>`).join('')}</div>`).join('')+'<div class="preset-category">Random</div><div class="presets-grid"><button class="random-btn" onclick="randomGradient()" title="Random gradient">&#127922;</button></div>'}
-function applyPreset(cat,i){const p=presetCategories[cat][i];if(!p)return;stops=p.map((c,j)=>({color:c,pos:Math.round(j/(p.length-1)*100)}));activeStop=0;updatePickerFromColor(p[0]);renderAll()}
-function randomGradient(){const randColor=()=>'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');const count=2+Math.floor(Math.random()*3);stops=[];for(let i=0;i<count;i++){stops.push({color:randColor(),pos:Math.round(i/(count-1)*100)})}activeStop=0;updatePickerFromColor(stops[0].color);angle=Math.floor(Math.random()*360);document.getElementById('angleInput').value=angle;renderAll();showToast('Random gradient generated')}
+        // 4. Generate SVG Noise
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${state.grain.density}' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>`;
+        const noiseUrl = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg).replace(/'/g, '%27')}")`;
+        
+        noiseLayer.style.backgroundImage = noiseUrl;
+        noiseLayer.style.opacity = state.grain.opacity / 100;
+        noiseLayer.style.mixBlendMode = state.grain.blendMode;
 
-/* Angle */
-document.getElementById('angleInput').addEventListener('input',e=>{angle=Math.max(0,Math.min(360,parseInt(e.target.value)||0));renderAll()});
-function updateAngleDial(){document.getElementById('angleDial').style.setProperty('--angle',angle+'deg');document.getElementById('angleInput').value=angle}
-document.getElementById('angleDial').addEventListener('mousedown',startAngleDrag);
-document.getElementById('angleDial').addEventListener('touchstart',e=>{startAngleDrag(e.touches[0])},{passive:true});
-function startAngleDrag(e){function move(ev){const dial=document.getElementById('angleDial'),rect=dial.getBoundingClientRect();let a=Math.atan2(ev.clientY-rect.top-rect.height/2,ev.clientX-rect.left-rect.width/2)*180/Math.PI+90;if(a<0)a+=360;angle=Math.round(a)%360;renderAll()}function up(){document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up)}move(e);document.addEventListener('mousemove',move);document.addEventListener('mouseup',up)}
+        // 5. Update Angle Handle Visual
+        angleHandle.style.transform = `rotate(${state.angle}deg)`;
 
-/* Color picker */
-let pickerDragging=false;
-function drawPicker(){const cv=document.getElementById('pickerCanvas'),ctx=cv.getContext('2d'),wrap=document.getElementById('pickerWrap');cv.width=wrap.clientWidth*2;cv.height=wrap.clientHeight*2;const w=cv.width,h=cv.height;const[r,g,b]=C.hslToRgb(pickerHue,100,50);const gradH=ctx.createLinearGradient(0,0,w,0);gradH.addColorStop(0,'#fff');gradH.addColorStop(1,C.rgbToHex(r,g,b));ctx.fillStyle=gradH;ctx.fillRect(0,0,w,h);const gradV=ctx.createLinearGradient(0,0,0,h);gradV.addColorStop(0,'rgba(0,0,0,0)');gradV.addColorStop(1,'#000');ctx.fillStyle=gradV;ctx.fillRect(0,0,w,h);document.getElementById('pickerCursor').style.left=(pickerSat/100*w/2)+'px';document.getElementById('pickerCursor').style.top=((1-pickerLit/100)*h/2)+'px'}
-function drawHue(){const cv=document.getElementById('hueCanvas'),ctx=cv.getContext('2d'),wrap=document.getElementById('hueSliderWrap');cv.width=wrap.clientWidth*2;cv.height=wrap.clientHeight*2;const grad=ctx.createLinearGradient(0,0,cv.width,0);for(let i=0;i<=360;i+=30)grad.addColorStop(i/360,C.hslToHex(i,100,50));ctx.fillStyle=grad;ctx.fillRect(0,0,cv.width,cv.height);document.getElementById('hueThumb').style.left=(pickerHue/360*100)+'%'}
-document.getElementById('pickerWrap').addEventListener('mousedown',e=>{pickerDragging='picker';handlePicker(e)});
-document.getElementById('hueSliderWrap').addEventListener('mousedown',e=>{pickerDragging='hue';handleHue(e)});
-document.addEventListener('mousemove',e=>{if(pickerDragging==='picker')handlePicker(e);if(pickerDragging==='hue')handleHue(e)});
-document.addEventListener('mouseup',()=>pickerDragging=false);
-document.getElementById('pickerWrap').addEventListener('touchstart',e=>{pickerDragging='picker';handlePicker(e.touches[0])},{passive:true});
-document.getElementById('hueSliderWrap').addEventListener('touchstart',e=>{pickerDragging='hue';handleHue(e.touches[0])},{passive:true});
-document.addEventListener('touchmove',e=>{if(pickerDragging==='picker')handlePicker(e.touches[0]);if(pickerDragging==='hue')handleHue(e.touches[0])});
-document.addEventListener('touchend',()=>pickerDragging=false);
-function handlePicker(e){const rect=document.getElementById('pickerWrap').getBoundingClientRect();pickerSat=Math.round(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*100);pickerLit=Math.round((1-Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height)))*100);updateColorFromPicker()}
-function handleHue(e){const rect=document.getElementById('hueSliderWrap').getBoundingClientRect();pickerHue=Math.round(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*360);updateColorFromPicker()}
-function updateColorFromPicker(){const hex=C.hslToHex(pickerHue,pickerSat,pickerLit);if(stops[activeStop])stops[activeStop].color=hex;updateInputsFromColor(hex);drawPicker();drawHue();renderAll()}
-function updatePickerFromColor(hex){const[h,s,l]=C.hexToHsl(hex);pickerHue=h;pickerSat=s;pickerLit=l;updateInputsFromColor(hex);drawPicker();drawHue()}
-function updateInputsFromColor(hex){const[r,g,b]=C.hexToRgb(hex);document.getElementById('hexInput').value=hex.toUpperCase();document.getElementById('rInput').value=r;document.getElementById('gInput').value=g;document.getElementById('bInput').value=b;document.getElementById('aInput').value=pickerAlpha}
-document.getElementById('hexInput').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#?[0-9a-fA-F]{3,8}$/.test(v)){if(stops[activeStop])stops[activeStop].color=v;updatePickerFromColor(v);renderAll()}});
-['rInput','gInput','bInput'].forEach(id=>{document.getElementById(id).addEventListener('input',()=>{const r=parseInt(document.getElementById('rInput').value)||0,g=parseInt(document.getElementById('gInput').value)||0,b=parseInt(document.getElementById('bInput').value)||0;const hex=C.rgbToHex(r,g,b);if(stops[activeStop])stops[activeStop].color=hex;updatePickerFromColor(hex);renderAll()})});
+        // 6. Render Color Stop UI (Bar & Inputs)
+        renderStopsUI();
 
-/* Preview Modes */
-let previewMode='full';
-function renderPreviewMode(){const box=document.getElementById('previewModeBox');const css=getCSS();if(previewMode==='full'){box.style.cssText=`background:${css};min-height:200px`;}else if(previewMode==='text'){box.style.cssText=`background:${css};-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-family:var(--font-display);font-size:48px;font-weight:700;text-align:center;padding:40px;display:flex;align-items:center;justify-content:center`;box.textContent='Gradient Text';}else if(previewMode==='card'){box.style.cssText=`padding:0;overflow:hidden`;box.innerHTML=`<div style="background:${css};padding:32px;color:#fff"><div style="font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">Category</div><div style="font-family:var(--font-display);font-size:24px;font-weight:700;margin-bottom:8px">Card Title</div><div style="font-size:14px;opacity:.85;line-height:1.5">A beautiful card with a gradient background using your custom colors.</div></div>`;}else if(previewMode==='button'){box.style.cssText=`display:flex;align-items:center;justify-content:center;min-height:200px;background:var(--wash)`;box.innerHTML=`<button style="background:${css};color:#fff;border:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:var(--font-sans)">Button Label</button>`;}else if(previewMode==='border'){box.style.cssText=`display:flex;align-items:center;justify-content:center;min-height:200px;background:var(--wash)`;box.innerHTML=`<div style="border:3px solid transparent;border-radius:12px;background:linear-gradient(var(--wash),var(--wash)) padding-box,${css} border-box;padding:32px;font-family:var(--font-display);font-size:18px;font-weight:600;text-align:center">Gradient Border</div>`;}}
-document.querySelectorAll('.preview-mode-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.preview-mode-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');previewMode=btn.dataset.mode;renderPreviewMode()})});
+        // 7. Update Export Code
+        updateExportCode(gradientCSS, noiseUrl);
 
-/* Tabs */
-document.querySelectorAll('.tab-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));btn.classList.add('active');document.getElementById('tab-'+btn.dataset.tab).classList.add('active')})});
-
-renderPresets();updatePickerFromColor('#630E33');renderAll();renderPreviewMode();initGrain();
-window.addEventListener('resize',()=>{drawPicker();drawHue()});
-
-/* Grain Generator */
-let grainEnabled=false,grainAnimFrame=null,grainCanvas,grainCtx;
-function initGrain(){grainCanvas=document.getElementById('grainCanvas');grainCtx=grainCanvas.getContext('2d');grainCanvas.style.display='none'}
-function toggleGrain(){grainEnabled=!grainEnabled;const btn=document.getElementById('grainToggle');btn.classList.toggle('active',grainEnabled);btn.textContent=grainEnabled?'Grain On':'Enable Grain';updateGrain()}
-function updateGrain(){
-  const intensity=parseInt(document.getElementById('grainIntensity').value);
-  const size=parseInt(document.getElementById('grainSize').value);
-  const blend=document.getElementById('grainBlend').value;
-  const opacity=parseInt(document.getElementById('grainOpacity').value);
-  const animate=document.getElementById('grainAnimate').value;
-  const type=document.getElementById('grainType').value;
-  document.getElementById('grainOpacityVal').textContent=opacity;
-  document.getElementById('previewArea').style.setProperty('--grain-opacity',opacity/100);
-  grainCanvas.style.mixBlendMode=blend;
-  grainCanvas.style.opacity=opacity/100;
-  if(grainAnimFrame){cancelAnimationFrame(grainAnimFrame);grainAnimFrame=null}
-  if(!grainEnabled){grainCanvas.style.display='none';return}
-  grainCanvas.style.display='block';
-  function renderGrain(){
-    const w=grainCanvas.parentElement.clientWidth;const h=grainCanvas.parentElement.clientHeight;
-    grainCanvas.width=w;grainCanvas.height=h;
-    const imgData=grainCtx.createImageData(w,h);const data=imgData.data;
-    if(type==='noise'){
-      for(let i=0;i<data.length;i+=4){const v=Math.random()*255;data[i]=v;data[i+1]=v;data[i+2]=v;data[i+3]=intensity*2.55}
-    }else if(type==='static'){
-      for(let i=0;i<data.length;i+=4){const v=Math.random()>0.5?255:0;data[i]=v;data[i+1]=v;data[i+2]=v;data[i+3]=intensity*2}
-    }else if(type==='dots'){
-      for(let y=0;y<h;y+=size*2){for(let x=0;x<w;x+=size*2){if(Math.random()>0.5){for(let dy=0;dy<size;dy++){for(let dx=0;dx<size;dx++){const idx=((y+dy)*w+(x+dx))*4;if(idx<data.length-3){data[idx]=255;data[idx+1]=255;data[idx+2]=255;data[idx+3]=intensity*2.55}}}}}
-    }else if(type==='lines'){
-      for(let y=0;y<h;y++){if(y%size<1){for(let x=0;x<w;x++){const idx=(y*w+x)*4;data[idx]=255;data[idx+1]=255;data[idx+2]=255;data[idx+3]=intensity*2}}}
-    }else if(type==='paper'){
-      for(let i=0;i<data.length;i+=4){const v=Math.random()*40+115;data[i]=v;data[i+1]=v;data[i+2]=v;data[i+3]=intensity*1.5}
+        // 8. Handle Animation
+        updateAnimation();
+        
+        // 9. Sync Inputs to State
+        syncControlInputs();
     }
-    grainCtx.putImageData(imgData,0,0);
-    if(animate!=='off'&&grainEnabled){
-      const fps=animate==='slow'?8:animate==='medium'?15:30;
-      setTimeout(()=>{grainAnimFrame=requestAnimationFrame(renderGrain)},1000/fps)
+
+    // --- SYNC INPUTS ---
+    // Ensures sliders/toggles match the state object (crucial for presets)
+    function syncControlInputs() {
+        wrapper.querySelector('#ggAngleSlider').value = state.angle;
+        wrapper.querySelector('#ggAngleValue').innerText = `${state.angle}°`;
+        
+        wrapper.querySelector('#ggOpacitySlider').value = state.grain.opacity;
+        wrapper.querySelector('#ggOpacityValue').innerText = `${state.grain.opacity}%`;
+        
+        const densityVal = Math.round(state.grain.density * 100);
+        wrapper.querySelector('#ggDensitySlider').value = densityVal;
+        wrapper.querySelector('#ggDensityValue').innerText = state.grain.density.toFixed(2);
+        
+        wrapper.querySelector('#ggBlendMode').value = state.grain.blendMode;
+        
+        wrapper.querySelector('#ggAnimToggle').checked = state.animation.active;
+        wrapper.querySelector('#ggSpeedSlider').value = state.animation.speed;
+        wrapper.querySelector('#ggSpeedValue').innerText = `${state.animation.speed}s`;
+    }
+
+    // --- RENDER COLOR STOPS UI ---
+    function renderStopsUI() {
+        // Bar Handles
+        stopsBar.innerHTML = '';
+        state.stops.forEach((stop, index) => {
+            const handle = document.createElement('div');
+            handle.className = 'gg-stop-handle';
+            handle.style.left = `${stop.position}%`;
+            handle.style.setProperty('--c', stop.color);
+            handle.dataset.index = index;
+            stopsBar.appendChild(handle);
+        });
+
+        // Control Panel Inputs
+        stopsContainer.innerHTML = '<label>Color Stops</label>';
+        state.stops.forEach((stop, index) => {
+            const group = document.createElement('div');
+            group.className = 'gg-color-picker-wrapper';
+            
+            const colorInput = document.createElement('input');
+            colorInput.type = 'color';
+            colorInput.value = stop.color;
+            colorInput.dataset.index = index;
+            colorInput.addEventListener('input', (e) => {
+                state.stops[index].color = e.target.value;
+                clearActivePreset();
+                render();
+            });
+
+            const posInput = document.createElement('input');
+            posInput.type = 'range';
+            posInput.min = 0; posInput.max = 100; posInput.value = stop.position;
+            posInput.style.flex = '1';
+            posInput.dataset.index = index;
+            posInput.addEventListener('input', (e) => {
+                state.stops[index].position = parseInt(e.target.value);
+                clearActivePreset();
+                render();
+            });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'gg-btn gg-btn-ghost';
+            removeBtn.innerText = 'X';
+            removeBtn.style.padding = '0 1rem';
+            removeBtn.style.minHeight = '44px';
+            removeBtn.disabled = state.stops.length <= 2;
+            if(removeBtn.disabled) removeBtn.style.opacity = '0.3';
+            removeBtn.addEventListener('click', () => {
+                state.stops.splice(index, 1);
+                clearActivePreset();
+                render();
+            });
+
+            group.appendChild(colorInput);
+            group.appendChild(posInput);
+            group.appendChild(removeBtn);
+            stopsContainer.appendChild(group);
+        });
+    }
+
+    // --- PRESETS LOGIC ---
+    function renderPresets() {
+        presetsTray.innerHTML = '';
+        presets.forEach((preset, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'gg-preset-btn';
+            btn.title = preset.name;
+            btn.dataset.index = index;
+            
+            // Generate background string for the button itself
+            const stopsStr = preset.stops.map(s => `${s.color} ${s.position}%`).join(', ');
+            btn.style.background = `linear-gradient(${preset.angle}deg, ${stopsStr})`;
+            
+            btn.addEventListener('click', () => {
+                // Deep clone the preset to avoid reference mutation
+                const clonedPreset = JSON.parse(JSON.stringify(preset));
+                state.stops = clonedPreset.stops;
+                state.angle = clonedPreset.angle;
+                state.grain = clonedPreset.grain;
+                state.animation = clonedPreset.animation;
+                
+                // Update active visual state
+                wrapper.querySelectorAll('.gg-preset-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                render();
+            });
+            presetsTray.appendChild(btn);
+        });
+    }
+
+    function clearActivePreset() {
+        wrapper.querySelectorAll('.gg-preset-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    // --- EXPORT CODE GENERATOR ---
+    function updateExportCode(gradientCSS, noiseUrl) {
+        const cssText = `.gradient-element {
+  background: -webkit-${gradientCSS};
+  background: ${gradientCSS};
+  position: relative;
+}
+
+.gradient-element::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: ${noiseUrl};
+  opacity: ${state.grain.opacity / 100};
+  mix-blend-mode: ${state.grain.blendMode};
+  pointer-events: none;
+}`;
+        cssOutput.textContent = cssText;
+    }
+
+    // --- ANIMATION LOGIC ---
+    let animReq;
+    let currentAngle = state.angle;
+    let lastTime = null;
+
+    function animateLoop(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const delta = (timestamp - lastTime) / 1000; 
+        lastTime = timestamp;
+
+        const increment = (360 / state.animation.speed) * delta;
+        currentAngle = (currentAngle + increment) % 360;
+        
+        state.angle = Math.round(currentAngle);
+        const stopsString = state.stops.map(s => `${s.color} ${s.position}%`).join(', ');
+        gradientLayer.style.background = `linear-gradient(${state.angle}deg, ${stopsString})`;
+        angleHandle.style.transform = `rotate(${state.angle}deg)`;
+        
+        // Only update angle slider value visually, don't trigger full render to save performance
+        wrapper.querySelector('#ggAngleSlider').value = state.angle;
+        wrapper.querySelector('#ggAngleValue').innerText = `${state.angle}°`;
+
+        if (state.animation.active) {
+            animReq = requestAnimationFrame(animateLoop);
+        }
+    }
+
+    function updateAnimation() {
+        if (state.animation.active) {
+            cancelAnimationFrame(animReq);
+            lastTime = null;
+            currentAngle = state.angle;
+            animReq = requestAnimationFrame(animateLoop);
+        } else {
+            cancelAnimationFrame(animReq);
+        }
+    }
+
+    // --- EVENT LISTENERS ---
+
+    // Tabs
+    wrapper.querySelectorAll('.gg-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            wrapper.querySelectorAll('.gg-tab-btn').forEach(b => b.classList.remove('active'));
+            wrapper.querySelectorAll('.gg-tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            wrapper.querySelector(`[data-content="${btn.dataset.tab}"]`).classList.add('active');
+        });
+    });
+
+    // Angle Slider
+    const angleSlider = wrapper.querySelector('#ggAngleSlider');
+    angleSlider.addEventListener('input', (e) => {
+        clearActivePreset();
+        if (state.animation.active) {
+            state.animation.active = false;
+            wrapper.querySelector('#ggAnimToggle').checked = false;
+        }
+        state.angle = parseInt(e.target.value);
+        wrapper.querySelector('#ggAngleValue').innerText = `${state.angle}°`;
+        render();
+    });
+
+    // Angle Handle Drag (Preview Box)
+    let isDraggingAngle = false;
+    angleHandle.addEventListener('mousedown', (e) => { isDraggingAngle = true; e.preventDefault(); });
+    angleHandle.addEventListener('touchstart', (e) => { isDraggingAngle = true; }, {passive: true});
+    
+    window.addEventListener('mousemove', (e) => {
+        if(!isDraggingAngle) return;
+        handleAngleDrag(e.clientX, e.clientY);
+    });
+    window.addEventListener('touchmove', (e) => {
+        if(!isDraggingAngle) return;
+        handleAngleDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, {passive: true});
+
+    window.addEventListener('mouseup', () => isDraggingAngle = false);
+    window.addEventListener('touchend', () => isDraggingAngle = false);
+
+    function handleAngleDrag(x, y) {
+        clearActivePreset();
+        const rect = angleHandle.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const rad = Math.atan2(y - cy, x - cx);
+        let deg = Math.round(rad * (180 / Math.PI)) + 90;
+        if (deg < 0) deg += 360;
+        
+        if (state.animation.active) {
+            state.animation.active = false;
+            wrapper.querySelector('#ggAnimToggle').checked = false;
+        }
+        
+        state.angle = deg;
+        angleSlider.value = deg;
+        wrapper.querySelector('#ggAngleValue').innerText = `${deg}°`;
+        render();
+    }
+
+    // Color Stop Bar Dragging
+    let isDraggingStop = false;
+    let dragStopIndex = null;
+    
+    stopsBar.addEventListener('mousedown', (e) => {
+        if(e.target.classList.contains('gg-stop-handle')) {
+            isDraggingStop = true;
+            dragStopIndex = parseInt(e.target.dataset.index);
+            clearActivePreset();
+            e.preventDefault();
+        }
+    });
+    stopsBar.addEventListener('touchstart', (e) => {
+        if(e.target.classList.contains('gg-stop-handle')) {
+            isDraggingStop = true;
+            dragStopIndex = parseInt(e.target.dataset.index);
+            clearActivePreset();
+        }
+    }, {passive: true});
+
+    window.addEventListener('mousemove', (e) => {
+        if(!isDraggingStop) return;
+        handleStopDrag(e.clientX);
+    });
+    window.addEventListener('touchmove', (e) => {
+        if(!isDraggingStop) return;
+        handleStopDrag(e.touches[0].clientX);
+    }, {passive: true});
+
+    window.addEventListener('mouseup', () => isDraggingStop = false);
+    window.addEventListener('touchend', () => isDraggingStop = false);
+
+    function handleStopDrag(x) {
+        const rect = stopsBar.getBoundingClientRect();
+        let pos = Math.round(((x - rect.left) / rect.width) * 100);
+        pos = Math.max(0, Math.min(100, pos)); 
+        state.stops[dragStopIndex].position = pos;
+        render();
+    }
+
+    // Add Stop Button
+    wrapper.querySelector('#ggAddStop').addEventListener('click', () => {
+        if(state.stops.length >= 5) return showToast('Max 5 stops allowed');
+        clearActivePreset();
+        let biggestGap = 0;
+        let bestPos = 50;
+        for(let i = 0; i < state.stops.length - 1; i++) {
+            const gap = state.stops[i+1].position - state.stops[i].position;
+            if(gap > biggestGap) {
+                biggestGap = gap;
+                bestPos = state.stops[i].position + Math.floor(gap / 2);
+            }
+        }
+        const newColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+        state.stops.push({ color: newColor, position: bestPos });
+        render();
+    });
+
+    // Grain Controls
+    wrapper.querySelector('#ggOpacitySlider').addEventListener('input', (e) => {
+        clearActivePreset();
+        state.grain.opacity = parseInt(e.target.value);
+        wrapper.querySelector('#ggOpacityValue').innerText = `${e.target.value}%`;
+        render();
+    });
+    wrapper.querySelector('#ggDensitySlider').addEventListener('input', (e) => {
+        clearActivePreset();
+        state.grain.density = (parseInt(e.target.value) / 100).toFixed(2);
+        wrapper.querySelector('#ggDensityValue').innerText = state.grain.density;
+        render();
+    });
+    wrapper.querySelector('#ggBlendMode').addEventListener('change', (e) => {
+        clearActivePreset();
+        state.grain.blendMode = e.target.value;
+        render();
+    });
+
+    // Animation Controls
+    wrapper.querySelector('#ggAnimToggle').addEventListener('change', (e) => {
+        clearActivePreset();
+        state.animation.active = e.target.checked;
+        render();
+    });
+    wrapper.querySelector('#ggSpeedSlider').addEventListener('input', (e) => {
+        clearActivePreset();
+        state.animation.speed = parseInt(e.target.value);
+        wrapper.querySelector('#ggSpeedValue').innerText = `${e.target.value}s`;
+        if(state.animation.active) updateAnimation();
+    });
+
+    // Export Buttons
+    wrapper.querySelector('#ggCopyCss').addEventListener('click', () => {
+        tdtCopy(cssOutput.textContent).then(() => showToast('CSS Copied!'));
+    });
+    
+    wrapper.querySelector('#ggCopyTailwind').addEventListener('click', () => {
+        const stopsString = state.stops.map(s => `${s.color} ${s.position}%`).join(', ');
+        const tailwindConfig = `// tailwind.config.js
+module.exports = {
+  theme: {
+    extend: {
+      backgroundImage: {
+        'custom-gradient': 'linear-gradient(${state.angle}deg, ${stopsString})',
+      }
     }
   }
-  renderGrain();
-  // Update grain preview box
-  const grainPreview=document.getElementById('grainPreview');
-  grainPreview.style.background=getCSS();
-  const existingCanvas=grainPreview.querySelector('canvas');
-  if(existingCanvas)existingCanvas.remove();
-  const pc=document.createElement('canvas');
-  pc.style.cssText='width:100%;height:100%;position:absolute;top:0;left:0;mix-blend-mode:'+blend;
-  grainPreview.appendChild(pc);
-  const pctx=pc.getContext('2d');
-  pc.width=grainPreview.clientWidth;pc.height=grainPreview.clientHeight;
-  const pid=pctx.createImageData(pc.width,pc.height);const pd=pid.data;
-  for(let i=0;i<pd.length;i+=4){const v=Math.random()*255;pd[i]=v;pd[i+1]=v;pd[i+2]=v;pd[i+3]=intensity*2.55}
-  pctx.putImageData(pid,0,0);
-}
+}`;
+        tdtCopy(tailwindConfig).then(() => showToast('Tailwind Config Copied!'));
+    });
+
+    // Toast Helper
+    function showToast(msg) {
+        toast.innerText = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // INIT
+    renderPresets();
+    render();
+})();
 TDT_GRADIENT_GENERATOR_JS
 ,
 		),

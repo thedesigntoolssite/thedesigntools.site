@@ -194,6 +194,12 @@ def scope_css(css: str) -> str:
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     css = re.sub(r'@font-face\s*\{[^}]*\}', '', css, flags=re.S)
 
+    # Also strip @import of external fonts. The rewritten gradient tool pulls
+    # Inter via @import from fonts.googleapis.com rather than @font-face, which
+    # the rule above does not catch — and that is a render-blocking
+    # third-party request, exactly what self-hosting removed.
+    css = re.sub(r"@import\s+url\([^)]*fonts\.(?:googleapis|gstatic)\.com[^)]*\)\s*;", '', css)
+
     def drop_token_block(m):
         sel, body = m.group(1).strip(), m.group(2)
         if re.match(r'^(:root|\[data-theme)', sel):
@@ -266,6 +272,11 @@ def strip_theme_toggle(js: str) -> str:
     Deliberately not a statement-walker: an earlier version of that silently
     deleted 13 KB of unrelated code when its depth tracking desynced.
     """
+    # The rewritten gradient tool ships no theme toggle at all, so there is
+    # nothing to excise. Only assert when a toggle is actually present.
+    if 'themeToggle' not in js:
+        return js
+
     start = -1
     for mark in ("const saved=localStorage.getItem('theme');",
                  "const savedTheme=localStorage.getItem('theme');"):
@@ -300,6 +311,13 @@ def patch_io(js: str) -> str:
     return SHIMS + "\n" + js
 
 
+
+def _extra_css(slug: str) -> str:
+    """Optional per-tool CSS override file, appended last so it wins."""
+    p = pathlib.Path(slug.replace('-', '_') + '_enhance.css')
+    return "\n" + p.read_text(encoding='utf-8') if p.exists() else ""
+
+
 def build(slug, filename):
     src = pathlib.Path(filename).read_text(encoding='utf-8')
 
@@ -319,7 +337,7 @@ def build(slug, filename):
     js = patch_io(js)
     assert 'themeToggle' not in js, 'theme toggle JS survived'
 
-    return {'slug': slug, 'css': (scope_css(css) + EXTRA_TOKENS).strip(),
+    return {'slug': slug, 'css': (scope_css(css) + EXTRA_TOKENS + _extra_css(slug)).strip(),
             'js': js.strip(), 'html': body.strip()}
 
 

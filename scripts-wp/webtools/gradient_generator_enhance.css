@@ -1,0 +1,92 @@
+/* ---------------------------------------------------------------------
+   Gradient generator: adopt the site's design system.
+
+   This tool defines its own palette on #wp-gradient-tool-wrapper — a
+   hard-coded dark theme (--bg-primary:#0b0d12, --accent:#6366f1 indigo)
+   that ignores the site entirely, so it read as a different product
+   embedded in the page and stayed dark even in light mode.
+
+   Nothing here touches markup or behaviour. Its token vocabulary is simply
+   re-pointed at ours, so it inherits the site's colours, spacing and
+   light/dark automatically. Appended after its own CSS, and matching the
+   same selector, so it wins on source order.
+   --------------------------------------------------------------------- */
+.tdt-app #wp-gradient-tool-wrapper{
+  /* Surfaces */
+  --bg-primary:var(--canvas);
+  --bg-secondary:var(--paper);
+  --bg-tertiary:var(--wash);
+  --bg-elevated:var(--paper);
+
+  /* Text — the tool's three levels map cleanly onto ours. */
+  --text-primary:var(--ink);
+  --text-secondary:var(--sub);
+  --text-muted:var(--faint);
+
+  /* Interactive. The tool shipped indigo #6366f1; the site's blue is the
+     one that has been contrast-checked against every surface here. */
+  --accent:var(--accent);
+  --accent-hover:var(--accent);
+  --accent-glow:color-mix(in srgb, var(--accent) 28%, transparent);
+
+  --border:var(--line);
+
+  /* Its radius scale already matched ours in spirit — 8/12/16 — so this is
+     an alias rather than a change, but it keeps one source of truth. */
+  --radius-sm:var(--r-sm);
+  --radius-md:var(--r);
+  --radius-lg:var(--r-lg);
+
+  --transition:all .18s var(--ease-spring);
+
+  /* Inherit the site's typography rather than restating a font stack. */
+  font-family:var(--font-sans);
+  letter-spacing:var(--ls-body);
+  background:transparent;
+  color:var(--ink);
+}
+
+/* Panels become site surfaces: paper, hairline border, soft shadow — the
+   same treatment the other two tools and the tool cards use. */
+.tdt-app .gg-preview-section,
+.tdt-app .gg-controls-section,
+.tdt-app .gg-export-box{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+}
+
+/* Headings inside the tool use the display face, like every other heading
+   on the site. */
+.tdt-app .gg-container h2,
+.tdt-app .gg-container h3,
+.tdt-app .gg-tab{
+  font-family:var(--font-display);
+  letter-spacing:var(--ls-heading);
+}
+
+/* The export box is code, so it gets the site's mono stack. */
+.tdt-app .gg-export-box,
+.tdt-app .gg-export-box code,
+.tdt-app .gg-export-box pre{
+  font-family:var(--font-mono);
+  font-size:var(--fs-sm);
+}
+
+/* Air and width, consistent with the other two tools. */
+.tdt-app .gg-container{
+  max-width:none;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:var(--s-5);
+}
+.tdt-app .gg-preview-box{ border-radius:var(--r-lg); }
+
+/* Touch targets on small screens. */
+@media(max-width:900px){
+  .tdt-app .gg-container{ gap:var(--s-4); }
+  .tdt-app .gg-btn-row button,
+  .tdt-app .gg-tab{ min-height:44px; }
+}
