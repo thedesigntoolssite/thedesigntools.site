@@ -488,6 +488,33 @@ second.
 live snippet, push, health-check, purge twice, then re-check against non-busted
 URLs, and restore the backup if anything stops returning 200.
 
+### 27. Never route HTML through a shortcode attribute
+The Curation Standard widget built a shortcode *string* and ran `esc_attr()` on
+the text before passing it in. That turned `<strong>` into `&lt;strong&gt;`
+before the shortcode's own `wp_kses()` ever saw it, so the front page displayed
+the literal tags to every visitor.
+
+Shortcode attributes cannot carry HTML safely in any case — the quotes alone
+terminate the attribute. When editable copy needs markup, **render it directly
+in the widget** and apply `wp_kses()` there. `snippet_elementor.php`'s
+`TDT_Widget_Quality_Note::render()` is the reference implementation.
+
+The other editable widgets (`tool_stats` labels, `submit_tool_form` intro) carry
+plain text only, so `esc_attr()` into a shortcode string is correct for them.
+
+### 28. AIOS copy protection was breaking text selection site-wide
+All-In-One Security's Copy Protection setting injects `:root{user-select:none}`
+plus an `oncontextmenu` handler, which made every word on the site
+unselectable — nobody could copy a tool name, a price or a quote.
+
+It also protects nothing: `curl` never parses CSS, so it inconveniences readers
+exclusively. Disabled 16 August 2026 by setting `aiowps_copy_protection` to `''`
+in the `aio_wp_security_configs` option. It is a checkbox under
+**WP Security → Miscellaneous → Copy Protection** — do not re-enable it.
+
+This is the same trap as gotcha 17 (removing `/all-tools/` to deter scrapers):
+measures that inconvenience humans and not scrapers.
+
 ## Hard constraints — do not violate
 
 1. **Never expose the owner's personal email or name** anywhere public. The only

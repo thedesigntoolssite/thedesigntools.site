@@ -464,8 +464,34 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 
 			protected function render() {
 				$s = $this->get_settings_for_display();
-				echo tdt_widget_shortcode( 'quality_note',
-					'[quality_note text="' . esc_attr( $s['text'] ?? '' ) . '"]' );
+
+				/* This statement is the only editable copy on the site that
+				   carries markup, and routing it through a shortcode *string*
+				   broke it: esc_attr() turned <strong> into &lt;strong&gt;
+				   before the shortcode's wp_kses() ever saw it, so visitors
+				   read the literal tags on the front page.
+
+				   Shortcode attributes cannot safely carry HTML anyway — the
+				   quotes alone would terminate the attribute. So render it
+				   directly here, applying the same wp_kses allowlist the
+				   shortcode uses. The shortcode still exists unchanged for
+				   anyone who placed [quality_note] by hand. */
+				if ( ! shortcode_exists( 'quality_note' ) ) {
+					echo tdt_widget_shortcode( 'quality_note', '[quality_note]' );
+					return;
+				}
+
+				$text = (string) ( $s['text'] ?? '' );
+				if ( '' === trim( $text ) ) {
+					echo do_shortcode( '[quality_note]' ); // fall back to the default wording
+					return;
+				}
+
+				$allowed = array(
+					'strong' => array(), 'em' => array(), 'b' => array(), 'i' => array(),
+					'a'      => array( 'href' => array() ),
+				);
+				echo '<p class="tdt-quality-note">' . wp_kses( $text, $allowed ) . '</p>';
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Quality_Note() );
