@@ -125,13 +125,56 @@
    CSS only. No markup, no JS, no behaviour.
    ===================================================================== */
 
-/* Panels: paper surface, hairline border, the site's own shadow. */
-.tdt-app .gg-preview-section,
-.tdt-app .gg-controls-section{
-  background:var(--paper) !important;
-  border:1px solid var(--line) !important;
-  border-radius:var(--r-lg) !important;
-  box-shadow:var(--shadow) !important;
+/* ---------------------------------------------------------------------
+   THE LAYOUT, which is the difference that actually mattered.
+
+   The wheel and contrast checker are a flex row: an <aside class="sidebar">
+   control rail on the left, a <main class="main-panel"> canvas on the right.
+   The gradient tool was a single stacked column
+   (grid-template-columns:1fr) with the preview on top and the controls
+   underneath — a completely different shape, which is why matching the
+   button radius and tab underline did not make it look like the others.
+
+   Rebuilt as the same rail-plus-canvas grid. Source order puts the preview
+   first, so the controls are explicitly placed in column 1 and the preview
+   in column 2 — no markup change needed.
+   --------------------------------------------------------------------- */
+.tdt-app .gg-container{
+  display:grid !important;
+  grid-template-columns:clamp(320px, 30%, 420px) 1fr !important;
+  gap:var(--s-5) !important;
+  align-items:start !important;
+  max-width:none;
+  width:100%;
+}
+.tdt-app .gg-controls-section{ grid-column:1; grid-row:1; }
+.tdt-app .gg-preview-section{ grid-column:2; grid-row:1; }
+
+/* Surface styling for both sections comes from the shared panel rule in
+   EXTRA_TOKENS, which also covers .sidebar and .main-panel — so all three
+   tools cannot drift apart. Only the bits specific to this tool are set here. */
+.tdt-app .gg-controls-section{ overflow:hidden !important; }
+.tdt-app .gg-preview-section{ gap:var(--s-4) !important; }
+
+/* The tab strip runs to the rail's edges, as it does in the wheel tool's
+   sidebar, so it needs to cancel the panel padding. */
+.tdt-app .gg-tabs{
+  margin:calc(var(--s-6) * -1) calc(var(--s-6) * -1) var(--s-4);
+}
+.tdt-app .gg-preview-box{
+  aspect-ratio:auto !important;
+  min-height:clamp(320px, 42vh, 520px) !important;
+}
+
+/* Below the shared breakpoint all three stack, and the preview leads. */
+@media(max-width:900px){
+  .tdt-app .gg-container{
+    grid-template-columns:1fr !important;
+    gap:var(--s-4) !important;
+  }
+  .tdt-app .gg-preview-section{ grid-column:1; grid-row:1; }
+  .tdt-app .gg-controls-section{ grid-column:1; grid-row:2; }
+  .tdt-app .gg-preview-box{ min-height:min(60vw, 320px) !important; }
 }
 
 /* Tabs: underline, not a background swap. Exactly the wheel tool's values —
@@ -167,7 +210,7 @@
 
 /* Sections divided by hairlines, on the site's spacing scale. */
 .tdt-app .gg-tab-content{
-  padding:var(--s-4) var(--s-5) !important;
+  padding:0 !important;
   gap:var(--s-4) !important;
 }
 .tdt-app .gg-control-group{ gap:var(--s-2) !important; }

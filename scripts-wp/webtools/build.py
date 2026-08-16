@@ -153,9 +153,15 @@ EXTRA_TOKENS = """
 
 /* Air. The panels sat flush against each other inside the old box; now they
    are separate surfaces with room to breathe. */
+/* ONE rule for the panel surface across all three tools. The gradient tool's
+   sections are listed here rather than styled separately, so "same design
+   language" is guaranteed by construction instead of by keeping two sets of
+   values in sync by hand. */
 .tdt-app .sidebar,
 .tdt-app .main-panel,
-.tdt-app .controls-card{
+.tdt-app .controls-card,
+.tdt-app .gg-controls-section,
+.tdt-app .gg-preview-section{
   background:var(--paper);
   border:1px solid var(--line);
   border-radius:var(--r-lg);
