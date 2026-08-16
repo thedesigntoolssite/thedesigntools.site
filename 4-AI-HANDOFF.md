@@ -464,6 +464,30 @@ not actually list. Extend the `PAGES` list to add more; keep writing the real
 drawback for every entry, since that is the whole reason these pages are worth
 reading.
 
+### 26. LiteSpeed caches pages for 7 days — a deploy is invisible until purged
+`x-litespeed-cache-control: public,max-age=604800`. Updating a snippet changes
+the source immediately but **changes nothing a visitor sees** until the page
+cache is purged.
+
+This fails in a specific and embarrassing way. Verifying with a cache-busting
+query string (`?v=123`) bypasses LiteSpeed and shows the new output working
+perfectly, while every real visitor on the plain URL still gets the old page.
+That is exactly how the Inter / Space Grotesk rollout was reported as live on
+16 August 2026 while the site still served DM Sans and two Google Fonts
+requests to everyone.
+
+**Always do the final verification on plain URLs, with no query string.**
+
+`POST /wp-json/tdt/v1/purge` (auth required, `edit_posts`) clears Elementor's
+generated CSS, fires `litespeed_purge_all` and flushes the object cache. Call it
+**twice, a few seconds apart** — one call does not reliably reach every cached
+page. `/about/` and `/all-tools/` both survived the first purge and needed a
+second.
+
+`scripts-wp/deploy_snippet.py` now does all of this automatically: back up the
+live snippet, push, health-check, purge twice, then re-check against non-busted
+URLs, and restore the backup if anything stops returning 200.
+
 ## Hard constraints — do not violate
 
 1. **Never expose the owner's personal email or name** anywhere public. The only
