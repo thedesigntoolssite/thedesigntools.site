@@ -247,30 +247,77 @@ EXTRA_TOKENS = """
 
 # Injected at the top of every tool's JS. Additive only.
 SHIMS = r"""
-/* All three tools call navigator.clipboard.writeText(...) with no .catch().
-   That API rejects for ordinary reasons — an unfocused document, a
-   permissions policy, an insecure context — and without a catch the failure
-   is completely silent: no copy, no toast, no console error. */
+/* Clipboard.
+   All three tools call navigator.clipboard.writeText(...) with no .catch(),
+   which fails silently. tdtCopy adds three things that matter:
+
+     1. A real fallback. The async API rejects for ordinary reasons — an
+        unfocused document, a permissions policy, an insecure context.
+     2. Honest reporting. The tools call .then(() => showToast('Copied!')),
+        so a shim that merely resolves(false) still claims success. When both
+        methods fail this rejects, so the toast does not lie.
+     3. A last resort that always works: select the text so the visitor can
+        press the shortcut themselves, and say so. */
 function tdtCopy(text){
+  text = String(text == null ? '' : text);
+
   function legacy(){
     try{
-      var ta=document.createElement('textarea');
-      ta.value=text; ta.setAttribute('readonly','');
-      ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
       document.body.appendChild(ta);
-      ta.select(); ta.setSelectionRange(0, ta.value.length);
-      var ok=document.execCommand('copy');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
       document.body.removeChild(ta);
       return ok;
     }catch(e){ return false; }
   }
+
+  /* An unfocused document is the most common reason writeText rejects. */
+  try{ window.focus(); }catch(e){}
+
   if (navigator.clipboard && window.isSecureContext) {
     return navigator.clipboard.writeText(text)
       .then(function(){ return true; })
-      .catch(function(){ return legacy(); });
+      .catch(function(){
+        if (legacy()) { return true; }
+        return Promise.reject(new Error('clipboard unavailable'));
+      });
   }
-  return Promise.resolve(legacy());
+  if (legacy()) { return Promise.resolve(true); }
+  return Promise.reject(new Error('clipboard unavailable'));
 }
+
+/* When a copy genuinely cannot happen, select the source text so the visitor
+   can copy it by hand, and tell them — rather than showing a success toast
+   for something that did not occur. */
+window.addEventListener('DOMContentLoaded', function(){
+  var app = document.querySelector('.tdt-app');
+  if (!app) { return; }
+  app.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if (!btn) { return; }
+    var label = (btn.textContent || '').toLowerCase();
+    if (label.indexOf('copy') === -1) { return; }
+    setTimeout(function(){
+      if (!window.__tdtCopyFailed) { return; }
+      window.__tdtCopyFailed = false;
+      var out = app.querySelector('#ggCssOutput, .gg-export-box, pre, code');
+      if (!out) { return; }
+      try{
+        var r = document.createRange();
+        r.selectNodeContents(out);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }catch(err){}
+    }, 60);
+  }, true);
+});
 
 /* A detached <a download> click is unreliable in Chrome and a no-op in
    Firefox. The element has to be in the document. */

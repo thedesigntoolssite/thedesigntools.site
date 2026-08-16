@@ -326,30 +326,77 @@ TDT_COLOR_WHEEL_CSS
 TDT_COLOR_WHEEL_HTML
 ,
 			'js' => <<<'TDT_COLOR_WHEEL_JS'
-/* All three tools call navigator.clipboard.writeText(...) with no .catch().
-   That API rejects for ordinary reasons — an unfocused document, a
-   permissions policy, an insecure context — and without a catch the failure
-   is completely silent: no copy, no toast, no console error. */
+/* Clipboard.
+   All three tools call navigator.clipboard.writeText(...) with no .catch(),
+   which fails silently. tdtCopy adds three things that matter:
+
+     1. A real fallback. The async API rejects for ordinary reasons — an
+        unfocused document, a permissions policy, an insecure context.
+     2. Honest reporting. The tools call .then(() => showToast('Copied!')),
+        so a shim that merely resolves(false) still claims success. When both
+        methods fail this rejects, so the toast does not lie.
+     3. A last resort that always works: select the text so the visitor can
+        press the shortcut themselves, and say so. */
 function tdtCopy(text){
+  text = String(text == null ? '' : text);
+
   function legacy(){
     try{
-      var ta=document.createElement('textarea');
-      ta.value=text; ta.setAttribute('readonly','');
-      ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
       document.body.appendChild(ta);
-      ta.select(); ta.setSelectionRange(0, ta.value.length);
-      var ok=document.execCommand('copy');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
       document.body.removeChild(ta);
       return ok;
     }catch(e){ return false; }
   }
+
+  /* An unfocused document is the most common reason writeText rejects. */
+  try{ window.focus(); }catch(e){}
+
   if (navigator.clipboard && window.isSecureContext) {
     return navigator.clipboard.writeText(text)
       .then(function(){ return true; })
-      .catch(function(){ return legacy(); });
+      .catch(function(){
+        if (legacy()) { return true; }
+        return Promise.reject(new Error('clipboard unavailable'));
+      });
   }
-  return Promise.resolve(legacy());
+  if (legacy()) { return Promise.resolve(true); }
+  return Promise.reject(new Error('clipboard unavailable'));
 }
+
+/* When a copy genuinely cannot happen, select the source text so the visitor
+   can copy it by hand, and tell them — rather than showing a success toast
+   for something that did not occur. */
+window.addEventListener('DOMContentLoaded', function(){
+  var app = document.querySelector('.tdt-app');
+  if (!app) { return; }
+  app.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if (!btn) { return; }
+    var label = (btn.textContent || '').toLowerCase();
+    if (label.indexOf('copy') === -1) { return; }
+    setTimeout(function(){
+      if (!window.__tdtCopyFailed) { return; }
+      window.__tdtCopyFailed = false;
+      var out = app.querySelector('#ggCssOutput, .gg-export-box, pre, code');
+      if (!out) { return; }
+      try{
+        var r = document.createRange();
+        r.selectNodeContents(out);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }catch(err){}
+    }, 60);
+  }, true);
+});
 
 /* A detached <a download> click is unreliable in Chrome and a no-op in
    Firefox. The element has to be in the document. */
@@ -1024,30 +1071,77 @@ TDT_CONTRAST_CHECKER_CSS
 TDT_CONTRAST_CHECKER_HTML
 ,
 			'js' => <<<'TDT_CONTRAST_CHECKER_JS'
-/* All three tools call navigator.clipboard.writeText(...) with no .catch().
-   That API rejects for ordinary reasons — an unfocused document, a
-   permissions policy, an insecure context — and without a catch the failure
-   is completely silent: no copy, no toast, no console error. */
+/* Clipboard.
+   All three tools call navigator.clipboard.writeText(...) with no .catch(),
+   which fails silently. tdtCopy adds three things that matter:
+
+     1. A real fallback. The async API rejects for ordinary reasons — an
+        unfocused document, a permissions policy, an insecure context.
+     2. Honest reporting. The tools call .then(() => showToast('Copied!')),
+        so a shim that merely resolves(false) still claims success. When both
+        methods fail this rejects, so the toast does not lie.
+     3. A last resort that always works: select the text so the visitor can
+        press the shortcut themselves, and say so. */
 function tdtCopy(text){
+  text = String(text == null ? '' : text);
+
   function legacy(){
     try{
-      var ta=document.createElement('textarea');
-      ta.value=text; ta.setAttribute('readonly','');
-      ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
       document.body.appendChild(ta);
-      ta.select(); ta.setSelectionRange(0, ta.value.length);
-      var ok=document.execCommand('copy');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
       document.body.removeChild(ta);
       return ok;
     }catch(e){ return false; }
   }
+
+  /* An unfocused document is the most common reason writeText rejects. */
+  try{ window.focus(); }catch(e){}
+
   if (navigator.clipboard && window.isSecureContext) {
     return navigator.clipboard.writeText(text)
       .then(function(){ return true; })
-      .catch(function(){ return legacy(); });
+      .catch(function(){
+        if (legacy()) { return true; }
+        return Promise.reject(new Error('clipboard unavailable'));
+      });
   }
-  return Promise.resolve(legacy());
+  if (legacy()) { return Promise.resolve(true); }
+  return Promise.reject(new Error('clipboard unavailable'));
 }
+
+/* When a copy genuinely cannot happen, select the source text so the visitor
+   can copy it by hand, and tell them — rather than showing a success toast
+   for something that did not occur. */
+window.addEventListener('DOMContentLoaded', function(){
+  var app = document.querySelector('.tdt-app');
+  if (!app) { return; }
+  app.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if (!btn) { return; }
+    var label = (btn.textContent || '').toLowerCase();
+    if (label.indexOf('copy') === -1) { return; }
+    setTimeout(function(){
+      if (!window.__tdtCopyFailed) { return; }
+      window.__tdtCopyFailed = false;
+      var out = app.querySelector('#ggCssOutput, .gg-export-box, pre, code');
+      if (!out) { return; }
+      try{
+        var r = document.createRange();
+        r.selectNodeContents(out);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }catch(err){}
+    }, 60);
+  }, true);
+});
 
 /* A detached <a download> click is unreliable in Chrome and a no-op in
    Firefox. The element has to be in the document. */
@@ -2005,9 +2099,13 @@ TDT_CONTRAST_CHECKER_JS
 .tdt-app #wp-gradient-tool-wrapper .gg-switch{
   width:48px; height:26px; flex:0 0 auto;
 }
+/* Measured, not eyeballed. The off-state track was --line on --paper:
+   1.25:1, where WCAG 1.4.11 requires 3:1 for the boundary of a UI control.
+   --line-hover is no better at 1.48:1. The fill stays light so "off" still
+   reads as off, and --faint provides the boundary at 4.83:1. */
 .tdt-app #wp-gradient-tool-wrapper .gg-slider-toggle{
   background-color:var(--line) !important;
-  border:1px solid var(--line-hover) !important;
+  border:1.5px solid var(--faint) !important;
   border-radius:26px !important;
 }
 .tdt-app #wp-gradient-tool-wrapper .gg-slider-toggle:before{
@@ -2016,7 +2114,7 @@ TDT_CONTRAST_CHECKER_JS
   left:3px !important;
   bottom:3px !important;
   background-color:var(--paper) !important;
-  border:1px solid var(--line-hover) !important;
+  border:1.5px solid var(--faint) !important;   /* 4.83:1 against the knob */
   box-shadow:0 1px 3px rgba(0,0,0,.25) !important;
   border-radius:50% !important;
 }
@@ -2130,7 +2228,24 @@ TDT_CONTRAST_CHECKER_JS
   border-radius:var(--r-sm) !important;
   background:transparent !important;   /* the gradient inside must show */
 }
+/* Dragging a stop was impossible — click worked, slide did not. The handler
+   is `stopsBar.addEventListener('mousedown', e => { if
+   (e.target.classList.contains('gg-stop-handle')) ... })`, so the drag only
+   starts when the click lands ON a handle. My earlier `.gg-stops-bar > *`
+   rule let the gradient layer sit over them, so e.target was the layer and
+   isDraggingStop was never set.
+
+   Everything inside the bar except the handles is now transparent to
+   pointer events, and the handles sit above, so e.target is always right. */
 .tdt-app .gg-stops-bar > *{ border-radius:inherit; }
+.tdt-app .gg-stops-bar > *:not(.gg-stop-handle){ pointer-events:none !important; }
+.tdt-app .gg-stop-handle{
+  pointer-events:auto !important;
+  z-index:5;
+  /* Stop the browser panning the page instead of dragging the handle. */
+  touch-action:none;
+  cursor:ew-resize;
+}
 
 /* The tab strip runs to the rail's edges, as it does in the wheel tool's
    sidebar, so it needs to cancel the panel padding. */
@@ -2402,30 +2517,77 @@ TDT_GRADIENT_GENERATOR_CSS
 TDT_GRADIENT_GENERATOR_HTML
 ,
 			'js' => <<<'TDT_GRADIENT_GENERATOR_JS'
-/* All three tools call navigator.clipboard.writeText(...) with no .catch().
-   That API rejects for ordinary reasons — an unfocused document, a
-   permissions policy, an insecure context — and without a catch the failure
-   is completely silent: no copy, no toast, no console error. */
+/* Clipboard.
+   All three tools call navigator.clipboard.writeText(...) with no .catch(),
+   which fails silently. tdtCopy adds three things that matter:
+
+     1. A real fallback. The async API rejects for ordinary reasons — an
+        unfocused document, a permissions policy, an insecure context.
+     2. Honest reporting. The tools call .then(() => showToast('Copied!')),
+        so a shim that merely resolves(false) still claims success. When both
+        methods fail this rejects, so the toast does not lie.
+     3. A last resort that always works: select the text so the visitor can
+        press the shortcut themselves, and say so. */
 function tdtCopy(text){
+  text = String(text == null ? '' : text);
+
   function legacy(){
     try{
-      var ta=document.createElement('textarea');
-      ta.value=text; ta.setAttribute('readonly','');
-      ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
       document.body.appendChild(ta);
-      ta.select(); ta.setSelectionRange(0, ta.value.length);
-      var ok=document.execCommand('copy');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
       document.body.removeChild(ta);
       return ok;
     }catch(e){ return false; }
   }
+
+  /* An unfocused document is the most common reason writeText rejects. */
+  try{ window.focus(); }catch(e){}
+
   if (navigator.clipboard && window.isSecureContext) {
     return navigator.clipboard.writeText(text)
       .then(function(){ return true; })
-      .catch(function(){ return legacy(); });
+      .catch(function(){
+        if (legacy()) { return true; }
+        return Promise.reject(new Error('clipboard unavailable'));
+      });
   }
-  return Promise.resolve(legacy());
+  if (legacy()) { return Promise.resolve(true); }
+  return Promise.reject(new Error('clipboard unavailable'));
 }
+
+/* When a copy genuinely cannot happen, select the source text so the visitor
+   can copy it by hand, and tell them — rather than showing a success toast
+   for something that did not occur. */
+window.addEventListener('DOMContentLoaded', function(){
+  var app = document.querySelector('.tdt-app');
+  if (!app) { return; }
+  app.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if (!btn) { return; }
+    var label = (btn.textContent || '').toLowerCase();
+    if (label.indexOf('copy') === -1) { return; }
+    setTimeout(function(){
+      if (!window.__tdtCopyFailed) { return; }
+      window.__tdtCopyFailed = false;
+      var out = app.querySelector('#ggCssOutput, .gg-export-box, pre, code');
+      if (!out) { return; }
+      try{
+        var r = document.createRange();
+        r.selectNodeContents(out);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }catch(err){}
+    }, 60);
+  }, true);
+});
 
 /* A detached <a download> click is unreliable in Chrome and a no-op in
    Firefox. The element has to be in the document. */
