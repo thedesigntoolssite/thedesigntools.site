@@ -409,6 +409,14 @@ def build(slug, filename):
 
     js = patch_io(js)
 
+    # Per-tool enhancements appended after the tool's own script, so every
+    # function it defines is already in scope.
+    enh = pathlib.Path(f'{slug.replace("-", "_")}_enhance.js')
+    if slug == 'palette-generator':
+        enh = pathlib.Path('palette_enhance.js')
+    if enh.exists():
+        js = js + "\n" + enh.read_text(encoding='utf-8')
+
     return {
         'slug': slug,
         # EXTRA_TOKENS must be appended, not merely defined — it carries the six
