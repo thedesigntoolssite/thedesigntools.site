@@ -186,7 +186,18 @@ techniques that would otherwise be reasonable.
 
 ---
 
-## 7. Known debt
+## 7. Deploying visual changes
+
+LiteSpeed caches pages for **7 days**. A CSS change is invisible to visitors
+until the cache is purged, and verifying with a cache-busting query string will
+show it working while everyone else still sees the old design.
+
+`POST /wp-json/tdt/v1/purge` (authenticated), **twice**, then verify on plain
+URLs with no query string. `scripts-wp/deploy_snippet.py` handles this.
+
+---
+
+## 8. Known debt
 
 Honest list of what is not yet consistent:
 
