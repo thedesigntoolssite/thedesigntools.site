@@ -102,7 +102,30 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 	tdt_app_queue( $slug );
 	$app = $apps[ $slug ];
 
-	$out  = '<div class="tdt-app tdt-app--' . esc_attr( $slug ) . '"';
+	/* Tool switcher. Someone who came for the contrast checker very often wants
+	   the palette generator next, and vice versa — leaving them to find the
+	   footer for that is a wasted hop. Rendered here rather than in page
+	   content so all three stay in sync automatically when a tool is added. */
+	$nav = array(
+		'palette-generator'  => array( 'Palette generator',  '/color-palette-generator/' ),
+		'contrast-checker'   => array( 'Contrast checker',   '/color-contrast-checker/' ),
+		'gradient-generator' => array( 'Gradient generator', '/css-gradient-generator/' ),
+	);
+
+	$out = '<nav class="tdt-app-switch" aria-label="Free browser tools">';
+	foreach ( $nav as $s => $item ) {
+		$is_current = ( $s === $slug );
+		$out .= sprintf(
+			'<a class="tdt-app-switch__item%s" href="%s"%s>%s</a>',
+			$is_current ? ' is-current' : '',
+			esc_url( $item[1] ),
+			$is_current ? ' aria-current="page"' : '',
+			esc_html( $item[0] )
+		);
+	}
+	$out .= '</nav>';
+
+	$out .= '<div class="tdt-app tdt-app--' . esc_attr( $slug ) . '"';
 	$out .= ' data-app="' . esc_attr( $slug ) . '">';
 	$out .= $app['html'];
 	$out .= '</div>';
@@ -134,9 +157,62 @@ add_action( 'wp_head', function () {
 	}
 	if ( ! $used ) { return; }
 	echo "<style id=\"tdt-apps-css\">\n";
+	echo tdt_app_chrome_css();
 	foreach ( $used as $slug ) { echo $apps[ $slug ]['css'] . "\n"; }
 	echo "</style>\n";
 }, 11 );
+
+/**
+ * Page chrome around the app: the tool switcher and the lede/privacy lines.
+ * Kept separate from the generated per-tool CSS so it is hand-editable.
+ */
+function tdt_app_chrome_css() {
+	return <<<'CSS'
+/* Tool switcher — same glass treatment as the site header, so it reads as
+   site chrome rather than something bolted on. */
+.tdt-app-switch{
+  display:flex; flex-wrap:wrap; gap:var(--s-2);
+  width:min(100vw - (2 * var(--gutter)), var(--max));
+  margin:var(--s-5) auto var(--s-3);
+  padding:var(--s-2);
+  border-radius:var(--r-xl);
+  background:var(--glass-fill);
+  border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 var(--glass-hi);
+}
+.tdt-app-switch__item{
+  flex:1 1 auto; text-align:center;
+  padding:10px var(--s-4); min-height:44px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:var(--fs-sm); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-body);
+  color:var(--ink-2); text-decoration:none;
+  border-radius:var(--r-sm);
+  transition:background .18s var(--ease-spring), color .18s var(--ease-spring);
+}
+.tdt-app-switch__item:hover{ background:var(--header-hover); color:var(--ink); }
+.tdt-app-switch__item.is-current{
+  background:var(--solid); color:var(--solid-ink);
+  box-shadow:var(--shadow);
+}
+.tdt-app-lede{
+  font-size:var(--fs-md); line-height:var(--lh-prose);
+  color:var(--sub); max-width:68ch;
+}
+.tdt-app-privacy{
+  font-size:var(--fs-sm); color:var(--faint);
+  max-width:68ch; margin-top:var(--s-3);
+}
+.tdt-app-noscript p{ padding:var(--s-5); text-align:center; color:var(--sub); }
+
+@media(max-width:900px){
+  .tdt-app-switch{ width:auto; margin-inline:0; }
+  .tdt-app-switch__item{ flex:1 1 100%; }
+}
+CSS;
+}
 
 /* JS in wp_footer. Never in shortcode output — see the header comment. */
 add_action( 'wp_footer', function () {

@@ -53,26 +53,107 @@ function tdt_apps() {
 
 /* These were authored as full-viewport apps: html/body carried height:100%
    and overflow:hidden, and inner panels used 100vh. Inside a page that has a
-   header, footer and its own scroll, that has to become a bounded box or the
-   app either overflows the viewport or collapses to nothing.
+   header, footer and its own scroll, that has to become a bounded box.
 
    A fixed height (not min-height) is deliberate: it reserves the space before
    the JS runs, so the tool cannot push the footer down as it initialises.
-   That is the difference between a good and a bad CLS score here. */
+   That is the difference between a good and a bad CLS score here.
+
+   `position:relative; z-index:0` is the important line. The site header is
+   sticky at z-index 200; these tools ship modals at 100 and toasts at 200, so
+   a tool modal opened UNDER the header and a toast tied with it. Making
+   .tdt-app its own stacking context makes every z-index inside it local, so
+   the tool can never fight the site chrome again. `contain:layout paint` also
+   makes this the containing block for the tools' position:fixed overlays, so
+   they land inside the app rather than over the whole viewport — which is what
+   you want from a tool embedded in a page. */
 .tdt-app{
-  height:clamp(560px, 82vh, 900px);
+  position:relative;
+  z-index:0;
+  height:clamp(620px, 86vh, 1040px);
   overflow:hidden;
-  border:1px solid var(--line);
-  border-radius:var(--r-lg);
-  background:var(--canvas);
+  border:1px solid var(--glass-border);
+  border-radius:var(--r-xl);
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
   contain:layout paint;
 }
+
+/* Break the app out of the prose column. These are workspaces, not
+   paragraphs — Adobe's colour wheel is the hero of its page and this should
+   be too. Clamped so it never exceeds the site's --max grid. */
+.tdt-app{
+  width:min(100vw - (2 * var(--gutter)), var(--max));
+  max-width:none;
+  margin-inline:auto;
+  margin-block:var(--s-6);
+}
+.single .entry-content > .tdt-app,
+.page .entry-content > .tdt-app{ max-width:none; }
+
 .tdt-app .canvas-panel,
 .tdt-app .sidebar{ height:100%; max-height:100%; }
+
+/* The wheel was a fixed 280px on every screen — small enough that picking a
+   hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
+   It is an <svg> with a viewBox, so scaling the wrapper scales the drawing
+   cleanly with no JS change. */
+.tdt-app .wheel-wrap{
+  width:clamp(280px, 46vmin, 520px) !important;
+  height:clamp(280px, 46vmin, 520px) !important;
+}
+.tdt-app .wheel-wrap > svg,
+.tdt-app #colorWheel{ width:100%; height:100%; display:block; }
+
+/* Harmony tiles: Adobe shows these as generously sized diagram tiles, and at
+   40px ours were cramped enough that the diagrams were hard to read. */
+.tdt-app .harmony-btn{
+  width:52px; height:52px;
+  border-radius:var(--r);
+}
+.tdt-app .harmony-row{ gap:var(--s-3); }
+
+/* Tool chrome picks up the site's glass treatment so it reads as part of the
+   site rather than an embedded iframe. Deliberately limited to a handful of
+   chrome surfaces — never repeated across list items, per the performance
+   rule that keeps backdrop-filter off the 473-card grid. */
+.tdt-app .sidebar,
+.tdt-app .controls,
+.tdt-app .controls-card,
+.tdt-app .toolbar{
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  border-color:var(--glass-border);
+}
+.tdt-app .swatch-card{ border-radius:var(--r-lg); }
+
 @media(max-width:900px){
-  .tdt-app{ height:auto; min-height:640px; overflow:visible; }
+  /* Stacked, and tall enough that the wheel and the swatches are both usable
+     without the panels collapsing into slivers. */
+  .tdt-app{
+    height:auto;
+    min-height:auto;
+    overflow:visible;
+    width:auto;
+    margin-inline:0;
+    border-radius:var(--r-lg);
+  }
   .tdt-app .canvas-panel,
   .tdt-app .sidebar{ height:auto; max-height:none; }
+  .tdt-app .color-wheel,
+  .tdt-app .wheel,
+  .tdt-app #colorWheel{
+    width:min(78vw, 340px) !important;
+    height:min(78vw, 340px) !important;
+  }
+  /* Touch targets. 44px is the accessibility floor and several of these
+     shipped at 28-32px. */
+  .tdt-app button,
+  .tdt-app .tab,
+  .tdt-app .tiny-btn{ min-height:44px; }
 }
 TDT_PALETTE_GENERATOR_CSS
 ,
@@ -80,11 +161,11 @@ TDT_PALETTE_GENERATOR_CSS
 <aside class="sidebar">
   
   <div class="tabs">
-    <div class="tab active" data-tab="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg> Primary</div>
-    <div class="tab" data-tab="wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg> Wheel</div>
+    <div class="tab" data-tab="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg> Primary</div>
+    <div class="tab active" data-tab="wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg> Wheel</div>
     <div class="tab" data-tab="gradient"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> Gradient</div>
   </div>
-  <div class="tab-content primary-tab" id="tab-primary">
+  <div class="tab-content primary-tab" id="tab-primary" style="display:none">
     <div class="color-input-group">
       <label>Hex Color</label>
       <div class="hex-input-wrap"><input type="text" class="hex-input" id="hexInput" value="#6c5ce7" maxlength="7" spellcheck="false"><div class="color-preview-box"><input type="color" id="colorPicker" value="#6c5ce7"></div></div>
@@ -102,7 +183,7 @@ TDT_PALETTE_GENERATOR_CSS
       </div>
     </div>
   </div>
-  <div class="tab-content wheel-section" id="tab-wheel" style="display:none"><div class="wheel-wrap"><svg id="colorWheel" viewBox="0 0 280 280"></svg></div></div>
+  <div class="tab-content wheel-section" id="tab-wheel"><div class="wheel-wrap"><svg id="colorWheel" viewBox="0 0 280 280"></svg></div></div>
   <div class="tab-content gradient-tab" id="tab-gradient" style="display:none">
     <div class="gradient-preview" id="gradientPreview"></div>
     <div class="gradient-type-row"><button class="grad-type-btn active" data-type="linear">Linear</button><button class="grad-type-btn" data-type="radial">Radial</button><button class="grad-type-btn" data-type="conic">Conic</button></div>
@@ -273,26 +354,107 @@ TDT_PALETTE_GENERATOR_JS
 
 /* These were authored as full-viewport apps: html/body carried height:100%
    and overflow:hidden, and inner panels used 100vh. Inside a page that has a
-   header, footer and its own scroll, that has to become a bounded box or the
-   app either overflows the viewport or collapses to nothing.
+   header, footer and its own scroll, that has to become a bounded box.
 
    A fixed height (not min-height) is deliberate: it reserves the space before
    the JS runs, so the tool cannot push the footer down as it initialises.
-   That is the difference between a good and a bad CLS score here. */
+   That is the difference between a good and a bad CLS score here.
+
+   `position:relative; z-index:0` is the important line. The site header is
+   sticky at z-index 200; these tools ship modals at 100 and toasts at 200, so
+   a tool modal opened UNDER the header and a toast tied with it. Making
+   .tdt-app its own stacking context makes every z-index inside it local, so
+   the tool can never fight the site chrome again. `contain:layout paint` also
+   makes this the containing block for the tools' position:fixed overlays, so
+   they land inside the app rather than over the whole viewport — which is what
+   you want from a tool embedded in a page. */
 .tdt-app{
-  height:clamp(560px, 82vh, 900px);
+  position:relative;
+  z-index:0;
+  height:clamp(620px, 86vh, 1040px);
   overflow:hidden;
-  border:1px solid var(--line);
-  border-radius:var(--r-lg);
-  background:var(--canvas);
+  border:1px solid var(--glass-border);
+  border-radius:var(--r-xl);
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
   contain:layout paint;
 }
+
+/* Break the app out of the prose column. These are workspaces, not
+   paragraphs — Adobe's colour wheel is the hero of its page and this should
+   be too. Clamped so it never exceeds the site's --max grid. */
+.tdt-app{
+  width:min(100vw - (2 * var(--gutter)), var(--max));
+  max-width:none;
+  margin-inline:auto;
+  margin-block:var(--s-6);
+}
+.single .entry-content > .tdt-app,
+.page .entry-content > .tdt-app{ max-width:none; }
+
 .tdt-app .canvas-panel,
 .tdt-app .sidebar{ height:100%; max-height:100%; }
+
+/* The wheel was a fixed 280px on every screen — small enough that picking a
+   hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
+   It is an <svg> with a viewBox, so scaling the wrapper scales the drawing
+   cleanly with no JS change. */
+.tdt-app .wheel-wrap{
+  width:clamp(280px, 46vmin, 520px) !important;
+  height:clamp(280px, 46vmin, 520px) !important;
+}
+.tdt-app .wheel-wrap > svg,
+.tdt-app #colorWheel{ width:100%; height:100%; display:block; }
+
+/* Harmony tiles: Adobe shows these as generously sized diagram tiles, and at
+   40px ours were cramped enough that the diagrams were hard to read. */
+.tdt-app .harmony-btn{
+  width:52px; height:52px;
+  border-radius:var(--r);
+}
+.tdt-app .harmony-row{ gap:var(--s-3); }
+
+/* Tool chrome picks up the site's glass treatment so it reads as part of the
+   site rather than an embedded iframe. Deliberately limited to a handful of
+   chrome surfaces — never repeated across list items, per the performance
+   rule that keeps backdrop-filter off the 473-card grid. */
+.tdt-app .sidebar,
+.tdt-app .controls,
+.tdt-app .controls-card,
+.tdt-app .toolbar{
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  border-color:var(--glass-border);
+}
+.tdt-app .swatch-card{ border-radius:var(--r-lg); }
+
 @media(max-width:900px){
-  .tdt-app{ height:auto; min-height:640px; overflow:visible; }
+  /* Stacked, and tall enough that the wheel and the swatches are both usable
+     without the panels collapsing into slivers. */
+  .tdt-app{
+    height:auto;
+    min-height:auto;
+    overflow:visible;
+    width:auto;
+    margin-inline:0;
+    border-radius:var(--r-lg);
+  }
   .tdt-app .canvas-panel,
   .tdt-app .sidebar{ height:auto; max-height:none; }
+  .tdt-app .color-wheel,
+  .tdt-app .wheel,
+  .tdt-app #colorWheel{
+    width:min(78vw, 340px) !important;
+    height:min(78vw, 340px) !important;
+  }
+  /* Touch targets. 44px is the accessibility floor and several of these
+     shipped at 28-32px. */
+  .tdt-app button,
+  .tdt-app .tab,
+  .tdt-app .tiny-btn{ min-height:44px; }
 }
 TDT_CONTRAST_CHECKER_CSS
 ,
@@ -426,26 +588,107 @@ TDT_CONTRAST_CHECKER_JS
 
 /* These were authored as full-viewport apps: html/body carried height:100%
    and overflow:hidden, and inner panels used 100vh. Inside a page that has a
-   header, footer and its own scroll, that has to become a bounded box or the
-   app either overflows the viewport or collapses to nothing.
+   header, footer and its own scroll, that has to become a bounded box.
 
    A fixed height (not min-height) is deliberate: it reserves the space before
    the JS runs, so the tool cannot push the footer down as it initialises.
-   That is the difference between a good and a bad CLS score here. */
+   That is the difference between a good and a bad CLS score here.
+
+   `position:relative; z-index:0` is the important line. The site header is
+   sticky at z-index 200; these tools ship modals at 100 and toasts at 200, so
+   a tool modal opened UNDER the header and a toast tied with it. Making
+   .tdt-app its own stacking context makes every z-index inside it local, so
+   the tool can never fight the site chrome again. `contain:layout paint` also
+   makes this the containing block for the tools' position:fixed overlays, so
+   they land inside the app rather than over the whole viewport — which is what
+   you want from a tool embedded in a page. */
 .tdt-app{
-  height:clamp(560px, 82vh, 900px);
+  position:relative;
+  z-index:0;
+  height:clamp(620px, 86vh, 1040px);
   overflow:hidden;
-  border:1px solid var(--line);
-  border-radius:var(--r-lg);
-  background:var(--canvas);
+  border:1px solid var(--glass-border);
+  border-radius:var(--r-xl);
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
   contain:layout paint;
 }
+
+/* Break the app out of the prose column. These are workspaces, not
+   paragraphs — Adobe's colour wheel is the hero of its page and this should
+   be too. Clamped so it never exceeds the site's --max grid. */
+.tdt-app{
+  width:min(100vw - (2 * var(--gutter)), var(--max));
+  max-width:none;
+  margin-inline:auto;
+  margin-block:var(--s-6);
+}
+.single .entry-content > .tdt-app,
+.page .entry-content > .tdt-app{ max-width:none; }
+
 .tdt-app .canvas-panel,
 .tdt-app .sidebar{ height:100%; max-height:100%; }
+
+/* The wheel was a fixed 280px on every screen — small enough that picking a
+   hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
+   It is an <svg> with a viewBox, so scaling the wrapper scales the drawing
+   cleanly with no JS change. */
+.tdt-app .wheel-wrap{
+  width:clamp(280px, 46vmin, 520px) !important;
+  height:clamp(280px, 46vmin, 520px) !important;
+}
+.tdt-app .wheel-wrap > svg,
+.tdt-app #colorWheel{ width:100%; height:100%; display:block; }
+
+/* Harmony tiles: Adobe shows these as generously sized diagram tiles, and at
+   40px ours were cramped enough that the diagrams were hard to read. */
+.tdt-app .harmony-btn{
+  width:52px; height:52px;
+  border-radius:var(--r);
+}
+.tdt-app .harmony-row{ gap:var(--s-3); }
+
+/* Tool chrome picks up the site's glass treatment so it reads as part of the
+   site rather than an embedded iframe. Deliberately limited to a handful of
+   chrome surfaces — never repeated across list items, per the performance
+   rule that keeps backdrop-filter off the 473-card grid. */
+.tdt-app .sidebar,
+.tdt-app .controls,
+.tdt-app .controls-card,
+.tdt-app .toolbar{
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  border-color:var(--glass-border);
+}
+.tdt-app .swatch-card{ border-radius:var(--r-lg); }
+
 @media(max-width:900px){
-  .tdt-app{ height:auto; min-height:640px; overflow:visible; }
+  /* Stacked, and tall enough that the wheel and the swatches are both usable
+     without the panels collapsing into slivers. */
+  .tdt-app{
+    height:auto;
+    min-height:auto;
+    overflow:visible;
+    width:auto;
+    margin-inline:0;
+    border-radius:var(--r-lg);
+  }
   .tdt-app .canvas-panel,
   .tdt-app .sidebar{ height:auto; max-height:none; }
+  .tdt-app .color-wheel,
+  .tdt-app .wheel,
+  .tdt-app #colorWheel{
+    width:min(78vw, 340px) !important;
+    height:min(78vw, 340px) !important;
+  }
+  /* Touch targets. 44px is the accessibility floor and several of these
+     shipped at 28-32px. */
+  .tdt-app button,
+  .tdt-app .tab,
+  .tdt-app .tiny-btn{ min-height:44px; }
 }
 TDT_GRADIENT_GENERATOR_CSS
 ,
@@ -600,7 +843,30 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 	tdt_app_queue( $slug );
 	$app = $apps[ $slug ];
 
-	$out  = '<div class="tdt-app tdt-app--' . esc_attr( $slug ) . '"';
+	/* Tool switcher. Someone who came for the contrast checker very often wants
+	   the palette generator next, and vice versa — leaving them to find the
+	   footer for that is a wasted hop. Rendered here rather than in page
+	   content so all three stay in sync automatically when a tool is added. */
+	$nav = array(
+		'palette-generator'  => array( 'Palette generator',  '/color-palette-generator/' ),
+		'contrast-checker'   => array( 'Contrast checker',   '/color-contrast-checker/' ),
+		'gradient-generator' => array( 'Gradient generator', '/css-gradient-generator/' ),
+	);
+
+	$out = '<nav class="tdt-app-switch" aria-label="Free browser tools">';
+	foreach ( $nav as $s => $item ) {
+		$is_current = ( $s === $slug );
+		$out .= sprintf(
+			'<a class="tdt-app-switch__item%s" href="%s"%s>%s</a>',
+			$is_current ? ' is-current' : '',
+			esc_url( $item[1] ),
+			$is_current ? ' aria-current="page"' : '',
+			esc_html( $item[0] )
+		);
+	}
+	$out .= '</nav>';
+
+	$out .= '<div class="tdt-app tdt-app--' . esc_attr( $slug ) . '"';
 	$out .= ' data-app="' . esc_attr( $slug ) . '">';
 	$out .= $app['html'];
 	$out .= '</div>';
@@ -632,9 +898,62 @@ add_action( 'wp_head', function () {
 	}
 	if ( ! $used ) { return; }
 	echo "<style id=\"tdt-apps-css\">\n";
+	echo tdt_app_chrome_css();
 	foreach ( $used as $slug ) { echo $apps[ $slug ]['css'] . "\n"; }
 	echo "</style>\n";
 }, 11 );
+
+/**
+ * Page chrome around the app: the tool switcher and the lede/privacy lines.
+ * Kept separate from the generated per-tool CSS so it is hand-editable.
+ */
+function tdt_app_chrome_css() {
+	return <<<'CSS'
+/* Tool switcher — same glass treatment as the site header, so it reads as
+   site chrome rather than something bolted on. */
+.tdt-app-switch{
+  display:flex; flex-wrap:wrap; gap:var(--s-2);
+  width:min(100vw - (2 * var(--gutter)), var(--max));
+  margin:var(--s-5) auto var(--s-3);
+  padding:var(--s-2);
+  border-radius:var(--r-xl);
+  background:var(--glass-fill);
+  border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 var(--glass-hi);
+}
+.tdt-app-switch__item{
+  flex:1 1 auto; text-align:center;
+  padding:10px var(--s-4); min-height:44px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:var(--fs-sm); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-body);
+  color:var(--ink-2); text-decoration:none;
+  border-radius:var(--r-sm);
+  transition:background .18s var(--ease-spring), color .18s var(--ease-spring);
+}
+.tdt-app-switch__item:hover{ background:var(--header-hover); color:var(--ink); }
+.tdt-app-switch__item.is-current{
+  background:var(--solid); color:var(--solid-ink);
+  box-shadow:var(--shadow);
+}
+.tdt-app-lede{
+  font-size:var(--fs-md); line-height:var(--lh-prose);
+  color:var(--sub); max-width:68ch;
+}
+.tdt-app-privacy{
+  font-size:var(--fs-sm); color:var(--faint);
+  max-width:68ch; margin-top:var(--s-3);
+}
+.tdt-app-noscript p{ padding:var(--s-5); text-align:center; color:var(--sub); }
+
+@media(max-width:900px){
+  .tdt-app-switch{ width:auto; margin-inline:0; }
+  .tdt-app-switch__item{ flex:1 1 100%; }
+}
+CSS;
+}
 
 /* JS in wp_footer. Never in shortcode output — see the header comment. */
 add_action( 'wp_footer', function () {

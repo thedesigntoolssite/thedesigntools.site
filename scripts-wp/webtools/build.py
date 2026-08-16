@@ -40,26 +40,107 @@ EXTRA_TOKENS = """
 
 /* These were authored as full-viewport apps: html/body carried height:100%
    and overflow:hidden, and inner panels used 100vh. Inside a page that has a
-   header, footer and its own scroll, that has to become a bounded box or the
-   app either overflows the viewport or collapses to nothing.
+   header, footer and its own scroll, that has to become a bounded box.
 
    A fixed height (not min-height) is deliberate: it reserves the space before
    the JS runs, so the tool cannot push the footer down as it initialises.
-   That is the difference between a good and a bad CLS score here. */
+   That is the difference between a good and a bad CLS score here.
+
+   `position:relative; z-index:0` is the important line. The site header is
+   sticky at z-index 200; these tools ship modals at 100 and toasts at 200, so
+   a tool modal opened UNDER the header and a toast tied with it. Making
+   .tdt-app its own stacking context makes every z-index inside it local, so
+   the tool can never fight the site chrome again. `contain:layout paint` also
+   makes this the containing block for the tools' position:fixed overlays, so
+   they land inside the app rather than over the whole viewport — which is what
+   you want from a tool embedded in a page. */
 .tdt-app{
-  height:clamp(560px, 82vh, 900px);
+  position:relative;
+  z-index:0;
+  height:clamp(620px, 86vh, 1040px);
   overflow:hidden;
-  border:1px solid var(--line);
-  border-radius:var(--r-lg);
-  background:var(--canvas);
+  border:1px solid var(--glass-border);
+  border-radius:var(--r-xl);
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
   contain:layout paint;
 }
+
+/* Break the app out of the prose column. These are workspaces, not
+   paragraphs — Adobe's colour wheel is the hero of its page and this should
+   be too. Clamped so it never exceeds the site's --max grid. */
+.tdt-app{
+  width:min(100vw - (2 * var(--gutter)), var(--max));
+  max-width:none;
+  margin-inline:auto;
+  margin-block:var(--s-6);
+}
+.single .entry-content > .tdt-app,
+.page .entry-content > .tdt-app{ max-width:none; }
+
 .tdt-app .canvas-panel,
 .tdt-app .sidebar{ height:100%; max-height:100%; }
+
+/* The wheel was a fixed 280px on every screen — small enough that picking a
+   hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
+   It is an <svg> with a viewBox, so scaling the wrapper scales the drawing
+   cleanly with no JS change. */
+.tdt-app .wheel-wrap{
+  width:clamp(280px, 46vmin, 520px) !important;
+  height:clamp(280px, 46vmin, 520px) !important;
+}
+.tdt-app .wheel-wrap > svg,
+.tdt-app #colorWheel{ width:100%; height:100%; display:block; }
+
+/* Harmony tiles: Adobe shows these as generously sized diagram tiles, and at
+   40px ours were cramped enough that the diagrams were hard to read. */
+.tdt-app .harmony-btn{
+  width:52px; height:52px;
+  border-radius:var(--r);
+}
+.tdt-app .harmony-row{ gap:var(--s-3); }
+
+/* Tool chrome picks up the site's glass treatment so it reads as part of the
+   site rather than an embedded iframe. Deliberately limited to a handful of
+   chrome surfaces — never repeated across list items, per the performance
+   rule that keeps backdrop-filter off the 473-card grid. */
+.tdt-app .sidebar,
+.tdt-app .controls,
+.tdt-app .controls-card,
+.tdt-app .toolbar{
+  background:var(--glass-fill);
+  -webkit-backdrop-filter:var(--glass-blur);
+  backdrop-filter:var(--glass-blur);
+  border-color:var(--glass-border);
+}
+.tdt-app .swatch-card{ border-radius:var(--r-lg); }
+
 @media(max-width:900px){
-  .tdt-app{ height:auto; min-height:640px; overflow:visible; }
+  /* Stacked, and tall enough that the wheel and the swatches are both usable
+     without the panels collapsing into slivers. */
+  .tdt-app{
+    height:auto;
+    min-height:auto;
+    overflow:visible;
+    width:auto;
+    margin-inline:0;
+    border-radius:var(--r-lg);
+  }
   .tdt-app .canvas-panel,
   .tdt-app .sidebar{ height:auto; max-height:none; }
+  .tdt-app .color-wheel,
+  .tdt-app .wheel,
+  .tdt-app #colorWheel{
+    width:min(78vw, 340px) !important;
+    height:min(78vw, 340px) !important;
+  }
+  /* Touch targets. 44px is the accessibility floor and several of these
+     shipped at 28-32px. */
+  .tdt-app button,
+  .tdt-app .tab,
+  .tdt-app .tiny-btn{ min-height:44px; }
 }
 """
 
@@ -213,6 +294,27 @@ def build(slug, filename):
     assert '<h1' not in body, 'tool still contains an h1'
 
     if slug == 'palette-generator':
+        # Lead with the colour wheel, the way Adobe's colour wheel page does.
+        # The wheel is what people come to a colour tool for; the hex/slider
+        # panel is the fallback, not the front door. drawColorWheel() already
+        # runs on init via generatePalette(), so nothing needs re-wiring.
+        swaps = [
+            ('<div class="tab active" data-tab="primary">', '<div class="tab" data-tab="primary">'),
+            ('<div class="tab" data-tab="wheel">', '<div class="tab active" data-tab="wheel">'),
+            ('<div class="tab-content wheel-section" id="tab-wheel" style="display:none">',
+             '<div class="tab-content wheel-section" id="tab-wheel">'),
+        ]
+        for old, new in swaps:
+            assert old in body, f'tab swap anchor missing: {old[:50]}'
+            body = body.replace(old, new, 1)
+        # The primary panel carries an extra class and no inline display, so
+        # hide it explicitly now that the wheel is the landing view.
+        old_primary = '<div class="tab-content primary-tab" id="tab-primary">'
+        assert old_primary in body, 'primary tab anchor missing'
+        body = body.replace(
+            old_primary,
+            '<div class="tab-content primary-tab" id="tab-primary" style="display:none">', 1)
+
         # Remove the tool's own theme toggle button and its listener; the site
         # header already owns theme switching, and the tool wrote localStorage
         # 'theme' while the site uses 'tdt-theme', so the two would fight.
