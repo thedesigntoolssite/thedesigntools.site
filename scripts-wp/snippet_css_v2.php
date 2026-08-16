@@ -1,8 +1,31 @@
 // The Design Tools — stylesheet v2: refined UX with grain texture, better hierarchy
 // Inspired by toools.design but optimized for directory & affiliate conversion
 
-add_action( 'wp_head', function () { ?>
+add_action( 'wp_head', function () {
+	/* Self-hosted variable faces, resolved from the media library rather than
+	   hard-coded IDs. Guarded so deactivating the font snippet degrades to the
+	   fallback stack instead of fataling. */
+	$fonts = function_exists( 'tdt_font_urls' ) ? tdt_font_urls() : array();
+	?>
 <style id="tdt-design-system-v2">
+<?php if ( ! empty( $fonts['inter-var-latin'] ) ) : ?>
+/* One file per family covering every weight — 69 KB for both, against 195 KB
+   for the three static DM Sans TTFs this replaces. font-display:swap so text
+   paints immediately in the fallback and reflows once, rather than sitting
+   invisible while the font loads. */
+@font-face{
+  font-family:'Inter';
+  src:url('<?php echo esc_url( $fonts['inter-var-latin'] ); ?>') format('woff2');
+  font-weight:100 900; font-style:normal; font-display:swap;
+}
+<?php endif; ?>
+<?php if ( ! empty( $fonts['space-grotesk-var-latin'] ) ) : ?>
+@font-face{
+  font-family:'Space Grotesk';
+  src:url('<?php echo esc_url( $fonts['space-grotesk-var-latin'] ); ?>') format('woff2');
+  font-weight:300 700; font-style:normal; font-display:swap;
+}
+<?php endif; ?>
 /* Light theme is the bare :root. Three values were changed on
    13 Aug 2026 because they failed WCAG AA contrast, measured against
    the surface each is actually painted on:
@@ -71,6 +94,50 @@ add_action( 'wp_head', function () { ?>
   --noise-opacity:.035;
   --noise-blend:multiply;
   --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px;
+
+  /* ---------------------------------------------------- typography system
+     Two families, deliberately. Space Grotesk has real character in its
+     numerals and wide apertures, which reads well large — and gets fussy
+     small. Inter is the opposite: engineered for UI at small sizes. So the
+     split is by SIZE, not by semantics: display type is Grotesk, everything
+     a person actually reads is Inter. Card titles stay Inter for that reason,
+     even though they are headings.
+
+     Fallbacks are named explicitly. Four rules previously said
+     font-family:"DMSans" with no stack at all, which drops to Times if the
+     face fails to load. */
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --font-display:'Space Grotesk','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+
+  /* Type scale. The site had 16 distinct hardcoded sizes between 9.5px and
+     58px, several a half-pixel apart and visually indistinguishable. This is
+     a ~1.25 scale, rounded to whole pixels. */
+  --fs-2xs:11px;   /* tags, chips, uppercase micro-labels */
+  --fs-xs:12px;    /* dense meta */
+  --fs-sm:13px;    /* secondary text, form labels */
+  --fs-base:15px;  /* card body, default UI text */
+  --fs-md:16px;    /* prose, lede */
+  --fs-lg:19px;    /* card and block headings */
+  --fs-xl:22px;    /* section headings */
+  --fs-2xl:28px;   /* statistics, major headings */
+  --fs-3xl:32px;   /* page titles */
+  --fs-display:clamp(36px,6vw,58px); /* hero only */
+
+  /* Weights. Space Grotesk tops out at 700, so the 750 and 650 values used
+     before could not render in the display face and silently snapped. */
+  --fw-normal:400; --fw-medium:500; --fw-semi:600; --fw-bold:700;
+
+  /* Optical letter-spacing: large type needs negative tracking to avoid
+     looking loose, uppercase micro-labels need positive to stay legible. */
+  --ls-display:-.035em; --ls-heading:-.022em; --ls-body:-.006em; --ls-caps:.06em;
+
+  --lh-display:1.08; --lh-heading:1.25; --lh-body:1.55; --lh-prose:1.65;
+
+  /* Spacing scale on a 4px grid. --gutter and --rhythm remain the responsive
+     page-level values; these are for components. */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px;
+  --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px;
   --shadow:0 1px 2px rgba(23,23,23,.04), 0 8px 24px rgba(23,23,23,.06);
   --shadow-lg:0 2px 4px rgba(23,23,23,.04), 0 16px 40px rgba(23,23,23,.10);
   --max:1280px;
@@ -147,8 +214,61 @@ add_action( 'wp_head', function () { ?>
    wp_head re-stamps it before first paint, so anyone who chooses dark keeps it
    with no white flash. Only the automatic OS-following behaviour is gone. */
 
+/* ------------------------------------------------- base heading hierarchy
+
+   The theme's global-styles-inline-css sets `h1,h2,h3,h4,h5,h6` to ProstoOne,
+   a face nobody picked. Component rules below name a class and so out-rank it,
+   but every *unclassed* heading lost — which meant article h2 and h3 rendered
+   in ProstoOne while the body around them was Inter and the page title was
+   Space Grotesk. Three faces in one article is precisely the incoherence this
+   system exists to remove.
+
+   `body h1` is specificity 0,0,2 against the theme's 0,0,1, so this wins
+   regardless of source order, while the classed component rules further down
+   still beat this. Weights are normalised too: the theme asked for 750 and 650,
+   which Space Grotesk cannot render (it stops at 700) and so snapped
+   unpredictably. */
+body h1,body h2,body h3,body h4,body h5,body h6{
+  font-family:var(--font-display);
+  font-weight:var(--fw-bold);
+  letter-spacing:var(--ls-heading);
+  line-height:var(--lh-heading);
+  text-wrap:balance;           /* stops one-word orphans on headings */
+}
+body h1{ font-size:var(--fs-3xl); letter-spacing:var(--ls-display); }
+body h2{ font-size:var(--fs-xl); }
+body h3{ font-size:var(--fs-lg); }
+body h4{ font-size:var(--fs-md); }
+body h5,body h6{ font-size:var(--fs-base); letter-spacing:var(--ls-body); }
+
+/* Long-form prose: measure and rhythm. Article text was running the full
+   container width on desktop, which is far past the 60-75 character line
+   comfortable reading needs. */
+.entry-content p,.entry-content li{
+  font-size:var(--fs-md); line-height:var(--lh-prose); letter-spacing:var(--ls-body);
+}
+/* The theme sets 750 and 650 on article headings with enough specificity to
+   beat the base rule above. Neither weight exists in Space Grotesk, which tops
+   out at 700 — the browser clamps silently, so h2 and h3 were asking for
+   weights they could never render. Normalised to the two that do exist, which
+   also gives h2 and h3 a real weight difference instead of an imaginary one. */
+.entry-content h2{ font-weight:var(--fw-bold); margin-top:var(--s-7); margin-bottom:var(--s-3); }
+.entry-content h3{ font-weight:var(--fw-semi); margin-top:var(--s-6); margin-bottom:var(--s-2); }
+.entry-content h4{ font-weight:var(--fw-semi); margin-top:var(--s-5); margin-bottom:var(--s-2); }
+
+/* Measure. Long-form articles ran the full container width on desktop, well
+   past the 60-75 characters that stays comfortable to read. */
+.single .entry-content > p,
+.single .entry-content > ul,
+.single .entry-content > ol{ max-width:68ch; }
+
 body{ color:var(--ink);
-  font-family:"DMSans",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;
+  font-family:var(--font-sans);
+  letter-spacing:var(--ls-body);
+  /* Inter ships its optical niceties behind feature flags: cv11 gives the
+     single-storey a nicer disambiguated l/I, ss01 the alternate digits. */
+  font-feature-settings:"cv11","ss01";
+  font-optical-sizing:auto;
   -webkit-font-smoothing:antialiased;
   position:relative;
   /* Soft tinted wash from the top gives the flat canvas some depth without
@@ -216,10 +336,10 @@ body[class]{
   --e-global-color-secondary:var(--ink-2);
   --e-global-color-text:var(--ink-2);
   --e-global-color-accent:var(--accent);
-  --e-global-typography-primary-font-family:"DMSans";
-  --e-global-typography-secondary-font-family:"DMSans";
-  --e-global-typography-text-font-family:"DMSans";
-  --e-global-typography-accent-font-family:"DMSans";
+  --e-global-typography-primary-font-family:"Space Grotesk";
+  --e-global-typography-secondary-font-family:"Space Grotesk";
+  --e-global-typography-text-font-family:"Inter";
+  --e-global-typography-accent-font-family:"Inter";
 }
 .elementor-widget-heading .elementor-heading-title,
 .elementor-widget-text-editor,
@@ -359,16 +479,19 @@ body[class]{
   background:var(--free); box-shadow:0 0 0 3px color-mix(in srgb, var(--free) 18%, transparent);
   animation:tdt-pulse 2s ease-in-out infinite; }
 @keyframes tdt-pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.4; } }
-.tdt-hero h1{ font-size:clamp(36px,6vw,58px); font-weight:750; letter-spacing:-.04em;
+.tdt-hero h1{ font-family:var(--font-display); font-size:var(--fs-display);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-display); line-height:var(--lh-display);
   line-height:1.05; margin:0 0 16px; color:var(--ink); }
-.tdt-hero__lede{ font-size:16px; line-height:1.62; color:var(--sub); max-width:580px; margin:0 auto; }
+.tdt-hero__lede{ font-size:var(--fs-md); line-height:var(--lh-prose); color:var(--sub); max-width:580px; margin:0 auto; }
 
 /* ---------- stats: proof of scale ---------- */
 .tdt-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:40px;
   justify-content:center; margin:40px auto 0; max-width:660px;
   padding:0 var(--gutter); }
 .tdt-stat{ text-align:center; }
-.tdt-stat b{ display:block; font-size:28px; font-weight:700; letter-spacing:-.02em; color:var(--accent); }
+.tdt-stat b{ display:block; font-family:var(--font-display); font-size:var(--fs-2xl);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-heading); color:var(--accent);
+  font-variant-numeric:tabular-nums; }
 .tdt-stat span{ font-size:11px; color:var(--sub); text-transform:uppercase; letter-spacing:.08em; font-weight:600; margin-top:4px; }
 
 /* ---------- editorial trust statement ---------- */
@@ -380,7 +503,8 @@ body[class]{
 /* ---------- section head: hierarchy + CTA ---------- */
 .tdt-section-head{ display:flex; justify-content:space-between; align-items:flex-start;
   gap:16px; flex-wrap:wrap; margin-bottom:24px; }
-.tdt-section-head h2{ font-size:22px; font-weight:700; letter-spacing:-.025em; margin:0 0 6px; }
+.tdt-section-head h2{ font-family:var(--font-display); font-size:var(--fs-xl);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-heading); line-height:var(--lh-heading); margin:0 0 6px; }
 .tdt-section-head p{ color:var(--sub); font-size:13.5px; margin:0; max-width:60ch; line-height:1.5; }
 .tdt-section-note{ color:var(--sub); font-size:13px; margin:0 0 12px; font-style:italic; }
 .tdt-see-all{ font-size:12px; font-weight:650; color:var(--accent)!important; white-space:nowrap;
@@ -444,7 +568,7 @@ body[class]{
   display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end; max-width:calc(100% - 20px); }
 
 .tdt-card__body{ display:flex; flex-direction:column; flex:1 1 auto; padding:14px 16px 16px; }
-.tdt-card__title{ font-size:15px!important; font-weight:650!important; letter-spacing:-.015em;
+.tdt-card__title{ font-size:var(--fs-base)!important; font-weight:var(--fw-semi)!important; letter-spacing:var(--ls-heading);
   margin:0 0 5px!important; color:var(--ink)!important; line-height:1.3; }
 .tdt-card__desc{ font-size:13px; line-height:1.5; color:var(--sub); margin:0 0 auto;
   flex:1 1 auto; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
@@ -490,7 +614,7 @@ body[class]{
 .tdt-deal-card__banner--dash{ font-size:48px; font-weight:300; color:var(--faint); }
 .tdt-deal-card__banner img{ width:100%; height:100%; object-fit:cover; }
 .tdt-deal-card__body{ padding:16px; flex:1 1 auto; display:flex; flex-direction:column; }
-.tdt-deal-card__body h3{ font-size:14px; font-weight:650; margin:0 0 6px; line-height:1.3; }
+.tdt-deal-card__body h3{ font-size:var(--fs-sm); font-weight:var(--fw-semi); margin:0 0 6px; line-height:var(--lh-heading); }
 .tdt-deal-card__body p{ font-size:12.5px; color:var(--sub); margin:0 0 auto; line-height:1.4; }
 .tdt-code-chip{ display:inline-block; background:var(--deal-bg); color:var(--deal); font-size:11px;
   font-weight:700; padding:6px 10px; border-radius:6px; margin-top:10px; letter-spacing:.04em; }
@@ -561,7 +685,8 @@ body[class]{
   border:1px solid var(--line); display:grid; place-items:center; flex:0 0 auto; }
 .tdt-tool__logo img{ width:40px; height:40px; object-fit:contain; }
 .tdt-tool__heading{ flex:1 1 240px; }
-.tdt-tool__title{ font-size:32px!important; font-weight:750!important; letter-spacing:-.03em;
+.tdt-tool__title{ font-family:var(--font-display); font-size:var(--fs-3xl)!important;
+  font-weight:var(--fw-bold)!important; letter-spacing:var(--ls-display); line-height:var(--lh-heading);
   margin:0 0 8px!important; line-height:1.1; }
 .tdt-tool__meta{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
 .tdt-btn{ display:inline-block; background:var(--solid); color:var(--solid-ink)!important; font-weight:600;
@@ -580,7 +705,8 @@ body[class]{
 .tdt-tool__facts span{ display:block; font-size:10px; text-transform:uppercase;
   letter-spacing:.07em; color:var(--faint); font-weight:650; margin-bottom:5px; }
 .tdt-tool__facts b{ font-size:13.5px; font-weight:600; color:var(--ink); }
-.tdt-tool h2{ font-size:20px!important; font-weight:700!important; letter-spacing:-.02em;
+.tdt-tool h2{ font-family:var(--font-display); font-size:var(--fs-lg)!important;
+  font-weight:var(--fw-bold)!important; letter-spacing:var(--ls-heading);
   margin:36px 0 12px!important; }
 .tdt-tool p{ font-size:15px; line-height:1.68; color:var(--ink-2); }
 .tdt-pros-cons{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
@@ -600,7 +726,8 @@ body[class]{
 .tdt-newsletter{ background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
   padding:calc(var(--rhythm) * 0.45) var(--gutter); text-align:center; max-width:500px;
   margin:calc(var(--rhythm) * 0.66) auto; }
-.tdt-newsletter h2{ font-size:22px; font-weight:700; letter-spacing:-.025em; margin:0 0 12px; }
+.tdt-newsletter h2{ font-family:var(--font-display); font-size:var(--fs-xl);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-heading); margin:0 0 12px; }
 .tdt-newsletter p{ color:var(--sub); font-size:14px; line-height:1.6; margin:0 0 20px; }
 .tdt-newsletter__form{ display:flex; gap:8px; }
 .tdt-newsletter__form input{ flex:1 1 auto; padding:10px 14px; font-size:13px; border:1px solid var(--line);
@@ -696,8 +823,22 @@ body[class]{
 .wp-block-post-date{ font-size:11px!important; color:var(--faint)!important;
   text-transform:uppercase; letter-spacing:.08em; font-weight:700;
   margin:0 0 9px!important; }
-.wp-block-post-title{ font-size:19px!important; font-weight:700!important;
-  line-height:1.28!important; letter-spacing:-.025em; margin:0 0 9px!important; }
+/* .wp-block-post-title is two different things: the small card title on the
+   blog archive, and the actual page H1 on a single post. Sizing it once meant
+   single-post headlines rendered at 19px — smaller than the h2s beneath them,
+   which inverted the hierarchy on every article. Scope the card size to the
+   listing contexts and let a single post use the h1 scale. */
+.blog .wp-block-post-title,
+.archive .wp-block-post-title,
+.search .wp-block-post-title{
+  font-family:var(--font-display); font-size:var(--fs-lg)!important;
+  font-weight:var(--fw-bold)!important; letter-spacing:var(--ls-heading);
+  line-height:var(--lh-heading)!important; margin:0 0 9px!important; }
+
+.single .wp-block-post-title{
+  font-family:var(--font-display); font-size:var(--fs-3xl)!important;
+  font-weight:var(--fw-bold)!important; letter-spacing:var(--ls-display);
+  line-height:var(--lh-heading)!important; margin:0 0 var(--s-4)!important; }
 .wp-block-post-title a{ color:var(--ink)!important; text-decoration:none!important; }
 .wp-block-post-title a:hover{ color:var(--accent)!important; }
 
@@ -722,8 +863,12 @@ body[class]{
 
 @media(max-width:640px){
   .wp-block-post-template{ grid-template-columns:1fr; gap:18px; }
-  .blog main h1{ font-size:27px!important; }
-  .wp-block-post-title{ font-size:18px!important; }
+  .blog main h1{ font-size:var(--fs-2xl)!important; }
+  .blog .wp-block-post-title,
+  .archive .wp-block-post-title{ font-size:var(--fs-md)!important; }
+  /* A single post's headline still steps down on small screens, but stays the
+     largest thing on the page rather than dropping below its own subheadings. */
+  .single .wp-block-post-title{ font-size:var(--fs-2xl)!important; }
 }
 
 /* Reading measure for the post body. Long lines are the single biggest
