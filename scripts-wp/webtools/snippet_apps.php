@@ -174,13 +174,56 @@ function tdt_apps() {
 .tdt-app .sidebar{ border-right:1px solid var(--line) !important; }
 .tdt-app .wheel-panel{ padding:var(--s-7) var(--s-5); }
 
-/* The wheel is the hero control and shipped at a fixed 320px. */
+/* The wheel is the hero control and shipped at a fixed 320px.
+
+   The first attempt used clamp(300px, 44vmin, 520px), but vmin is measured
+   against the VIEWPORT, not the panel the wheel sits in — so on a normal
+   window it resolved to about 300px and the wheel never grew, leaving most
+   of the canvas empty above and below it.
+
+   Sized against the panel instead: 92% of the available width, capped so it
+   stays sensible on a very wide screen. aspect-ratio keeps it circular
+   without needing a matching height. */
 .tdt-app .wheel-container{
-  width:clamp(300px, 44vmin, 520px) !important;
-  height:clamp(300px, 44vmin, 520px) !important;
+  width:min(92%, 560px) !important;
+  height:auto !important;
+  aspect-ratio:1 / 1;
+  max-width:100%;
 }
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
+
+/* The wheel panel gets the leftover height, so centre the wheel in it and
+   stop the padding eating the space the wheel could be using. */
+.tdt-app .wheel-panel{
+  padding:var(--s-4) !important;
+  justify-content:center;
+}
+
+/* The palette strip was a fixed 80px, which reads as an afterthought under a
+   large wheel. Taller, so the colours are actually judgeable, and the hex
+   labels get room to breathe. */
+.tdt-app .palette-strip{
+  height:clamp(104px, 13vh, 148px) !important;
+  flex-shrink:0;
+}
+.tdt-app .palette-strip .swatch-hex,
+.tdt-app .palette-strip [class*="hex"]{
+  font-size:var(--fs-xs);
+  font-family:var(--font-mono);
+}
+
+/* Four tabs did not fit the rail, so "Export" was clipped. Let them shrink
+   and wrap rather than overflow. */
+.tdt-app .tabs{
+  flex-wrap:wrap;
+  overflow-x:visible;
+  padding:0 var(--s-4);
+}
+.tdt-app .tab{
+  padding:var(--s-3) var(--s-2) !important;
+  white-space:nowrap;
+}
 
 /* The rails were hard 380-400px, which starved the main panel. */
 .tdt-app .sidebar{
@@ -196,8 +239,8 @@ function tdt_apps() {
   .tdt-app .app{ flex-direction:column; }
   .tdt-app .sidebar{ width:100% !important; }
   .tdt-app .wheel-container{
-    width:min(78vw, 340px) !important;
-    height:min(78vw, 340px) !important;
+    width:min(86%, 360px) !important;
+    height:auto !important;
   }
   /* 44px is the accessibility floor for touch targets. */
   .tdt-app button,
@@ -805,13 +848,56 @@ TDT_COLOR_WHEEL_JS
 .tdt-app .sidebar{ border-right:1px solid var(--line) !important; }
 .tdt-app .wheel-panel{ padding:var(--s-7) var(--s-5); }
 
-/* The wheel is the hero control and shipped at a fixed 320px. */
+/* The wheel is the hero control and shipped at a fixed 320px.
+
+   The first attempt used clamp(300px, 44vmin, 520px), but vmin is measured
+   against the VIEWPORT, not the panel the wheel sits in — so on a normal
+   window it resolved to about 300px and the wheel never grew, leaving most
+   of the canvas empty above and below it.
+
+   Sized against the panel instead: 92% of the available width, capped so it
+   stays sensible on a very wide screen. aspect-ratio keeps it circular
+   without needing a matching height. */
 .tdt-app .wheel-container{
-  width:clamp(300px, 44vmin, 520px) !important;
-  height:clamp(300px, 44vmin, 520px) !important;
+  width:min(92%, 560px) !important;
+  height:auto !important;
+  aspect-ratio:1 / 1;
+  max-width:100%;
 }
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
+
+/* The wheel panel gets the leftover height, so centre the wheel in it and
+   stop the padding eating the space the wheel could be using. */
+.tdt-app .wheel-panel{
+  padding:var(--s-4) !important;
+  justify-content:center;
+}
+
+/* The palette strip was a fixed 80px, which reads as an afterthought under a
+   large wheel. Taller, so the colours are actually judgeable, and the hex
+   labels get room to breathe. */
+.tdt-app .palette-strip{
+  height:clamp(104px, 13vh, 148px) !important;
+  flex-shrink:0;
+}
+.tdt-app .palette-strip .swatch-hex,
+.tdt-app .palette-strip [class*="hex"]{
+  font-size:var(--fs-xs);
+  font-family:var(--font-mono);
+}
+
+/* Four tabs did not fit the rail, so "Export" was clipped. Let them shrink
+   and wrap rather than overflow. */
+.tdt-app .tabs{
+  flex-wrap:wrap;
+  overflow-x:visible;
+  padding:0 var(--s-4);
+}
+.tdt-app .tab{
+  padding:var(--s-3) var(--s-2) !important;
+  white-space:nowrap;
+}
 
 /* The rails were hard 380-400px, which starved the main panel. */
 .tdt-app .sidebar{
@@ -827,8 +913,8 @@ TDT_COLOR_WHEEL_JS
   .tdt-app .app{ flex-direction:column; }
   .tdt-app .sidebar{ width:100% !important; }
   .tdt-app .wheel-container{
-    width:min(78vw, 340px) !important;
-    height:min(78vw, 340px) !important;
+    width:min(86%, 360px) !important;
+    height:auto !important;
   }
   /* 44px is the accessibility floor for touch targets. */
   .tdt-app button,
@@ -1719,13 +1805,56 @@ TDT_CONTRAST_CHECKER_JS
 .tdt-app .sidebar{ border-right:1px solid var(--line) !important; }
 .tdt-app .wheel-panel{ padding:var(--s-7) var(--s-5); }
 
-/* The wheel is the hero control and shipped at a fixed 320px. */
+/* The wheel is the hero control and shipped at a fixed 320px.
+
+   The first attempt used clamp(300px, 44vmin, 520px), but vmin is measured
+   against the VIEWPORT, not the panel the wheel sits in — so on a normal
+   window it resolved to about 300px and the wheel never grew, leaving most
+   of the canvas empty above and below it.
+
+   Sized against the panel instead: 92% of the available width, capped so it
+   stays sensible on a very wide screen. aspect-ratio keeps it circular
+   without needing a matching height. */
 .tdt-app .wheel-container{
-  width:clamp(300px, 44vmin, 520px) !important;
-  height:clamp(300px, 44vmin, 520px) !important;
+  width:min(92%, 560px) !important;
+  height:auto !important;
+  aspect-ratio:1 / 1;
+  max-width:100%;
 }
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
+
+/* The wheel panel gets the leftover height, so centre the wheel in it and
+   stop the padding eating the space the wheel could be using. */
+.tdt-app .wheel-panel{
+  padding:var(--s-4) !important;
+  justify-content:center;
+}
+
+/* The palette strip was a fixed 80px, which reads as an afterthought under a
+   large wheel. Taller, so the colours are actually judgeable, and the hex
+   labels get room to breathe. */
+.tdt-app .palette-strip{
+  height:clamp(104px, 13vh, 148px) !important;
+  flex-shrink:0;
+}
+.tdt-app .palette-strip .swatch-hex,
+.tdt-app .palette-strip [class*="hex"]{
+  font-size:var(--fs-xs);
+  font-family:var(--font-mono);
+}
+
+/* Four tabs did not fit the rail, so "Export" was clipped. Let them shrink
+   and wrap rather than overflow. */
+.tdt-app .tabs{
+  flex-wrap:wrap;
+  overflow-x:visible;
+  padding:0 var(--s-4);
+}
+.tdt-app .tab{
+  padding:var(--s-3) var(--s-2) !important;
+  white-space:nowrap;
+}
 
 /* The rails were hard 380-400px, which starved the main panel. */
 .tdt-app .sidebar{
@@ -1741,8 +1870,8 @@ TDT_CONTRAST_CHECKER_JS
   .tdt-app .app{ flex-direction:column; }
   .tdt-app .sidebar{ width:100% !important; }
   .tdt-app .wheel-container{
-    width:min(78vw, 340px) !important;
-    height:min(78vw, 340px) !important;
+    width:min(86%, 360px) !important;
+    height:auto !important;
   }
   /* 44px is the accessibility floor for touch targets. */
   .tdt-app button,
@@ -1894,7 +2023,11 @@ TDT_CONTRAST_CHECKER_JS
   display:grid !important;
   grid-template-columns:clamp(320px, 30%, 420px) 1fr !important;
   gap:var(--s-5) !important;
-  align-items:start !important;
+  /* stretch, NOT start. With align-items:start the rail shrank to its own
+     content and ended halfway down the page while the canvas ran on — the
+     contrast checker's two columns are equal height, and that is most of why
+     this still did not read as the same tool. */
+  align-items:stretch !important;
   max-width:none;
   width:100%;
 }
@@ -1904,17 +2037,45 @@ TDT_CONTRAST_CHECKER_JS
 /* Surface styling for both sections comes from the shared panel rule in
    EXTRA_TOKENS, which also covers .sidebar and .main-panel — so all three
    tools cannot drift apart. Only the bits specific to this tool are set here. */
-.tdt-app .gg-controls-section{ overflow:hidden !important; }
-.tdt-app .gg-preview-section{ gap:var(--s-4) !important; }
+/* overflow:hidden was clipping the bottom of the rail — the ANGLE slider was
+   cut off by the card edge. The rail scrolls its own content instead, exactly
+   like .sidebar in the other two. */
+.tdt-app .gg-controls-section{
+  overflow:visible !important;
+  display:flex;
+  flex-direction:column;
+}
+.tdt-app .gg-preview-section{
+  gap:var(--s-4) !important;
+  display:flex;
+  flex-direction:column;
+}
+
+/* The contrast checker nests its preview content in --wash inset cards inside
+   the white panel. Same treatment here, so the two read as one system. */
+.tdt-app .gg-preview-box,
+.tdt-app .gg-stops-bar,
+.tdt-app .gg-presets-tray{
+  background:var(--wash) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--r) !important;
+}
+.tdt-app .gg-presets-tray{ padding:var(--s-3) !important; }
+.tdt-app .gg-stops-bar{ height:52px !important; }
 
 /* The tab strip runs to the rail's edges, as it does in the wheel tool's
    sidebar, so it needs to cancel the panel padding. */
 .tdt-app .gg-tabs{
   margin:calc(var(--s-6) * -1) calc(var(--s-6) * -1) var(--s-4);
 }
+/* It was running about 600px tall, which cropped the gradient and pushed
+   everything below it off the fold. A 16/10 box sized by its width keeps the
+   whole gradient visible and in proportion with the rail beside it. */
 .tdt-app .gg-preview-box{
-  aspect-ratio:auto !important;
-  min-height:clamp(320px, 42vh, 520px) !important;
+  aspect-ratio:16 / 10 !important;
+  min-height:0 !important;
+  height:auto !important;
+  max-height:clamp(280px, 46vh, 460px) !important;
 }
 
 /* Below the shared breakpoint all three stack, and the preview leads. */
