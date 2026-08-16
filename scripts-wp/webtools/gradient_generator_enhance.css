@@ -143,11 +143,11 @@
   display:grid !important;
   grid-template-columns:clamp(320px, 30%, 420px) 1fr !important;
   gap:var(--s-5) !important;
-  /* stretch, NOT start. With align-items:start the rail shrank to its own
-     content and ended halfway down the page while the canvas ran on — the
-     contrast checker's two columns are equal height, and that is most of why
-     this still did not read as the same tool. */
-  align-items:stretch !important;
+  /* The colour wheel's two columns end level because its rail content happens
+     to be long. The gradient's Basic tab has three controls, so stretching the
+     rail to the canvas height just produced a tall empty card. Each column
+     hugs its own content instead, which is what actually looks right here. */
+  align-items:start !important;
   max-width:none;
   width:100%;
 }
@@ -164,6 +164,7 @@
   overflow:visible !important;
   display:flex;
   flex-direction:column;
+  min-height:clamp(320px, 38vh, 460px);
 }
 .tdt-app .gg-preview-section{
   gap:var(--s-4) !important;
@@ -172,31 +173,46 @@
 }
 
 /* The contrast checker nests its preview content in --wash inset cards inside
-   the white panel. Same treatment here, so the two read as one system. */
-.tdt-app .gg-preview-box,
-.tdt-app .gg-stops-bar,
+   the white panel. Same treatment — but ONLY on the tray. The preview box and
+   the stops bar both paint a gradient, and forcing --wash over them is what
+   left the stops bar rendering as an empty white strip. */
 .tdt-app .gg-presets-tray{
   background:var(--wash) !important;
   border:1px solid var(--line) !important;
   border-radius:var(--r) !important;
+  padding:var(--s-3) !important;
 }
-.tdt-app .gg-presets-tray{ padding:var(--s-3) !important; }
-.tdt-app .gg-stops-bar{ height:52px !important; }
+.tdt-app .gg-stops-bar{
+  height:52px !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--r-sm) !important;
+  background:transparent !important;   /* the gradient inside must show */
+}
+.tdt-app .gg-stops-bar > *{ border-radius:inherit; }
 
 /* The tab strip runs to the rail's edges, as it does in the wheel tool's
    sidebar, so it needs to cancel the panel padding. */
 .tdt-app .gg-tabs{
   margin:calc(var(--s-6) * -1) calc(var(--s-6) * -1) var(--s-4);
 }
-/* It was running about 600px tall, which cropped the gradient and pushed
-   everything below it off the fold. A 16/10 box sized by its width keeps the
-   whole gradient visible and in proportion with the rail beside it. */
+/* The preview was enormous and square-cornered, so it read as a cropped slab
+   rather than a panel. aspect-ratio on a ~1000px-wide column produces a very
+   tall box whatever the cap says, so it is given an explicit height instead,
+   in proportion with the rail beside it — and its corners are rounded like
+   every other surface here. */
 .tdt-app .gg-preview-box{
-  aspect-ratio:16 / 10 !important;
+  aspect-ratio:auto !important;
+  height:clamp(240px, 32vh, 360px) !important;
   min-height:0 !important;
-  height:auto !important;
-  max-height:clamp(280px, 46vh, 460px) !important;
+  max-height:none !important;
+  border-radius:var(--r-lg) !important;
+  border:1px solid var(--line) !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
 }
+/* The gradient layers inside must follow the rounded corners, or the colour
+   squares off at the box edge and looks clipped. */
+.tdt-app .gg-preview-box > *{ border-radius:inherit !important; }
 
 /* Below the shared breakpoint all three stack, and the preview leads. */
 @media(max-width:900px){
