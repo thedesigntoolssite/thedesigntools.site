@@ -2044,7 +2044,6 @@ TDT_CONTRAST_CHECKER_JS
   overflow:visible !important;
   display:flex;
   flex-direction:column;
-  min-height:clamp(320px, 38vh, 460px);
 }
 .tdt-app .gg-preview-section{
   gap:var(--s-4) !important;
@@ -2176,15 +2175,6 @@ TDT_CONTRAST_CHECKER_JS
 }
 .tdt-app .gg-btn-ghost:hover{ background:var(--header-hover) !important; }
 
-/* Inset surfaces — stop bar, preview box, presets — use --wash on a hairline,
-   like the wheel tool's .color-row. */
-.tdt-app .gg-stops-bar,
-.tdt-app .gg-preview-box{
-  background:var(--wash) !important;
-  border:1px solid var(--line) !important;
-  border-radius:var(--r) !important;
-  box-shadow:none !important;
-}
 .tdt-app .gg-preset-btn{ border-radius:var(--r-sm) !important; }
 
 /* The export box was pure black with its own mono stack. It is code, so it
@@ -2232,6 +2222,17 @@ TDT_CONTRAST_CHECKER_JS
   .tdt-app .gg-container{ gap:var(--s-4); }
   .tdt-app .gg-btn-row button,
   .tdt-app .gg-tab{ min-height:44px; }
+}
+
+/* Both panels keep the shared padding explicitly, so nothing inside can end
+   up flush against the card edge the way the preview did. */
+.tdt-app .gg-preview-section,
+.tdt-app .gg-controls-section{ padding:var(--s-5) !important; }
+
+/* The rail's tab strip still runs edge to edge, so it cancels that padding. */
+.tdt-app .gg-tabs{
+  margin:calc(var(--s-5) * -1) calc(var(--s-5) * -1) var(--s-4) !important;
+  padding:0 var(--s-4) !important;
 }
 TDT_GRADIENT_GENERATOR_CSS
 ,
