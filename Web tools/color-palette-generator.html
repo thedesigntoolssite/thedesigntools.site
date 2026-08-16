@@ -1,176 +1,150 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Color Palette Generator & Color Wheel Tool</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+@font-face{font-family:'Inter';src:url('https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hjQ.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('https://fonts.gstatic.com/s/spacegrotesk/v16/V8mDoQDjQSkFtoMM3T6r8E7mPb54C_k3HqUtEw.woff2') format('woff2');font-weight:300 700;font-display:swap}
 :root{
-  --sidebar-w:360px;
   --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  --font-mono:'SF Mono','Fira Code','Cascadia Code',monospace;
-  --bg:#0f0f11;--surface:#1a1a1f;--surface2:#232329;--surface3:#2c2c33;
-  --text:#ffffff;--text2:#a0a0aa;--text3:#6b6b76;
-  --accent:#6c5ce7;--accent2:#a29bfe;--radius:12px;--radius-sm:8px;
+  --font-display:'Space Grotesk','Inter',sans-serif;
+  --font-mono:ui-monospace,SFMono,Menlo,monospace;
+  --fs-2xs:11px;--fs-xs:12px;--fs-sm:13px;--fs-base:15px;--fs-md:16px;--fs-lg:19px;--fs-xl:22px;--fs-2xl:28px;--fs-3xl:32px;
+  --fw-normal:400;--fw-medium:500;--fw-semi:600;--fw-bold:700;
+  --ls-display:-0.035em;--ls-heading:-0.022em;--ls-body:-0.006em;--ls-caps:0.06em;
+  --lh-display:1.08;--lh-heading:1.25;--lh-body:1.55;
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-7:32px;--s-8:48px;
+  --r-sm:8px;--r:12px;--r-lg:16px;--r-xl:22px;
+  --ease-spring:cubic-bezier(.16,1,.3,1);
+  --sidebar-w:360px;
 }
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-html,body{height:100%;font-family:var(--font-sans);background:var(--bg);color:var(--text);overflow:hidden}
+[data-theme="dark"]{--ink:#f0f0f0;--ink-2:#c8c8cc;--sub:#8a8a92;--faint:#6b7280;--paper:#1a1a1f;--canvas:#0f0f11;--wash:#232329;--line:#2c2c33;--line-2:#232329;--accent:#5b8aff;--accent2:#7ea8ff}
+[data-theme="light"]{--ink:#171717;--ink-2:#3F3F42;--sub:#71717A;--faint:#6B7280;--paper:#FFFFFF;--canvas:#F7F7F7;--wash:#FAFAFB;--line:#E6E6E6;--line-2:#EFEFEF;--accent:#2454FF;--accent2:#4f6fff}
+html,body{height:100%;font-family:var(--font-sans);background:var(--canvas);color:var(--ink);overflow:hidden}
 body{display:flex}
-
-/* Scrollbar */
-::-webkit-scrollbar{width:6px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
-
-/* LEFT PANEL */
-.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);height:100vh;background:var(--surface);display:flex;flex-direction:column;border-right:1px solid var(--surface3);overflow-y:auto;z-index:10}
-.sidebar-header{padding:24px 20px 0}
-.sidebar-header h1{font-size:22px;font-weight:800;line-height:1.2;margin-bottom:4px}
-.sidebar-header p{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:16px}
-
-/* Tabs */
-.tabs{display:flex;gap:0;border-bottom:1px solid var(--surface3);padding:0 20px}
-.tab{padding:10px 14px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:.2s;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.tab:hover{color:var(--text2)}
-.tab.active{color:var(--text);border-bottom-color:var(--accent)}
-.tab svg{width:16px;height:16px}
-
-/* Color Wheel Container */
-.wheel-section{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px}
-.wheel-wrap{position:relative;width:280px;height:280px}
-.wheel-wrap svg{width:100%;height:100%}
-
-/* Harmony Selector */
-.harmony-section{padding:12px 20px 20px;border-top:1px solid var(--surface3)}
-.harmony-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
-.harmony-row{display:flex;gap:6px;flex-wrap:wrap}
-.harmony-btn{width:40px;height:40px;border-radius:var(--radius-sm);background:var(--surface2);border:2px solid transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
-.harmony-btn:hover{background:var(--surface3)}
-.harmony-btn.active{border-color:var(--accent);background:var(--surface3)}
-.harmony-btn svg{width:20px;height:20px;stroke:var(--text2);fill:none;stroke-width:1.5}
-
-/* RIGHT PANEL */
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.theme-toggle{position:fixed;top:var(--s-4);right:var(--s-4);z-index:50;width:36px;height:36px;border-radius:var(--r-sm);background:var(--paper);border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease-spring);font-size:16px}
+.theme-toggle:hover{background:var(--wash);color:var(--ink)}
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);height:100vh;background:var(--paper);display:flex;flex-direction:column;border-right:1px solid var(--line);overflow-y:auto;z-index:10}
+.sidebar-header{padding:var(--s-6) var(--s-5) 0}
+.sidebar-header h1{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);margin-bottom:var(--s-1)}
+.sidebar-header p{font-size:var(--fs-sm);color:var(--sub);line-height:var(--lh-body);margin-bottom:var(--s-5)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 var(--s-5);overflow-x:auto}
+.tab{padding:var(--s-3) var(--s-3);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s var(--ease-spring);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tab:hover{color:var(--ink-2)}.tab.active{color:var(--ink);border-bottom-color:var(--accent)}.tab svg{width:16px;height:16px}
+.wheel-section{flex:1;display:flex;flex-direction:column;align-items:center;padding:var(--s-5)}
+.wheel-wrap{position:relative;width:280px;height:280px}.wheel-wrap svg{width:100%;height:100%}
+.harmony-section{padding:var(--s-3) var(--s-5) var(--s-5);border-top:1px solid var(--line)}
+.harmony-label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)}
+.harmony-row{display:flex;gap:var(--s-2);flex-wrap:wrap}
+.harmony-btn{width:40px;height:40px;border-radius:var(--r-sm);background:var(--wash);border:2px solid transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s var(--ease-spring)}
+.harmony-btn:hover{background:var(--line-2)}.harmony-btn.active{border-color:var(--accent);background:var(--wash)}
+.harmony-btn svg{width:20px;height:20px;stroke:var(--ink-2);fill:none;stroke-width:1.5}
 .canvas-panel{flex:1;height:100vh;display:flex;flex-direction:column;position:relative}
-
-/* Toolbar */
-.toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--surface3)}
-.toolbar-group{display:flex;gap:6px;align-items:center}
-.tool-btn{width:36px;height:36px;border-radius:var(--radius-sm);background:transparent;border:1px solid var(--surface3);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
-.tool-btn:hover{background:var(--surface2);color:var(--text)}
-.tool-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.tool-btn svg{width:18px;height:18px}
-.toolbar-title{font-size:13px;color:var(--text2)}
-.btn-primary{padding:8px 16px;border-radius:var(--radius-sm);background:var(--accent);color:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:6px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;padding:var(--s-3) var(--s-5);background:var(--paper);border-bottom:1px solid var(--line);gap:var(--s-2);flex-wrap:wrap}
+.toolbar-group{display:flex;gap:var(--s-2);align-items:center}
+.tool-btn{height:36px;padding:0 var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s var(--ease-spring);gap:4px;font-size:var(--fs-xs);font-weight:var(--fw-medium);font-family:var(--font-sans)}
+.tool-btn:hover{background:var(--wash);color:var(--ink)}.tool-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}.tool-btn svg{width:16px;height:16px}
+.btn-primary{padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);background:var(--accent);color:#fff;border:none;font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}
 .btn-primary:hover{background:var(--accent2)}
-
-/* Swatches Display */
-.swatches-area{flex:1;display:flex;gap:0;overflow:hidden;padding:12px 12px 0}
-.swatch-card{flex:1;min-width:0;border-radius:var(--radius) var(--radius) 0 0;position:relative;cursor:pointer;transition:all .3s;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 10px;overflow:hidden}
+.swatches-area{flex:1;display:flex;gap:0;overflow:hidden;padding:var(--s-3) var(--s-3) 0;min-height:0}
+.swatch-card{flex:1;min-width:0;min-height:200px;border-radius:var(--r) var(--r) 0 0;position:relative;cursor:pointer;transition:all .3s var(--ease-spring);display:flex;flex-direction:column;justify-content:flex-end;padding:var(--s-3);overflow:hidden}
 .swatch-card:hover .swatch-actions{opacity:1;transform:translateY(0)}
-.swatch-actions{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(-8px);transition:.2s}
-.swatch-action-btn{width:30px;height:30px;border-radius:6px;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;transition:.15s}
-.swatch-action-btn:hover{background:rgba(0,0,0,.7)}
-.swatch-action-btn.locked{background:var(--accent);border-color:var(--accent)}
-.swatch-hex{font-size:15px;font-weight:700;font-family:var(--font-mono);text-shadow:0 1px 3px rgba(0,0,0,.4)}
-.swatch-rgb{font-size:11px;opacity:.7;font-family:var(--font-mono);margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.swatch-copy{position:absolute;bottom:10px;right:10px;width:28px;height:28px;border-radius:6px;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:.15s}
-.swatch-card:hover .swatch-copy{opacity:1}
-.swatch-copy:hover{background:rgba(0,0,0,.7)}
-.swatch-copy.copied{background:#27ae60}
-
-/* Drag handle */
-.drag-handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;opacity:0;transition:.2s;cursor:grab}
+.swatch-actions{position:absolute;top:var(--s-3);right:var(--s-3);display:flex;flex-direction:column;gap:var(--s-2);opacity:0;transform:translateY(-8px);transition:.2s var(--ease-spring)}
+.swatch-action-btn{width:30px;height:30px;border-radius:var(--r-sm);background:rgba(0,0,0,.5);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:var(--fs-sm);transition:.15s var(--ease-spring)}
+.swatch-action-btn:hover{background:rgba(0,0,0,.7)}.swatch-action-btn.locked{background:var(--accent);border-color:var(--accent)}
+.swatch-name{font-size:var(--fs-2xs);opacity:.7;margin-bottom:2px;font-weight:var(--fw-medium);text-shadow:0 1px 2px rgba(0,0,0,.4);text-transform:capitalize}
+.swatch-hex{font-size:var(--fs-base);font-weight:var(--fw-bold);font-family:var(--font-mono);text-shadow:0 1px 3px rgba(0,0,0,.4);letter-spacing:var(--ls-body)}
+.swatch-rgb{font-size:var(--fs-2xs);opacity:.7;font-family:var(--font-mono);margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.drag-handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;opacity:0;transition:.15s var(--ease-spring);cursor:grab;font-size:var(--fs-xs)}
 .swatch-card:hover .drag-handle{opacity:1}
-.swatch-card.dragging{opacity:.5;transform:scale(.95)}
-
-/* Bottom Bar */
-.bottom-bar{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--surface);border-top:1px solid var(--surface3)}
+.bottom-bar{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-5);background:var(--paper);border-top:1px solid var(--line);flex-wrap:wrap}
 .mini-preview{display:flex;gap:3px;height:32px;flex-shrink:0}
-.mini-swatch{width:24px;height:100%;border-radius:4px;cursor:pointer;transition:.15s;border:1px solid rgba(255,255,255,.1)}
+.mini-swatch{width:24px;height:100%;border-radius:var(--r-sm);cursor:pointer;transition:.15s var(--ease-spring);border:1px solid var(--line)}
 .mini-swatch:hover{transform:scaleY(1.15)}
-.palette-name{flex:1;padding:8px 12px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--surface3);color:var(--text);font-size:13px;font-family:var(--font-sans)}
-.palette-name::placeholder{color:var(--text3)}
-.btn-outline{padding:8px 14px;border-radius:var(--radius-sm);background:transparent;border:1px solid var(--surface3);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:6px}
-.btn-outline:hover{background:var(--surface2);color:var(--text)}
-
-/* Primary Color Input Tab */
-.primary-tab{padding:20px}
-.color-input-group{margin-bottom:16px}
-.color-input-group label{display:block;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
-.hex-input-wrap{display:flex;gap:8px;align-items:center}
-.hex-input{flex:1;padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--surface3);color:var(--text);font-family:var(--font-mono);font-size:14px;outline:none}
+.palette-name{flex:1;min-width:120px;padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);background:var(--wash);border:1px solid var(--line);color:var(--ink);font-size:var(--fs-sm);font-family:var(--font-sans)}
+.palette-name::placeholder{color:var(--faint)}
+.btn-outline{padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}
+.btn-outline:hover{background:var(--wash);color:var(--ink)}
+.primary-tab{padding:var(--s-5)}
+.color-input-group{margin-bottom:var(--s-5)}
+.color-input-group label{display:block;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)}
+.hex-input-wrap{display:flex;gap:var(--s-2);align-items:center}
+.hex-input{flex:1;padding:var(--s-3);border-radius:var(--r-sm);background:var(--wash);border:1px solid var(--line);color:var(--ink);font-family:var(--font-mono);font-size:var(--fs-base);outline:none;transition:border-color .15s var(--ease-spring)}
 .hex-input:focus{border-color:var(--accent)}
-.color-preview-box{width:40px;height:40px;border-radius:var(--radius-sm);border:2px solid var(--surface3);cursor:pointer;overflow:hidden}
+.color-preview-box{width:40px;height:40px;border-radius:var(--r-sm);border:2px solid var(--line);cursor:pointer;overflow:hidden}
 .color-preview-box input[type=color]{width:50px;height:50px;border:none;cursor:pointer;margin:-5px}
-.slider-group{margin-bottom:14px}
-.slider-group label{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
-.slider-group input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--surface3);outline:none}
-.slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff}
+.slider-group{margin-bottom:var(--s-4)}
+.slider-group label{display:flex;justify-content:space-between;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:6px;font-weight:var(--fw-semi)}
+.slider-group input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--line);outline:none}
+.slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--paper)}
 
-/* Image Tab */
-.image-tab{padding:20px}
-.upload-zone{border:2px dashed var(--surface3);border-radius:var(--radius);padding:40px 20px;text-align:center;cursor:pointer;transition:.2s;margin-bottom:16px}
-.upload-zone:hover{border-color:var(--accent);background:rgba(108,92,231,.05)}
-.upload-zone svg{width:40px;height:40px;stroke:var(--text3);margin-bottom:10px}
-.upload-zone p{font-size:13px;color:var(--text3)}
-.upload-zone span{color:var(--accent);font-weight:600}
-.extracted-colors{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.extracted-swatch{aspect-ratio:1;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:.15s;position:relative}
-.extracted-swatch:hover{transform:scale(1.1);z-index:1}
-.extracted-swatch.selected{border-color:#fff}
-.image-canvas-wrap{position:relative;width:100%;border-radius:var(--radius);overflow:hidden;margin-bottom:12px;display:none}
-.image-canvas-wrap img{width:100%;display:block;border-radius:var(--radius)}
-.image-canvas-wrap canvas{position:absolute;top:0;left:0;width:100%;height:100%;cursor:crosshair}
-
-/* WCAG Modal */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 .modal-overlay.show{display:flex}
-.modal{background:var(--surface);border-radius:16px;padding:28px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto}
-.modal h2{font-size:18px;font-weight:700;margin-bottom:16px}
-.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:8px;background:var(--surface2);border:none;color:var(--text);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
-.wcag-grid{display:grid;gap:10px}
-.wcag-pair{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--radius-sm);background:var(--surface2)}
-.wcag-preview{width:100px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--font-mono)}
-.wcag-info{flex:1;font-size:12px;color:var(--text2)}
-.wcag-ratio{font-weight:700;color:var(--text);font-size:14px}
-.wcag-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-left:8px}
-.wcag-pass{background:#27ae60;color:#fff}
-.wcag-fail{background:#e74c3c;color:#fff}
-
-/* Gradient Tab */
-.gradient-tab{padding:20px}
-.gradient-preview{width:100%;height:80px;border-radius:var(--radius);margin-bottom:16px;border:1px solid var(--surface3)}
-.gradient-controls{margin-bottom:16px}
-.gradient-type-row{display:flex;gap:6px;margin-bottom:12px}
-.grad-type-btn{padding:6px 12px;border-radius:6px;background:var(--surface2);border:1px solid var(--surface3);color:var(--text2);font-size:12px;cursor:pointer;transition:.15s}
+.modal{background:var(--paper);border-radius:var(--r-lg);padding:var(--s-7);max-width:560px;width:90%;max-height:85vh;overflow-y:auto;position:relative}
+.modal h2{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-5);letter-spacing:var(--ls-heading)}
+.modal-close{position:absolute;top:var(--s-4);right:var(--s-4);width:32px;height:32px;border-radius:var(--r-sm);background:var(--wash);border:none;color:var(--ink-2);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring)}
+.modal-close:hover{background:var(--line)}
+.wcag-grid{display:grid;gap:var(--s-3)}
+.wcag-pair{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border-radius:var(--r-sm);background:var(--wash)}
+.wcag-preview{width:100px;height:40px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);font-weight:var(--fw-bold);font-family:var(--font-mono)}
+.wcag-info{flex:1;font-size:var(--fs-sm);color:var(--sub)}
+.wcag-ratio{font-weight:var(--fw-bold);color:var(--ink)}
+.wcag-badge{display:inline-block;padding:2px 8px;border-radius:var(--r-sm);font-size:var(--fs-2xs);font-weight:var(--fw-semi);margin-left:var(--s-2)}
+.wcag-pass{background:#dcfce7;color:#166534}.wcag-fail{background:#fee2e2;color:#991b1b}
+.gradient-tab{padding:var(--s-5)}
+.gradient-preview{width:100%;height:80px;border-radius:var(--r);margin-bottom:var(--s-5);border:1px solid var(--line)}
+.gradient-type-row{display:flex;gap:var(--s-2);margin-bottom:var(--s-3)}
+.grad-type-btn{padding:6px var(--s-3);border-radius:var(--r-sm);background:var(--wash);border:1px solid var(--line);color:var(--ink-2);font-size:var(--fs-xs);font-weight:var(--fw-medium);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans)}
 .grad-type-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.angle-control{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.angle-dial{width:48px;height:48px;border-radius:50%;background:conic-gradient(from 0deg,#fff,#666,#fff,#666,#fff);border:2px solid var(--surface3);cursor:pointer;position:relative}
-.angle-dial::after{content:'';position:absolute;top:50%;left:50%;width:2px;height:22px;background:var(--accent);transform-origin:bottom center;transform:translate(-50%,-100%) rotate(var(--angle,0deg));border-radius:1px}
-.stops-track{position:relative;height:24px;border-radius:12px;background:repeating-conic-gradient(var(--surface3) 0% 25%, var(--surface2) 0% 50%) 50%/12px 12px;margin-bottom:8px}
-.gradient-output{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;font-family:var(--font-mono);font-size:12px;color:var(--text2);word-break:break-all;position:relative}
-.gradient-output .copy-btn{position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:4px;background:var(--surface3);border:none;color:var(--text2);font-size:11px;cursor:pointer}
+.angle-control{display:flex;align-items:center;gap:var(--s-3);margin-bottom:var(--s-3)}
+.angle-dial{width:48px;height:48px;border-radius:50%;background:conic-gradient(from 0deg,var(--line),var(--line-2),var(--line),var(--line-2),var(--line));border:2px solid var(--line);cursor:pointer;position:relative}
+.angle-dial::after{content:'';position:absolute;top:50%;left:50%;width:2px;height:22px;background:var(--ink);transform-origin:bottom center;transform:translate(-50%,-100%) rotate(var(--angle,0deg));border-radius:1px}
+.gradient-output{background:var(--wash);border-radius:var(--r-sm);padding:var(--s-4);font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--sub);word-break:break-all;position:relative;border:1px solid var(--line)}
+.gradient-output .copy-btn{position:absolute;top:var(--s-2);right:var(--s-2);padding:4px 10px;border-radius:var(--r-sm);background:var(--line);border:none;color:var(--ink-2);font-size:var(--fs-2xs);cursor:pointer;font-weight:var(--fw-semi);font-family:var(--font-sans)}
 .gradient-output .copy-btn:hover{background:var(--accent);color:#fff}
-
-/* Shades/Tints Panel */
-.variations-panel{padding:12px 20px;border-top:1px solid var(--surface3);display:none}
+.variations-panel{padding:var(--s-3) var(--s-5);border-top:1px solid var(--line);display:none}
 .variations-panel.show{display:block}
-.variations-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
-.variations-row{display:flex;gap:4px;height:40px;border-radius:8px;overflow:hidden}
-.variations-row div{flex:1;cursor:pointer;transition:.15s;position:relative}
+.variations-title{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)}
+.variations-row{display:flex;gap:4px;height:40px;border-radius:var(--r-sm);overflow:hidden}
+.variations-row div{flex:1;cursor:pointer;transition:.15s var(--ease-spring);position:relative}
 .variations-row div:hover{transform:scaleY(1.1)}
-.variations-row div::after{content:attr(data-hex);position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:9px;font-family:var(--font-mono);color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap;opacity:0;transition:.15s}
+.variations-row div::after{content:attr(data-hex);position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:9px;font-family:var(--font-mono);color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap;opacity:0;transition:.15s var(--ease-spring)}
 .variations-row div:hover::after{opacity:1}
-
-/* Toast */
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface2);border:1px solid var(--surface3);padding:10px 20px;border-radius:var(--radius-sm);font-size:13px;color:var(--text);z-index:200;transition:.3s;pointer-events:none}
+/* Copy context menu */
+.copy-menu{position:fixed;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-1);box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:200;min-width:180px;display:none}
+.copy-menu.show{display:block}
+.copy-menu-item{padding:var(--s-2) var(--s-3);font-size:var(--fs-xs);font-family:var(--font-mono);cursor:pointer;border-radius:var(--r-sm);transition:.1s var(--ease-spring);display:flex;justify-content:space-between;align-items:center}
+.copy-menu-item:hover{background:var(--wash)}
+.copy-menu-item .label{color:var(--faint);font-family:var(--font-sans);font-size:var(--fs-2xs);text-transform:uppercase;letter-spacing:var(--ls-caps)}
+/* Color blindness sim */
+.cb-sim-row{display:flex;gap:var(--s-2);margin-top:var(--s-3);flex-wrap:wrap}
+.cb-chip{padding:4px 10px;border-radius:var(--r);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans);color:var(--ink-2)}
+.cb-chip:hover{border-color:var(--faint)}
+.cb-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* Contrast matrix */
+.matrix-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.matrix-overlay.show{display:flex}
+.matrix-modal{background:var(--paper);border-radius:var(--r-lg);padding:var(--s-7);max-width:600px;width:90%;max-height:85vh;overflow:auto;position:relative}
+.matrix-grid{display:grid;gap:2px;margin-top:var(--s-4)}
+.matrix-cell{width:100%;aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:var(--fw-bold);font-family:var(--font-mono)}
+.matrix-header{font-size:var(--fs-2xs);color:var(--faint);text-align:center;padding:4px;font-weight:var(--fw-semi)}
+/* History panel */
+.history-section{padding:var(--s-3) var(--s-5);border-top:1px solid var(--line)}
+.history-title{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi);display:flex;justify-content:space-between;align-items:center}
+.history-clear{font-size:var(--fs-2xs);color:var(--faint);cursor:pointer;border:none;background:none;font-family:var(--font-sans)}
+.history-clear:hover{color:var(--ink)}
+.history-row{display:flex;gap:4px;height:28px;border-radius:var(--r-sm);overflow:hidden;cursor:pointer;margin-bottom:var(--s-2);border:1px solid transparent;transition:.15s var(--ease-spring)}
+.history-row:hover{border-color:var(--accent)}
+.history-row div{flex:1}
+.toast{position:fixed;bottom:var(--s-6);left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:var(--paper);padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-sm);z-index:200;transition:all .3s var(--ease-spring);pointer-events:none}
 .toast.show{transform:translateX(-50%) translateY(0)}
-
-/* Responsive */
 @media(max-width:900px){
   body{flex-direction:column;overflow:auto}
-  .sidebar{width:100%;min-width:auto;height:auto;border-right:none;border-bottom:1px solid var(--surface3)}
+  .sidebar{width:100%;min-width:auto;height:auto;border-right:none;border-bottom:1px solid var(--line)}
   .canvas-panel{height:auto;min-height:60vh}
   .swatches-area{flex-wrap:wrap;min-height:300px}
   .swatch-card{min-width:calc(50% - 6px);min-height:180px}
@@ -179,1044 +153,178 @@ body{display:flex}
 </style>
 </head>
 <body>
-
-<!-- LEFT SIDEBAR -->
+<button class="theme-toggle" id="themeToggle" title="Toggle theme">&#9681;</button>
 <aside class="sidebar">
   <div class="sidebar-header">
     <h1>Color palette generator<br>and color wheel tool.</h1>
-    <p>Use the color palette generator to create harmonious color schemes for any project. Choose a base color, apply a color harmony, and generate a balanced palette instantly.</p>
+    <p>Create harmonious color schemes. Choose a base color, apply a color harmony, and generate a balanced palette instantly.</p>
   </div>
-
   <div class="tabs">
-    <div class="tab active" data-tab="primary">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-      Primary color
-    </div>
-    <div class="tab" data-tab="image">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-      Image
-    </div>
-    <div class="tab" data-tab="wheel">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
-      Color wheel
-    </div>
-    <div class="tab" data-tab="gradient">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-      Gradient
-    </div>
+    <div class="tab active" data-tab="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg> Primary</div>
+    <div class="tab" data-tab="wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg> Wheel</div>
+    <div class="tab" data-tab="gradient"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> Gradient</div>
   </div>
-
-  <!-- Primary Color Tab -->
   <div class="tab-content primary-tab" id="tab-primary">
     <div class="color-input-group">
       <label>Hex Color</label>
-      <div class="hex-input-wrap">
-        <input type="text" class="hex-input" id="hexInput" value="#6c5ce7" maxlength="7" spellcheck="false">
-        <div class="color-preview-box"><input type="color" id="colorPicker" value="#6c5ce7"></div>
+      <div class="hex-input-wrap"><input type="text" class="hex-input" id="hexInput" value="#6c5ce7" maxlength="7" spellcheck="false"><div class="color-preview-box"><input type="color" id="colorPicker" value="#6c5ce7"></div></div>
+    </div>
+    <div class="slider-group"><label><span>Hue</span><span id="hueVal">262</span>&deg;</label><input type="range" id="hueSlider" min="0" max="360" value="262"></div>
+    <div class="slider-group"><label><span>Saturation</span><span id="satVal">75</span>%</label><input type="range" id="satSlider" min="0" max="100" value="75"></div>
+    <div class="slider-group"><label><span>Lightness</span><span id="lightVal">64</span>%</label><input type="range" id="lightSlider" min="0" max="100" value="64"></div>
+    <div style="margin-top:var(--s-4)"><label style="display:block;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)">Color Blindness Simulation</label>
+      <div class="cb-sim-row">
+        <button class="cb-chip active" data-cb="none">Normal</button>
+        <button class="cb-chip" data-cb="protanopia">Protanopia</button>
+        <button class="cb-chip" data-cb="deuteranopia">Deuteranopia</button>
+        <button class="cb-chip" data-cb="tritanopia">Tritanopia</button>
+        <button class="cb-chip" data-cb="achromatopsia">Mono</button>
       </div>
     </div>
-    <div class="slider-group">
-      <label><span>Hue</span><span id="hueVal">262</span>°</label>
-      <input type="range" id="hueSlider" min="0" max="360" value="262">
-    </div>
-    <div class="slider-group">
-      <label><span>Saturation</span><span id="satVal">75</span>%</label>
-      <input type="range" id="satSlider" min="0" max="100" value="75">
-    </div>
-    <div class="slider-group">
-      <label><span>Lightness</span><span id="lightVal">64</span>%</label>
-      <input type="range" id="lightSlider" min="0" max="100" value="64">
-    </div>
   </div>
-
-  <!-- Image Tab -->
-  <div class="tab-content image-tab" id="tab-image" style="display:none">
-    <div class="upload-zone" id="uploadZone">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-      <p>Drag & drop an image or <span>browse</span></p>
-      <p style="font-size:11px;margin-top:6px">Click on the image to pick colors</p>
-    </div>
-    <input type="file" id="fileInput" accept="image/*" style="display:none">
-    <div class="image-canvas-wrap" id="imageCanvasWrap">
-      <img id="uploadedImg" crossorigin="anonymous">
-      <canvas id="imageCanvas"></canvas>
-    </div>
-    <div class="extracted-colors" id="extractedColors"></div>
-  </div>
-
-  <!-- Color Wheel Tab -->
-  <div class="tab-content wheel-section" id="tab-wheel" style="display:none">
-    <div class="wheel-wrap">
-      <svg id="colorWheel" viewBox="0 0 280 280"></svg>
-    </div>
-  </div>
-
-  <!-- Gradient Tab -->
+  <div class="tab-content wheel-section" id="tab-wheel" style="display:none"><div class="wheel-wrap"><svg id="colorWheel" viewBox="0 0 280 280"></svg></div></div>
   <div class="tab-content gradient-tab" id="tab-gradient" style="display:none">
     <div class="gradient-preview" id="gradientPreview"></div>
-    <div class="gradient-controls">
-      <div class="gradient-type-row">
-        <button class="grad-type-btn active" data-type="linear">Linear</button>
-        <button class="grad-type-btn" data-type="radial">Radial</button>
-        <button class="grad-type-btn" data-type="conic">Conic</button>
-      </div>
-      <div class="angle-control">
-        <div class="angle-dial" id="angleDial"></div>
-        <div style="flex:1">
-          <div class="slider-group" style="margin:0">
-            <label><span>Angle</span><span id="angleVal">90</span>°</label>
-            <input type="range" id="angleSlider" min="0" max="360" value="90">
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="gradient-output" id="gradientOutput">
-      <button class="copy-btn" onclick="copyGradient()">Copy</button>
-      <code id="gradientCSS">linear-gradient(90deg, #6c5ce7, #00cec9)</code>
-    </div>
-    <div style="margin-top:12px">
-      <button class="btn-outline" onclick="copyTailwind()" style="width:100%;justify-content:center">Copy Tailwind Classes</button>
-    </div>
+    <div class="gradient-type-row"><button class="grad-type-btn active" data-type="linear">Linear</button><button class="grad-type-btn" data-type="radial">Radial</button><button class="grad-type-btn" data-type="conic">Conic</button></div>
+    <div class="angle-control"><div class="angle-dial" id="angleDial"></div><div style="flex:1"><div class="slider-group" style="margin:0"><label><span>Angle</span><span id="angleVal">90</span>&deg;</label><input type="range" id="angleSlider" min="0" max="360" value="90"></div></div></div>
+    <div class="gradient-output" id="gradientOutput"><button class="copy-btn" onclick="copyGradient()">Copy</button><code id="gradientCSS">linear-gradient(90deg, #6c5ce7, #00cec9)</code></div>
+    <div style="margin-top:var(--s-3)"><button class="btn-outline" onclick="copyTailwind()" style="width:100%;justify-content:center">Copy Tailwind Classes</button></div>
   </div>
-
-  <!-- Harmony Selector -->
   <div class="harmony-section">
     <div class="harmony-label">Color harmonies: <span id="harmonyName">Compound</span></div>
     <div class="harmony-row">
-      <button class="harmony-btn" data-harmony="analogous" title="Analogous">
-        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0110 10M12 2a10 10 0 00-10 10M12 2v20"/><circle cx="12" cy="6" r="2.5" fill="currentColor" stroke="none"/></svg>
-      </button>
-      <button class="harmony-btn" data-harmony="monochromatic" title="Monochromatic">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
-      </button>
-      <button class="harmony-btn" data-harmony="triadic" title="Triadic">
-        <svg viewBox="0 0 24 24"><polygon points="12,2 22,20 2,20"/></svg>
-      </button>
-      <button class="harmony-btn" data-harmony="tetradic" title="Tetradic">
-        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
-      </button>
-      <button class="harmony-btn" data-harmony="complementary" title="Complementary">
-        <svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"/><circle cx="6" cy="12" r="2.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
-      </button>
-      <button class="harmony-btn active" data-harmony="compound" title="Compound">
-        <svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="4" r="2" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="2" fill="currentColor" stroke="none"/></svg>
-      </button>
-      <button class="harmony-btn" data-harmony="split" title="Split-Complementary">
-        <svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="4" y2="22"/><line x1="12" y1="2" x2="20" y2="22"/><line x1="4" y1="22" x2="20" y2="22"/></svg>
-      </button>
+      <button class="harmony-btn" data-harmony="analogous" title="Analogous"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0110 10M12 2a10 10 0 00-10 10M12 2v20"/><circle cx="12" cy="6" r="2.5" fill="currentColor" stroke="none"/></svg></button>
+      <button class="harmony-btn" data-harmony="monochromatic" title="Monochromatic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="22"/></svg></button>
+      <button class="harmony-btn" data-harmony="triadic" title="Triadic"><svg viewBox="0 0 24 24"><polygon points="12,2 22,20 2,20"/></svg></button>
+      <button class="harmony-btn" data-harmony="tetradic" title="Tetradic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg></button>
+      <button class="harmony-btn" data-harmony="complementary" title="Complementary"><svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"/><circle cx="6" cy="12" r="2.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg></button>
+      <button class="harmony-btn active" data-harmony="compound" title="Compound"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="4" r="2" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="2" fill="currentColor" stroke="none"/></svg></button>
+      <button class="harmony-btn" data-harmony="split" title="Split"><svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="4" y2="22"/><line x1="12" y1="2" x2="20" y2="22"/><line x1="4" y1="22" x2="20" y2="22"/></svg></button>
     </div>
   </div>
-
-  <!-- Variations Panel -->
-  <div class="variations-panel" id="variationsPanel">
-    <div class="variations-title">Shades & Tints</div>
-    <div class="variations-row" id="variationsRow"></div>
-  </div>
+  <div class="variations-panel" id="variationsPanel"><div class="variations-title">Shades & Tints</div><div class="variations-row" id="variationsRow"></div></div>
+  <div class="history-section"><div class="history-title">Recent Palettes <button class="history-clear" onclick="clearHistory()">Clear</button></div><div id="historyList"></div></div>
 </aside>
-
-<!-- RIGHT CANVAS PANEL -->
 <main class="canvas-panel">
-  <!-- Toolbar -->
   <div class="toolbar">
     <div class="toolbar-group">
-      <button class="tool-btn" id="undoBtn" title="Undo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h10a5 5 0 015 5v0a5 5 0 01-5 5H3"/><path d="M3 10l4-4M3 10l4 4"/></svg>
-      </button>
-      <button class="tool-btn" id="redoBtn" title="Redo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10H11a5 5 0 00-5 5v0a5 5 0 005 5h10"/><path d="M21 10l-4-4M21 10l-4 4"/></svg>
-      </button>
-      <button class="tool-btn" id="wcagBtn" title="Accessibility Check">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-      </button>
-      <button class="tool-btn" id="fullscreenBtn" title="Fullscreen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
-      </button>
+      <button class="tool-btn" id="undoBtn" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h10a5 5 0 015 5v0a5 5 0 01-5 5H3"/><path d="M3 10l4-4M3 10l4 4"/></svg></button>
+      <button class="tool-btn" id="redoBtn" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10H11a5 5 0 00-5 5v0a5 5 0 005 5h10"/><path d="M21 10l-4-4M21 10l-4 4"/></svg></button>
+      <button class="tool-btn" id="wcagBtn" title="Accessibility Check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg> WCAG</button>
+      <button class="tool-btn" id="matrixBtn" title="Contrast Matrix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Matrix</button>
+      <button class="tool-btn" id="fullscreenBtn" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg></button>
     </div>
-    <button class="btn-primary" id="randomBtn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18l-4 4-4-4h4.3c1.3 0 2.5-.6 3.3-1.7"/></svg>
-      Generate Random
-    </button>
+    <button class="btn-primary" id="randomBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18l-4 4-4-4h4.3c1.3 0 2.5-.6 3.3-1.7"/></svg> Random</button>
   </div>
-
-  <!-- Swatches Area -->
   <div class="swatches-area" id="swatchesArea"></div>
-
-  <!-- Bottom Bar -->
   <div class="bottom-bar">
     <div class="mini-preview" id="miniPreview"></div>
-    <button class="btn-outline" id="shareBtn">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-      Share
-    </button>
-    <button class="btn-outline" id="downloadBtn">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-      Download
-    </button>
+    <button class="btn-outline" onclick="showExportModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Export</button>
     <input type="text" class="palette-name" id="paletteName" placeholder="Palette name">
-    <button class="btn-primary" id="createBtn">
-      Create with my color palette
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </button>
+    <button class="btn-primary" id="createBtn">Save</button>
   </div>
 </main>
-
-<!-- WCAG Modal -->
-<div class="modal-overlay" id="wcagModal">
-  <div class="modal" style="position:relative">
-    <button class="modal-close" onclick="document.getElementById('wcagModal').classList.remove('show')">&times;</button>
-    <h2>Accessibility Contrast Check</h2>
-    <div class="wcag-grid" id="wcagGrid"></div>
-  </div>
-</div>
-
-<!-- Export Canvas (hidden) -->
+<div class="modal-overlay" id="wcagModal"><div class="modal" style="position:relative"><button class="modal-close" onclick="closeModals()">&times;</button><h2>Accessibility Contrast Check</h2><div class="wcag-grid" id="wcagGrid"></div></div></div>
+<div class="matrix-overlay" id="matrixModal"><div class="matrix-modal"><button class="modal-close" onclick="closeModals()">&times;</button><h2>Contrast Matrix</h2><p style="font-size:var(--fs-sm);color:var(--sub);margin-bottom:var(--s-4)">Contrast ratios between all palette colors. AA requires 4.5:1 for text, 3:1 for large text.</p><div id="matrixContent"></div></div></div>
+<div class="modal-overlay" id="exportModal"><div class="modal" style="position:relative"><button class="modal-close" onclick="closeModals()">&times;</button><h2>Export Palette</h2><div id="exportContent"></div></div></div>
+<div class="copy-menu" id="copyMenu"></div>
 <canvas id="exportCanvas" style="display:none"></canvas>
-
-<!-- Toast -->
 <div class="toast" id="toast"></div>
-
 <script>
-/* ==========================================
-   COLOR MATH UTILITIES
-   ========================================== */
-const ColorMath = {
-  hexToRgb(hex) {
-    hex = hex.replace('#','');
-    if(hex.length===3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
-    const n = parseInt(hex,16);
-    return {r:(n>>16)&255, g:(n>>8)&255, b:n&255};
-  },
-  rgbToHex(r,g,b) {
-    return '#'+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('');
-  },
-  rgbToHsl(r,g,b) {
-    r/=255;g/=255;b/=255;
-    const max=Math.max(r,g,b),min=Math.min(r,g,b);
-    let h,s,l=(max+min)/2;
-    if(max===min){h=s=0}else{
-      const d=max-min;
-      s=l>0.5?d/(2-max-min):d/(max+min);
-      switch(max){
-        case r:h=((g-b)/d+(g<b?6:0))/6;break;
-        case g:h=((b-r)/d+2)/6;break;
-        case b:h=((r-g)/d+4)/6;break;
-      }
-    }
-    return {h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)};
-  },
-  hslToRgb(h,s,l) {
-    h/=360;s/=100;l/=100;
-    let r,g,b;
-    if(s===0){r=g=b=l}else{
-      const hue2rgb=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};
-      const q=l<0.5?l*(1+s):l+s-l*s;
-      const p=2*l-q;
-      r=hue2rgb(p,q,h+1/3);
-      g=hue2rgb(p,q,h);
-      b=hue2rgb(p,q,h-1/3);
-    }
-    return {r:Math.round(r*255),g:Math.round(g*255),b:Math.round(b*255)};
-  },
-  hslToHex(h,s,l) {
-    const {r,g,b}=this.hslToRgb(h,s,l);
-    return this.rgbToHex(r,g,b);
-  },
-  hexToHsl(hex) {
-    const {r,g,b}=this.hexToRgb(hex);
-    return this.rgbToHsl(r,g,b);
-  },
-  luminance(r,g,b) {
-    const a=[r,g,b].map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});
-    return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];
-  },
-  contrastRatio(hex1,hex2) {
-    const c1=this.hexToRgb(hex1),c2=this.hexToRgb(hex2);
-    const l1=this.luminance(c1.r,c1.g,c1.b);
-    const l2=this.luminance(c2.r,c2.g,c2.b);
-    const lighter=Math.max(l1,l2),darker=Math.min(l1,l2);
-    return (lighter+0.05)/(darker+0.05);
-  },
-  getContrastColor(hex) {
-    const {r,g,b}=this.hexToRgb(hex);
-    return this.luminance(r,g,b)>0.179?'#000000':'#ffffff';
-  },
-  generateShades(hex,count=9) {
-    const {h,s,l}=this.hexToHsl(hex);
-    const shades=[];
-    for(let i=0;i<count;i++){
-      const newL=95-(i*(90/(count-1)));
-      shades.push(this.hslToHex(h,s,Math.max(0,Math.min(100,newL))));
-    }
-    return shades;
-  },
-  randomHex() {
-    return '#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
-  }
-};
-
-/* ==========================================
-   HARMONY ENGINE
-   ========================================== */
-const HarmonyEngine = {
-  getPositions(type, baseHue) {
-    const h = baseHue;
-    switch(type) {
-      case 'analogous': return [h, (h+30)%360, (h-30+360)%360, (h+60)%360, (h-60+360)%360];
-      case 'monochromatic': return [h,h,h,h,h];
-      case 'triadic': return [h, (h+120)%360, (h+240)%360, (h+60)%360, (h+180)%360];
-      case 'tetradic': return [h, (h+90)%360, (h+180)%360, (h+270)%360, (h+45)%360];
-      case 'complementary': return [h, (h+180)%360, (h+15)%360, (h+195)%360, (h+345)%360];
-      case 'compound': return [h, (h+150)%360, (h+210)%360, (h+30)%360, (h+330)%360];
-      case 'split': return [h, (h+150)%360, (h+210)%360, (h+60)%360, (h+300)%360];
-      default: return [h, (h+72)%360, (h+144)%360, (h+216)%360, (h+288)%360];
-    }
-  },
-  generatePalette(type, baseHue, baseSat, baseLight) {
-    const positions = this.getPositions(type, baseHue);
-    return positions.map((h,i)=>{
-      const s = type==='monochromatic' ? Math.max(10,baseSat-15+i*7) : baseSat;
-      const l = type==='monochromatic' ? Math.max(15,Math.min(90,baseLight-20+i*10)) : baseLight;
-      return ColorMath.hslToHex(h,s,l);
-    });
-  }
-};
-
-/* ==========================================
-   STATE MANAGEMENT
-   ========================================== */
-const state = {
-  palette: [],
-  locked: new Set(),
-  harmony: 'compound',
-  baseHue: 262,
-  baseSat: 75,
-  baseLight: 64,
-  undoStack: [],
-  redoStack: [],
-  gradientType: 'linear',
-  gradientAngle: 90,
-  gradientStops: [],
-  draggingSwatch: null
-};
-
-function saveState() {
-  state.undoStack.push(JSON.parse(JSON.stringify(state.palette)));
-  if(state.undoStack.length>50) state.undoStack.shift();
-  state.redoStack = [];
-}
-function undo() {
-  if(!state.undoStack.length) return;
-  state.redoStack.push(JSON.parse(JSON.stringify(state.palette)));
-  state.palette = state.undoStack.pop();
-  renderSwatches();
-}
-function redo() {
-  if(!state.redoStack.length) return;
-  state.undoStack.push(JSON.parse(JSON.stringify(state.palette)));
-  state.palette = state.redoStack.pop();
-  renderSwatches();
-}
-
-/* ==========================================
-   PALETTE GENERATION
-   ========================================== */
-function generatePalette() {
-  saveState();
-  const colors = HarmonyEngine.generatePalette(state.harmony, state.baseHue, state.baseSat, state.baseLight);
-  state.palette = colors.map((c,i)=>({hex:c, locked:state.locked.has(i)}));
-  state.gradientStops = colors.slice(0,2).map(c=>c);
-  renderSwatches();
-  renderVariations();
-  updateGradient();
-  drawColorWheel();
-}
-
-function updateFromBase() {
-  saveState();
-  const colors = HarmonyEngine.generatePalette(state.harmony, state.baseHue, state.baseSat, state.baseLight);
-  state.palette = colors.map((c,i)=>({
-    hex: state.palette[i] && state.palette[i].locked ? state.palette[i].hex : c,
-    locked: state.palette[i] ? state.palette[i].locked : false
-  }));
-  renderSwatches();
-  renderVariations();
-  updateGradient();
-  drawColorWheel();
-}
-
-/* ==========================================
-   RENDER SWATCHES
-   ========================================== */
-function renderSwatches() {
-  const area = document.getElementById('swatchesArea');
-  area.innerHTML = state.palette.map((swatch,i) => {
-    const c = ColorMath.getContrastColor(swatch.hex);
-    const rgb = ColorMath.hexToRgb(swatch.hex);
-    return `
-    <div class="swatch-card" style="background:${swatch.hex};color:${c}"
-         draggable="true" data-index="${i}"
-         ondragstart="onDragStart(event,${i})" ondragover="onDragOver(event)" ondrop="onDrop(event,${i})">
-      <div class="swatch-actions">
-        <button class="swatch-action-btn ${swatch.locked?'locked':''}" onclick="toggleLock(${i})" title="Lock">
-          ${swatch.locked ? '&#128274;' : '&#128275;'}
-        </button>
-        <button class="swatch-action-btn" onclick="showVariations(${i})" title="Shades/Tints">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
-        </button>
-        <button class="swatch-action-btn" onclick="removeSwatch(${i})" title="Remove">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-        </button>
-      </div>
-      <div class="drag-handle" style="color:${c}">&#8942;&#8942;</div>
-      <span class="swatch-hex">${swatch.hex.toUpperCase()}</span>
-      <span class="swatch-rgb">RGB ${rgb.r}, ${rgb.g}, ${rgb.b}</span>
-    </div>`;
-  }).join('');
-  renderMiniPreview();
-}
-
-function renderMiniPreview() {
-  document.getElementById('miniPreview').innerHTML = state.palette.map(s=>
-    `<div class="mini-swatch" style="background:${s.hex}" onclick="copyToClipboard('${s.hex.toUpperCase()}')"></div>`
-  ).join('');
-}
-
-/* ==========================================
-   SWATCH ACTIONS
-   ========================================== */
-function toggleLock(i) {
-  state.palette[i].locked = !state.palette[i].locked;
-  if(state.palette[i].locked) state.locked.add(i); else state.locked.delete(i);
-  renderSwatches();
-}
-function removeSwatch(i) {
-  if(state.palette.length<=2) return;
-  saveState();
-  state.palette.splice(i,1);
-  renderSwatches();
-  renderVariations();
-}
-function addSwatch() {
-  if(state.palette.length>=10) return;
-  saveState();
-  state.palette.push({hex:ColorMath.randomHex(),locked:false});
-  renderSwatches();
-}
-
-/* ==========================================
-   DRAG AND DROP
-   ========================================== */
-function onDragStart(e,i) {
-  state.draggingSwatch = i;
-  e.dataTransfer.effectAllowed='move';
-  e.target.classList.add('dragging');
-}
-function onDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect='move'; }
-function onDrop(e,i) {
-  e.preventDefault();
-  const from=state.draggingSwatch;
-  if(from===null||from===i) return;
-  saveState();
-  const item=state.palette.splice(from,1)[0];
-  state.palette.splice(i,0,item);
-  renderSwatches();
-  state.draggingSwatch=null;
-}
-
-/* ==========================================
-   VARIATIONS (SHADES/TINTS)
-   ========================================== */
-let currentVariationIndex = 0;
-function showVariations(i) {
-  currentVariationIndex = i;
-  const panel = document.getElementById('variationsPanel');
-  panel.classList.toggle('show');
-  renderVariations();
-}
-function renderVariations() {
-  const panel = document.getElementById('variationsPanel');
-  if(!panel.classList.contains('show')) return;
-  const hex = state.palette[currentVariationIndex]?.hex || state.palette[0]?.hex;
-  if(!hex) return;
-  const shades = ColorMath.generateShades(hex, 9);
-  document.getElementById('variationsRow').innerHTML = shades.map(s=>{
-    const c = ColorMath.getContrastColor(s);
-    return `<div style="background:${s};color:${c}" data-hex="${s.toUpperCase()}" onclick="copyToClipboard('${s.toUpperCase()}')"></div>`;
-  }).join('');
-}
-
-/* ==========================================
-   COLOR WHEEL
-   ========================================== */
-function drawColorWheel() {
-  const svg = document.getElementById('colorWheel');
-  const cx=140,cy=140,r=120;
-  let html = '';
-
-  // Draw conic gradient wheel using segments
-  for(let angle=0;angle<360;angle+=1){
-    const rad1=(angle-0.5)*Math.PI/180;
-    const rad2=(angle+0.5)*Math.PI/180;
-    const x1=cx+r*Math.cos(rad1), y1=cy+r*Math.sin(rad1);
-    const x2=cx+r*Math.cos(rad2), y2=cy+r*Math.sin(rad2);
-    const color = ColorMath.hslToHex(angle,100,50);
-    html += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 0,1 ${x2},${y2} Z" fill="${color}"/>`;
-  }
-
-  // White center overlay for saturation falloff
-  html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#wheelWhite)"/>`;
-
-  // Gradient defs
-  html += `
-  <defs>
-    <radialGradient id="wheelWhite">
-      <stop offset="0%" stop-color="white" stop-opacity="0.9"/>
-      <stop offset="70%" stop-color="white" stop-opacity="0"/>
-    </radialGradient>
-  </defs>`;
-
-  // Center circle
-  html += `<circle cx="${cx}" cy="${cy}" r="30" fill="var(--surface)" stroke="var(--surface3)" stroke-width="1"/>`;
-
-  // Draw harmony nodes
-  const positions = HarmonyEngine.getPositions(state.harmony, state.baseHue);
-  const uniqueHues = [...new Set(positions)];
-
-  positions.forEach((h,i) => {
-    const rad = h * Math.PI / 180;
-    const nodeR = i===0 ? r*0.85 : r*0.75;
-    const nx = cx + nodeR * Math.cos(rad);
-    const ny = cy + nodeR * Math.sin(rad);
-    const color = ColorMath.hslToHex(h, state.baseSat, state.baseLight);
-
-    // Lines from center
-    html += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>`;
-
-    // Node circles
-    const nodeSize = i===0 ? 14 : 10;
-    html += `<circle cx="${nx}" cy="${ny}" r="${nodeSize}" fill="${color}" stroke="white" stroke-width="2" class="wheel-node" data-hue="${h}" style="cursor:pointer"/>`;
-    if(i===0) {
-      html += `<circle cx="${nx}" cy="${ny}" r="${nodeSize+4}" fill="none" stroke="white" stroke-width="1" opacity="0.5"/>`;
-    }
-  });
-
-  svg.innerHTML = html;
-
-  // Make wheel draggable
-  svg.querySelectorAll('.wheel-node').forEach(node => {
-    node.addEventListener('mousedown', startWheelDrag);
-    node.addEventListener('touchstart', startWheelDrag, {passive:false});
-  });
-}
-
-let wheelDragging = false;
-let wheelDragHue = 0;
-
-function startWheelDrag(e) {
-  e.preventDefault();
-  wheelDragging = true;
-  wheelDragHue = parseInt(e.target.dataset.hue);
-  document.addEventListener('mousemove', onWheelDrag);
-  document.addEventListener('mouseup', stopWheelDrag);
-  document.addEventListener('touchmove', onWheelDrag, {passive:false});
-  document.addEventListener('touchend', stopWheelDrag);
-}
-
-function onWheelDrag(e) {
-  if(!wheelDragging) return;
-  e.preventDefault();
-  const svg = document.getElementById('colorWheel');
-  const rect = svg.getBoundingClientRect();
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  const cx = rect.left + rect.width/2;
-  const cy = rect.top + rect.height/2;
-  let angle = Math.atan2(clientY-cy, clientX-cx) * 180 / Math.PI;
-  if(angle<0) angle+=360;
-
-  state.baseHue = Math.round(angle);
-  document.getElementById('hueSlider').value = state.baseHue;
-  document.getElementById('hueVal').textContent = state.baseHue;
-  updateFromBase();
-}
-
-function stopWheelDrag() {
-  wheelDragging = false;
-  document.removeEventListener('mousemove', onWheelDrag);
-  document.removeEventListener('mouseup', stopWheelDrag);
-  document.removeEventListener('touchmove', onWheelDrag);
-  document.removeEventListener('touchend', stopWheelDrag);
-}
-
-// Click on wheel to set hue
-document.getElementById('colorWheel').addEventListener('click', (e) => {
-  if(e.target.classList.contains('wheel-node')) return;
-  const svg = document.getElementById('colorWheel');
-  const rect = svg.getBoundingClientRect();
-  const cx = rect.left + rect.width/2;
-  const cy = rect.top + rect.height/2;
-  let angle = Math.atan2(e.clientY-cy, e.clientX-cx) * 180 / Math.PI;
-  if(angle<0) angle+=360;
-  state.baseHue = Math.round(angle);
-  document.getElementById('hueSlider').value = state.baseHue;
-  document.getElementById('hueVal').textContent = state.baseHue;
-  updateFromBase();
-});
-
-/* ==========================================
-   IMAGE COLOR EXTRACTION
-   ========================================== */
-const uploadZone = document.getElementById('uploadZone');
-const fileInput = document.getElementById('fileInput');
-const imageCanvas = document.getElementById('imageCanvas');
-const ctx = imageCanvas.getContext('2d');
-
-uploadZone.addEventListener('click', ()=>fileInput.click());
-uploadZone.addEventListener('dragover', (e)=>{e.preventDefault();uploadZone.style.borderColor='var(--accent)'});
-uploadZone.addEventListener('dragleave', ()=>{uploadZone.style.borderColor=''});
-uploadZone.addEventListener('drop', (e)=>{e.preventDefault();uploadZone.style.borderColor='';handleImageFile(e.dataTransfer.files[0])});
-fileInput.addEventListener('change', (e)=>{if(e.target.files[0]) handleImageFile(e.target.files[0])});
-
-function handleImageFile(file) {
-  if(!file||!file.type.startsWith('image/')) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const img = document.getElementById('uploadedImg');
-    img.onload = () => {
-      document.getElementById('imageCanvasWrap').style.display='block';
-      imageCanvas.width = img.naturalWidth;
-      imageCanvas.height = img.naturalHeight;
-      ctx.drawImage(img,0,0);
-      extractDominantColors(img);
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function extractDominantColors(img) {
-  const canvas = document.createElement('canvas');
-  const c = canvas.getContext('2d');
-  const w = 100, h = Math.round(img.naturalHeight/img.naturalWidth*100);
-  canvas.width = w; canvas.height = h;
-  c.drawImage(img,0,0,w,h);
-  const data = c.getImageData(0,0,w,h).data;
-
-  // Simple k-means-like extraction
-  const pixels = [];
-  for(let i=0;i<data.length;i+=4){
-    pixels.push([data[i],data[i+1],data[i+2]]);
-  }
-
-  // Bucket quantization
-  const buckets = {};
-  pixels.forEach(p => {
-    const key = `${Math.round(p[0]/32)*32},${Math.round(p[1]/32)*32},${Math.round(p[2]/32)*32}`;
-    buckets[key] = (buckets[key]||0)+1;
-  });
-
-  const sorted = Object.entries(buckets).sort((a,b)=>b[1]-a[1]).slice(0,12);
-  const colors = sorted.map(([key])=>{
-    const [r,g,b] = key.split(',').map(Number);
-    return ColorMath.rgbToHex(r,g,b);
-  });
-
-  const container = document.getElementById('extractedColors');
-  container.innerHTML = colors.map(c=>
-    `<div class="extracted-swatch" style="background:${c}" onclick="addExtractedColor('${c}')" title="${c.toUpperCase()}"></div>`
-  ).join('');
-}
-
-function addExtractedColor(hex) {
-  saveState();
-  // Find first unlocked swatch or add
-  const unlocked = state.palette.findIndex(s=>!s.locked);
-  if(unlocked>=0) state.palette[unlocked].hex = hex;
-  else if(state.palette.length<10) state.palette.push({hex,locked:false});
-  else return;
-  renderSwatches();
-  renderVariations();
-  showToast(`Added ${hex.toUpperCase()}`);
-}
-
-// Click on image canvas to pick color
-imageCanvas.addEventListener('click', (e) => {
-  const rect = imageCanvas.getBoundingClientRect();
-  const scaleX = imageCanvas.width / rect.width;
-  const scaleY = imageCanvas.height / rect.height;
-  const x = (e.clientX - rect.left) * scaleX;
-  const y = (e.clientY - rect.top) * scaleY;
-  const pixel = ctx.getImageData(x,y,1,1).data;
-  const hex = ColorMath.rgbToHex(pixel[0],pixel[1],pixel[2]);
-  addExtractedColor(hex);
-});
-
-/* ==========================================
-   WCAG ACCESSIBILITY
-   ========================================== */
-document.getElementById('wcagBtn').addEventListener('click', showWCAG);
-
-function showWCAG() {
-  const grid = document.getElementById('wcagGrid');
-  const pairs = [];
-
-  // Check each color against white and black
-  state.palette.forEach(s => {
-    const whiteRatio = ColorMath.contrastRatio(s.hex, '#ffffff');
-    const blackRatio = ColorMath.contrastRatio(s.hex, '#000000');
-    pairs.push({
-      bg: s.hex, fg: '#ffffff', ratio: whiteRatio,
-      aa: whiteRatio >= 4.5, aaa: whiteRatio >= 7, aaLarge: whiteRatio >= 3
-    });
-    pairs.push({
-      bg: s.hex, fg: '#000000', ratio: blackRatio,
-      aa: blackRatio >= 4.5, aaa: blackRatio >= 7, aaLarge: blackRatio >= 3
-    });
-  });
-
-  // Check adjacent palette colors
-  for(let i=0;i<state.palette.length-1;i++){
-    const ratio = ColorMath.contrastRatio(state.palette[i].hex, state.palette[i+1].hex);
-    pairs.push({
-      bg: state.palette[i].hex, fg: state.palette[i+1].hex, ratio,
-      aa: ratio >= 4.5, aaa: ratio >= 7, aaLarge: ratio >= 3
-    });
-  }
-
-  grid.innerHTML = pairs.map(p => `
-    <div class="wcag-pair">
-      <div class="wcag-preview" style="background:${p.bg};color:${p.fg}">Aa</div>
-      <div class="wcag-info">
-        <div class="wcag-ratio">${p.ratio.toFixed(2)}:1
-          <span class="wcag-badge ${p.aa?'wcag-pass':'wcag-fail'}">AA ${p.aa?'PASS':'FAIL'}</span>
-          <span class="wcag-badge ${p.aaa?'wcag-pass':'wcag-fail'}">AAA ${p.aaa?'PASS':'FAIL'}</span>
-        </div>
-        <div style="font-size:11px;margin-top:2px;font-family:var(--font-mono)">${p.bg.toUpperCase()} on ${p.fg.toUpperCase()}</div>
-      </div>
-    </div>
-  `).join('');
-
-  document.getElementById('wcagModal').classList.add('show');
-}
-
-/* ==========================================
-   GRADIENT GENERATOR
-   ========================================== */
-document.querySelectorAll('.grad-type-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.grad-type-btn').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    state.gradientType = btn.dataset.type;
-    updateGradient();
-  });
-});
-
-document.getElementById('angleSlider').addEventListener('input', (e) => {
-  state.gradientAngle = parseInt(e.target.value);
-  document.getElementById('angleVal').textContent = state.gradientAngle;
-  document.getElementById('angleDial').style.setProperty('--angle', state.gradientAngle+'deg');
-  updateGradient();
-});
-
-function updateGradient() {
-  const colors = state.palette.slice(0,Math.max(2,state.gradientStops.length));
-  const stops = colors.map((s,i)=>{
-    const pct = Math.round((i/(colors.length-1))*100);
-    return `${s.hex} ${pct}%`;
-  }).join(', ');
-
-  let css;
-  switch(state.gradientType) {
-    case 'radial': css = `radial-gradient(circle, ${stops})`; break;
-    case 'conic': css = `conic-gradient(from ${state.gradientAngle}deg, ${stops})`; break;
-    default: css = `linear-gradient(${state.gradientAngle}deg, ${stops})`;
-  }
-
-  document.getElementById('gradientCSS').textContent = css;
-  document.getElementById('gradientPreview').style.background = css;
-  document.getElementById('angleDial').style.setProperty('--angle', state.gradientAngle+'deg');
-}
-
-function copyGradient() {
-  copyToClipboard(document.getElementById('gradientCSS').textContent);
-}
-
-function copyTailwind() {
-  const c = state.palette;
-  if(c.length<2) return;
-  const dirMap = {0:'to-r',45:'to-br',90:'to-b',135:'to-bl',180:'to-l',225:'to-tl',270:'to-t',315:'to-tr'};
-  const dir = dirMap[state.gradientAngle] || 'to-r';
-  const tailwind = `bg-gradient-${dir} ${c.map(s=>`from-[${s.hex}]`).join(' ')} ${c.length>2?c.map(s=>`via-[${s.hex}]`).join(' '):''} ${c.length>1?`to-[${c[c.length-1].hex}]`:''}`;
-  copyToClipboard(tailwind.replace(/\s+/g,' ').trim());
-  showToast('Tailwind classes copied!');
-}
-
-/* ==========================================
-   EXPORT PNG
-   ========================================== */
-document.getElementById('downloadBtn').addEventListener('click', exportPNG);
-
-function exportPNG() {
-  const canvas = document.getElementById('exportCanvas');
-  const c = canvas.getContext('2d');
-  const colors = state.palette;
-  const paletteName = document.getElementById('paletteName').value || 'My Color Palette';
-
-  // Grid layout: 3 columns
-  const cols = Math.min(3, colors.length);
-  const rows = Math.ceil(colors.length / cols);
-  const blockW = 340;
-  const blockH = 420;
-  const labelH = 70;
-  const gap = 24;
-  const pad = 40;
-  const headerH = 80;
-
-  canvas.width = pad*2 + cols*blockW + (cols-1)*gap;
-  canvas.height = headerH + rows*(blockH+labelH) + (rows-1)*gap + pad;
-
-  // White background
-  c.fillStyle = '#ffffff';
-  c.fillRect(0,0,canvas.width,canvas.height);
-
-  // Palette name header
-  c.fillStyle = '#1a1a1a';
-  c.font = 'bold 28px Inter, -apple-system, sans-serif';
-  c.fillText(paletteName, pad, pad + 32);
-
-  c.font = '14px Inter, -apple-system, sans-serif';
-  c.fillStyle = '#888888';
-  c.fillText(`${colors.length} colors`, pad, pad + 56);
-
-  colors.forEach((swatch,i) => {
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    const x = pad + col * (blockW + gap);
-    const y = headerH + pad + row * (blockH + labelH + gap);
-
-    // Color block
-    c.fillStyle = swatch.hex;
-    c.beginPath();
-    c.roundRect(x, y, blockW, blockH, 8);
-    c.fill();
-
-    // HEX label
-    c.fillStyle = '#1a1a1a';
-    c.font = 'bold 18px SF Mono, Fira Code, monospace';
-    c.fillText(swatch.hex.toUpperCase(), x, y + blockH + 28);
-
-    // RGB label
-    const rgb = ColorMath.hexToRgb(swatch.hex);
-    c.fillStyle = '#888888';
-    c.font = '13px SF Mono, Fira Code, monospace';
-    c.fillText(`RGB ${rgb.r}, ${rgb.g}, ${rgb.b}`, x, y + blockH + 50);
-  });
-
-  // Download
-  const link = document.createElement('a');
-  link.download = `${paletteName.replace(/\s+/g,'-').toLowerCase()}.png`;
-  link.href = canvas.toDataURL('image/png');
-  link.click();
-  showToast('PNG exported!');
-}
-
-/* ==========================================
-   EXPORT CSS / JSON
-   ========================================== */
-function exportCSS() {
-  const vars = state.palette.map((s,i)=>`  --color-${i+1}: ${s.hex};`).join('\n');
-  return `:root {\n${vars}\n}`;
-}
-
-function exportJSON() {
-  return JSON.stringify({
-    name: document.getElementById('paletteName').value || 'Untitled',
-    colors: state.palette.map(s=>({
-      hex: s.hex,
-      rgb: ColorMath.hexToRgb(s.hex),
-      hsl: ColorMath.hexToHsl(s.hex)
-    }))
-  }, null, 2);
-}
-
-/* ==========================================
-   TABS
-   ========================================== */
-document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');
-    tab.classList.add('active');
-    const target = tab.dataset.tab;
-    document.getElementById('tab-'+target).style.display='';
-    if(target==='wheel') setTimeout(drawColorWheel, 50);
-    if(target==='gradient') updateGradient();
-  });
-});
-
-/* ==========================================
-   HARMONY BUTTONS
-   ========================================== */
-document.querySelectorAll('.harmony-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.harmony-btn').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    state.harmony = btn.dataset.harmony;
-    document.getElementById('harmonyName').textContent =
-      state.harmony.charAt(0).toUpperCase()+state.harmony.slice(1);
-    generatePalette();
-  });
-});
-
-/* ==========================================
-   INPUT CONTROLS
-   ========================================== */
-document.getElementById('hexInput').addEventListener('input', (e) => {
-  let val = e.target.value;
-  if(!val.startsWith('#')) val = '#'+val;
-  if(/^#[0-9a-fA-F]{6}$/.test(val)) {
-    const {h,s,l} = ColorMath.hexToHsl(val);
-    state.baseHue=h; state.baseSat=s; state.baseLight=l;
-    document.getElementById('hueSlider').value=h;
-    document.getElementById('satSlider').value=s;
-    document.getElementById('lightSlider').value=l;
-    document.getElementById('hueVal').textContent=h;
-    document.getElementById('satVal').textContent=s;
-    document.getElementById('lightVal').textContent=l;
-    document.getElementById('colorPicker').value=val;
-    updateFromBase();
-  }
-});
-
-document.getElementById('colorPicker').addEventListener('input', (e) => {
-  const {h,s,l} = ColorMath.hexToHsl(e.target.value);
-  state.baseHue=h; state.baseSat=s; state.baseLight=l;
-  document.getElementById('hexInput').value = e.target.value;
-  document.getElementById('hueSlider').value=h;
-  document.getElementById('satSlider').value=s;
-  document.getElementById('lightSlider').value=l;
-  document.getElementById('hueVal').textContent=h;
-  document.getElementById('satVal').textContent=s;
-  document.getElementById('lightVal').textContent=l;
-  updateFromBase();
-});
-
-['hue','sat','light'].forEach(key => {
-  const slider = document.getElementById(key+'Slider');
-  const val = document.getElementById(key+'Val');
-  slider.addEventListener('input', () => {
-    const v = parseInt(slider.value);
-    val.textContent = v;
-    if(key==='hue') state.baseHue=v;
-    else if(key==='sat') state.baseSat=v;
-    else state.baseLight=v;
-    const hex = ColorMath.hslToHex(state.baseHue,state.baseSat,state.baseLight);
-    document.getElementById('hexInput').value=hex;
-    document.getElementById('colorPicker').value=hex;
-    updateFromBase();
-  });
-});
-
-/* ==========================================
-   TOOLBAR ACTIONS
-   ========================================== */
-document.getElementById('undoBtn').addEventListener('click', undo);
-document.getElementById('redoBtn').addEventListener('click', redo);
-document.getElementById('randomBtn').addEventListener('click', () => {
-  state.baseHue = Math.floor(Math.random()*360);
-  state.baseSat = 40+Math.floor(Math.random()*50);
-  state.baseLight = 35+Math.floor(Math.random()*40);
-  document.getElementById('hueSlider').value=state.baseHue;
-  document.getElementById('satSlider').value=state.baseSat;
-  document.getElementById('lightSlider').value=state.baseLight;
-  document.getElementById('hueVal').textContent=state.baseHue;
-  document.getElementById('satVal').textContent=state.baseSat;
-  document.getElementById('lightVal').textContent=state.baseLight;
-  const hex = ColorMath.hslToHex(state.baseHue,state.baseSat,state.baseLight);
-  document.getElementById('hexInput').value=hex;
-  document.getElementById('colorPicker').value=hex;
-  generatePalette();
-});
-
-document.getElementById('fullscreenBtn').addEventListener('click', () => {
-  if(!document.fullscreenElement) document.documentElement.requestFullscreen();
-  else document.exitFullscreen();
-});
-
-document.getElementById('shareBtn').addEventListener('click', () => {
-  const url = new URL(window.location.href);
-  state.palette.forEach((s,i)=>url.searchParams.set('c'+i,s.hex));
-  url.searchParams.set('name', document.getElementById('paletteName').value);
-  copyToClipboard(url.toString());
-  showToast('Share URL copied!');
-});
-
-document.getElementById('createBtn').addEventListener('click', () => {
-  showToast('Palette saved! Use Download to export.');
-});
-
-/* ==========================================
-   UTILITIES
-   ========================================== */
-function copyToClipboard(text) {
-  navigator.clipboard.writeText(text).then(()=>{
-    showToast(`Copied: ${text.substring(0,30)}${text.length>30?'...':''}`);
-  });
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2000);
-}
-
-/* ==========================================
-   KEYBOARD SHORTCUTS
-   ========================================== */
-document.addEventListener('keydown', (e) => {
-  if(e.target.tagName==='INPUT') return;
-  if(e.key===' '){e.preventDefault();document.getElementById('randomBtn').click();}
-  if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo();}
-  if((e.metaKey||e.ctrlKey)&&e.key==='y'){e.preventDefault();redo();}
-  if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();exportPNG();}
-});
-
-/* ==========================================
-   LOAD FROM URL PARAMS
-   ========================================== */
-function loadFromURL() {
-  const params = new URLSearchParams(window.location.search);
-  const name = params.get('name');
-  if(name) document.getElementById('paletteName').value = name;
-  const colors = [];
-  for(let i=0;i<10;i++){
-    const c = params.get('c'+i);
-    if(c) colors.push({hex:c,locked:false});
-  }
-  if(colors.length>0) {
-    state.palette = colors;
-    renderSwatches();
-    const first = ColorMath.hexToHsl(colors[0].hex);
-    state.baseHue=first.h; state.baseSat=first.s; state.baseLight=first.l;
-    document.getElementById('hueSlider').value=first.h;
-    document.getElementById('satSlider').value=first.s;
-    document.getElementById('lightSlider').value=first.l;
-    document.getElementById('hueVal').textContent=first.h;
-    document.getElementById('satVal').textContent=first.s;
-    document.getElementById('lightVal').textContent=first.l;
-    document.getElementById('hexInput').value=colors[0].hex;
-    document.getElementById('colorPicker').value=colors[0].hex;
-    drawColorWheel();
-    updateGradient();
-  }
-}
-
-/* ==========================================
-   INIT
-   ========================================== */
-generatePalette();
-loadFromURL();
+const html=document.documentElement;const saved=localStorage.getItem('theme');if(saved)html.setAttribute('data-theme',saved);
+document.getElementById('themeToggle').addEventListener('click',()=>{const next=html.getAttribute('data-theme')==='dark'?'light':'dark';html.setAttribute('data-theme',next);localStorage.setItem('theme',next);document.getElementById('themeToggle').textContent=next==='dark'?'&#9681;':'&#9680;'});
+if((saved||'dark')==='light')document.getElementById('themeToggle').innerHTML='&#9680;';
+
+const ColorMath={hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}},rgbToHex(r,g,b){return'#'+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')},rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;if(max===min){h=s=0}else{const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}},hslToRgb(h,s,l){h/=360;s/=100;l/=100;let r,g,b;if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const hue=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3)}return{r:Math.round(r*255),g:Math.round(g*255),b:Math.round(b*255)}},hslToHex(h,s,l){const{r,g,b}=this.hslToRgb(h,s,l);return this.rgbToHex(r,g,b)},hexToHsl(hex){const{r,g,b}=this.hexToRgb(hex);return this.rgbToHsl(r,g,b)},luminance(r,g,b){const a=[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return.2126*a[0]+.7152*a[1]+.0722*a[2]},contrastRatio(h1,h2){const c1=this.hexToRgb(h1),c2=this.hexToRgb(h2);const l1=this.luminance(c1.r,c1.g,c1.b),l2=this.luminance(c2.r,c2.g,c2.b);return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)},getContrastColor(hex){const{r,g,b}=this.hexToRgb(hex);return this.luminance(r,g,b)>.179?'#000000':'#ffffff'},generateShades(hex,count=9){const{h,s,l}=this.hexToHsl(hex);const shades=[];for(let i=0;i<count;i++){shades.push(this.hslToHex(h,s,Math.max(0,Math.min(100,95-(i*(90/(count-1)))))))}return shades},randomHex(){return'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0')}};
+
+/* Color name lookup (basic) */
+const COLOR_NAMES={'#FF0000':'Red','#FF4500':'Orange Red','#FF6347':'Tomato','#FF7F50':'Coral','#FFA500':'Orange','#FFD700':'Gold','#FFFF00':'Yellow','#ADFF2F':'Green Yellow','#7FFF00':'Chartreuse','#00FF00':'Lime','#00FA9A':'Medium Spring','#00CED1':'Dark Turquoise','#00BFFF':'Deep Sky Blue','#0000FF':'Blue','#4B0082':'Indigo','#8B00FF':'Dark Violet','#FF00FF':'Fuchsia','#FF1493':'Deep Pink','#DC143C':'Crimson','#B22222':'Firebrick','#8B4513':'Saddle Brown','#D2691E':'Chocolate','#DAA520':'Goldenrod','#228B22':'Forest Green','#2E8B57':'Sea Green','#20B2AA':'Light Sea Green','#4682B4':'Steel Blue','#6A5ACD':'Slate Blue','#9370DB':'Medium Purple','#BA55D3':'Medium Orchid','#C71585':'Medium Violet Red'};
+function getColorName(hex){const h=hex.toUpperCase();if(COLOR_NAMES[h])return COLOR_NAMES[h];const{r,g,b}=ColorMath.hexToRgb(h);const[hu,s,l]=ColorMath.rgbToHsl(r,g,b);if(s<10){if(l<15)return'Black';if(l>85)return'White';return'Gray'}if(hu<15)return'Red';if(hu<45)return'Orange';if(hu<70)return'Yellow';if(hu<160)return'Green';if(hu<200)return'Cyan';if(hu<260)return'Blue';if(hu<310)return'Purple';if(hu<345)return'Pink';return'Red'}
+
+/* Color blindness simulation matrices */
+const CB_MATRICES={none:[[1,0,0],[0,1,0],[0,0,1]],protanopia:[[.567,.433,0],[.558,.442,0],[0,.242,.758]],deuteranopia:[[.625,.375,0],[.7,.3,0],[0,.3,.7]],tritanopia:[[.95,.05,0],[0,.433,.567],[0,.475,.525]],achromatopsia:[[.299,.587,.114],[.299,.587,.114],[.299,.587,.114]]};
+function simulateCB(hex,type){const m=CB_MATRICES[type]||CB_MATRICES.none;const{r,g,b}=ColorMath.hexToRgb(hex);return ColorMath.rgbToHex(Math.round(m[0][0]*r+m[0][1]*g+m[0][2]*b),Math.round(m[1][0]*r+m[1][1]*g+m[1][2]*b),Math.round(m[2][0]*r+m[2][1]*g+m[2][2]*b))}
+
+const HarmonyEngine={getPositions(type,h){switch(type){case'analogous':return[h,(h+30)%360,(h-30+360)%360,(h+60)%360,(h-60+360)%360];case'monochromatic':return[h,h,h,h,h];case'triadic':return[h,(h+120)%360,(h+240)%360,(h+60)%360,(h+180)%360];case'tetradic':return[h,(h+90)%360,(h+180)%360,(h+270)%360,(h+45)%360];case'complementary':return[h,(h+180)%360,(h+15)%360,(h+195)%360,(h+345)%360];case'compound':return[h,(h+150)%360,(h+210)%360,(h+30)%360,(h+330)%360];case'split':return[h,(h+150)%360,(h+210)%360,(h+60)%360,(h+300)%360];default:return[h,(h+72)%360,(h+144)%360,(h+216)%360,(h+288)%360]}},generatePalette(type,hue,sat,light){return this.getPositions(type,hue).map((h,i)=>{const s=type==='monochromatic'?Math.max(10,sat-15+i*7):sat;const l=type==='monochromatic'?Math.max(15,Math.min(90,light-20+i*10)):light;return ColorMath.hslToHex(h,s,l)})}};
+
+const state={palette:[],locked:new Set(),harmony:'compound',baseHue:262,baseSat:75,baseLight:64,undoStack:[],redoStack:[],gradientType:'linear',gradientAngle:90,gradientStops:[],draggingSwatch:null,cbMode:'none',history:JSON.parse(localStorage.getItem('paletteHistory')||'[]')};
+function saveState(){state.undoStack.push(JSON.parse(JSON.stringify(state.palette)));if(state.undoStack.length>50)state.undoStack.shift();state.redoStack=[]}
+function undo(){if(!state.undoStack.length)return;state.redoStack.push(JSON.parse(JSON.stringify(state.palette)));state.palette=state.undoStack.pop();renderSwatches()}
+function redo(){if(!state.redoStack.length)return;state.undoStack.push(JSON.parse(JSON.stringify(state.palette)));state.palette=state.redoStack.pop();renderSwatches()}
+function generatePalette(){saveState();const colors=HarmonyEngine.generatePalette(state.harmony,state.baseHue,state.baseSat,state.baseLight);state.palette=colors.map((c,i)=>({hex:c,locked:state.locked.has(i)}));state.gradientStops=colors.slice(0,2);renderSwatches();renderVariations();updateGradient();drawColorWheel();addToHistory()}
+function updateFromBase(){saveState();const colors=HarmonyEngine.generatePalette(state.harmony,state.baseHue,state.baseSat,state.baseLight);state.palette=colors.map((c,i)=>({hex:state.palette[i]&&state.palette[i].locked?state.palette[i].hex:c,locked:state.palette[i]?state.palette[i].locked:false}));renderSwatches();renderVariations();updateGradient();drawColorWheel()}
+
+function renderSwatches(){const area=document.getElementById('swatchesArea');area.innerHTML=state.palette.map((swatch,i)=>{const displayHex=state.cbMode!=='none'?simulateCB(swatch.hex,state.cbMode):swatch.hex;const c=ColorMath.getContrastColor(displayHex);const rgb=ColorMath.hexToRgb(swatch.hex);const name=getColorName(swatch.hex);return`<div class="swatch-card" style="background:${displayHex};color:${c}" draggable="true" data-index="${i}" ondragstart="onDragStart(event,${i})" ondragover="onDragOver(event)" ondrop="onDrop(event,${i})" oncontextmenu="showCopyMenu(event,'${swatch.hex}')"><div class="swatch-actions"><button class="swatch-action-btn ${swatch.locked?'locked':''}" onclick="toggleLock(${i})" title="Lock">${swatch.locked?'&#128274;':'&#128275;'}</button><button class="swatch-action-btn" onclick="showVariations(${i})" title="Shades"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg></button><button class="swatch-action-btn" onclick="removeSwatch(${i})" title="Remove"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="drag-handle" style="color:${c}">&#8942;&#8942;</div><span class="swatch-name">${name}</span><span class="swatch-hex">${swatch.hex.toUpperCase()}</span><span class="swatch-rgb">RGB ${rgb.r}, ${rgb.g}, ${rgb.b}</span></div>`}).join('');renderMiniPreview()}
+
+function renderMiniPreview(){document.getElementById('miniPreview').innerHTML=state.palette.map(s=>`<div class="mini-swatch" style="background:${s.hex}" onclick="copyToClipboard('${s.hex.toUpperCase()}')"></div>`).join('')}
+function toggleLock(i){state.palette[i].locked=!state.palette[i].locked;if(state.palette[i].locked)state.locked.add(i);else state.locked.delete(i);renderSwatches()}
+function removeSwatch(i){if(state.palette.length<=2)return;saveState();state.palette.splice(i,1);renderSwatches();renderVariations()}
+function onDragStart(e,i){state.draggingSwatch=i;e.dataTransfer.effectAllowed='move'}
+function onDragOver(e){e.preventDefault();e.dataTransfer.dropEffect='move'}
+function onDrop(e,i){e.preventDefault();const from=state.draggingSwatch;if(from===null||from===i)return;saveState();const item=state.palette.splice(from,1)[0];state.palette.splice(i,0,item);renderSwatches();state.draggingSwatch=null}
+let currentVariationIndex=0;
+function showVariations(i){currentVariationIndex=i;document.getElementById('variationsPanel').classList.toggle('show');renderVariations()}
+function renderVariations(){const panel=document.getElementById('variationsPanel');if(!panel.classList.contains('show'))return;const hex=state.palette[currentVariationIndex]?.hex||state.palette[0]?.hex;if(!hex)return;const shades=ColorMath.generateShades(hex,9);document.getElementById('variationsRow').innerHTML=shades.map(s=>{const c=ColorMath.getContrastColor(s);return`<div style="background:${s};color:${c}" data-hex="${s.toUpperCase()}" onclick="copyToClipboard('${s.toUpperCase()}')"></div>`}).join('')}
+
+/* Copy context menu */
+function showCopyMenu(e,hex){e.preventDefault();e.stopPropagation();const menu=document.getElementById('copyMenu');const rgb=ColorMath.hexToRgb(hex);const[h,s,l]=ColorMath.hexToHsl(hex);menu.innerHTML=`<div class="copy-menu-item" onclick="copyAndClose('${hex.toUpperCase()}')"><span class="label">HEX</span>${hex.toUpperCase()}</div><div class="copy-menu-item" onclick="copyAndClose('rgb(${rgb.r}, ${rgb.g}, ${rgb.b})')"><span class="label">RGB</span>rgb(${rgb.r}, ${rgb.g}, ${rgb.b})</div><div class="copy-menu-item" onclick="copyAndClose('hsl(${h}, ${s}%, ${l}%)')"><span class="label">HSL</span>hsl(${h}, ${s}%, ${l}%)</div><div class="copy-menu-item" onclick="copyAndClose('--color: ${hex};')"><span class="label">CSS Var</span>--color: ${hex};</div><div class="copy-menu-item" onclick="copyAndClose('${hex.toUpperCase()}')"><span class="label">Name</span>${getColorName(hex)}</div>`;menu.style.left=Math.min(e.clientX,window.innerWidth-200)+'px';menu.style.top=Math.min(e.clientY,window.innerHeight-180)+'px';menu.classList.add('show')}
+function copyAndClose(text){copyToClipboard(text);document.getElementById('copyMenu').classList.remove('show')}
+document.addEventListener('click',()=>document.getElementById('copyMenu').classList.remove('show'));
+
+/* Color blindness chips */
+document.querySelectorAll('.cb-chip').forEach(chip=>{chip.addEventListener('click',()=>{document.querySelectorAll('.cb-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');state.cbMode=chip.dataset.cb;renderSwatches()})});
+
+/* Contrast Matrix */
+document.getElementById('matrixBtn').addEventListener('click',()=>{const colors=state.palette;const n=colors.length;let html='<div class="matrix-grid" style="grid-template-columns:60px repeat('+n+',1fr)"><div></div>';colors.forEach(s=>{html+=`<div class="matrix-header" style="width:100%;aspect-ratio:1;background:${s.hex};border-radius:4px"></div>`});colors.forEach((row,ri)=>{html+=`<div class="matrix-header" style="display:flex;align-items:center;font-size:9px">${row.hex.toUpperCase().slice(0,7)}</div>`;colors.forEach((col,ci)=>{const ratio=ri===ci?'—':ColorMath.contrastRatio(row.hex,col.hex).toFixed(1);const pass=ri===ci?'':parseFloat(ratio)>=4.5;html+=`<div class="matrix-cell" style="background:${ri===ci?'var(--wash)':pass?'#dcfce7':'#fee2e2'};color:${ri===ci?'var(--faint)':pass?'#166534':'#991b1b'}">${ratio}${ratio!=='—'?':1':''}</div>`})});html+='</div>';document.getElementById('matrixContent').innerHTML=html;document.getElementById('matrixModal').classList.add('show')});
+
+/* WCAG Modal */
+document.getElementById('wcagBtn').addEventListener('click',()=>{const grid=document.getElementById('wcagGrid');const pairs=[];state.palette.forEach(s=>{[{fg:'#ffffff',bg:s.hex},{fg:'#000000',bg:s.hex}].forEach(p=>{const r=ColorMath.contrastRatio(p.fg,p.bg);pairs.push({...p,ratio:r,aa:r>=4.5,aaa:r>=7})})});for(let i=0;i<state.palette.length-1;i++){const r=ColorMath.contrastRatio(state.palette[i].hex,state.palette[i+1].hex);pairs.push({bg:state.palette[i].hex,fg:state.palette[i+1].hex,ratio:r,aa:r>=4.5,aaa:r>=7})}grid.innerHTML=pairs.map(p=>`<div class="wcag-pair"><div class="wcag-preview" style="background:${p.bg};color:${p.fg}">Aa</div><div class="wcag-info"><div class="wcag-ratio">${p.ratio.toFixed(2)}:1<span class="wcag-badge ${p.aa?'wcag-pass':'wcag-fail'}">AA ${p.aa?'PASS':'FAIL'}</span><span class="wcag-badge ${p.aaa?'wcag-pass':'wcag-fail'}">AAA ${p.aaa?'PASS':'FAIL'}</span></div><div style="font-size:var(--fs-2xs);margin-top:2px;font-family:var(--font-mono)">${p.bg.toUpperCase()} on ${p.fg.toUpperCase()}</div></div></div>`).join('');document.getElementById('wcagModal').classList.add('show')});
+
+/* Export Modal */
+function showExportModal(){const css=state.palette.map((s,i)=>`  --color-${i+1}: ${s.hex};`).join('\n');const json=JSON.stringify({name:document.getElementById('paletteName').value||'Untitled',colors:state.palette.map(s=>({hex:s.hex,rgb:ColorMath.hexToRgb(s.hex),hsl:ColorMath.hexToHsl(s.hex),name:getColorName(s.hex)}))},null,2);const tailwind=state.palette.map((s,i)=>`'${i+1}': '${s.hex}'`).join(',\n');document.getElementById('exportContent').innerHTML=`<div style="display:flex;flex-direction:column;gap:var(--s-4)"><div><label style="font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);display:block;margin-bottom:var(--s-2)">CSS Variables</label><div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);max-height:120px;overflow:auto;cursor:pointer" onclick="copyToClipboard(':root {\\n${css.replace(/'/g,"\\'")}\\n}')">:root {<br>${css.replace(/</g,'&lt;')}<br>}</div></div><div><label style="font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);display:block;margin-bottom:var(--s-2)">Tailwind Config</label><div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);max-height:120px;overflow:auto;cursor:pointer" onclick="copyToClipboard('colors: {\\n${tailwind.replace(/'/g,"\\'")}\\n}')">${tailwind}</div></div><div><label style="font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);display:block;margin-bottom:var(--s-2)">JSON</label><div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);max-height:120px;overflow:auto;cursor:pointer" onclick="copyToClipboard(\`${json.replace(/`/g,"\\`")}\`)">${json.slice(0,200)}...</div></div><button class="btn-primary" style="width:100%;justify-content:center" onclick="exportPNG()">Download PNG</button></div>`;document.getElementById('exportModal').classList.add('show')}
+function closeModals(){document.querySelectorAll('.modal-overlay,.matrix-overlay').forEach(m=>m.classList.remove('show'))}
+
+/* Palette History */
+function addToHistory(){const key=state.palette.map(s=>s.hex).join(',');if(state.history.length>0&&state.history[0].key===key)return;state.history.unshift({key,colors:state.palette.map(s=>s.hex),name:document.getElementById('paletteName').value||''});if(state.history.length>12)state.history.pop();localStorage.setItem('paletteHistory',JSON.stringify(state.history));renderHistory()}
+function renderHistory(){document.getElementById('historyList').innerHTML=state.history.slice(0,8).map((h,i)=>`<div class="history-row" onclick="loadHistory(${i})">${h.colors.map(c=>`<div style="background:${c}"></div>`).join('')}</div>`).join('')}
+function loadHistory(i){const h=state.history[i];if(!h)return;saveState();state.palette=h.colors.map(c=>({hex:c,locked:false}));if(h.name)document.getElementById('paletteName').value=h.name;renderSwatches();const first=ColorMath.hexToHsl(h.colors[0]);state.baseHue=first.h;state.baseSat=first.s;state.baseLight=first.l;updateSliders();drawColorWheel();renderVariations()}
+function clearHistory(){state.history=[];localStorage.removeItem('paletteHistory');renderHistory()}
+function updateSliders(){document.getElementById('hueSlider').value=state.baseHue;document.getElementById('satSlider').value=state.baseSat;document.getElementById('lightSlider').value=state.baseLight;document.getElementById('hueVal').textContent=state.baseHue;document.getElementById('satVal').textContent=state.baseSat;document.getElementById('lightVal').textContent=state.baseLight;const hex=ColorMath.hslToHex(state.baseHue,state.baseSat,state.baseLight);document.getElementById('hexInput').value=hex;document.getElementById('colorPicker').value=hex}
+
+/* Color Wheel */
+function drawColorWheel(){const svg=document.getElementById('colorWheel');const cx=140,cy=140,r=120;let html='';for(let a=0;a<360;a+=1){const rad1=(a-.5)*Math.PI/180,rad2=(a+.5)*Math.PI/180;html+=`<path d="M${cx},${cy} L${cx+r*Math.cos(rad1)},${cy+r*Math.sin(rad1)} A${r},${r} 0 0,1 ${cx+r*Math.cos(rad2)},${cy+r*Math.sin(rad2)} Z" fill="${ColorMath.hslToHex(a,100,50)}"/>`}html+=`<defs><radialGradient id="w"><stop offset="0%" stop-color="white" stop-opacity=".9"/><stop offset="70%" stop-color="white" stop-opacity="0"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#w)"/><circle cx="${cx}" cy="${cy}" r="30" fill="var(--paper)" stroke="var(--line)" stroke-width="1"/>`;const positions=HarmonyEngine.getPositions(state.harmony,state.baseHue);positions.forEach((h,i)=>{const rad=h*Math.PI/180;const nR=i===0?r*.85:r*.75;const nx=cx+nR*Math.cos(rad),ny=cy+nR*Math.sin(rad);const color=ColorMath.hslToHex(h,state.baseSat,state.baseLight);html+=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="rgba(128,128,128,.3)" stroke-width="1"/><circle cx="${nx}" cy="${ny}" r="${i===0?14:10}" fill="${color}" stroke="var(--paper)" stroke-width="2" class="wheel-node" data-hue="${h}" style="cursor:pointer"/>`;if(i===0)html+=`<circle cx="${nx}" cy="${ny}" r="18" fill="none" stroke="var(--paper)" stroke-width="1" opacity=".5"/>`});svg.innerHTML=html;svg.querySelectorAll('.wheel-node').forEach(n=>{n.addEventListener('mousedown',startWheelDrag);n.addEventListener('touchstart',startWheelDrag,{passive:false})})}
+let wheelDragging=false;
+function startWheelDrag(e){e.preventDefault();wheelDragging=true;document.addEventListener('mousemove',onWheelDrag);document.addEventListener('mouseup',stopWheelDrag);document.addEventListener('touchmove',onWheelDrag,{passive:false});document.addEventListener('touchend',stopWheelDrag)}
+function onWheelDrag(e){if(!wheelDragging)return;e.preventDefault();const svg=document.getElementById('colorWheel');const rect=svg.getBoundingClientRect();const cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;let angle=Math.atan2(cy-rect.top-rect.height/2,cx-rect.left-rect.width/2)*180/Math.PI;if(angle<0)angle+=360;state.baseHue=Math.round(angle);updateSliders();updateFromBase()}
+function stopWheelDrag(){wheelDragging=false;document.removeEventListener('mousemove',onWheelDrag);document.removeEventListener('mouseup',stopWheelDrag);document.removeEventListener('touchmove',onWheelDrag);document.removeEventListener('touchend',stopWheelDrag)}
+document.getElementById('colorWheel').addEventListener('click',e=>{if(e.target.classList.contains('wheel-node'))return;const rect=e.currentTarget.getBoundingClientRect();let angle=Math.atan2(e.clientY-rect.top-rect.height/2,e.clientX-rect.left-rect.width/2)*180/Math.PI;if(angle<0)angle+=360;state.baseHue=Math.round(angle);updateSliders();updateFromBase()});
+
+/* Gradient */
+document.querySelectorAll('.grad-type-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.grad-type-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.gradientType=b.dataset.type;updateGradient()}));
+document.getElementById('angleSlider').addEventListener('input',e=>{state.gradientAngle=parseInt(e.target.value);document.getElementById('angleVal').textContent=state.gradientAngle;document.getElementById('angleDial').style.setProperty('--angle',state.gradientAngle+'deg');updateGradient()});
+function updateGradient(){const colors=state.palette.slice(0,Math.max(2,state.gradientStops.length));const stops=colors.map((s,i)=>`${s.hex} ${Math.round((i/(colors.length-1))*100)}%`).join(', ');let css;switch(state.gradientType){case'radial':css=`radial-gradient(circle, ${stops})`;break;case'conic':css=`conic-gradient(from ${state.gradientAngle}deg, ${stops})`;break;default:css=`linear-gradient(${state.gradientAngle}deg, ${stops})`}document.getElementById('gradientCSS').textContent=css;document.getElementById('gradientPreview').style.background=css;document.getElementById('angleDial').style.setProperty('--angle',state.gradientAngle+'deg')}
+function copyGradient(){copyToClipboard(document.getElementById('gradientCSS').textContent)}
+function copyTailwind(){const c=state.palette;if(c.length<2)return;const dirMap={0:'to-r',45:'to-br',90:'to-b',135:'to-bl',180:'to-l',225:'to-tl',270:'to-t',315:'to-tr'};copyToClipboard(`bg-gradient-${dirMap[state.gradientAngle]||'to-r'} ${c.map(s=>`from-[${s.hex}]`).join(' ')} ${c.length>1?`to-[${c[c.length-1].hex}]`:''}`.replace(/\s+/g,' ').trim());showToast('Tailwind classes copied!')}
+
+/* Export PNG */
+function exportPNG(){const canvas=document.getElementById('exportCanvas'),c=canvas.getContext('2d');const colors=state.palette,name=document.getElementById('paletteName').value||'My Color Palette';const cols=Math.min(3,colors.length),rows=Math.ceil(colors.length/cols);const blockW=340,blockH=420,labelH=70,gap=24,pad=40,headerH=80;canvas.width=pad*2+cols*blockW+(cols-1)*gap;canvas.height=headerH+rows*(blockH+labelH)+(rows-1)*gap+pad;c.fillStyle='#ffffff';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#171717';c.font='bold 28px Inter,sans-serif';c.fillText(name,pad,pad+32);c.font='14px Inter,sans-serif';c.fillStyle='#71717A';c.fillText(`${colors.length} colors`,pad,pad+56);colors.forEach((swatch,i)=>{const col=i%cols,row=Math.floor(i/cols);const x=pad+col*(blockW+gap),y=headerH+pad+row*(blockH+labelH+gap);c.fillStyle=swatch.hex;c.beginPath();c.roundRect(x,y,blockW,blockH,8);c.fill();c.fillStyle='#171717';c.font='bold 18px ui-monospace,SFMono,monospace';c.fillText(swatch.hex.toUpperCase(),x,y+blockH+28);const rgb=ColorMath.hexToRgb(swatch.hex);c.fillStyle='#71717A';c.font='13px ui-monospace,SFMono,monospace';c.fillText(`RGB ${rgb.r}, ${rgb.g}, ${rgb.b}`,x,y+blockH+50)});const link=document.createElement('a');link.download=`${name.replace(/\s+/g,'-').toLowerCase()}.png`;link.href=canvas.toDataURL('image/png');link.click();showToast('PNG exported!')}
+
+/* Tab/harmony/events */
+document.querySelectorAll('.tab').forEach(tab=>{tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');tab.classList.add('active');document.getElementById('tab-'+tab.dataset.tab).style.display='';if(tab.dataset.tab==='wheel')setTimeout(drawColorWheel,50);if(tab.dataset.tab==='gradient')updateGradient()})});
+document.querySelectorAll('.harmony-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.harmony-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');state.harmony=btn.dataset.harmony;document.getElementById('harmonyName').textContent=state.harmony.charAt(0).toUpperCase()+state.harmony.slice(1);generatePalette()})});
+document.getElementById('hexInput').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){const{h,s,l}=ColorMath.hexToHsl(v);state.baseHue=h;state.baseSat=s;state.baseLight=l;updateSliders();document.getElementById('colorPicker').value=v;updateFromBase()}});
+document.getElementById('colorPicker').addEventListener('input',e=>{const{h,s,l}=ColorMath.hexToHsl(e.target.value);state.baseHue=h;state.baseSat=s;state.baseLight=l;updateSliders();updateFromBase()});
+['hue','sat','light'].forEach(key=>{document.getElementById(key+'Slider').addEventListener('input',function(){const v=parseInt(this.value);document.getElementById(key+'Val').textContent=v;if(key==='hue')state.baseHue=v;else if(key==='sat')state.baseSat=v;else state.baseLight=v;const hex=ColorMath.hslToHex(state.baseHue,state.baseSat,state.baseLight);document.getElementById('hexInput').value=hex;document.getElementById('colorPicker').value=hex;updateFromBase()})});
+document.getElementById('undoBtn').addEventListener('click',undo);
+document.getElementById('redoBtn').addEventListener('click',redo);
+document.getElementById('randomBtn').addEventListener('click',()=>{state.baseHue=Math.floor(Math.random()*360);state.baseSat=40+Math.floor(Math.random()*50);state.baseLight=35+Math.floor(Math.random()*40);updateSliders();generatePalette()});
+document.getElementById('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});
+document.getElementById('createBtn').addEventListener('click',()=>{addToHistory();showToast('Palette saved!')});
+function copyToClipboard(text){navigator.clipboard.writeText(text).then(()=>showToast(`Copied: ${text.substring(0,40)}${text.length>40?'...':''}`))}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();document.getElementById('randomBtn').click()}if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo()}if((e.metaKey||e.ctrlKey)&&e.key==='y'){e.preventDefault()}if(e.key==='Escape')closeModals()});
+function loadFromURL(){const params=new URLSearchParams(window.location.search);const name=params.get('name');if(name)document.getElementById('paletteName').value=name;const colors=[];for(let i=0;i<10;i++){const c=params.get('c'+i);if(c)colors.push({hex:c,locked:false})}if(colors.length>0){state.palette=colors;renderSwatches();const first=ColorMath.hexToHsl(colors[0].hex);state.baseHue=first.h;state.baseSat=first.s;state.baseLight=first.l;updateSliders();drawColorWheel();updateGradient()}}
+generatePalette();loadFromURL();renderHistory();
 </script>
 </body>
 </html>

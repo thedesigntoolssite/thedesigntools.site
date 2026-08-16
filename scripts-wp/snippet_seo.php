@@ -441,6 +441,56 @@ add_action( 'wp_head', function () {
 	) ) . '</script>' . "\n"; // phpcs:ignore
 }, 8 );
 
+/* --------------------------------------------------------- WebApplication
+
+   The three interactive tools are applications, not articles, and Google's
+   rich results treat them differently. Emitted only on pages that actually
+   embed a tool, and only describing what is genuinely true of them: free,
+   browser-based, no login. offers/price 0 is what makes the "Free" annotation
+   eligible — but it is also simply accurate, so there is nothing to defend. */
+add_action( 'wp_head', function () {
+	if ( ! is_page() || ! function_exists( 'tdt_apps' ) ) { return; }
+
+	$post = get_post();
+	if ( ! $post || ! has_shortcode( (string) $post->post_content, 'tdt_app' ) ) { return; }
+
+	$slug = '';
+	foreach ( array_keys( tdt_apps() ) as $s ) {
+		if ( false !== strpos( (string) $post->post_content, 'slug="' . $s . '"' ) ) {
+			$slug = $s;
+			break;
+		}
+	}
+	if ( ! $slug ) { return; }
+
+	$apps = tdt_apps();
+	$app  = $apps[ $slug ];
+
+	$schema = array(
+		'@context'            => 'https://schema.org',
+		'@type'               => 'WebApplication',
+		'name'                => get_the_title( $post ),
+		'url'                 => get_permalink( $post ),
+		'description'         => $app['desc'],
+		'applicationCategory' => 'DesignApplication',
+		'operatingSystem'     => 'Any',
+		'browserRequirements' => 'Requires JavaScript',
+		'isAccessibleForFree' => true,
+		'offers'              => array(
+			'@type'         => 'Offer',
+			'price'         => '0',
+			'priceCurrency' => 'USD',
+		),
+		'publisher'           => array(
+			'@type' => 'Organization',
+			'name'  => 'The Design Tools',
+			'url'   => home_url( '/' ),
+		),
+	);
+
+	echo '<script type="application/ld+json">' . wp_json_encode( $schema ) . '</script>' . "\n"; // phpcs:ignore
+}, 8 );
+
 /* ------------------------------------------------------ title tag override */
 
 add_filter( 'pre_get_document_title', function ( $title ) {

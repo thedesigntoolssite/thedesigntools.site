@@ -1,0 +1,156 @@
+"""Emit the Code Snippets PHP for the three interactive tools."""
+import json, re
+
+built = {b['slug']: b for b in json.load(open('built.json'))}
+
+META = {
+    'palette-generator': {
+        'title': 'Color Palette Generator',
+        'h1': 'Colour palette generator',
+        'desc': 'Generate harmonious colour palettes from any base colour. Seven harmony '
+                'rules, WCAG contrast checks and one-click CSS export. Free, no signup.',
+        'lede': 'Pick a base colour, choose a harmony rule, and get a balanced palette with '
+                'contrast data and copy-ready CSS. Everything runs in your browser.',
+    },
+    'contrast-checker': {
+        'title': 'Color Contrast Checker',
+        'h1': 'Colour contrast checker',
+        'desc': 'Check any colour pair against WCAG AA and AAA, for normal and large text. '
+                'Live ratio, pass/fail badges and suggested fixes. Free, no signup.',
+        'lede': 'Enter a foreground and background colour to get the exact contrast ratio and '
+                'whether it clears WCAG AA and AAA. Everything runs in your browser.',
+    },
+    'gradient-generator': {
+        'title': 'CSS Gradient Generator',
+        'h1': 'CSS gradient generator',
+        'desc': 'Build linear, radial and conic CSS gradients visually and copy the code. '
+                'Multiple stops, live preview, no signup.',
+        'lede': 'Build a gradient visually, adjust the stops and angle, and copy production-'
+                'ready CSS. Everything runs in your browser.',
+    },
+}
+
+PHP_HEAD = r'''<?php
+/**
+ * Interactive tools — palette generator, contrast checker, gradient generator.
+ *
+ * All three run entirely client-side: no uploads, no file inputs, no network
+ * calls, nothing persisted server-side. The only storage any of them touches is
+ * the visitor's own localStorage (palette history), which never leaves the
+ * device.
+ *
+ * Integration notes that matter if you edit this:
+ *
+ *  - The tools were authored against this site's design tokens, so their own
+ *    :root / [data-theme] token blocks were stripped at build time. They
+ *    inherit --font-sans, --fs-*, --accent and the rest from snippet 9, which
+ *    is why they follow the site's light/dark automatically.
+ *  - Every selector is scoped under .tdt-app. Nothing leaks into the site.
+ *  - JavaScript is emitted in wp_footer, NEVER inside shortcode output.
+ *    wpautop() injects <p> and <br> into script blocks that flow through
+ *    the_content and silently breaks them — this has broken this site three
+ *    times before. See gotcha 1 in the handoff.
+ *  - .tdt-app has a fixed height rather than min-height so the space is
+ *    reserved before the JS runs. That keeps CLS near zero.
+ */
+if ( ! defined( 'ABSPATH' ) ) { return; }
+
+function tdt_apps() {
+	static $apps = null;
+	if ( null !== $apps ) { return $apps; }
+	$apps = array(
+'''
+
+
+def php_str(s):
+    """Single-quoted PHP string, escaping only backslash and quote."""
+    return "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"
+
+
+parts = [PHP_HEAD]
+for slug, m in META.items():
+    b = built[slug]
+    parts.append(f"\t\t{php_str(slug)} => array(\n")
+    parts.append(f"\t\t\t'title' => {php_str(m['title'])},\n")
+    parts.append(f"\t\t\t'h1'    => {php_str(m['h1'])},\n")
+    parts.append(f"\t\t\t'desc'  => {php_str(m['desc'])},\n")
+    parts.append(f"\t\t\t'lede'  => {php_str(m['lede'])},\n")
+    for key in ('css', 'html', 'js'):
+        delim = f"TDT_{slug.upper().replace('-', '_')}_{key.upper()}"
+        assert delim not in b[key], f"heredoc delimiter collision in {slug}/{key}"
+        parts.append(f"\t\t\t'{key}' => <<<'{delim}'\n{b[key]}\n{delim}\n,\n")
+    parts.append("\t\t),\n")
+
+parts.append(r'''	);
+	return $apps;
+}
+
+/* ------------------------------------------------------------- rendering */
+
+function tdt_app_queue( $slug = null ) {
+	static $queued = array();
+	if ( $slug && ! in_array( $slug, $queued, true ) ) { $queued[] = $slug; }
+	return $queued;
+}
+
+add_shortcode( 'tdt_app', function ( $atts ) {
+	$a    = shortcode_atts( array( 'slug' => '' ), $atts );
+	$apps = tdt_apps();
+	$slug = $a['slug'];
+	if ( ! isset( $apps[ $slug ] ) ) { return ''; }
+
+	tdt_app_queue( $slug );
+	$app = $apps[ $slug ];
+
+	$out  = '<div class="tdt-app tdt-app--' . esc_attr( $slug ) . '"';
+	$out .= ' data-app="' . esc_attr( $slug ) . '">';
+	$out .= $app['html'];
+	$out .= '</div>';
+
+	/* A no-JS fallback keeps the page honest for crawlers and for anyone with
+	   scripting off, rather than showing an empty box. */
+	$out .= '<noscript><p class="tdt-app-noscript">This tool runs in your browser '
+		. 'and needs JavaScript enabled. Nothing is uploaded or stored on our '
+		. 'servers either way.</p></noscript>';
+
+	return $out;
+} );
+
+/* CSS goes in wp_head only on pages that actually use a tool, so the other
+   473 pages carry none of this weight. */
+add_action( 'wp_head', function () {
+	$post = get_post();
+	if ( ! $post ) { return; }
+	$apps = tdt_apps();
+	$used = array();
+	foreach ( $apps as $slug => $app ) {
+		/* Match the shortcode attribute exactly. A bare strpos( $content, $slug )
+		   also matched ordinary links — the palette page links to
+		   /color-contrast-checker/ in its FAQ, which contains "contrast-checker",
+		   so every page shipped all three tools' CSS instead of its own. */
+		if ( false !== strpos( (string) $post->post_content, 'slug="' . $slug . '"' ) ) {
+			$used[] = $slug;
+		}
+	}
+	if ( ! $used ) { return; }
+	echo "<style id=\"tdt-apps-css\">\n";
+	foreach ( $used as $slug ) { echo $apps[ $slug ]['css'] . "\n"; }
+	echo "</style>\n";
+}, 11 );
+
+/* JS in wp_footer. Never in shortcode output — see the header comment. */
+add_action( 'wp_footer', function () {
+	$queued = tdt_app_queue();
+	if ( ! $queued ) { return; }
+	$apps = tdt_apps();
+	foreach ( $queued as $slug ) {
+		if ( ! isset( $apps[ $slug ] ) ) { continue; }
+		echo "<script id=\"tdt-app-js-" . esc_attr( $slug ) . "\">\n";
+		echo $apps[ $slug ]['js'];
+		echo "\n</script>\n";
+	}
+}, 20 );
+''')
+
+open('snippet_apps.php', 'w', encoding='utf-8').write(''.join(parts))
+print("wrote snippet_apps.php:", len(''.join(parts)), "bytes")
