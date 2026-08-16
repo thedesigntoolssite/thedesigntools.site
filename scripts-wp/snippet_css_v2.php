@@ -49,6 +49,11 @@ add_action( 'wp_head', function () {
      mode while the text on them switched to the dark palette — the partner
      "coming soon" cards were the worst of it, effectively white-on-white. */
   --wash:#FAFAFB;
+  /* --line is a hairline for dividing content, and at 1.25:1 it is far below
+     the 3:1 WCAG 1.4.11 requires for the BOUNDARY of an interactive control.
+     Filter chips used it and were barely distinguishable from the page.
+     --control-line is the same idea at a contrast that actually qualifies. */
+  --control-line:#8A8A94;   /* 3.42:1 on --paper */
   --line-hover:#D4D4D8;
   --accent:#2454FF;
   --accent-ink:#FFFFFF;
@@ -162,6 +167,7 @@ add_action( 'wp_head', function () {
   --line:rgba(255,255,255,.10);
   --line-2:rgba(255,255,255,.06);
   --wash:rgba(255,255,255,.07);
+  --control-line:#6B7488;   /* 3.72:1 on --paper in dark */
   --line-hover:rgba(255,255,255,.28);
   --accent:#7D9BFF;
   --accent-ink:#0B0D12;
@@ -663,10 +669,11 @@ body[class]{
 .tdt-filter-group__label{ display:block; font-size:11px; font-weight:650;
   text-transform:uppercase; letter-spacing:.06em; color:var(--faint); margin-bottom:8px; }
 .tdt-filters{ display:flex; gap:7px; flex-wrap:wrap; }
-.tdt-chip{ font:inherit; font-size:12.5px; font-weight:550; padding:7px 13px; border-radius:999px;
-  border:1px solid var(--line); background:var(--paper); color:var(--ink-2); cursor:pointer;
-  transition:all .15s; }
-.tdt-chip:hover{ border-color:var(--ink); }
+.tdt-chip{ font:inherit; font-size:var(--fs-xs); font-weight:var(--fw-medium);
+  padding:7px 13px; border-radius:999px;
+  border:1px solid var(--control-line); background:var(--paper); color:var(--ink-2);
+  cursor:pointer; transition:all .15s; }
+.tdt-chip:hover{ border-color:var(--ink); background:var(--wash); }
 .tdt-chip.is-active{ background:var(--solid); border-color:var(--solid); color:var(--solid-ink); font-weight:600; }
 .tdt-count{ font-size:12px; color:var(--faint); margin:16px 0 12px; font-weight:550; }
 .tdt-load-more{
@@ -884,7 +891,10 @@ body[class]{
 .site-footer{ background:var(--footer-bg)!important; }
 .tdt-footer-inner{ max-width:var(--max); margin:0 auto; padding:var(--rhythm) var(--gutter) calc(var(--rhythm) * 0.44);
   display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:36px; }
-.tdt-footer-logo{ font-weight:750; font-size:15px; color:var(--footer-ink); margin-bottom:10px; letter-spacing:-.02em; }
+/* A second heading inside one column needs separating from the list above it,
+   otherwise "About" reads as another link rather than a new group. */
+.tdt-footer-h3--spaced{ margin-top:22px !important; }
+.tdt-footer-logo{ font-weight:var(--fw-bold); font-size:15px; color:var(--footer-ink); margin-bottom:10px; letter-spacing:-.02em; }
 .tdt-footer-col p{ color:var(--footer-muted); font-size:12.5px; line-height:1.65; margin:0; }
 .tdt-footer-col h3{ font-size:10px; text-transform:uppercase; letter-spacing:.08em;
   color:var(--footer-head); font-weight:700; margin:0 0 13px; }
@@ -994,12 +1004,24 @@ body[class]{
 .tdt-disc-card__count{ font-size:11px; color:var(--faint); }
 
 /* ---------- mobile hamburger nav ---------- */
-.tdt-hamburger{ display:none; flex-direction:column; gap:5px; background:none; border:none;
-  cursor:pointer; padding:4px; z-index:201; position:relative; }
-.tdt-hamburger span{ width:20px; height:2px; background:var(--ink); border-radius:1px; transition:all .3s; }
-.tdt-hamburger.is-open span:nth-child(1){ transform:rotate(45deg) translate(8px,8px); }
+/* The bars are --ink, which is correct in both themes, but the button sat on
+   no background of its own: once the menu opened, the X floated over whatever
+   the panel behind it happened to be and could vanish entirely. Giving it its
+   own surface makes it legible against anything, and takes the tap target from
+   28px to the 44px accessibility floor. */
+.tdt-hamburger{ display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:5px; border:1px solid var(--control-line); border-radius:var(--r-sm);
+  background:var(--paper); cursor:pointer; width:44px; height:44px;
+  z-index:201; position:relative; transition:background .15s, border-color .15s; }
+.tdt-hamburger:hover{ background:var(--wash); }
+.tdt-hamburger span{ width:20px; height:2px; background:var(--ink); border-radius:1px;
+  transition:all .3s; display:block; }
+/* Open state: solid, so the close X is unmistakable in either theme. */
+.tdt-hamburger.is-open{ background:var(--solid); border-color:var(--solid); }
+.tdt-hamburger.is-open span{ background:var(--solid-ink); }
+.tdt-hamburger.is-open span:nth-child(1){ transform:rotate(45deg) translate(5px,5px); }
 .tdt-hamburger.is-open span:nth-child(2){ opacity:0; }
-.tdt-hamburger.is-open span:nth-child(3){ transform:rotate(-45deg) translate(7px,-7px); }
+.tdt-hamburger.is-open span:nth-child(3){ transform:rotate(-45deg) translate(5px,-5px); }
 .tdt-mobile-nav{ position:fixed; top:60px; left:0; right:0; bottom:0; background:var(--canvas);
   transform:translateX(-100%); transition:transform .3s; z-index:199; padding:20px; overflow-y:auto;
   display:none; }

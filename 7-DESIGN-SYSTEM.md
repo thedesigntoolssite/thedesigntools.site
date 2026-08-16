@@ -108,7 +108,17 @@ one means something, and reusing one for a second meaning is a bug.
 | `--paper` | `#FFFFFF` | Card and panel surface |
 | `--canvas` | `#F7F7F7` | Page background |
 | `--wash` | `#FAFAFB` | Inset/placeholder surface |
-| `--line` / `--line-2` | `#E6E6E6` / `#EFEFEF` | Borders |
+| `--line` / `--line-2` | `#E6E6E6` / `#EFEFEF` | Borders between content |
+| `--control-line` | `#8A8A94` | Border of an *interactive* control |
+
+**`--line` vs `--control-line` — do not mix these up.** `--line` is a hairline
+for separating content; at 1.25:1 it is decorative and deliberately quiet.
+WCAG 1.4.11 requires the visual boundary of a control to reach **3:1**, so any
+border that tells the user "this is clickable" — filter chips, the mobile menu
+button, unfilled buttons, inputs — must use `--control-line`, which is tuned to
+clear 3:1 in both themes (light `#8A8A94` = 3.42:1 on `--paper`; dark `#6B7488`
+= 3.72:1). Using `--line` on a control is the specific bug that made the filter
+chips almost invisible in dark mode.
 
 ### Meaning colours
 
