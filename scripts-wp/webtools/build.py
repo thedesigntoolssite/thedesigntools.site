@@ -350,6 +350,13 @@ def patch_io(js: str) -> str:
     return CLIPBOARD_SHIM + "\n" + js
 
 
+
+def _extra_css(slug: str) -> str:
+    """Optional per-tool CSS override file, appended last so it wins."""
+    p = pathlib.Path(slug.replace('-', '_') + '_enhance.css')
+    return "\n" + p.read_text(encoding='utf-8') if p.exists() else ""
+
+
 def build(slug, filename):
     src = pathlib.Path(filename).read_text(encoding='utf-8')
 
@@ -423,7 +430,7 @@ def build(slug, filename):
         # tokens the site does not provide (--sidebar-w, --accent2, --green,
         # --red, --angle, --anim-speed) and the fixed-height CLS reservation.
         # Without it those styles silently resolve to nothing.
-        'css': (scope_css(css) + EXTRA_TOKENS).strip(),
+        'css': (scope_css(css) + EXTRA_TOKENS + _extra_css(slug)).strip(),
         'js': js.strip(),
         'html': body.strip(),
     }
