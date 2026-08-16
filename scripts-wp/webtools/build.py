@@ -81,7 +81,9 @@ EXTRA_TOKENS = """
 .page .entry-content > .tdt-app{ max-width:none; }
 
 .tdt-app .canvas-panel,
-.tdt-app .sidebar{ height:100%; max-height:100%; }
+.tdt-app .preview-panel,
+.tdt-app .controls,
+.tdt-app .sidebar{ height:100%; max-height:100%; min-height:0; }
 
 /* The wheel was a fixed 280px on every screen — small enough that picking a
    hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
@@ -129,6 +131,8 @@ EXTRA_TOKENS = """
     border-radius:var(--r-lg);
   }
   .tdt-app .canvas-panel,
+  .tdt-app .preview-panel,
+  .tdt-app .controls,
   .tdt-app .sidebar{ height:auto; max-height:none; }
   .tdt-app .color-wheel,
   .tdt-app .wheel,
@@ -275,6 +279,77 @@ def strip_statement(js: str, needle: str, back_to_stmt_start: bool = False) -> s
     return js
 
 
+# Injected at the top of every tool's JS.
+#
+# All three tools called navigator.clipboard.writeText(...).then(...) with no
+# .catch(). That API rejects for perfectly ordinary reasons — the document not
+# being focused, a permissions policy, an insecure context — and with no catch
+# the failure is completely silent: no copy, no toast, no error. That is the
+# "I can't copy the code" report.
+#
+# tdtCopy always resolves to a boolean and falls back to the execCommand
+# textarea trick, which works in every browser we care about including Safari.
+CLIPBOARD_SHIM = r"""
+function tdtCopy(text){
+  function legacy(){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text)
+      .then(function(){ return true; })
+      .catch(function(){ return legacy(); });
+  }
+  return Promise.resolve(legacy());
+}
+
+/* A detached <a download> click is unreliable in Chrome and a no-op in
+   Firefox. The element has to be in the document. */
+function tdtDownload(href, filename){
+  var a=document.createElement('a');
+  a.href=href;
+  a.download=filename;
+  a.rel='noopener';
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){
+    if (a.parentNode) { a.parentNode.removeChild(a); }
+  }, 0);
+}
+"""
+
+
+def patch_io(js: str) -> str:
+    """Route every clipboard write and download through the shims above."""
+    before_clip = js.count('navigator.clipboard.writeText')
+    js = js.replace('navigator.clipboard.writeText(', 'tdtCopy(')
+    after_clip = js.count('tdtCopy(')
+    assert after_clip >= before_clip, 'clipboard rewrite lost a call site'
+
+    # Palette PNG export: link.download = ...; link.href = ...; link.click()
+    js = re.sub(
+        r"const\s+link\s*=\s*document\.createElement\('a'\);"
+        r"\s*link\.download\s*=\s*([^;]+);"
+        r"\s*link\.href\s*=\s*([^;]+);"
+        r"\s*link\.click\(\);",
+        lambda m: f"tdtDownload({m.group(2)}, {m.group(1)});",
+        js,
+    )
+    assert 'link.click()' not in js, 'a detached download click survived'
+    return CLIPBOARD_SHIM + "\n" + js
+
+
 def build(slug, filename):
     src = pathlib.Path(filename).read_text(encoding='utf-8')
 
@@ -331,6 +406,8 @@ def build(slug, filename):
         assert removed.count('ColorMath') == 0, 'span overshot into tool code'
         js = js[:start] + js[end:]
         assert 'themeToggle' not in js and "getItem('theme')" not in js
+
+    js = patch_io(js)
 
     return {
         'slug': slug,

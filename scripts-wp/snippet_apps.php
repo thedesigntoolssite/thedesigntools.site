@@ -94,7 +94,9 @@ function tdt_apps() {
 .page .entry-content > .tdt-app{ max-width:none; }
 
 .tdt-app .canvas-panel,
-.tdt-app .sidebar{ height:100%; max-height:100%; }
+.tdt-app .preview-panel,
+.tdt-app .controls,
+.tdt-app .sidebar{ height:100%; max-height:100%; min-height:0; }
 
 /* The wheel was a fixed 280px on every screen — small enough that picking a
    hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
@@ -142,6 +144,8 @@ function tdt_apps() {
     border-radius:var(--r-lg);
   }
   .tdt-app .canvas-panel,
+  .tdt-app .preview-panel,
+  .tdt-app .controls,
   .tdt-app .sidebar{ height:auto; max-height:none; }
   .tdt-app .color-wheel,
   .tdt-app .wheel,
@@ -234,6 +238,45 @@ TDT_PALETTE_GENERATOR_CSS
 TDT_PALETTE_GENERATOR_HTML
 ,
 			'js' => <<<'TDT_PALETTE_GENERATOR_JS'
+function tdtCopy(text){
+  function legacy(){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text)
+      .then(function(){ return true; })
+      .catch(function(){ return legacy(); });
+  }
+  return Promise.resolve(legacy());
+}
+
+/* A detached <a download> click is unreliable in Chrome and a no-op in
+   Firefox. The element has to be in the document. */
+function tdtDownload(href, filename){
+  var a=document.createElement('a');
+  a.href=href;
+  a.download=filename;
+  a.rel='noopener';
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){
+    if (a.parentNode) { a.parentNode.removeChild(a); }
+  }, 0);
+}
+
+
 const html=document.documentElement;
 
 const ColorMath={hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}},rgbToHex(r,g,b){return'#'+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')},rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;if(max===min){h=s=0}else{const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}},hslToRgb(h,s,l){h/=360;s/=100;l/=100;let r,g,b;if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const hue=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3)}return{r:Math.round(r*255),g:Math.round(g*255),b:Math.round(b*255)}},hslToHex(h,s,l){const{r,g,b}=this.hslToRgb(h,s,l);return this.rgbToHex(r,g,b)},hexToHsl(hex){const{r,g,b}=this.hexToRgb(hex);return this.rgbToHsl(r,g,b)},luminance(r,g,b){const a=[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return.2126*a[0]+.7152*a[1]+.0722*a[2]},contrastRatio(h1,h2){const c1=this.hexToRgb(h1),c2=this.hexToRgb(h2);const l1=this.luminance(c1.r,c1.g,c1.b),l2=this.luminance(c2.r,c2.g,c2.b);return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)},getContrastColor(hex){const{r,g,b}=this.hexToRgb(hex);return this.luminance(r,g,b)>.179?'#000000':'#ffffff'},generateShades(hex,count=9){const{h,s,l}=this.hexToHsl(hex);const shades=[];for(let i=0;i<count;i++){shades.push(this.hslToHex(h,s,Math.max(0,Math.min(100,95-(i*(90/(count-1)))))))}return shades},randomHex(){return'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0')}};
@@ -308,7 +351,7 @@ function copyGradient(){copyToClipboard(document.getElementById('gradientCSS').t
 function copyTailwind(){const c=state.palette;if(c.length<2)return;const dirMap={0:'to-r',45:'to-br',90:'to-b',135:'to-bl',180:'to-l',225:'to-tl',270:'to-t',315:'to-tr'};copyToClipboard(`bg-gradient-${dirMap[state.gradientAngle]||'to-r'} ${c.map(s=>`from-[${s.hex}]`).join(' ')} ${c.length>1?`to-[${c[c.length-1].hex}]`:''}`.replace(/\s+/g,' ').trim());showToast('Tailwind classes copied!')}
 
 /* Export PNG */
-function exportPNG(){const canvas=document.getElementById('exportCanvas'),c=canvas.getContext('2d');const colors=state.palette,name=document.getElementById('paletteName').value||'My Color Palette';const cols=Math.min(3,colors.length),rows=Math.ceil(colors.length/cols);const blockW=340,blockH=420,labelH=70,gap=24,pad=40,headerH=80;canvas.width=pad*2+cols*blockW+(cols-1)*gap;canvas.height=headerH+rows*(blockH+labelH)+(rows-1)*gap+pad;c.fillStyle='#ffffff';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#171717';c.font='bold 28px Inter,sans-serif';c.fillText(name,pad,pad+32);c.font='14px Inter,sans-serif';c.fillStyle='#71717A';c.fillText(`${colors.length} colors`,pad,pad+56);colors.forEach((swatch,i)=>{const col=i%cols,row=Math.floor(i/cols);const x=pad+col*(blockW+gap),y=headerH+pad+row*(blockH+labelH+gap);c.fillStyle=swatch.hex;c.beginPath();c.roundRect(x,y,blockW,blockH,8);c.fill();c.fillStyle='#171717';c.font='bold 18px ui-monospace,SFMono,monospace';c.fillText(swatch.hex.toUpperCase(),x,y+blockH+28);const rgb=ColorMath.hexToRgb(swatch.hex);c.fillStyle='#71717A';c.font='13px ui-monospace,SFMono,monospace';c.fillText(`RGB ${rgb.r}, ${rgb.g}, ${rgb.b}`,x,y+blockH+50)});const link=document.createElement('a');link.download=`${name.replace(/\s+/g,'-').toLowerCase()}.png`;link.href=canvas.toDataURL('image/png');link.click();showToast('PNG exported!')}
+function exportPNG(){const canvas=document.getElementById('exportCanvas'),c=canvas.getContext('2d');const colors=state.palette,name=document.getElementById('paletteName').value||'My Color Palette';const cols=Math.min(3,colors.length),rows=Math.ceil(colors.length/cols);const blockW=340,blockH=420,labelH=70,gap=24,pad=40,headerH=80;canvas.width=pad*2+cols*blockW+(cols-1)*gap;canvas.height=headerH+rows*(blockH+labelH)+(rows-1)*gap+pad;c.fillStyle='#ffffff';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#171717';c.font='bold 28px Inter,sans-serif';c.fillText(name,pad,pad+32);c.font='14px Inter,sans-serif';c.fillStyle='#71717A';c.fillText(`${colors.length} colors`,pad,pad+56);colors.forEach((swatch,i)=>{const col=i%cols,row=Math.floor(i/cols);const x=pad+col*(blockW+gap),y=headerH+pad+row*(blockH+labelH+gap);c.fillStyle=swatch.hex;c.beginPath();c.roundRect(x,y,blockW,blockH,8);c.fill();c.fillStyle='#171717';c.font='bold 18px ui-monospace,SFMono,monospace';c.fillText(swatch.hex.toUpperCase(),x,y+blockH+28);const rgb=ColorMath.hexToRgb(swatch.hex);c.fillStyle='#71717A';c.font='13px ui-monospace,SFMono,monospace';c.fillText(`RGB ${rgb.r}, ${rgb.g}, ${rgb.b}`,x,y+blockH+50)});tdtDownload(canvas.toDataURL('image/png'), `${name.replace(/\s+/g,'-').toLowerCase()}.png`);showToast('PNG exported!')}
 
 /* Tab/harmony/events */
 document.querySelectorAll('.tab').forEach(tab=>{tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');tab.classList.add('active');document.getElementById('tab-'+tab.dataset.tab).style.display='';if(tab.dataset.tab==='wheel')setTimeout(drawColorWheel,50);if(tab.dataset.tab==='gradient')updateGradient()})});
@@ -321,7 +364,7 @@ document.getElementById('redoBtn').addEventListener('click',redo);
 document.getElementById('randomBtn').addEventListener('click',()=>{state.baseHue=Math.floor(Math.random()*360);state.baseSat=40+Math.floor(Math.random()*50);state.baseLight=35+Math.floor(Math.random()*40);updateSliders();generatePalette()});
 document.getElementById('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});
 document.getElementById('createBtn').addEventListener('click',()=>{addToHistory();showToast('Palette saved!')});
-function copyToClipboard(text){navigator.clipboard.writeText(text).then(()=>showToast(`Copied: ${text.substring(0,40)}${text.length>40?'...':''}`))}
+function copyToClipboard(text){tdtCopy(text).then(()=>showToast(`Copied: ${text.substring(0,40)}${text.length>40?'...':''}`))}
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();document.getElementById('randomBtn').click()}if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo()}if((e.metaKey||e.ctrlKey)&&e.key==='y'){e.preventDefault()}if(e.key==='Escape')closeModals()});
 function loadFromURL(){const params=new URLSearchParams(window.location.search);const name=params.get('name');if(name)document.getElementById('paletteName').value=name;const colors=[];for(let i=0;i<10;i++){const c=params.get('c'+i);if(c)colors.push({hex:c,locked:false})}if(colors.length>0){state.palette=colors;renderSwatches();const first=ColorMath.hexToHsl(colors[0].hex);state.baseHue=first.h;state.baseSat=first.s;state.baseLight=first.l;updateSliders();drawColorWheel();updateGradient()}}
@@ -395,7 +438,9 @@ TDT_PALETTE_GENERATOR_JS
 .page .entry-content > .tdt-app{ max-width:none; }
 
 .tdt-app .canvas-panel,
-.tdt-app .sidebar{ height:100%; max-height:100%; }
+.tdt-app .preview-panel,
+.tdt-app .controls,
+.tdt-app .sidebar{ height:100%; max-height:100%; min-height:0; }
 
 /* The wheel was a fixed 280px on every screen — small enough that picking a
    hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
@@ -443,6 +488,8 @@ TDT_PALETTE_GENERATOR_JS
     border-radius:var(--r-lg);
   }
   .tdt-app .canvas-panel,
+  .tdt-app .preview-panel,
+  .tdt-app .controls,
   .tdt-app .sidebar{ height:auto; max-height:none; }
   .tdt-app .color-wheel,
   .tdt-app .wheel,
@@ -526,6 +573,45 @@ TDT_CONTRAST_CHECKER_CSS
 TDT_CONTRAST_CHECKER_HTML
 ,
 			'js' => <<<'TDT_CONTRAST_CHECKER_JS'
+function tdtCopy(text){
+  function legacy(){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text)
+      .then(function(){ return true; })
+      .catch(function(){ return legacy(); });
+  }
+  return Promise.resolve(legacy());
+}
+
+/* A detached <a download> click is unreliable in Chrome and a no-op in
+   Firefox. The element has to be in the document. */
+function tdtDownload(href, filename){
+  var a=document.createElement('a');
+  a.href=href;
+  a.download=filename;
+  a.rel='noopener';
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){
+    if (a.parentNode) { a.parentNode.removeChild(a); }
+  }, 0);
+}
+
+
 const WCAG={hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]},rgbToHex(r,g,b){return'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')},luminance(r,g,b){const a=[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return.2126*a[0]+.7152*a[1]+.0722*a[2]},contrastRatio(h1,h2){const[r1,g1,b1]=this.hexToRgb(h1),[r2,g2,b2]=this.hexToRgb(h2);const l1=this.luminance(r1,g1,b1),l2=this.luminance(r2,g2,b2);return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)},getContrastColor(hex){const[r,g,b]=this.hexToRgb(hex);return this.luminance(r,g,b)>.179?'#000000':'#ffffff'},rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;if(max===min){h=s=0}else{const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}},hslToRgb(h,s,l){h/=360;s/=100;l/=100;let r,g,b;if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const hue=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3)}return[Math.round(r*255),Math.round(g*255),Math.round(b*255)]},suggestColor(base,target,mode){const{h,s,l}=this.rgbToHsl(...this.hexToRgb(base));let best=base;for(let i=0;i<100;i++){const newL=l+(mode==='darken'?-1:1)*i;if(newL<0||newL>100)break;const test=this.rgbToHex(...this.hslToRgb(h,s,newL));if(this.contrastRatio(test,base)>=target){best=test;break}best=test}return best}};
 const CB_MATRICES={none:[[1,0,0],[0,1,0],[0,0,1]],protanopia:[[.567,.433,0],[.558,.442,0],[0,.242,.758]],deuteranopia:[[.625,.375,0],[.7,.3,0],[0,.3,.7]],tritanopia:[[.95,.05,0],[0,.433,.567],[0,.475,.525]]};
 function simulateCB(hex,type){const m=CB_MATRICES[type]||CB_MATRICES.none;const[r,g,b]=WCAG.hexToRgb(hex);return WCAG.rgbToHex(Math.round(m[0][0]*r+m[0][1]*g+m[0][2]*b),Math.round(m[1][0]*r+m[1][1]*g+m[1][2]*b),Math.round(m[2][0]*r+m[2][1]*g+m[2][2]*b))}
@@ -556,7 +642,7 @@ document.querySelectorAll('.result-tab').forEach(tab=>{tab.addEventListener('cli
 document.querySelectorAll('.target-chip').forEach(chip=>{chip.addEventListener('click',()=>{document.querySelectorAll('.target-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');document.getElementById('targetRatio').value=chip.dataset.ratio;updateTarget()})});
 document.getElementById('targetRatio').addEventListener('input',()=>{document.querySelectorAll('.target-chip').forEach(c=>c.classList.remove('active'));updateTarget()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
-function copyToClipboard(text){navigator.clipboard.writeText(text).then(()=>showToast('Copied!'))}
+function copyToClipboard(text){tdtCopy(text).then(()=>showToast('Copied!'))}
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
 initSlider('fg');initSlider('bg');updateAll();
 TDT_CONTRAST_CHECKER_JS
@@ -629,7 +715,9 @@ TDT_CONTRAST_CHECKER_JS
 .page .entry-content > .tdt-app{ max-width:none; }
 
 .tdt-app .canvas-panel,
-.tdt-app .sidebar{ height:100%; max-height:100%; }
+.tdt-app .preview-panel,
+.tdt-app .controls,
+.tdt-app .sidebar{ height:100%; max-height:100%; min-height:0; }
 
 /* The wheel was a fixed 280px on every screen — small enough that picking a
    hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
@@ -677,6 +765,8 @@ TDT_CONTRAST_CHECKER_JS
     border-radius:var(--r-lg);
   }
   .tdt-app .canvas-panel,
+  .tdt-app .preview-panel,
+  .tdt-app .controls,
   .tdt-app .sidebar{ height:auto; max-height:none; }
   .tdt-app .color-wheel,
   .tdt-app .wheel,
@@ -745,6 +835,45 @@ TDT_GRADIENT_GENERATOR_CSS
 TDT_GRADIENT_GENERATOR_HTML
 ,
 			'js' => <<<'TDT_GRADIENT_GENERATOR_JS'
+function tdtCopy(text){
+  function legacy(){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text)
+      .then(function(){ return true; })
+      .catch(function(){ return legacy(); });
+  }
+  return Promise.resolve(legacy());
+}
+
+/* A detached <a download> click is unreliable in Chrome and a no-op in
+   Firefox. The element has to be in the document. */
+function tdtDownload(href, filename){
+  var a=document.createElement('a');
+  a.href=href;
+  a.download=filename;
+  a.rel='noopener';
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){
+    if (a.parentNode) { a.parentNode.removeChild(a); }
+  }, 0);
+}
+
+
 const C={hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]},rgbToHex(r,g,b){return'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')},rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;if(max===min){h=s=0}else{const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return[h*360,s*100,l*100]},hslToRgb(h,s,l){h/=360;s/=100;l/=100;let r,g,b;if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const hue=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3)}return[Math.round(r*255),Math.round(g*255),Math.round(b*255)]},hslToHex(h,s,l){const[r,g,b]=this.hslToRgb(h,s,l);return this.rgbToHex(r,g,b)},hexToHsl(hex){const[r,g,b]=this.hexToRgb(hex);return this.rgbToHsl(r,g,b)}};
 let stops=[{color:'#630E33',pos:0},{color:'#94BBE9',pos:100}],activeStop=0,gradType='linear',angle=90,pickerHue=330,pickerSat=82,pickerLit=27,pickerAlpha=100,currentCSS='css';
 const presetCategories={Warm:[['#f5576c','#ff6a00'],['#fa709a','#fee140'],['#fccb90','#d57eeb'],['#ff9a9e','#fecfef']],Cool:[['#667eea','#764ba2'],['#4facfe','#00f2fe'],['#43e97b','#38f9d7'],['#00cdac','#8ddad5']],Vivid:[['#f093fb','#f5576c'],['#4facfe','#00f2fe'],['#fa709a','#fee140'],['#a18cd1','#fbc2eb']],Muted:[['#e0c3fc','#8ec5fc'],['#d4afc9','#8e9eab'],['#bdc2e8','#bdc2e8'],['#e8dcd4','#d4c5b9']]};
@@ -768,7 +897,7 @@ function addStop(){const sorted=[...stops].sort((a,b)=>a.pos-b.pos);let newPos=5
 function renderCSS(){let code;switch(currentCSS){case'vars':code=getCSSVars();break;case'tailwind':code=getTailwind();break;case'scss':try{code=getSCSS()}catch(e){code=getCSSVars()}break;default:code=getCSS();if(document.getElementById('compatCheck').checked){const sorted=[...stops].sort((a,b)=>a.pos-b.pos);const ie=sorted.map(s=>s.color+' '+s.pos+'%').join(', ');code+=`\n/* Fallback */\nbackground: ${sorted[0].color};\n/* Webkit */\nbackground: -webkit-linear-gradient(left, ${ie});\n/* Mozilla */\nbackground: -moz-linear-gradient(right, ${ie});\n/* MS */\nbackground: -ms-linear-gradient(left, ${ie});`}}document.getElementById('cssCode').innerHTML=code.split('\n').map((l,i)=>`<span class="line"><span class="val">${l.replace(/</g,'&lt;')}</span></span>`).join('')}
 function setCSSTab(tab,el){currentCSS=tab;document.querySelectorAll('.css-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderCSS()}
 document.getElementById('compatCheck').addEventListener('change',renderCSS);
-function copyOutput(){let code;switch(currentCSS){case'vars':code=getCSSVars();break;case'tailwind':code=getTailwind();break;case'scss':try{code=getSCSS()}catch(e){code=getCSSVars()}break;default:code='background: '+getCSS()+';'}navigator.clipboard.writeText(code).then(()=>showToast('Copied to clipboard!'))}
+function copyOutput(){let code;switch(currentCSS){case'vars':code=getCSSVars();break;case'tailwind':code=getTailwind();break;case'scss':try{code=getSCSS()}catch(e){code=getCSSVars()}break;default:code='background: '+getCSS()+';'}tdtCopy(code).then(()=>showToast('Copied to clipboard!'))}
 function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
 
 /* Random gradient */
