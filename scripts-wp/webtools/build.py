@@ -52,47 +52,73 @@ EXTRA_TOKENS = """
 }
 
 /* These are authored as full-viewport apps: html/body carry height:100% and
-   overflow:hidden, and inner panels use 100vh. Inside a page with a header,
-   a footer and its own scroll, that has to become a bounded box.
+   overflow:hidden, and inner panels use 100vh. That has to be undone here, but
+   the first attempt over-corrected: a fixed height plus overflow:hidden — and
+   `contain:paint`, which clips as well — meant anything taller than the box was
+   cut off and unreachable. Whole panels were hidden below the fold of a box
+   that could not scroll.
 
-   `position:relative; z-index:0` is the important line. The site header is
-   sticky at z-index 200 and these tools ship overlays and toasts at 100-200,
-   so without a stacking context a tool overlay opens UNDER the site header.
-   Making .tdt-app its own context makes every z-index inside it local.
-   `contain:layout paint` also makes this the containing block for their
-   position:fixed overlays, so those land inside the app rather than over the
-   whole viewport.
+   So the app now sizes to its content and clips nothing. min-height still
+   reserves space before the JS runs, which is what keeps CLS down, but it is a
+   floor rather than a ceiling.
 
-   Height is fixed rather than min-height so the space is reserved before the
-   JS runs, which keeps CLS near zero. */
+   `isolation:isolate` gives the stacking context that keeps the tools' own
+   z-index values from fighting the site header, without the clipping that
+   `contain:paint` brought with it. */
 .tdt-app{
   position:relative;
-  z-index:0;
-  height:clamp(620px, 86vh, 1040px);
-  overflow:hidden;
-  border:1px solid var(--glass-border);
-  border-radius:var(--r-xl);
-  background:var(--glass-fill);
-  -webkit-backdrop-filter:var(--glass-blur);
-  backdrop-filter:var(--glass-blur);
-  box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
-  contain:layout paint;
+  isolation:isolate;
+  min-height:clamp(520px, 62vh, 760px);
+  height:auto;
+  overflow:visible;
+  contain:none;
   width:min(100vw - (2 * var(--gutter)), var(--max));
   max-width:none;
   margin-inline:auto;
-  margin-block:var(--s-6);
+  margin-block:var(--s-7);
+  /* A much lighter capsule. The heavy glass panel plus border plus shadow read
+     as a window bolted onto the page; the tool should feel like part of it. */
+  background:transparent;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
 }
 
-/* Their own 100vh panels become 100% of that box. */
+/* Their 100vh panels expand to fit instead of scrolling inside a fixed box. */
 .tdt-app .app,
 .tdt-app .sidebar,
 .tdt-app .main-panel,
 .tdt-app .wheel-panel,
-.tdt-app .main-wrap{ height:100%; max-height:100%; min-height:0; }
-.tdt-app .app{ width:100%; }
+.tdt-app .main-wrap,
+.tdt-app .preview-area{
+  height:auto !important;
+  max-height:none !important;
+  min-height:0;
+  overflow:visible !important;
+}
+.tdt-app .app{
+  width:100%;
+  align-items:stretch;
+  gap:var(--s-5);
+}
 
-/* The wheel is the hero control and shipped at a fixed 320px. It scales with
-   the viewport instead, and gets genuinely large on a desktop. */
+/* Air. The panels sat flush against each other inside the old box; now they
+   are separate surfaces with room to breathe. */
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .controls-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+  padding:var(--s-6);
+}
+.tdt-app .sidebar{ border-right:1px solid var(--line) !important; }
+.tdt-app .wheel-panel{ padding:var(--s-7) var(--s-5); }
+
+/* The wheel is the hero control and shipped at a fixed 320px. */
 .tdt-app .wheel-container{
   width:clamp(300px, 44vmin, 520px) !important;
   height:clamp(300px, 44vmin, 520px) !important;
@@ -100,46 +126,18 @@ EXTRA_TOKENS = """
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
 
-/* The rails were hard 380-400px, which starved the main panel on narrower
-   desktops. Fluid, with the same visual weight on a wide screen. */
+/* The rails were hard 380-400px, which starved the main panel. */
 .tdt-app .sidebar{
   width:clamp(320px, 30%, 420px) !important;
   min-width:0 !important;
 }
 .tdt-app .main-panel,
 .tdt-app .preview-area{ min-width:0; }
-
-/* The gradient tool scrolls its own page rather than filling a viewport, so
-   it gets the box's scroll instead of the document's. */
-.tdt-app--gradient-generator{ overflow-y:auto; }
-.tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px); }
-
-/* Site glass on tool chrome, so it reads as part of the site rather than an
-   embedded iframe. Deliberately a handful of chrome surfaces only — never
-   repeated across list items, per the rule that keeps backdrop-filter off
-   the 473-card grid. */
-.tdt-app .sidebar,
-.tdt-app .controls-card{
-  background:var(--glass-fill);
-  -webkit-backdrop-filter:var(--glass-blur);
-  backdrop-filter:var(--glass-blur);
-  border-color:var(--glass-border);
-}
+.tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px) !important; }
 
 @media(max-width:900px){
-  .tdt-app{
-    height:auto;
-    overflow:visible;
-    width:auto;
-    margin-inline:0;
-    border-radius:var(--r-lg);
-  }
-  .tdt-app .app{ flex-direction:column; height:auto; }
-  .tdt-app .app,
-  .tdt-app .sidebar,
-  .tdt-app .main-panel,
-  .tdt-app .wheel-panel,
-  .tdt-app .main-wrap{ height:auto; max-height:none; }
+  .tdt-app{ width:auto; margin-inline:0; min-height:0; }
+  .tdt-app .app{ flex-direction:column; }
   .tdt-app .sidebar{ width:100% !important; }
   .tdt-app .wheel-container{
     width:min(78vw, 340px) !important;
