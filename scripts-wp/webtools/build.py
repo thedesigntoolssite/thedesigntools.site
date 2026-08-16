@@ -72,10 +72,19 @@ EXTRA_TOKENS = """
   height:auto;
   overflow:visible;
   contain:none;
-  width:min(100vw - (2 * var(--gutter)), var(--max));
-  max-width:none;
-  margin-inline:auto;
-  margin-block:var(--s-7);
+  /* Sized to the CONTAINER, never the viewport. The old
+     `min(100vw - gutters, --max)` measured against the viewport while the page
+     content sits in a WordPress is-layout-constrained wrapper, so the tool and
+     the text around it were different widths and their edges never lined up.
+     100vw also counts the scrollbar, which is what produced the horizontal
+     scroll on a page tall enough to have one. */
+  width:100%;
+  max-width:100%;
+  margin-inline:0;
+  /* Clear the sticky header when jumped to, and give the tool real air above
+     it rather than sitting tight under the menu bar. */
+  margin-block:var(--s-7) var(--s-8);
+  scroll-margin-top:96px;
   /* A much lighter capsule. The heavy glass panel plus border plus shadow read
      as a window bolted onto the page; the tool should feel like part of it. */
   background:transparent;
@@ -100,9 +109,47 @@ EXTRA_TOKENS = """
 }
 .tdt-app .app{
   width:100%;
+  max-width:100%;
   align-items:stretch;
   gap:var(--s-5);
 }
+
+/* Flex and grid children default to min-width:auto, which refuses to shrink
+   below their content — the usual cause of horizontal overflow in a flex
+   layout. This lets every panel shrink to the available width instead of
+   pushing the page sideways. */
+.tdt-app .app > *,
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap,
+.tdt-app .preview-area,
+.tdt-app .gg-container,
+.tdt-app .gg-container > *{
+  min-width:0;
+  max-width:100%;
+}
+
+/* Anything genuinely wider than the column — a code block, a wide table —
+   scrolls inside its own box rather than the page. */
+.tdt-app pre,
+.tdt-app code,
+.tdt-app .gg-export-box,
+.tdt-app table{ max-width:100%; overflow-x:auto; }
+
+/* Dialogs shipped at fixed 560-640px, which overflows a 360px phone. Cap them
+   to the viewport with a gutter either side. */
+.tdt-app .modal,
+.tdt-app .modal-content,
+.tdt-app [role="dialog"]{
+  max-width:min(100% - (2 * var(--s-4)), 640px);
+  box-sizing:border-box;
+}
+
+/* Canvases and SVGs should never force the layout wider than its column. */
+.tdt-app canvas,
+.tdt-app svg,
+.tdt-app img{ max-width:100%; }
 
 /* Air. The panels sat flush against each other inside the old box; now they
    are separate surfaces with room to breathe. */
@@ -136,7 +183,7 @@ EXTRA_TOKENS = """
 .tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px) !important; }
 
 @media(max-width:900px){
-  .tdt-app{ width:auto; margin-inline:0; min-height:0; }
+  .tdt-app{ min-height:0; margin-block:var(--s-5) var(--s-6); }
   .tdt-app .app{ flex-direction:column; }
   .tdt-app .sidebar{ width:100% !important; }
   .tdt-app .wheel-container{

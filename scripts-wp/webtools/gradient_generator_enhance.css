@@ -44,6 +44,73 @@
   letter-spacing:var(--ls-body);
   background:transparent;
   color:var(--ink);
+
+  /* The wrapper shipped a hard `width:1200px`, which overflows every viewport
+     narrower than that — a desktop at 1000px as well as every phone — and is
+     the horizontal scroll on this page. 1200px becomes a ceiling instead. */
+  width:100% !important;
+  max-width:1200px;
+  margin-inline:auto;
+  min-width:0;
+}
+
+/* ---------------------------------------------------------------------
+   Controls that broke in the remap, and why.
+
+   This tool was designed dark, where --text-primary was #ffffff: "the
+   bright colour". Several controls used it as a SURFACE — the slider knob,
+   the toggle knob — not as text. Mapping it to --ink (near-black) inverted
+   them, and the slider track (--bg-tertiary, once #1c2029) became --wash,
+   which is invisible on a white panel.
+
+   These need light-on-accent semantics rather than a token alias, so they
+   are set explicitly instead of being re-pointed.
+   --------------------------------------------------------------------- */
+
+/* Track: --wash is invisible on --paper. --line is the site's own hairline
+   value and reads correctly on both themes. */
+.tdt-app #wp-gradient-tool-wrapper input[type="range"]{
+  background:var(--line) !important;
+  height:8px;
+  border-radius:999px;
+}
+
+/* Knob: a light disc with an accent ring, which is the original design
+   intent. --paper keeps it light in light mode and correct in dark. */
+.tdt-app #wp-gradient-tool-wrapper input[type="range"]::-webkit-slider-thumb{
+  background:var(--paper) !important;
+  border:4px solid var(--accent) !important;
+  box-shadow:var(--shadow);
+  border-radius:50%;
+}
+.tdt-app #wp-gradient-tool-wrapper input[type="range"]::-moz-range-thumb{
+  background:var(--paper) !important;
+  border:4px solid var(--accent) !important;
+  box-shadow:var(--shadow);
+  border-radius:50%;
+}
+.tdt-app #wp-gradient-tool-wrapper input[type="range"]::-moz-range-track{
+  background:var(--line) !important;
+  height:8px;
+  border-radius:999px;
+}
+
+/* Toggle. Off: a neutral track with a light knob. On: accent track, and the
+   knob must stay light or it disappears against the accent. */
+.tdt-app #wp-gradient-tool-wrapper .gg-slider-toggle{
+  background-color:var(--line) !important;
+  border-color:var(--line) !important;
+}
+.tdt-app #wp-gradient-tool-wrapper .gg-slider-toggle:before{
+  background-color:var(--paper) !important;
+  box-shadow:var(--shadow);
+}
+.tdt-app #wp-gradient-tool-wrapper input:checked + .gg-slider-toggle{
+  background-color:var(--accent) !important;
+  border-color:var(--accent) !important;
+}
+.tdt-app #wp-gradient-tool-wrapper input:checked + .gg-slider-toggle:before{
+  background-color:var(--accent-ink, #fff) !important;
 }
 
 /* Panels become site surfaces: paper, hairline border, soft shadow — the

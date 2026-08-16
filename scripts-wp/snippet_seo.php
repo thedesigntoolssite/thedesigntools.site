@@ -491,6 +491,55 @@ add_action( 'wp_head', function () {
 	echo '<script type="application/ld+json">' . wp_json_encode( $schema ) . '</script>' . "\n"; // phpcs:ignore
 }, 8 );
 
+/* ------------------------------------------- FAQPage for the tool pages
+
+   The FAQPage emitter above reads the tdt_faq post type. The three tool pages
+   carry their FAQ as plain h3/p pairs in page content instead, so this parses
+   those into the same schema.
+
+   Worth being straight about the payoff: since 2023 Google has restricted FAQ
+   *rich results* to authoritative government and health sites, so this will
+   almost certainly not draw an expanded snippet. It is still accurate
+   structured data, and it is the form both Google and the AI crawlers parse
+   most reliably when deciding what a page actually answers — which is the
+   real reason it is here. */
+add_action( 'wp_head', function () {
+	if ( ! is_page() ) { return; }
+
+	$post = get_post();
+	if ( ! $post || false === strpos( (string) $post->post_content, '<!--tdt-seo-->' ) ) { return; }
+
+	$html = (string) $post->post_content;
+	$pos  = stripos( $html, 'Frequently asked questions' );
+	if ( false === $pos ) { return; }
+
+	$tail = substr( $html, $pos );
+
+	/* Each FAQ is an <h3>question</h3> followed by one or more <p>answer</p>. */
+	if ( ! preg_match_all( '#<h3[^>]*>(.*?)</h3>\s*((?:<p[^>]*>.*?</p>\s*)+)#is', $tail, $m, PREG_SET_ORDER ) ) {
+		return;
+	}
+
+	$items = array();
+	foreach ( $m as $pair ) {
+		$q = trim( wp_strip_all_tags( $pair[1] ) );
+		$a = trim( wp_strip_all_tags( $pair[2] ) );
+		if ( '' === $q || '' === $a ) { continue; }
+		$items[] = array(
+			'@type'          => 'Question',
+			'name'           => $q,
+			'acceptedAnswer' => array( '@type' => 'Answer', 'text' => $a ),
+		);
+	}
+	if ( ! $items ) { return; }
+
+	echo '<script type="application/ld+json">' . wp_json_encode( array(
+		'@context'   => 'https://schema.org',
+		'@type'      => 'FAQPage',
+		'mainEntity' => $items,
+	) ) . '</script>' . "\n"; // phpcs:ignore
+}, 9 );
+
 /* ------------------------------------------------------ title tag override */
 
 add_filter( 'pre_get_document_title', function ( $title ) {

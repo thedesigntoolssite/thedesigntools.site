@@ -172,8 +172,11 @@ function tdt_app_chrome_css() {
    site chrome rather than something bolted on. */
 .tdt-app-switch{
   display:flex; flex-wrap:wrap; gap:var(--s-2);
-  width:min(100vw - (2 * var(--gutter)), var(--max));
-  margin:var(--s-5) auto var(--s-3);
+  /* Container-relative, like the app itself. Measuring against 100vw put the
+     switcher on a different grid to the text and counted the scrollbar. */
+  width:100%;
+  max-width:100%;
+  margin:var(--s-6) 0 var(--s-3);
   padding:var(--s-2);
   border-radius:var(--r-xl);
   background:var(--glass-fill);
@@ -208,7 +211,7 @@ function tdt_app_chrome_css() {
 .tdt-app-noscript p{ padding:var(--s-5); text-align:center; color:var(--sub); }
 
 @media(max-width:900px){
-  .tdt-app-switch{ width:auto; margin-inline:0; }
+  .tdt-app-switch{ margin-top:var(--s-5); }
   .tdt-app-switch__item{ flex:1 1 100%; }
 }
 CSS;

@@ -75,10 +75,19 @@ function tdt_apps() {
   height:auto;
   overflow:visible;
   contain:none;
-  width:min(100vw - (2 * var(--gutter)), var(--max));
-  max-width:none;
-  margin-inline:auto;
-  margin-block:var(--s-7);
+  /* Sized to the CONTAINER, never the viewport. The old
+     `min(100vw - gutters, --max)` measured against the viewport while the page
+     content sits in a WordPress is-layout-constrained wrapper, so the tool and
+     the text around it were different widths and their edges never lined up.
+     100vw also counts the scrollbar, which is what produced the horizontal
+     scroll on a page tall enough to have one. */
+  width:100%;
+  max-width:100%;
+  margin-inline:0;
+  /* Clear the sticky header when jumped to, and give the tool real air above
+     it rather than sitting tight under the menu bar. */
+  margin-block:var(--s-7) var(--s-8);
+  scroll-margin-top:96px;
   /* A much lighter capsule. The heavy glass panel plus border plus shadow read
      as a window bolted onto the page; the tool should feel like part of it. */
   background:transparent;
@@ -103,9 +112,47 @@ function tdt_apps() {
 }
 .tdt-app .app{
   width:100%;
+  max-width:100%;
   align-items:stretch;
   gap:var(--s-5);
 }
+
+/* Flex and grid children default to min-width:auto, which refuses to shrink
+   below their content — the usual cause of horizontal overflow in a flex
+   layout. This lets every panel shrink to the available width instead of
+   pushing the page sideways. */
+.tdt-app .app > *,
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap,
+.tdt-app .preview-area,
+.tdt-app .gg-container,
+.tdt-app .gg-container > *{
+  min-width:0;
+  max-width:100%;
+}
+
+/* Anything genuinely wider than the column — a code block, a wide table —
+   scrolls inside its own box rather than the page. */
+.tdt-app pre,
+.tdt-app code,
+.tdt-app .gg-export-box,
+.tdt-app table{ max-width:100%; overflow-x:auto; }
+
+/* Dialogs shipped at fixed 560-640px, which overflows a 360px phone. Cap them
+   to the viewport with a gutter either side. */
+.tdt-app .modal,
+.tdt-app .modal-content,
+.tdt-app [role="dialog"]{
+  max-width:min(100% - (2 * var(--s-4)), 640px);
+  box-sizing:border-box;
+}
+
+/* Canvases and SVGs should never force the layout wider than its column. */
+.tdt-app canvas,
+.tdt-app svg,
+.tdt-app img{ max-width:100%; }
 
 /* Air. The panels sat flush against each other inside the old box; now they
    are separate surfaces with room to breathe. */
@@ -139,7 +186,7 @@ function tdt_apps() {
 .tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px) !important; }
 
 @media(max-width:900px){
-  .tdt-app{ width:auto; margin-inline:0; min-height:0; }
+  .tdt-app{ min-height:0; margin-block:var(--s-5) var(--s-6); }
   .tdt-app .app{ flex-direction:column; }
   .tdt-app .sidebar{ width:100% !important; }
   .tdt-app .wheel-container{
@@ -653,10 +700,19 @@ TDT_COLOR_WHEEL_JS
   height:auto;
   overflow:visible;
   contain:none;
-  width:min(100vw - (2 * var(--gutter)), var(--max));
-  max-width:none;
-  margin-inline:auto;
-  margin-block:var(--s-7);
+  /* Sized to the CONTAINER, never the viewport. The old
+     `min(100vw - gutters, --max)` measured against the viewport while the page
+     content sits in a WordPress is-layout-constrained wrapper, so the tool and
+     the text around it were different widths and their edges never lined up.
+     100vw also counts the scrollbar, which is what produced the horizontal
+     scroll on a page tall enough to have one. */
+  width:100%;
+  max-width:100%;
+  margin-inline:0;
+  /* Clear the sticky header when jumped to, and give the tool real air above
+     it rather than sitting tight under the menu bar. */
+  margin-block:var(--s-7) var(--s-8);
+  scroll-margin-top:96px;
   /* A much lighter capsule. The heavy glass panel plus border plus shadow read
      as a window bolted onto the page; the tool should feel like part of it. */
   background:transparent;
@@ -681,9 +737,47 @@ TDT_COLOR_WHEEL_JS
 }
 .tdt-app .app{
   width:100%;
+  max-width:100%;
   align-items:stretch;
   gap:var(--s-5);
 }
+
+/* Flex and grid children default to min-width:auto, which refuses to shrink
+   below their content — the usual cause of horizontal overflow in a flex
+   layout. This lets every panel shrink to the available width instead of
+   pushing the page sideways. */
+.tdt-app .app > *,
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap,
+.tdt-app .preview-area,
+.tdt-app .gg-container,
+.tdt-app .gg-container > *{
+  min-width:0;
+  max-width:100%;
+}
+
+/* Anything genuinely wider than the column — a code block, a wide table —
+   scrolls inside its own box rather than the page. */
+.tdt-app pre,
+.tdt-app code,
+.tdt-app .gg-export-box,
+.tdt-app table{ max-width:100%; overflow-x:auto; }
+
+/* Dialogs shipped at fixed 560-640px, which overflows a 360px phone. Cap them
+   to the viewport with a gutter either side. */
+.tdt-app .modal,
+.tdt-app .modal-content,
+.tdt-app [role="dialog"]{
+  max-width:min(100% - (2 * var(--s-4)), 640px);
+  box-sizing:border-box;
+}
+
+/* Canvases and SVGs should never force the layout wider than its column. */
+.tdt-app canvas,
+.tdt-app svg,
+.tdt-app img{ max-width:100%; }
 
 /* Air. The panels sat flush against each other inside the old box; now they
    are separate surfaces with room to breathe. */
@@ -717,7 +811,7 @@ TDT_COLOR_WHEEL_JS
 .tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px) !important; }
 
 @media(max-width:900px){
-  .tdt-app{ width:auto; margin-inline:0; min-height:0; }
+  .tdt-app{ min-height:0; margin-block:var(--s-5) var(--s-6); }
   .tdt-app .app{ flex-direction:column; }
   .tdt-app .sidebar{ width:100% !important; }
   .tdt-app .wheel-container{
@@ -1514,10 +1608,19 @@ TDT_CONTRAST_CHECKER_JS
   height:auto;
   overflow:visible;
   contain:none;
-  width:min(100vw - (2 * var(--gutter)), var(--max));
-  max-width:none;
-  margin-inline:auto;
-  margin-block:var(--s-7);
+  /* Sized to the CONTAINER, never the viewport. The old
+     `min(100vw - gutters, --max)` measured against the viewport while the page
+     content sits in a WordPress is-layout-constrained wrapper, so the tool and
+     the text around it were different widths and their edges never lined up.
+     100vw also counts the scrollbar, which is what produced the horizontal
+     scroll on a page tall enough to have one. */
+  width:100%;
+  max-width:100%;
+  margin-inline:0;
+  /* Clear the sticky header when jumped to, and give the tool real air above
+     it rather than sitting tight under the menu bar. */
+  margin-block:var(--s-7) var(--s-8);
+  scroll-margin-top:96px;
   /* A much lighter capsule. The heavy glass panel plus border plus shadow read
      as a window bolted onto the page; the tool should feel like part of it. */
   background:transparent;
@@ -1542,9 +1645,47 @@ TDT_CONTRAST_CHECKER_JS
 }
 .tdt-app .app{
   width:100%;
+  max-width:100%;
   align-items:stretch;
   gap:var(--s-5);
 }
+
+/* Flex and grid children default to min-width:auto, which refuses to shrink
+   below their content — the usual cause of horizontal overflow in a flex
+   layout. This lets every panel shrink to the available width instead of
+   pushing the page sideways. */
+.tdt-app .app > *,
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap,
+.tdt-app .preview-area,
+.tdt-app .gg-container,
+.tdt-app .gg-container > *{
+  min-width:0;
+  max-width:100%;
+}
+
+/* Anything genuinely wider than the column — a code block, a wide table —
+   scrolls inside its own box rather than the page. */
+.tdt-app pre,
+.tdt-app code,
+.tdt-app .gg-export-box,
+.tdt-app table{ max-width:100%; overflow-x:auto; }
+
+/* Dialogs shipped at fixed 560-640px, which overflows a 360px phone. Cap them
+   to the viewport with a gutter either side. */
+.tdt-app .modal,
+.tdt-app .modal-content,
+.tdt-app [role="dialog"]{
+  max-width:min(100% - (2 * var(--s-4)), 640px);
+  box-sizing:border-box;
+}
+
+/* Canvases and SVGs should never force the layout wider than its column. */
+.tdt-app canvas,
+.tdt-app svg,
+.tdt-app img{ max-width:100%; }
 
 /* Air. The panels sat flush against each other inside the old box; now they
    are separate surfaces with room to breathe. */
@@ -1578,7 +1719,7 @@ TDT_CONTRAST_CHECKER_JS
 .tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px) !important; }
 
 @media(max-width:900px){
-  .tdt-app{ width:auto; margin-inline:0; min-height:0; }
+  .tdt-app{ min-height:0; margin-block:var(--s-5) var(--s-6); }
   .tdt-app .app{ flex-direction:column; }
   .tdt-app .sidebar{ width:100% !important; }
   .tdt-app .wheel-container{
@@ -1636,6 +1777,73 @@ TDT_CONTRAST_CHECKER_JS
   letter-spacing:var(--ls-body);
   background:transparent;
   color:var(--ink);
+
+  /* The wrapper shipped a hard `width:1200px`, which overflows every viewport
+     narrower than that — a desktop at 1000px as well as every phone — and is
+     the horizontal scroll on this page. 1200px becomes a ceiling instead. */
+  width:100% !important;
+  max-width:1200px;
+  margin-inline:auto;
+  min-width:0;
+}
+
+/* ---------------------------------------------------------------------
+   Controls that broke in the remap, and why.
+
+   This tool was designed dark, where --text-primary was #ffffff: "the
+   bright colour". Several controls used it as a SURFACE — the slider knob,
+   the toggle knob — not as text. Mapping it to --ink (near-black) inverted
+   them, and the slider track (--bg-tertiary, once #1c2029) became --wash,
+   which is invisible on a white panel.
+
+   These need light-on-accent semantics rather than a token alias, so they
+   are set explicitly instead of being re-pointed.
+   --------------------------------------------------------------------- */
+
+/* Track: --wash is invisible on --paper. --line is the site's own hairline
+   value and reads correctly on both themes. */
+.tdt-app #wp-gradient-tool-wrapper input[type="range"]{
+  background:var(--line) !important;
+  height:8px;
+  border-radius:999px;
+}
+
+/* Knob: a light disc with an accent ring, which is the original design
+   intent. --paper keeps it light in light mode and correct in dark. */
+.tdt-app #wp-gradient-tool-wrapper input[type="range"]::-webkit-slider-thumb{
+  background:var(--paper) !important;
+  border:4px solid var(--accent) !important;
+  box-shadow:var(--shadow);
+  border-radius:50%;
+}
+.tdt-app #wp-gradient-tool-wrapper input[type="range"]::-moz-range-thumb{
+  background:var(--paper) !important;
+  border:4px solid var(--accent) !important;
+  box-shadow:var(--shadow);
+  border-radius:50%;
+}
+.tdt-app #wp-gradient-tool-wrapper input[type="range"]::-moz-range-track{
+  background:var(--line) !important;
+  height:8px;
+  border-radius:999px;
+}
+
+/* Toggle. Off: a neutral track with a light knob. On: accent track, and the
+   knob must stay light or it disappears against the accent. */
+.tdt-app #wp-gradient-tool-wrapper .gg-slider-toggle{
+  background-color:var(--line) !important;
+  border-color:var(--line) !important;
+}
+.tdt-app #wp-gradient-tool-wrapper .gg-slider-toggle:before{
+  background-color:var(--paper) !important;
+  box-shadow:var(--shadow);
+}
+.tdt-app #wp-gradient-tool-wrapper input:checked + .gg-slider-toggle{
+  background-color:var(--accent) !important;
+  border-color:var(--accent) !important;
+}
+.tdt-app #wp-gradient-tool-wrapper input:checked + .gg-slider-toggle:before{
+  background-color:var(--accent-ink, #fff) !important;
 }
 
 /* Panels become site surfaces: paper, hairline border, soft shadow — the
@@ -2346,8 +2554,11 @@ function tdt_app_chrome_css() {
    site chrome rather than something bolted on. */
 .tdt-app-switch{
   display:flex; flex-wrap:wrap; gap:var(--s-2);
-  width:min(100vw - (2 * var(--gutter)), var(--max));
-  margin:var(--s-5) auto var(--s-3);
+  /* Container-relative, like the app itself. Measuring against 100vw put the
+     switcher on a different grid to the text and counted the scrollbar. */
+  width:100%;
+  max-width:100%;
+  margin:var(--s-6) 0 var(--s-3);
   padding:var(--s-2);
   border-radius:var(--r-xl);
   background:var(--glass-fill);
@@ -2382,7 +2593,7 @@ function tdt_app_chrome_css() {
 .tdt-app-noscript p{ padding:var(--s-5); text-align:center; color:var(--sub); }
 
 @media(max-width:900px){
-  .tdt-app-switch{ width:auto; margin-inline:0; }
+  .tdt-app-switch{ margin-top:var(--s-5); }
   .tdt-app-switch__item{ flex:1 1 100%; }
 }
 CSS;
