@@ -1,29 +1,42 @@
-"""Turn the three standalone tool files into one Code Snippets PHP file.
+"""Integrate the three standalone tools into the site.
 
-The tools were authored against this site's design tokens already
-(--font-sans, --fs-*, --accent, --ease-spring, data-theme), so integration is
-mostly subtraction:
+Rebuilt 16 Aug 2026 against the REPLACED tool files in `WEB TOOLS/`
+(color-wheel.html supersedes color-palette-generator.html). The tools are
+treated as read-only: this adapts UI, fonts and hosting only. No feature is
+rewritten and no behaviour is redesigned.
 
-  * Drop their :root and [data-theme] token blocks. Left in place they would
-    redefine the SITE's tokens globally — and their light palette hangs off
-    [data-theme="light"], while this site's light default is an *unstamped*
-    document, so the tools would render with the wrong palette anyway.
-  * Scope every remaining selector under .tdt-app so nothing leaks.
-  * Re-add the six genuinely tool-specific tokens the site does not define.
-  * Strip the palette generator's own theme toggle: it writes localStorage
-    'theme' while the site uses 'tdt-theme', so two controls would fight.
+What is applied, and nothing else:
+
+  * Strip their :root / [data-theme] token blocks. They were authored against
+    this site's tokens, so they inherit --font-sans, --fs-*, --accent and the
+    rest from snippet 9 and follow the site's light/dark automatically. Left
+    in, they would redefine the SITE's tokens globally, and their light
+    palette hangs off [data-theme="light"] while this site's light default is
+    an *unstamped* document.
+  * Strip their @font-face. All three pull Inter and Space Grotesk from
+    fonts.gstatic.com; the site self-hosts both precisely so it makes no
+    third-party font requests.
+  * Scope every selector under .tdt-app. html, body and button are the only
+    element-level selectors, and all three would otherwise leak site-wide.
+  * Remove the theme toggle. Identical in all three, and it writes
+    localStorage 'theme' while the site uses 'tdt-theme', so two controls
+    would fight over one attribute.
+  * Remove the tool's <h1>. The page already has one.
+  * Clipboard and download shims. All three still call
+    navigator.clipboard.writeText(...) with no .catch(), which fails silently,
+    and color-wheel still clicks a detached <a download>, which is a no-op in
+    Firefox. Both are additive shims, not rewrites.
 """
 import re, json, pathlib
 
 TOOLS = [
-    ("palette-generator",  "color-palette-generator.html"),
+    ("color-wheel",        "color-wheel.html"),
     ("contrast-checker",   "color-contrast-checker.html"),
     ("gradient-generator", "gradient-generator.html"),
 ]
 
-# Tool-specific tokens the site does not define. Scoped to the wrapper, and
-# given values from the site palette so they theme correctly.
 EXTRA_TOKENS = """
+/* Tool-specific tokens the site does not define, scoped to the wrapper. */
 .tdt-app{
   --accent2:#4f6fff;
   --green:var(--free);
@@ -38,22 +51,20 @@ EXTRA_TOKENS = """
   --red:#FF6B6B;
 }
 
-/* These were authored as full-viewport apps: html/body carried height:100%
-   and overflow:hidden, and inner panels used 100vh. Inside a page that has a
-   header, footer and its own scroll, that has to become a bounded box.
-
-   A fixed height (not min-height) is deliberate: it reserves the space before
-   the JS runs, so the tool cannot push the footer down as it initialises.
-   That is the difference between a good and a bad CLS score here.
+/* These are authored as full-viewport apps: html/body carry height:100% and
+   overflow:hidden, and inner panels use 100vh. Inside a page with a header,
+   a footer and its own scroll, that has to become a bounded box.
 
    `position:relative; z-index:0` is the important line. The site header is
-   sticky at z-index 200; these tools ship modals at 100 and toasts at 200, so
-   a tool modal opened UNDER the header and a toast tied with it. Making
-   .tdt-app its own stacking context makes every z-index inside it local, so
-   the tool can never fight the site chrome again. `contain:layout paint` also
-   makes this the containing block for the tools' position:fixed overlays, so
-   they land inside the app rather than over the whole viewport — which is what
-   you want from a tool embedded in a page. */
+   sticky at z-index 200 and these tools ship overlays and toasts at 100-200,
+   so without a stacking context a tool overlay opens UNDER the site header.
+   Making .tdt-app its own context makes every z-index inside it local.
+   `contain:layout paint` also makes this the containing block for their
+   position:fixed overlays, so those land inside the app rather than over the
+   whole viewport.
+
+   Height is fixed rather than min-height so the space is reserved before the
+   JS runs, which keeps CLS near zero. */
 .tdt-app{
   position:relative;
   z-index:0;
@@ -66,85 +77,116 @@ EXTRA_TOKENS = """
   backdrop-filter:var(--glass-blur);
   box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
   contain:layout paint;
-}
-
-/* Break the app out of the prose column. These are workspaces, not
-   paragraphs — Adobe's colour wheel is the hero of its page and this should
-   be too. Clamped so it never exceeds the site's --max grid. */
-.tdt-app{
   width:min(100vw - (2 * var(--gutter)), var(--max));
   max-width:none;
   margin-inline:auto;
   margin-block:var(--s-6);
 }
-.single .entry-content > .tdt-app,
-.page .entry-content > .tdt-app{ max-width:none; }
 
-.tdt-app .canvas-panel,
-.tdt-app .preview-panel,
-.tdt-app .controls,
-.tdt-app .sidebar{ height:100%; max-height:100%; min-height:0; }
-
-/* The wheel was a fixed 280px on every screen — small enough that picking a
-   hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
-   It is an <svg> with a viewBox, so scaling the wrapper scales the drawing
-   cleanly with no JS change. */
-.tdt-app .wheel-wrap{
-  width:clamp(280px, 46vmin, 520px) !important;
-  height:clamp(280px, 46vmin, 520px) !important;
-}
-.tdt-app .wheel-wrap > svg,
-.tdt-app #colorWheel{ width:100%; height:100%; display:block; }
-
-/* Harmony tiles: Adobe shows these as generously sized diagram tiles, and at
-   40px ours were cramped enough that the diagrams were hard to read. */
-.tdt-app .harmony-btn{
-  width:52px; height:52px;
-  border-radius:var(--r);
-}
-.tdt-app .harmony-row{ gap:var(--s-3); }
-
-/* Tool chrome picks up the site's glass treatment so it reads as part of the
-   site rather than an embedded iframe. Deliberately limited to a handful of
-   chrome surfaces — never repeated across list items, per the performance
-   rule that keeps backdrop-filter off the 473-card grid. */
+/* Their own 100vh panels become 100% of that box. */
+.tdt-app .app,
 .tdt-app .sidebar,
-.tdt-app .controls,
-.tdt-app .controls-card,
-.tdt-app .toolbar{
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap{ height:100%; max-height:100%; min-height:0; }
+.tdt-app .app{ width:100%; }
+
+/* The wheel is the hero control and shipped at a fixed 320px. It scales with
+   the viewport instead, and gets genuinely large on a desktop. */
+.tdt-app .wheel-container{
+  width:clamp(300px, 44vmin, 520px) !important;
+  height:clamp(300px, 44vmin, 520px) !important;
+}
+.tdt-app .wheel-container > svg,
+.tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
+
+/* The rails were hard 380-400px, which starved the main panel on narrower
+   desktops. Fluid, with the same visual weight on a wide screen. */
+.tdt-app .sidebar{
+  width:clamp(320px, 30%, 420px) !important;
+  min-width:0 !important;
+}
+.tdt-app .main-panel,
+.tdt-app .preview-area{ min-width:0; }
+
+/* The gradient tool scrolls its own page rather than filling a viewport, so
+   it gets the box's scroll instead of the document's. */
+.tdt-app--gradient-generator{ overflow-y:auto; }
+.tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px); }
+
+/* Site glass on tool chrome, so it reads as part of the site rather than an
+   embedded iframe. Deliberately a handful of chrome surfaces only — never
+   repeated across list items, per the rule that keeps backdrop-filter off
+   the 473-card grid. */
+.tdt-app .sidebar,
+.tdt-app .controls-card{
   background:var(--glass-fill);
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
   border-color:var(--glass-border);
 }
-.tdt-app .swatch-card{ border-radius:var(--r-lg); }
 
 @media(max-width:900px){
-  /* Stacked, and tall enough that the wheel and the swatches are both usable
-     without the panels collapsing into slivers. */
   .tdt-app{
     height:auto;
-    min-height:auto;
     overflow:visible;
     width:auto;
     margin-inline:0;
     border-radius:var(--r-lg);
   }
-  .tdt-app .canvas-panel,
-  .tdt-app .preview-panel,
-  .tdt-app .controls,
-  .tdt-app .sidebar{ height:auto; max-height:none; }
-  .tdt-app .color-wheel,
-  .tdt-app .wheel,
-  .tdt-app #colorWheel{
+  .tdt-app .app{ flex-direction:column; height:auto; }
+  .tdt-app .app,
+  .tdt-app .sidebar,
+  .tdt-app .main-panel,
+  .tdt-app .wheel-panel,
+  .tdt-app .main-wrap{ height:auto; max-height:none; }
+  .tdt-app .sidebar{ width:100% !important; }
+  .tdt-app .wheel-container{
     width:min(78vw, 340px) !important;
     height:min(78vw, 340px) !important;
   }
-  /* Touch targets. 44px is the accessibility floor and several of these
-     shipped at 28-32px. */
+  /* 44px is the accessibility floor for touch targets. */
   .tdt-app button,
-  .tdt-app .tab,
-  .tdt-app .tiny-btn{ min-height:44px; }
+  .tdt-app .tab{ min-height:44px; }
+}
+"""
+
+# Injected at the top of every tool's JS. Additive only.
+SHIMS = r"""
+/* All three tools call navigator.clipboard.writeText(...) with no .catch().
+   That API rejects for ordinary reasons — an unfocused document, a
+   permissions policy, an insecure context — and without a catch the failure
+   is completely silent: no copy, no toast, no console error. */
+function tdtCopy(text){
+  function legacy(){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
+      var ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text)
+      .then(function(){ return true; })
+      .catch(function(){ return legacy(); });
+  }
+  return Promise.resolve(legacy());
+}
+
+/* A detached <a download> click is unreliable in Chrome and a no-op in
+   Firefox. The element has to be in the document. */
+function tdtDownload(href, filename){
+  var a=document.createElement('a');
+  a.href=href; a.download=filename; a.rel='noopener';
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ if(a.parentNode){ a.parentNode.removeChild(a); } }, 0);
 }
 """
 
@@ -152,19 +194,12 @@ EXTRA_TOKENS = """
 def scope_css(css: str) -> str:
     """Prefix every rule with .tdt-app, leaving at-rules and keyframes alone."""
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
-
-    # The tools ship their own @font-face pointing at fonts.gstatic.com. The
-    # site already self-hosts Inter and Space Grotesk precisely so it makes no
-    # third-party font requests; leaving these in would put them straight back.
     css = re.sub(r'@font-face\s*\{[^}]*\}', '', css, flags=re.S)
 
-    # Remove token blocks that would clobber the site's design system.
     def drop_token_block(m):
         sel, body = m.group(1).strip(), m.group(2)
         if re.match(r'^(:root|\[data-theme)', sel):
-            # Keep only declarations that are NOT design tokens we inherit.
-            keep = [d for d in body.split(';')
-                    if d.strip() and not re.match(r'\s*--', d)]
+            keep = [d for d in body.split(';') if d.strip() and not re.match(r'\s*--', d)]
             return (sel + '{' + ';'.join(keep) + '}') if keep else ''
         return m.group(0)
 
@@ -178,10 +213,9 @@ def scope_css(css: str) -> str:
             out.append(css[i:]); break
 
         if at != -1 and at < brace:
-            # Copy the whole at-rule block verbatim, but scope inside @media.
-            # Match the name with a regex, not split() — `@media(max-width:900px)`
-            # has no space after the name, so splitting on whitespace produced
-            # "@media(max-width:900px)" and the block silently went unscoped.
+            # Match the at-rule name with a regex, not split(): `@media(...)`
+            # has no space after the name, and splitting on whitespace left
+            # such blocks silently unscoped.
             nm = re.match(r'@([a-zA-Z-]+)', css[at:brace].strip())
             name = '@' + nm.group(1).lower() if nm else ''
             depth, j = 0, brace
@@ -218,7 +252,6 @@ def scope_css(css: str) -> str:
             if re.match(r'^(from|to|\d+%)$', s):
                 scoped.append(s)
             elif re.match(r'^(html|body)\b', s):
-                # The tool's page-level styles become the wrapper's styles.
                 scoped.append(re.sub(r'^(html|body)', '.tdt-app', s))
             elif s.startswith(':root'):
                 scoped.append(s.replace(':root', '.tdt-app', 1))
@@ -229,115 +262,34 @@ def scope_css(css: str) -> str:
     return ''.join(out)
 
 
-def strip_statement(js: str, needle: str, back_to_stmt_start: bool = False) -> str:
-    """Delete the whole JS statement containing `needle`.
+def strip_theme_toggle(js: str) -> str:
+    """Excise the theme block by exact span, asserting both boundaries.
 
-    A regex cannot do this: cutting at the first `;` lands *inside* the arrow
-    function body and leaves dangling code, which is exactly how this shipped a
-    SyntaxError the first time. Walk the brackets instead and stop at the
-    semicolon that is actually at depth zero.
+    Deliberately not a statement-walker: an earlier version of that silently
+    deleted 13 KB of unrelated code when its depth tracking desynced.
     """
-    i = js.find(needle)
-    if i < 0:
-        return js
+    start = -1
+    for mark in ("const saved=localStorage.getItem('theme');",
+                 "const savedTheme=localStorage.getItem('theme');"):
+        start = js.find(mark)
+        if start >= 0:
+            break
+    assert start >= 0, 'theme block start marker not found'
 
-    start = i
-    if back_to_stmt_start:
-        # Walk back to the start of the declaration (const/let/var) or statement.
-        j = js.rfind(';', 0, i)
-        k = js.rfind('\n', 0, i)
-        start = max(j + 1, k + 1, 0)
+    end_marker = "innerHTML='&#9680;';"
+    end = js.find(end_marker, start)
+    assert end > 0, 'theme block end marker not found'
+    end += len(end_marker)
 
-    depth_p = depth_b = depth_c = 0
-    in_str = None
-    j = i
-    while j < len(js):
-        ch = js[j]
-        if in_str:
-            if ch == '\\':
-                j += 2
-                continue
-            if ch == in_str:
-                in_str = None
-        elif ch in '"\'`':
-            in_str = ch
-        elif ch == '(':
-            depth_p += 1
-        elif ch == ')':
-            depth_p -= 1
-        elif ch == '[':
-            depth_b += 1
-        elif ch == ']':
-            depth_b -= 1
-        elif ch == '{':
-            depth_c += 1
-        elif ch == '}':
-            depth_c -= 1
-        elif ch == ';' and depth_p == 0 and depth_b == 0 and depth_c == 0:
-            return js[:start] + js[j + 1:]
-        j += 1
+    removed = js[start:end]
+    assert 'themeToggle' in removed and len(removed) < 800, len(removed)
+    js = js[:start] + js[end:]
+    assert "getItem('theme')" not in js
     return js
 
 
-# Injected at the top of every tool's JS.
-#
-# All three tools called navigator.clipboard.writeText(...).then(...) with no
-# .catch(). That API rejects for perfectly ordinary reasons — the document not
-# being focused, a permissions policy, an insecure context — and with no catch
-# the failure is completely silent: no copy, no toast, no error. That is the
-# "I can't copy the code" report.
-#
-# tdtCopy always resolves to a boolean and falls back to the execCommand
-# textarea trick, which works in every browser we care about including Safari.
-CLIPBOARD_SHIM = r"""
-function tdtCopy(text){
-  function legacy(){
-    try{
-      var ta=document.createElement('textarea');
-      ta.value=text;
-      ta.setAttribute('readonly','');
-      ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
-      document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
-      var ok=document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    }catch(e){ return false; }
-  }
-  if (navigator.clipboard && window.isSecureContext) {
-    return navigator.clipboard.writeText(text)
-      .then(function(){ return true; })
-      .catch(function(){ return legacy(); });
-  }
-  return Promise.resolve(legacy());
-}
-
-/* A detached <a download> click is unreliable in Chrome and a no-op in
-   Firefox. The element has to be in the document. */
-function tdtDownload(href, filename){
-  var a=document.createElement('a');
-  a.href=href;
-  a.download=filename;
-  a.rel='noopener';
-  a.style.display='none';
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function(){
-    if (a.parentNode) { a.parentNode.removeChild(a); }
-  }, 0);
-}
-"""
-
-
 def patch_io(js: str) -> str:
-    """Route every clipboard write and download through the shims above."""
-    before_clip = js.count('navigator.clipboard.writeText')
     js = js.replace('navigator.clipboard.writeText(', 'tdtCopy(')
-    after_clip = js.count('tdtCopy(')
-    assert after_clip >= before_clip, 'clipboard rewrite lost a call site'
-
-    # Palette PNG export: link.download = ...; link.href = ...; link.click()
     js = re.sub(
         r"const\s+link\s*=\s*document\.createElement\('a'\);"
         r"\s*link\.download\s*=\s*([^;]+);"
@@ -347,14 +299,7 @@ def patch_io(js: str) -> str:
         js,
     )
     assert 'link.click()' not in js, 'a detached download click survived'
-    return CLIPBOARD_SHIM + "\n" + js
-
-
-
-def _extra_css(slug: str) -> str:
-    """Optional per-tool CSS override file, appended last so it wins."""
-    p = pathlib.Path(slug.replace('-', '_') + '_enhance.css')
-    return "\n" + p.read_text(encoding='utf-8') if p.exists() else ""
+    return SHIMS + "\n" + js
 
 
 def build(slug, filename):
@@ -366,74 +311,18 @@ def build(slug, filename):
     body = re.sub(r'<script.*?</script>', '', body, flags=re.S)
     body = re.sub(r'<style.*?</style>', '', body, flags=re.S)
 
-    # Each tool carries its own <h1> and description, which repeat the page
-    # title and lede verbatim. Left in, the page shipped THREE h1 elements
-    # (theme title, page content, tool chrome) and said the same sentence
-    # three times. The page owns the heading; the app is the app.
-    body = re.sub(r'<div class="sidebar-header">.*?</div>', '', body, flags=re.S)
+    # The site header owns theme switching, and the page owns the heading.
+    body = re.sub(r'<button[^>]*id="themeToggle".*?</button>\s*', '', body, flags=re.S)
     body = re.sub(r'<h1[^>]*>.*?</h1>\s*', '', body, flags=re.S)
-    body = re.sub(r'<p class="page-desc">.*?</p>\s*', '', body, flags=re.S)
+    assert 'themeToggle' not in body, 'theme toggle markup survived'
     assert '<h1' not in body, 'tool still contains an h1'
 
-    if slug == 'palette-generator':
-        # Lead with the colour wheel, the way Adobe's colour wheel page does.
-        # The wheel is what people come to a colour tool for; the hex/slider
-        # panel is the fallback, not the front door. drawColorWheel() already
-        # runs on init via generatePalette(), so nothing needs re-wiring.
-        swaps = [
-            ('<div class="tab active" data-tab="primary">', '<div class="tab" data-tab="primary">'),
-            ('<div class="tab" data-tab="wheel">', '<div class="tab active" data-tab="wheel">'),
-            ('<div class="tab-content wheel-section" id="tab-wheel" style="display:none">',
-             '<div class="tab-content wheel-section" id="tab-wheel">'),
-        ]
-        for old, new in swaps:
-            assert old in body, f'tab swap anchor missing: {old[:50]}'
-            body = body.replace(old, new, 1)
-        # The primary panel carries an extra class and no inline display, so
-        # hide it explicitly now that the wheel is the landing view.
-        old_primary = '<div class="tab-content primary-tab" id="tab-primary">'
-        assert old_primary in body, 'primary tab anchor missing'
-        body = body.replace(
-            old_primary,
-            '<div class="tab-content primary-tab" id="tab-primary" style="display:none">', 1)
-
-        # Remove the tool's own theme toggle button and its listener; the site
-        # header already owns theme switching, and the tool wrote localStorage
-        # 'theme' while the site uses 'tdt-theme', so the two would fight.
-        body = re.sub(r'<button[^>]*id="themeToggle".*?</button>', '', body, flags=re.S)
-        # Excise the theme block by exact span, not by walking statements.
-        # The statement-walking version silently deleted ~13 KB of unrelated
-        # code when its depth tracking desynced, so this asserts on both
-        # boundaries instead and fails loudly rather than shipping wreckage.
-        start = js.index("const saved=localStorage.getItem('theme');")
-        end_marker = "innerHTML='&#9680;';"
-        end = js.index(end_marker, start) + len(end_marker)
-        removed = js[start:end]
-        assert 'themeToggle' in removed and len(removed) < 700, len(removed)
-        assert removed.count('ColorMath') == 0, 'span overshot into tool code'
-        js = js[:start] + js[end:]
-        assert 'themeToggle' not in js and "getItem('theme')" not in js
-
+    js = strip_theme_toggle(js)
     js = patch_io(js)
+    assert 'themeToggle' not in js, 'theme toggle JS survived'
 
-    # Per-tool enhancements appended after the tool's own script, so every
-    # function it defines is already in scope.
-    enh = pathlib.Path(f'{slug.replace("-", "_")}_enhance.js')
-    if slug == 'palette-generator':
-        enh = pathlib.Path('palette_enhance.js')
-    if enh.exists():
-        js = js + "\n" + enh.read_text(encoding='utf-8')
-
-    return {
-        'slug': slug,
-        # EXTRA_TOKENS must be appended, not merely defined — it carries the six
-        # tokens the site does not provide (--sidebar-w, --accent2, --green,
-        # --red, --angle, --anim-speed) and the fixed-height CLS reservation.
-        # Without it those styles silently resolve to nothing.
-        'css': (scope_css(css) + EXTRA_TOKENS + _extra_css(slug)).strip(),
-        'js': js.strip(),
-        'html': body.strip(),
-    }
+    return {'slug': slug, 'css': (scope_css(css) + EXTRA_TOKENS).strip(),
+            'js': js.strip(), 'html': body.strip()}
 
 
 if __name__ == '__main__':

@@ -4,11 +4,11 @@ import json, re
 built = {b['slug']: b for b in json.load(open('built.json'))}
 
 META = {
-    'palette-generator': {
-        'title': 'Color Palette Generator',
-        'h1': 'Colour palette generator',
-        'desc': 'Generate harmonious colour palettes from any base colour. Seven harmony '
-                'rules, WCAG contrast checks and one-click CSS export. Free, no signup.',
+    'color-wheel': {
+        'title': 'Colour Wheel & Palette Generator',
+        'h1': 'Colour wheel and palette generator',
+        'desc': 'Build harmonious palettes on an interactive colour wheel. Harmony rules, '
+                'contrast data and copy-ready CSS. Free, browser-based, no signup.',
         'lede': 'Pick a base colour, choose a harmony rule, and get a balanced palette with '
                 'contrast data and copy-ready CSS. Everything runs in your browser.',
     },
@@ -107,7 +107,7 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 	   footer for that is a wasted hop. Rendered here rather than in page
 	   content so all three stay in sync automatically when a tool is added. */
 	$nav = array(
-		'palette-generator'  => array( 'Palette generator',  '/color-palette-generator/' ),
+		'color-wheel'        => array( 'Colour wheel',       '/color-palette-generator/' ),
 		'contrast-checker'   => array( 'Contrast checker',   '/color-contrast-checker/' ),
 		'gradient-generator' => array( 'Gradient generator', '/css-gradient-generator/' ),
 	);

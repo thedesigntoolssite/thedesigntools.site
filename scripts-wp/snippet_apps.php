@@ -27,16 +27,19 @@ function tdt_apps() {
 	static $apps = null;
 	if ( null !== $apps ) { return $apps; }
 	$apps = array(
-		'palette-generator' => array(
-			'title' => 'Color Palette Generator',
-			'h1'    => 'Colour palette generator',
-			'desc'  => 'Generate harmonious colour palettes from any base colour. Seven harmony rules, WCAG contrast checks and one-click CSS export. Free, no signup.',
+		'color-wheel' => array(
+			'title' => 'Colour Wheel & Palette Generator',
+			'h1'    => 'Colour wheel and palette generator',
+			'desc'  => 'Build harmonious palettes on an interactive colour wheel. Harmony rules, contrast data and copy-ready CSS. Free, browser-based, no signup.',
 			'lede'  => 'Pick a base colour, choose a harmony rule, and get a balanced palette with contrast data and copy-ready CSS. Everything runs in your browser.',
-			'css' => <<<'TDT_PALETTE_GENERATOR_CSS'
-.tdt-app *, .tdt-app *::before, .tdt-app *::after{box-sizing:border-box;margin:0;padding:0}.tdt-app, .tdt-app{height:100%;font-family:var(--font-sans);background:var(--canvas);color:var(--ink);overflow:hidden}.tdt-app{display:flex}.tdt-app ::-webkit-scrollbar{width:6px}.tdt-app ::-webkit-scrollbar-track{background:transparent}.tdt-app ::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}.tdt-app .theme-toggle{position:fixed;top:var(--s-4);right:var(--s-4);z-index:50;width:36px;height:36px;border-radius:var(--r-sm);background:var(--paper);border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease-spring);font-size:16px}.tdt-app .theme-toggle:hover{background:var(--wash);color:var(--ink)}.tdt-app .sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);height:100vh;background:var(--paper);display:flex;flex-direction:column;border-right:1px solid var(--line);overflow-y:auto;z-index:10}.tdt-app .sidebar-header{padding:var(--s-6) var(--s-5) 0}.tdt-app .sidebar-header h1{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);margin-bottom:var(--s-1)}.tdt-app .sidebar-header p{font-size:var(--fs-sm);color:var(--sub);line-height:var(--lh-body);margin-bottom:var(--s-5)}.tdt-app .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 var(--s-5);overflow-x:auto}.tdt-app .tab{padding:var(--s-3) var(--s-3);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s var(--ease-spring);display:flex;align-items:center;gap:6px;white-space:nowrap}.tdt-app .tab:hover{color:var(--ink-2)}.tdt-app .tab.active{color:var(--ink);border-bottom-color:var(--accent)}.tdt-app .tab svg{width:16px;height:16px}.tdt-app .wheel-section{flex:1;display:flex;flex-direction:column;align-items:center;padding:var(--s-5)}.tdt-app .wheel-wrap{position:relative;width:280px;height:280px}.tdt-app .wheel-wrap svg{width:100%;height:100%}.tdt-app .harmony-section{padding:var(--s-3) var(--s-5) var(--s-5);border-top:1px solid var(--line)}.tdt-app .harmony-label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)}.tdt-app .harmony-row{display:flex;gap:var(--s-2);flex-wrap:wrap}.tdt-app .harmony-btn{width:40px;height:40px;border-radius:var(--r-sm);background:var(--wash);border:2px solid transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s var(--ease-spring)}.tdt-app .harmony-btn:hover{background:var(--line-2)}.tdt-app .harmony-btn.active{border-color:var(--accent);background:var(--wash)}.tdt-app .harmony-btn svg{width:20px;height:20px;stroke:var(--ink-2);fill:none;stroke-width:1.5}.tdt-app .canvas-panel{flex:1;height:100vh;display:flex;flex-direction:column;position:relative}.tdt-app .toolbar{display:flex;align-items:center;justify-content:space-between;padding:var(--s-3) var(--s-5);background:var(--paper);border-bottom:1px solid var(--line);gap:var(--s-2);flex-wrap:wrap}.tdt-app .toolbar-group{display:flex;gap:var(--s-2);align-items:center}.tdt-app .tool-btn{height:36px;padding:0 var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s var(--ease-spring);gap:4px;font-size:var(--fs-xs);font-weight:var(--fw-medium);font-family:var(--font-sans)}.tdt-app .tool-btn:hover{background:var(--wash);color:var(--ink)}.tdt-app .tool-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}.tdt-app .tool-btn svg{width:16px;height:16px}.tdt-app .btn-primary{padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);background:var(--accent);color:#fff;border:none;font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}.tdt-app .btn-primary:hover{background:var(--accent2)}.tdt-app .swatches-area{flex:1;display:flex;gap:0;overflow:hidden;padding:var(--s-3) var(--s-3) 0;min-height:0}.tdt-app .swatch-card{flex:1;min-width:0;min-height:200px;border-radius:var(--r) var(--r) 0 0;position:relative;cursor:pointer;transition:all .3s var(--ease-spring);display:flex;flex-direction:column;justify-content:flex-end;padding:var(--s-3);overflow:hidden}.tdt-app .swatch-card:hover .swatch-actions{opacity:1;transform:translateY(0)}.tdt-app .swatch-actions{position:absolute;top:var(--s-3);right:var(--s-3);display:flex;flex-direction:column;gap:var(--s-2);opacity:0;transform:translateY(-8px);transition:.2s var(--ease-spring)}.tdt-app .swatch-action-btn{width:30px;height:30px;border-radius:var(--r-sm);background:rgba(0,0,0,.5);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:var(--fs-sm);transition:.15s var(--ease-spring)}.tdt-app .swatch-action-btn:hover{background:rgba(0,0,0,.7)}.tdt-app .swatch-action-btn.locked{background:var(--accent);border-color:var(--accent)}.tdt-app .swatch-name{font-size:var(--fs-2xs);opacity:.7;margin-bottom:2px;font-weight:var(--fw-medium);text-shadow:0 1px 2px rgba(0,0,0,.4);text-transform:capitalize}.tdt-app .swatch-hex{font-size:var(--fs-base);font-weight:var(--fw-bold);font-family:var(--font-mono);text-shadow:0 1px 3px rgba(0,0,0,.4);letter-spacing:var(--ls-body)}.tdt-app .swatch-rgb{font-size:var(--fs-2xs);opacity:.7;font-family:var(--font-mono);margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,.4)}.tdt-app .drag-handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;opacity:0;transition:.15s var(--ease-spring);cursor:grab;font-size:var(--fs-xs)}.tdt-app .swatch-card:hover .drag-handle{opacity:1}.tdt-app .bottom-bar{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-5);background:var(--paper);border-top:1px solid var(--line);flex-wrap:wrap}.tdt-app .mini-preview{display:flex;gap:3px;height:32px;flex-shrink:0}.tdt-app .mini-swatch{width:24px;height:100%;border-radius:var(--r-sm);cursor:pointer;transition:.15s var(--ease-spring);border:1px solid var(--line)}.tdt-app .mini-swatch:hover{transform:scaleY(1.15)}.tdt-app .palette-name{flex:1;min-width:120px;padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);background:var(--wash);border:1px solid var(--line);color:var(--ink);font-size:var(--fs-sm);font-family:var(--font-sans)}.tdt-app .palette-name::placeholder{color:var(--faint)}.tdt-app .btn-outline{padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}.tdt-app .btn-outline:hover{background:var(--wash);color:var(--ink)}.tdt-app .primary-tab{padding:var(--s-5)}.tdt-app .color-input-group{margin-bottom:var(--s-5)}.tdt-app .color-input-group label{display:block;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)}.tdt-app .hex-input-wrap{display:flex;gap:var(--s-2);align-items:center}.tdt-app .hex-input{flex:1;padding:var(--s-3);border-radius:var(--r-sm);background:var(--wash);border:1px solid var(--line);color:var(--ink);font-family:var(--font-mono);font-size:var(--fs-base);outline:none;transition:border-color .15s var(--ease-spring)}.tdt-app .hex-input:focus{border-color:var(--accent)}.tdt-app .color-preview-box{width:40px;height:40px;border-radius:var(--r-sm);border:2px solid var(--line);cursor:pointer;overflow:hidden}.tdt-app .color-preview-box input[type=color]{width:50px;height:50px;border:none;cursor:pointer;margin:-5px}.tdt-app .slider-group{margin-bottom:var(--s-4)}.tdt-app .slider-group label{display:flex;justify-content:space-between;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:6px;font-weight:var(--fw-semi)}.tdt-app .slider-group input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--line);outline:none}.tdt-app .slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--paper)}.tdt-app .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}.tdt-app .modal-overlay.show{display:flex}.tdt-app .modal{background:var(--paper);border-radius:var(--r-lg);padding:var(--s-7);max-width:560px;width:90%;max-height:85vh;overflow-y:auto;position:relative}.tdt-app .modal h2{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-5);letter-spacing:var(--ls-heading)}.tdt-app .modal-close{position:absolute;top:var(--s-4);right:var(--s-4);width:32px;height:32px;border-radius:var(--r-sm);background:var(--wash);border:none;color:var(--ink-2);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring)}.tdt-app .modal-close:hover{background:var(--line)}.tdt-app .wcag-grid{display:grid;gap:var(--s-3)}.tdt-app .wcag-pair{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border-radius:var(--r-sm);background:var(--wash)}.tdt-app .wcag-preview{width:100px;height:40px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);font-weight:var(--fw-bold);font-family:var(--font-mono)}.tdt-app .wcag-info{flex:1;font-size:var(--fs-sm);color:var(--sub)}.tdt-app .wcag-ratio{font-weight:var(--fw-bold);color:var(--ink)}.tdt-app .wcag-badge{display:inline-block;padding:2px 8px;border-radius:var(--r-sm);font-size:var(--fs-2xs);font-weight:var(--fw-semi);margin-left:var(--s-2)}.tdt-app .wcag-pass{background:#dcfce7;color:#166534}.tdt-app .wcag-fail{background:#fee2e2;color:#991b1b}.tdt-app .gradient-tab{padding:var(--s-5)}.tdt-app .gradient-preview{width:100%;height:80px;border-radius:var(--r);margin-bottom:var(--s-5);border:1px solid var(--line)}.tdt-app .gradient-type-row{display:flex;gap:var(--s-2);margin-bottom:var(--s-3)}.tdt-app .grad-type-btn{padding:6px var(--s-3);border-radius:var(--r-sm);background:var(--wash);border:1px solid var(--line);color:var(--ink-2);font-size:var(--fs-xs);font-weight:var(--fw-medium);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans)}.tdt-app .grad-type-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}.tdt-app .angle-control{display:flex;align-items:center;gap:var(--s-3);margin-bottom:var(--s-3)}.tdt-app .angle-dial{width:48px;height:48px;border-radius:50%;background:conic-gradient(from 0deg,var(--line),var(--line-2),var(--line),var(--line-2),var(--line));border:2px solid var(--line);cursor:pointer;position:relative}.tdt-app .angle-dial::after{content:'';position:absolute;top:50%;left:50%;width:2px;height:22px;background:var(--ink);transform-origin:bottom center;transform:translate(-50%,-100%) rotate(var(--angle,0deg));border-radius:1px}.tdt-app .gradient-output{background:var(--wash);border-radius:var(--r-sm);padding:var(--s-4);font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--sub);word-break:break-all;position:relative;border:1px solid var(--line)}.tdt-app .gradient-output .copy-btn{position:absolute;top:var(--s-2);right:var(--s-2);padding:4px 10px;border-radius:var(--r-sm);background:var(--line);border:none;color:var(--ink-2);font-size:var(--fs-2xs);cursor:pointer;font-weight:var(--fw-semi);font-family:var(--font-sans)}.tdt-app .gradient-output .copy-btn:hover{background:var(--accent);color:#fff}.tdt-app .variations-panel{padding:var(--s-3) var(--s-5);border-top:1px solid var(--line);display:none}.tdt-app .variations-panel.show{display:block}.tdt-app .variations-title{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)}.tdt-app .variations-row{display:flex;gap:4px;height:40px;border-radius:var(--r-sm);overflow:hidden}.tdt-app .variations-row div{flex:1;cursor:pointer;transition:.15s var(--ease-spring);position:relative}.tdt-app .variations-row div:hover{transform:scaleY(1.1)}.tdt-app .variations-row div::after{content:attr(data-hex);position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:9px;font-family:var(--font-mono);color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap;opacity:0;transition:.15s var(--ease-spring)}.tdt-app .variations-row div:hover::after{opacity:1}.tdt-app .copy-menu{position:fixed;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-1);box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:200;min-width:180px;display:none}.tdt-app .copy-menu.show{display:block}.tdt-app .copy-menu-item{padding:var(--s-2) var(--s-3);font-size:var(--fs-xs);font-family:var(--font-mono);cursor:pointer;border-radius:var(--r-sm);transition:.1s var(--ease-spring);display:flex;justify-content:space-between;align-items:center}.tdt-app .copy-menu-item:hover{background:var(--wash)}.tdt-app .copy-menu-item .label{color:var(--faint);font-family:var(--font-sans);font-size:var(--fs-2xs);text-transform:uppercase;letter-spacing:var(--ls-caps)}.tdt-app .cb-sim-row{display:flex;gap:var(--s-2);margin-top:var(--s-3);flex-wrap:wrap}.tdt-app .cb-chip{padding:4px 10px;border-radius:var(--r);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans);color:var(--ink-2)}.tdt-app .cb-chip:hover{border-color:var(--faint)}.tdt-app .cb-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .matrix-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}.tdt-app .matrix-overlay.show{display:flex}.tdt-app .matrix-modal{background:var(--paper);border-radius:var(--r-lg);padding:var(--s-7);max-width:600px;width:90%;max-height:85vh;overflow:auto;position:relative}.tdt-app .matrix-grid{display:grid;gap:2px;margin-top:var(--s-4)}.tdt-app .matrix-cell{width:100%;aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:var(--fw-bold);font-family:var(--font-mono)}.tdt-app .matrix-header{font-size:var(--fs-2xs);color:var(--faint);text-align:center;padding:4px;font-weight:var(--fw-semi)}.tdt-app .history-section{padding:var(--s-3) var(--s-5);border-top:1px solid var(--line)}.tdt-app .history-title{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi);display:flex;justify-content:space-between;align-items:center}.tdt-app .history-clear{font-size:var(--fs-2xs);color:var(--faint);cursor:pointer;border:none;background:none;font-family:var(--font-sans)}.tdt-app .history-clear:hover{color:var(--ink)}.tdt-app .history-row{display:flex;gap:4px;height:28px;border-radius:var(--r-sm);overflow:hidden;cursor:pointer;margin-bottom:var(--s-2);border:1px solid transparent;transition:.15s var(--ease-spring)}.tdt-app .history-row:hover{border-color:var(--accent)}.tdt-app .history-row div{flex:1}.tdt-app .toast{position:fixed;bottom:var(--s-6);left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:var(--paper);padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-sm);z-index:200;transition:all .3s var(--ease-spring);pointer-events:none}.tdt-app .toast.show{transform:translateX(-50%) translateY(0)}
-@media(max-width:900px){.tdt-app{flex-direction:column;overflow:auto}.tdt-app .sidebar{width:100%;min-width:auto;height:auto;border-right:none;border-bottom:1px solid var(--line)}.tdt-app .canvas-panel{height:auto;min-height:60vh}.tdt-app .swatches-area{flex-wrap:wrap;min-height:300px}.tdt-app .swatch-card{min-width:calc(50% - 6px);min-height:180px}
+			'css' => <<<'TDT_COLOR_WHEEL_CSS'
+.tdt-app *, .tdt-app *::before, .tdt-app *::after{box-sizing:border-box;margin:0;padding:0}.tdt-app, .tdt-app{height:100%;font-family:var(--font-sans);background:var(--canvas);color:var(--ink);overflow:hidden}.tdt-app{display:flex}.tdt-app ::-webkit-scrollbar{width:6px}.tdt-app ::-webkit-scrollbar-track{background:transparent}.tdt-app ::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}.tdt-app button{font-family:var(--font-sans)}.tdt-app .theme-toggle{position:fixed;top:var(--s-4);right:var(--s-4);z-index:50;width:36px;height:36px;border-radius:var(--r-sm);background:var(--paper);border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease-spring);font-size:16px}.tdt-app .theme-toggle:hover{background:var(--wash);color:var(--ink)}.tdt-app .app{display:flex;width:100%;height:100vh}.tdt-app .sidebar{width:380px;min-width:380px;height:100vh;background:var(--paper);display:flex;flex-direction:column;border-right:1px solid var(--line);overflow-y:auto;z-index:10}.tdt-app .sidebar-header{padding:var(--s-6) var(--s-5) var(--s-4)}.tdt-app .sidebar-header h1{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);margin-bottom:var(--s-1)}.tdt-app .sidebar-header p{font-size:var(--fs-sm);color:var(--sub);line-height:var(--lh-body)}.tdt-app .main-panel{flex:1;height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden}.tdt-app .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 var(--s-5);overflow-x:auto;flex-shrink:0}.tdt-app .tab{padding:var(--s-3) var(--s-3);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s var(--ease-spring);display:flex;align-items:center;gap:6px;white-space:nowrap;user-select:none}.tdt-app .tab:hover{color:var(--ink-2)}.tdt-app .tab.active{color:var(--ink);border-bottom-color:var(--accent)}.tdt-app .tab svg{width:16px;height:16px}.tdt-app .wheel-panel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--s-5);position:relative}.tdt-app .wheel-container{position:relative;width:320px;height:320px}.tdt-app .wheel-container svg{width:100%;height:100%;cursor:crosshair}.tdt-app .wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:var(--paper);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);font-weight:var(--fw-bold);font-family:var(--font-mono);color:var(--ink);z-index:5;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.15)}.tdt-app .wheel-node{cursor:grab;transition:filter .15s}.tdt-app .wheel-node:hover{filter:brightness(1.15)}.tdt-app .wheel-node:active{cursor:grabbing}.tdt-app .harmony-bar{display:flex;gap:var(--s-2);padding:var(--s-4) var(--s-5);border-top:1px solid var(--line);flex-wrap:wrap;flex-shrink:0}.tdt-app .harmony-btn{padding:6px var(--s-3);border-radius:var(--r);font-size:var(--fs-xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2);user-select:none}.tdt-app .harmony-btn:hover{border-color:var(--faint);color:var(--ink)}.tdt-app .harmony-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .palette-strip{display:flex;height:80px;border-top:1px solid var(--line);flex-shrink:0}.tdt-app .palette-strip .strip-color{flex:1;cursor:pointer;position:relative;transition:flex .2s var(--ease-spring);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}.tdt-app .palette-strip .strip-color:hover{flex:1.3}.tdt-app .palette-strip .strip-label{font-size:10px;font-weight:var(--fw-bold);font-family:var(--font-mono);text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}.tdt-app .panel-section{padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--line)}.tdt-app .panel-label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)}.tdt-app .color-values{display:flex;flex-direction:column;gap:var(--s-2)}.tdt-app .color-row{display:flex;align-items:center;gap:var(--s-2);background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-2) var(--s-3);font-size:var(--fs-xs)}.tdt-app .color-row .label{font-weight:var(--fw-semi);color:var(--faint);width:32px;flex-shrink:0;text-transform:uppercase;font-size:10px;letter-spacing:var(--ls-caps)}.tdt-app .color-row .value{flex:1;font-family:var(--font-mono);color:var(--ink);cursor:pointer;word-break:break-all}.tdt-app .color-row .value:hover{color:var(--accent)}.tdt-app .color-row .copy-btn{width:28px;height:28px;border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--faint);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0;font-size:12px}.tdt-app .color-row .copy-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .slider-group{margin-bottom:var(--s-3)}.tdt-app .slider-group label{display:flex;justify-content:space-between;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:6px;font-weight:var(--fw-semi)}.tdt-app .slider-group input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--line);outline:none}.tdt-app .slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.2)}.tdt-app .contrast-grid{display:grid;gap:2px;margin-top:var(--s-2)}.tdt-app .contrast-cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:var(--fw-bold);font-family:var(--font-mono)}.tdt-app .cb-row{display:flex;gap:var(--s-2);flex-wrap:wrap}.tdt-app .cb-chip{padding:4px 10px;border-radius:var(--r);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2)}.tdt-app .cb-chip:hover{border-color:var(--faint)}.tdt-app .cb-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .preview-section{padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--line)}.tdt-app .preview-card{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin-top:var(--s-2)}.tdt-app .preview-hero{padding:var(--s-6) var(--s-5);text-align:center}.tdt-app .preview-hero h3{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-2)}.tdt-app .preview-hero p{font-size:var(--fs-sm);opacity:.8}.tdt-app .preview-btn{display:inline-block;padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-semi);margin-top:var(--s-3);border:none;cursor:pointer}.tdt-app .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}.tdt-app .modal-overlay.show{display:flex}.tdt-app .modal{background:var(--paper);border-radius:var(--r-lg);padding:var(--s-7);max-width:560px;width:90%;max-height:85vh;overflow-y:auto;position:relative}.tdt-app .modal h2{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-5);letter-spacing:var(--ls-heading)}.tdt-app .modal-close{position:absolute;top:var(--s-4);right:var(--s-4);width:32px;height:32px;border-radius:var(--r-sm);background:var(--wash);border:none;color:var(--ink-2);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring)}.tdt-app .modal-close:hover{background:var(--line)}.tdt-app .history-row{display:flex;gap:2px;height:28px;border-radius:var(--r-sm);overflow:hidden;cursor:pointer;margin-bottom:var(--s-2);border:1px solid transparent;transition:.15s var(--ease-spring)}.tdt-app .history-row:hover{border-color:var(--accent)}.tdt-app .history-row div{flex:1}.tdt-app .toast{position:fixed;bottom:var(--s-6);left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:var(--paper);padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-sm);z-index:200;transition:all .3s var(--ease-spring);pointer-events:none}.tdt-app .toast.show{transform:translateX(-50%) translateY(0)}.tdt-app .btn-primary{padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);background:var(--accent);color:#fff;border:none;font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}.tdt-app .btn-primary:hover{background:var(--accent2)}.tdt-app .btn-outline{padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}.tdt-app .btn-outline:hover{background:var(--wash);color:var(--ink)}.tdt-app .tool-btn{height:32px;padding:0 var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s var(--ease-spring);gap:4px;font-size:var(--fs-xs);font-weight:var(--fw-medium);font-family:var(--font-sans)}.tdt-app .tool-btn:hover{background:var(--wash);color:var(--ink)}
+
+
+@media(max-width:900px){.tdt-app .app{flex-direction:column;overflow:auto}.tdt-app .sidebar{width:100%;min-width:auto;height:auto;border-right:none;border-bottom:1px solid var(--line)}.tdt-app .main-panel{height:auto;min-height:70vh}.tdt-app .wheel-container{width:260px;height:260px}.tdt-app .palette-strip{height:60px}
 }
 
+/* Tool-specific tokens the site does not define, scoped to the wrapper. */
 .tdt-app{
   --accent2:#4f6fff;
   --green:var(--free);
@@ -51,22 +54,20 @@ function tdt_apps() {
   --red:#FF6B6B;
 }
 
-/* These were authored as full-viewport apps: html/body carried height:100%
-   and overflow:hidden, and inner panels used 100vh. Inside a page that has a
-   header, footer and its own scroll, that has to become a bounded box.
-
-   A fixed height (not min-height) is deliberate: it reserves the space before
-   the JS runs, so the tool cannot push the footer down as it initialises.
-   That is the difference between a good and a bad CLS score here.
+/* These are authored as full-viewport apps: html/body carry height:100% and
+   overflow:hidden, and inner panels use 100vh. Inside a page with a header,
+   a footer and its own scroll, that has to become a bounded box.
 
    `position:relative; z-index:0` is the important line. The site header is
-   sticky at z-index 200; these tools ship modals at 100 and toasts at 200, so
-   a tool modal opened UNDER the header and a toast tied with it. Making
-   .tdt-app its own stacking context makes every z-index inside it local, so
-   the tool can never fight the site chrome again. `contain:layout paint` also
-   makes this the containing block for the tools' position:fixed overlays, so
-   they land inside the app rather than over the whole viewport — which is what
-   you want from a tool embedded in a page. */
+   sticky at z-index 200 and these tools ship overlays and toasts at 100-200,
+   so without a stacking context a tool overlay opens UNDER the site header.
+   Making .tdt-app its own context makes every z-index inside it local.
+   `contain:layout paint` also makes this the containing block for their
+   position:fixed overlays, so those land inside the app rather than over the
+   whole viewport.
+
+   Height is fixed rather than min-height so the space is reserved before the
+   JS runs, which keeps CLS near zero. */
 .tdt-app{
   position:relative;
   z-index:0;
@@ -79,106 +80,109 @@ function tdt_apps() {
   backdrop-filter:var(--glass-blur);
   box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
   contain:layout paint;
-}
-
-/* Break the app out of the prose column. These are workspaces, not
-   paragraphs — Adobe's colour wheel is the hero of its page and this should
-   be too. Clamped so it never exceeds the site's --max grid. */
-.tdt-app{
   width:min(100vw - (2 * var(--gutter)), var(--max));
   max-width:none;
   margin-inline:auto;
   margin-block:var(--s-6);
 }
-.single .entry-content > .tdt-app,
-.page .entry-content > .tdt-app{ max-width:none; }
 
-.tdt-app .canvas-panel,
-.tdt-app .preview-panel,
-.tdt-app .controls,
-.tdt-app .sidebar{ height:100%; max-height:100%; min-height:0; }
-
-/* The wheel was a fixed 280px on every screen — small enough that picking a
-   hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
-   It is an <svg> with a viewBox, so scaling the wrapper scales the drawing
-   cleanly with no JS change. */
-.tdt-app .wheel-wrap{
-  width:clamp(280px, 46vmin, 520px) !important;
-  height:clamp(280px, 46vmin, 520px) !important;
-}
-.tdt-app .wheel-wrap > svg,
-.tdt-app #colorWheel{ width:100%; height:100%; display:block; }
-
-/* Harmony tiles: Adobe shows these as generously sized diagram tiles, and at
-   40px ours were cramped enough that the diagrams were hard to read. */
-.tdt-app .harmony-btn{
-  width:52px; height:52px;
-  border-radius:var(--r);
-}
-.tdt-app .harmony-row{ gap:var(--s-3); }
-
-/* Tool chrome picks up the site's glass treatment so it reads as part of the
-   site rather than an embedded iframe. Deliberately limited to a handful of
-   chrome surfaces — never repeated across list items, per the performance
-   rule that keeps backdrop-filter off the 473-card grid. */
+/* Their own 100vh panels become 100% of that box. */
+.tdt-app .app,
 .tdt-app .sidebar,
-.tdt-app .controls,
-.tdt-app .controls-card,
-.tdt-app .toolbar{
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap{ height:100%; max-height:100%; min-height:0; }
+.tdt-app .app{ width:100%; }
+
+/* The wheel is the hero control and shipped at a fixed 320px. It scales with
+   the viewport instead, and gets genuinely large on a desktop. */
+.tdt-app .wheel-container{
+  width:clamp(300px, 44vmin, 520px) !important;
+  height:clamp(300px, 44vmin, 520px) !important;
+}
+.tdt-app .wheel-container > svg,
+.tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
+
+/* The rails were hard 380-400px, which starved the main panel on narrower
+   desktops. Fluid, with the same visual weight on a wide screen. */
+.tdt-app .sidebar{
+  width:clamp(320px, 30%, 420px) !important;
+  min-width:0 !important;
+}
+.tdt-app .main-panel,
+.tdt-app .preview-area{ min-width:0; }
+
+/* The gradient tool scrolls its own page rather than filling a viewport, so
+   it gets the box's scroll instead of the document's. */
+.tdt-app--gradient-generator{ overflow-y:auto; }
+.tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px); }
+
+/* Site glass on tool chrome, so it reads as part of the site rather than an
+   embedded iframe. Deliberately a handful of chrome surfaces only — never
+   repeated across list items, per the rule that keeps backdrop-filter off
+   the 473-card grid. */
+.tdt-app .sidebar,
+.tdt-app .controls-card{
   background:var(--glass-fill);
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
   border-color:var(--glass-border);
 }
-.tdt-app .swatch-card{ border-radius:var(--r-lg); }
 
 @media(max-width:900px){
-  /* Stacked, and tall enough that the wheel and the swatches are both usable
-     without the panels collapsing into slivers. */
   .tdt-app{
     height:auto;
-    min-height:auto;
     overflow:visible;
     width:auto;
     margin-inline:0;
     border-radius:var(--r-lg);
   }
-  .tdt-app .canvas-panel,
-  .tdt-app .preview-panel,
-  .tdt-app .controls,
-  .tdt-app .sidebar{ height:auto; max-height:none; }
-  .tdt-app .color-wheel,
-  .tdt-app .wheel,
-  .tdt-app #colorWheel{
+  .tdt-app .app{ flex-direction:column; height:auto; }
+  .tdt-app .app,
+  .tdt-app .sidebar,
+  .tdt-app .main-panel,
+  .tdt-app .wheel-panel,
+  .tdt-app .main-wrap{ height:auto; max-height:none; }
+  .tdt-app .sidebar{ width:100% !important; }
+  .tdt-app .wheel-container{
     width:min(78vw, 340px) !important;
     height:min(78vw, 340px) !important;
   }
-  /* Touch targets. 44px is the accessibility floor and several of these
-     shipped at 28-32px. */
+  /* 44px is the accessibility floor for touch targets. */
   .tdt-app button,
-  .tdt-app .tab,
-  .tdt-app .tiny-btn{ min-height:44px; }
+  .tdt-app .tab{ min-height:44px; }
 }
-TDT_PALETTE_GENERATOR_CSS
+TDT_COLOR_WHEEL_CSS
 ,
-			'html' => <<<'TDT_PALETTE_GENERATOR_HTML'
+			'html' => <<<'TDT_COLOR_WHEEL_HTML'
+<div class="app">
 <aside class="sidebar">
-  
-  <div class="tabs">
-    <div class="tab" data-tab="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg> Primary</div>
-    <div class="tab active" data-tab="wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg> Wheel</div>
-    <div class="tab" data-tab="gradient"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> Gradient</div>
+  <div class="sidebar-header">
+    <p>Pick a base color, apply a harmony rule, and generate a balanced palette instantly.</p>
   </div>
-  <div class="tab-content primary-tab" id="tab-primary" style="display:none">
-    <div class="color-input-group">
-      <label>Hex Color</label>
-      <div class="hex-input-wrap"><input type="text" class="hex-input" id="hexInput" value="#6c5ce7" maxlength="7" spellcheck="false"><div class="color-preview-box"><input type="color" id="colorPicker" value="#6c5ce7"></div></div>
+  <div class="tabs">
+    <div class="tab active" data-tab="wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg> Wheel</div>
+    <div class="tab" data-tab="values"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg> Values</div>
+    <div class="tab" data-tab="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg> Preview</div>
+    <div class="tab" data-tab="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Export</div>
+  </div>
+  <div class="tab-content" id="tab-wheel">
+    <div class="panel-section">
+      <div class="panel-label">Base Color</div>
+      <div class="color-values">
+        <div class="color-row"><span class="label">HEX</span><span class="value" id="hexVal" onclick="copyText(this.textContent)">#6c5ce7</span><button class="copy-btn" onclick="copyText(document.getElementById('hexVal').textContent)" title="Copy HEX">&#x2398;</button></div>
+        <div class="color-row"><span class="label">RGB</span><span class="value" id="rgbVal" onclick="copyText(this.textContent)">108, 92, 231</span><button class="copy-btn" onclick="copyText(document.getElementById('rgbVal').textContent)" title="Copy RGB">&#x2398;</button></div>
+        <div class="color-row"><span class="label">HSL</span><span class="value" id="hslVal" onclick="copyText(this.textContent)">262, 75%, 64%</span><button class="copy-btn" onclick="copyText(document.getElementById('hslVal').textContent)" title="Copy HSL">&#x2398;</button></div>
+      </div>
     </div>
-    <div class="slider-group"><label><span>Hue</span><span id="hueVal">262</span>&deg;</label><input type="range" id="hueSlider" min="0" max="360" value="262"></div>
-    <div class="slider-group"><label><span>Saturation</span><span id="satVal">75</span>%</label><input type="range" id="satSlider" min="0" max="100" value="75"></div>
-    <div class="slider-group"><label><span>Lightness</span><span id="lightVal">64</span>%</label><input type="range" id="lightSlider" min="0" max="100" value="64"></div>
-    <div style="margin-top:var(--s-4)"><label style="display:block;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)">Color Blindness Simulation</label>
-      <div class="cb-sim-row">
+    <div class="panel-section">
+      <div class="slider-group"><label><span>Hue</span><span id="hueVal">262</span>&deg;</label><input type="range" id="hueSlider" min="0" max="360" value="262"></div>
+      <div class="slider-group"><label><span>Saturation</span><span id="satVal">75</span>%</label><input type="range" id="satSlider" min="0" max="100" value="75"></div>
+      <div class="slider-group"><label><span>Lightness</span><span id="lightVal">64</span>%</label><input type="range" id="lightSlider" min="5" max="95" value="64"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-label">Color Blindness Simulation</div>
+      <div class="cb-row">
         <button class="cb-chip active" data-cb="none">Normal</button>
         <button class="cb-chip" data-cb="protanopia">Protanopia</button>
         <button class="cb-chip" data-cb="deuteranopia">Deuteranopia</button>
@@ -186,68 +190,60 @@ TDT_PALETTE_GENERATOR_CSS
         <button class="cb-chip" data-cb="achromatopsia">Mono</button>
       </div>
     </div>
-  </div>
-  <div class="tab-content wheel-section" id="tab-wheel"><div class="wheel-wrap"><svg id="colorWheel" viewBox="0 0 280 280"></svg></div></div>
-  <div class="tab-content gradient-tab" id="tab-gradient" style="display:none">
-    <div class="gradient-preview" id="gradientPreview"></div>
-    <div class="gradient-type-row"><button class="grad-type-btn active" data-type="linear">Linear</button><button class="grad-type-btn" data-type="radial">Radial</button><button class="grad-type-btn" data-type="conic">Conic</button></div>
-    <div class="angle-control"><div class="angle-dial" id="angleDial"></div><div style="flex:1"><div class="slider-group" style="margin:0"><label><span>Angle</span><span id="angleVal">90</span>&deg;</label><input type="range" id="angleSlider" min="0" max="360" value="90"></div></div></div>
-    <div class="gradient-output" id="gradientOutput"><button class="copy-btn" onclick="copyGradient()">Copy</button><code id="gradientCSS">linear-gradient(90deg, #6c5ce7, #00cec9)</code></div>
-    <div style="margin-top:var(--s-3)"><button class="btn-outline" onclick="copyTailwind()" style="width:100%;justify-content:center">Copy Tailwind Classes</button></div>
-  </div>
-  <div class="harmony-section">
-    <div class="harmony-label">Color harmonies: <span id="harmonyName">Compound</span></div>
-    <div class="harmony-row">
-      <button class="harmony-btn" data-harmony="analogous" title="Analogous"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0110 10M12 2a10 10 0 00-10 10M12 2v20"/><circle cx="12" cy="6" r="2.5" fill="currentColor" stroke="none"/></svg></button>
-      <button class="harmony-btn" data-harmony="monochromatic" title="Monochromatic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="22"/></svg></button>
-      <button class="harmony-btn" data-harmony="triadic" title="Triadic"><svg viewBox="0 0 24 24"><polygon points="12,2 22,20 2,20"/></svg></button>
-      <button class="harmony-btn" data-harmony="tetradic" title="Tetradic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg></button>
-      <button class="harmony-btn" data-harmony="complementary" title="Complementary"><svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"/><circle cx="6" cy="12" r="2.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg></button>
-      <button class="harmony-btn active" data-harmony="compound" title="Compound"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="4" r="2" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="2" fill="currentColor" stroke="none"/></svg></button>
-      <button class="harmony-btn" data-harmony="split" title="Split"><svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="4" y2="22"/><line x1="12" y1="2" x2="20" y2="22"/><line x1="4" y1="22" x2="20" y2="22"/></svg></button>
+    <div class="panel-section">
+      <div class="panel-label">Recent Palettes <button class="btn-outline" onclick="clearHistory()" style="float:right;padding:2px 8px;font-size:10px">Clear</button></div>
+      <div id="historyList"></div>
     </div>
   </div>
-  <div class="variations-panel" id="variationsPanel"><div class="variations-title">Shades & Tints</div><div class="variations-row" id="variationsRow"></div></div>
-  <div class="history-section"><div class="history-title">Recent Palettes <button class="history-clear" onclick="clearHistory()">Clear</button></div><div id="historyList"></div></div>
+  <div class="tab-content" id="tab-values" style="display:none">
+    <div class="panel-section" id="allColorValues"></div>
+  </div>
+  <div class="tab-content" id="tab-preview" style="display:none">
+    <div class="preview-section" id="previewSection"></div>
+  </div>
+  <div class="tab-content" id="tab-export" style="display:none">
+    <div class="panel-section" id="exportSection"></div>
+  </div>
 </aside>
-<main class="canvas-panel">
-  <div class="toolbar">
-    <div class="toolbar-group">
-      <button class="tool-btn" id="undoBtn" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h10a5 5 0 015 5v0a5 5 0 01-5 5H3"/><path d="M3 10l4-4M3 10l4 4"/></svg></button>
-      <button class="tool-btn" id="redoBtn" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10H11a5 5 0 00-5 5v0a5 5 0 005 5h10"/><path d="M21 10l-4-4M21 10l-4 4"/></svg></button>
-      <button class="tool-btn" id="wcagBtn" title="Accessibility Check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg> WCAG</button>
-      <button class="tool-btn" id="matrixBtn" title="Contrast Matrix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Matrix</button>
-      <button class="tool-btn" id="fullscreenBtn" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg></button>
+<main class="main-panel">
+  <div class="wheel-panel">
+    <div class="wheel-container">
+      <svg id="colorWheel" viewBox="0 0 320 320"></svg>
+      <div class="wheel-center" id="wheelCenter">#6C5CE7</div>
     </div>
-    <button class="btn-primary" id="randomBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18l-4 4-4-4h4.3c1.3 0 2.5-.6 3.3-1.7"/></svg> Random</button>
   </div>
-  <div class="swatches-area" id="swatchesArea"></div>
-  <div class="bottom-bar">
-    <div class="mini-preview" id="miniPreview"></div>
-    <button class="btn-outline" onclick="showExportModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Export</button>
-    <input type="text" class="palette-name" id="paletteName" placeholder="Palette name">
-    <button class="btn-primary" id="createBtn">Save</button>
+  <div class="harmony-bar" id="harmonyBar">
+    <button class="harmony-btn" data-harmony="analogous">Analogous</button>
+    <button class="harmony-btn" data-harmony="monochromatic">Monochromatic</button>
+    <button class="harmony-btn" data-harmony="triadic">Triadic</button>
+    <button class="harmony-btn" data-harmony="tetradic">Tetradic</button>
+    <button class="harmony-btn" data-harmony="complementary">Complementary</button>
+    <button class="harmony-btn active" data-harmony="compound">Compound</button>
+    <button class="harmony-btn" data-harmony="split">Split Comp.</button>
+    <button class="tool-btn" id="randomBtn" title="Random palette (Space)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18l-4 4-4-4h4.3c1.3 0 2.5-.6 3.3-1.7"/></svg> Random</button>
+    <button class="tool-btn" id="undoBtn" title="Undo (Ctrl+Z)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h10a5 5 0 015 5v0a5 5 0 01-5 5H3"/><path d="M3 10l4-4M3 10l4 4"/></svg></button>
+    <button class="tool-btn" id="redoBtn" title="Redo (Ctrl+Y)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10H11a5 5 0 00-5 5v0a5 5 0 005 5h10"/><path d="M21 10l-4-4M21 10l-4 4"/></svg></button>
   </div>
+  <div class="palette-strip" id="paletteStrip"></div>
 </main>
-<div class="modal-overlay" id="wcagModal"><div class="modal" style="position:relative"><button class="modal-close" onclick="closeModals()">&times;</button><h2>Accessibility Contrast Check</h2><div class="wcag-grid" id="wcagGrid"></div></div></div>
-<div class="matrix-overlay" id="matrixModal"><div class="matrix-modal"><button class="modal-close" onclick="closeModals()">&times;</button><h2>Contrast Matrix</h2><p style="font-size:var(--fs-sm);color:var(--sub);margin-bottom:var(--s-4)">Contrast ratios between all palette colors. AA requires 4.5:1 for text, 3:1 for large text.</p><div id="matrixContent"></div></div></div>
-<div class="modal-overlay" id="exportModal"><div class="modal" style="position:relative"><button class="modal-close" onclick="closeModals()">&times;</button><h2>Export Palette</h2><div id="exportContent"></div></div></div>
-<div class="copy-menu" id="copyMenu"></div>
-<canvas id="exportCanvas" style="display:none"></canvas>
+</div>
+<div class="modal-overlay" id="exportModal"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><h2>Export Palette</h2><div id="exportContent"></div></div></div>
 <div class="toast" id="toast"></div>
-TDT_PALETTE_GENERATOR_HTML
+TDT_COLOR_WHEEL_HTML
 ,
-			'js' => <<<'TDT_PALETTE_GENERATOR_JS'
+			'js' => <<<'TDT_COLOR_WHEEL_JS'
+/* All three tools call navigator.clipboard.writeText(...) with no .catch().
+   That API rejects for ordinary reasons — an unfocused document, a
+   permissions policy, an insecure context — and without a catch the failure
+   is completely silent: no copy, no toast, no console error. */
 function tdtCopy(text){
   function legacy(){
     try{
       var ta=document.createElement('textarea');
-      ta.value=text;
-      ta.setAttribute('readonly','');
+      ta.value=text; ta.setAttribute('readonly','');
       ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
       document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
       var ok=document.execCommand('copy');
       document.body.removeChild(ta);
       return ok;
@@ -265,225 +261,350 @@ function tdtCopy(text){
    Firefox. The element has to be in the document. */
 function tdtDownload(href, filename){
   var a=document.createElement('a');
-  a.href=href;
-  a.download=filename;
-  a.rel='noopener';
+  a.href=href; a.download=filename; a.rel='noopener';
   a.style.display='none';
   document.body.appendChild(a);
   a.click();
-  setTimeout(function(){
-    if (a.parentNode) { a.parentNode.removeChild(a); }
-  }, 0);
+  setTimeout(function(){ if(a.parentNode){ a.parentNode.removeChild(a); } }, 0);
 }
 
 
 const html=document.documentElement;
 
-const ColorMath={hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}},rgbToHex(r,g,b){return'#'+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')},rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;if(max===min){h=s=0}else{const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}},hslToRgb(h,s,l){h/=360;s/=100;l/=100;let r,g,b;if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const hue=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3)}return{r:Math.round(r*255),g:Math.round(g*255),b:Math.round(b*255)}},hslToHex(h,s,l){const{r,g,b}=this.hslToRgb(h,s,l);return this.rgbToHex(r,g,b)},hexToHsl(hex){const{r,g,b}=this.hexToRgb(hex);return this.rgbToHsl(r,g,b)},luminance(r,g,b){const a=[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return.2126*a[0]+.7152*a[1]+.0722*a[2]},contrastRatio(h1,h2){const c1=this.hexToRgb(h1),c2=this.hexToRgb(h2);const l1=this.luminance(c1.r,c1.g,c1.b),l2=this.luminance(c2.r,c2.g,c2.b);return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)},getContrastColor(hex){const{r,g,b}=this.hexToRgb(hex);return this.luminance(r,g,b)>.179?'#000000':'#ffffff'},generateShades(hex,count=9){const{h,s,l}=this.hexToHsl(hex);const shades=[];for(let i=0;i<count;i++){shades.push(this.hslToHex(h,s,Math.max(0,Math.min(100,95-(i*(90/(count-1)))))))}return shades},randomHex(){return'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0')}};
+const CM={
+  hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}},
+  rgbToHex(r,g,b){return'#'+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')},
+  rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;if(max===min){h=s=0}else{const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}},
+  hslToRgb(h,s,l){h/=360;s/=100;l/=100;let r,g,b;if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const hue=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3)}return{r:Math.round(r*255),g:Math.round(g*255),b:Math.round(b*255)}},
+  hslToHex(h,s,l){const{r,g,b}=this.hslToRgb(h,s,l);return this.rgbToHex(r,g,b)},
+  hexToHsl(hex){const{r,g,b}=this.hexToRgb(hex);return this.rgbToHsl(r,g,b)},
+  luminance(r,g,b){const a=[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return.2126*a[0]+.7152*a[1]+.0722*a[2]},
+  contrastRatio(h1,h2){const c1=this.hexToRgb(h1),c2=this.hexToRgb(h2);const l1=this.luminance(c1.r,c1.g,c1.b),l2=this.luminance(c2.r,c2.g,c2.b);return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)},
+  getContrastColor(hex){const{r,g,b}=this.hexToRgb(hex);return this.luminance(r,g,b)>.179?'#000000':'#ffffff'},
+  randomHex(){return'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0')}
+};
 
-/* Color name lookup (basic) */
-const COLOR_NAMES={'#FF0000':'Red','#FF4500':'Orange Red','#FF6347':'Tomato','#FF7F50':'Coral','#FFA500':'Orange','#FFD700':'Gold','#FFFF00':'Yellow','#ADFF2F':'Green Yellow','#7FFF00':'Chartreuse','#00FF00':'Lime','#00FA9A':'Medium Spring','#00CED1':'Dark Turquoise','#00BFFF':'Deep Sky Blue','#0000FF':'Blue','#4B0082':'Indigo','#8B00FF':'Dark Violet','#FF00FF':'Fuchsia','#FF1493':'Deep Pink','#DC143C':'Crimson','#B22222':'Firebrick','#8B4513':'Saddle Brown','#D2691E':'Chocolate','#DAA520':'Goldenrod','#228B22':'Forest Green','#2E8B57':'Sea Green','#20B2AA':'Light Sea Green','#4682B4':'Steel Blue','#6A5ACD':'Slate Blue','#9370DB':'Medium Purple','#BA55D3':'Medium Orchid','#C71585':'Medium Violet Red'};
-function getColorName(hex){const h=hex.toUpperCase();if(COLOR_NAMES[h])return COLOR_NAMES[h];const{r,g,b}=ColorMath.hexToRgb(h);const{h:hu,s,l}=ColorMath.rgbToHsl(r,g,b);if(s<10){if(l<15)return'Black';if(l>85)return'White';return'Gray'}if(hu<15)return'Red';if(hu<45)return'Orange';if(hu<70)return'Yellow';if(hu<160)return'Green';if(hu<200)return'Cyan';if(hu<260)return'Blue';if(hu<310)return'Purple';if(hu<345)return'Pink';return'Red'}
-
-/* Color blindness simulation matrices */
 const CB_MATRICES={none:[[1,0,0],[0,1,0],[0,0,1]],protanopia:[[.567,.433,0],[.558,.442,0],[0,.242,.758]],deuteranopia:[[.625,.375,0],[.7,.3,0],[0,.3,.7]],tritanopia:[[.95,.05,0],[0,.433,.567],[0,.475,.525]],achromatopsia:[[.299,.587,.114],[.299,.587,.114],[.299,.587,.114]]};
-function simulateCB(hex,type){const m=CB_MATRICES[type]||CB_MATRICES.none;const{r,g,b}=ColorMath.hexToRgb(hex);return ColorMath.rgbToHex(Math.round(m[0][0]*r+m[0][1]*g+m[0][2]*b),Math.round(m[1][0]*r+m[1][1]*g+m[1][2]*b),Math.round(m[2][0]*r+m[2][1]*g+m[2][2]*b))}
+function simulateCB(hex,type){const m=CB_MATRICES[type]||CB_MATRICES.none;const{r,g,b}=CM.hexToRgb(hex);return CM.rgbToHex(Math.round(m[0][0]*r+m[0][1]*g+m[0][2]*b),Math.round(m[1][0]*r+m[1][1]*g+m[1][2]*b),Math.round(m[2][0]*r+m[2][1]*g+m[2][2]*b))}
 
-const HarmonyEngine={getPositions(type,h){switch(type){case'analogous':return[h,(h+30)%360,(h-30+360)%360,(h+60)%360,(h-60+360)%360];case'monochromatic':return[h,h,h,h,h];case'triadic':return[h,(h+120)%360,(h+240)%360,(h+60)%360,(h+180)%360];case'tetradic':return[h,(h+90)%360,(h+180)%360,(h+270)%360,(h+45)%360];case'complementary':return[h,(h+180)%360,(h+15)%360,(h+195)%360,(h+345)%360];case'compound':return[h,(h+150)%360,(h+210)%360,(h+30)%360,(h+330)%360];case'split':return[h,(h+150)%360,(h+210)%360,(h+60)%360,(h+300)%360];default:return[h,(h+72)%360,(h+144)%360,(h+216)%360,(h+288)%360]}},generatePalette(type,hue,sat,light){return this.getPositions(type,hue).map((h,i)=>{const s=type==='monochromatic'?Math.max(10,sat-15+i*7):sat;const l=type==='monochromatic'?Math.max(15,Math.min(90,light-20+i*10)):light;return ColorMath.hslToHex(h,s,l)})}};
+const HarmonyEngine={
+  getPositions(type,h){
+    switch(type){
+      case'analogous':return[h,(h+30)%360,(h-30+360)%360,(h+60)%360,(h-60+360)%360];
+      case'monochromatic':return[h,h,h,h,h];
+      case'triadic':return[h,(h+120)%360,(h+240)%360,(h+60)%360,(h+180)%360];
+      case'tetradic':return[h,(h+90)%360,(h+180)%360,(h+270)%360,(h+45)%360];
+      case'complementary':return[h,(h+180)%360,(h+15)%360,(h+195)%360,(h+345)%360];
+      case'compound':return[h,(h+150)%360,(h+210)%360,(h+30)%360,(h+330)%360];
+      case'split':return[h,(h+150)%360,(h+210)%360,(h+60)%360,(h+300)%360];
+      default:return[h,(h+72)%360,(h+144)%360,(h+216)%360,(h+288)%360]
+    }
+  },
+  generatePalette(type,hue,sat,light){
+    return this.getPositions(type,hue).map((h,i)=>{
+      const s=type==='monochromatic'?Math.max(10,sat-15+i*7):sat;
+      const l=type==='monochromatic'?Math.max(15,Math.min(90,light-20+i*10)):light;
+      return CM.hslToHex(h,s,l);
+    });
+  }
+};
 
-const state={palette:[],locked:new Set(),harmony:'compound',baseHue:262,baseSat:75,baseLight:64,undoStack:[],redoStack:[],gradientType:'linear',gradientAngle:90,gradientStops:[],draggingSwatch:null,cbMode:'none',history:JSON.parse(localStorage.getItem('paletteHistory')||'[]')};
-function saveState(){state.undoStack.push(JSON.parse(JSON.stringify(state.palette)));if(state.undoStack.length>50)state.undoStack.shift();state.redoStack=[]}
-function undo(){if(!state.undoStack.length)return;state.redoStack.push(JSON.parse(JSON.stringify(state.palette)));state.palette=state.undoStack.pop();renderSwatches()}
-function redo(){if(!state.redoStack.length)return;state.undoStack.push(JSON.parse(JSON.stringify(state.palette)));state.palette=state.redoStack.pop();renderSwatches()}
-function generatePalette(){saveState();const colors=HarmonyEngine.generatePalette(state.harmony,state.baseHue,state.baseSat,state.baseLight);state.palette=colors.map((c,i)=>({hex:c,locked:state.locked.has(i)}));state.gradientStops=colors.slice(0,2);renderSwatches();renderVariations();updateGradient();drawColorWheel();addToHistory()}
-function updateFromBase(){saveState();const colors=HarmonyEngine.generatePalette(state.harmony,state.baseHue,state.baseSat,state.baseLight);state.palette=colors.map((c,i)=>({hex:state.palette[i]&&state.palette[i].locked?state.palette[i].hex:c,locked:state.palette[i]?state.palette[i].locked:false}));renderSwatches();renderVariations();updateGradient();drawColorWheel()}
+const state={
+  palette:[],
+  harmony:'compound',
+  baseHue:262,
+  baseSat:75,
+  baseLight:64,
+  undoStack:[],
+  redoStack:[],
+  cbMode:'none',
+  history:JSON.parse(localStorage.getItem('cwHistory')||'[]')
+};
 
-function renderSwatches(){const area=document.getElementById('swatchesArea');area.innerHTML=state.palette.map((swatch,i)=>{const displayHex=state.cbMode!=='none'?simulateCB(swatch.hex,state.cbMode):swatch.hex;const c=ColorMath.getContrastColor(displayHex);const rgb=ColorMath.hexToRgb(swatch.hex);const name=getColorName(swatch.hex);return`<div class="swatch-card" style="background:${displayHex};color:${c}" draggable="true" data-index="${i}" ondragstart="onDragStart(event,${i})" ondragover="onDragOver(event)" ondrop="onDrop(event,${i})" oncontextmenu="showCopyMenu(event,'${swatch.hex}')"><div class="swatch-actions"><button class="swatch-action-btn ${swatch.locked?'locked':''}" onclick="toggleLock(${i})" title="Lock">${swatch.locked?'&#128274;':'&#128275;'}</button><button class="swatch-action-btn" onclick="showVariations(${i})" title="Shades"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg></button><button class="swatch-action-btn" onclick="removeSwatch(${i})" title="Remove"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="drag-handle" style="color:${c}">&#8942;&#8942;</div><span class="swatch-name">${name}</span><span class="swatch-hex">${swatch.hex.toUpperCase()}</span><span class="swatch-rgb">RGB ${rgb.r}, ${rgb.g}, ${rgb.b}</span></div>`}).join('');renderMiniPreview()}
+function saveState(){state.undoStack.push(JSON.parse(JSON.stringify({palette:state.palette,hue:state.baseHue,sat:state.baseSat,light:state.baseLight,harmony:state.harmony})));if(state.undoStack.length>50)state.undoStack.shift();state.redoStack=[]}
+function undo(){if(!state.undoStack.length)return;state.redoStack.push(JSON.parse(JSON.stringify({palette:state.palette,hue:state.baseHue,sat:state.baseSat,light:state.baseLight,harmony:state.harmony})));const s=state.undoStack.pop();state.palette=s.palette;state.baseHue=s.hue;state.baseSat=s.sat;state.baseLight=s.light;state.harmony=s.harmony;updateUI()}
+function redo(){if(!state.redoStack.length)return;state.undoStack.push(JSON.parse(JSON.stringify({palette:state.palette,hue:state.baseHue,sat:state.baseSat,light:state.baseLight,harmony:state.harmony})));const s=state.redoStack.pop();state.palette=s.palette;state.baseHue=s.hue;state.baseSat=s.sat;state.baseLight=s.light;state.harmony=s.harmony;updateUI()}
 
-function renderMiniPreview(){document.getElementById('miniPreview').innerHTML=state.palette.map(s=>`<div class="mini-swatch" style="background:${s.hex}" onclick="copyToClipboard('${s.hex.toUpperCase()}')"></div>`).join('')}
-function toggleLock(i){state.palette[i].locked=!state.palette[i].locked;if(state.palette[i].locked)state.locked.add(i);else state.locked.delete(i);renderSwatches()}
-function removeSwatch(i){if(state.palette.length<=2)return;saveState();state.palette.splice(i,1);renderSwatches();renderVariations()}
-function onDragStart(e,i){state.draggingSwatch=i;e.dataTransfer.effectAllowed='move'}
-function onDragOver(e){e.preventDefault();e.dataTransfer.dropEffect='move'}
-function onDrop(e,i){e.preventDefault();const from=state.draggingSwatch;if(from===null||from===i)return;saveState();const item=state.palette.splice(from,1)[0];state.palette.splice(i,0,item);renderSwatches();state.draggingSwatch=null}
-let currentVariationIndex=0;
-function showVariations(i){currentVariationIndex=i;document.getElementById('variationsPanel').classList.toggle('show');renderVariations()}
-function renderVariations(){const panel=document.getElementById('variationsPanel');if(!panel.classList.contains('show'))return;const hex=state.palette[currentVariationIndex]?.hex||state.palette[0]?.hex;if(!hex)return;const shades=ColorMath.generateShades(hex,9);document.getElementById('variationsRow').innerHTML=shades.map(s=>{const c=ColorMath.getContrastColor(s);return`<div style="background:${s};color:${c}" data-hex="${s.toUpperCase()}" onclick="copyToClipboard('${s.toUpperCase()}')"></div>`}).join('')}
+function generatePalette(){
+  const colors=HarmonyEngine.generatePalette(state.harmony,state.baseHue,state.baseSat,state.baseLight);
+  state.palette=colors.map(c=>({hex:c}));
+  updateAll();
+  addToHistory();
+}
+function updateUI(){
+  updateSliders();
+  updateColorValues();
+  drawWheel();
+  renderStrip();
+  renderAllColorValues();
+  renderPreview();
+  renderExport();
+}
+function updateAll(){updateUI()}
 
-/* Copy context menu */
-function showCopyMenu(e,hex){e.preventDefault();e.stopPropagation();const menu=document.getElementById('copyMenu');const rgb=ColorMath.hexToRgb(hex);const{h,s,l}=ColorMath.hexToHsl(hex);menu.innerHTML=`<div class="copy-menu-item" onclick="copyAndClose('${hex.toUpperCase()}')"><span class="label">HEX</span>${hex.toUpperCase()}</div><div class="copy-menu-item" onclick="copyAndClose('rgb(${rgb.r}, ${rgb.g}, ${rgb.b})')"><span class="label">RGB</span>rgb(${rgb.r}, ${rgb.g}, ${rgb.b})</div><div class="copy-menu-item" onclick="copyAndClose('hsl(${h}, ${s}%, ${l}%)')"><span class="label">HSL</span>hsl(${h}, ${s}%, ${l}%)</div><div class="copy-menu-item" onclick="copyAndClose('--color: ${hex};')"><span class="label">CSS Var</span>--color: ${hex};</div><div class="copy-menu-item" onclick="copyAndClose('${hex.toUpperCase()}')"><span class="label">Name</span>${getColorName(hex)}</div>`;menu.style.left=Math.min(e.clientX,window.innerWidth-200)+'px';menu.style.top=Math.min(e.clientY,window.innerHeight-180)+'px';menu.classList.add('show')}
-function copyAndClose(text){copyToClipboard(text);document.getElementById('copyMenu').classList.remove('show')}
-document.addEventListener('click',()=>document.getElementById('copyMenu').classList.remove('show'));
+function updateSliders(){
+  document.getElementById('hueSlider').value=state.baseHue;
+  document.getElementById('satSlider').value=state.baseSat;
+  document.getElementById('lightSlider').value=state.baseLight;
+  document.getElementById('hueVal').textContent=state.baseHue;
+  document.getElementById('satVal').textContent=state.baseSat;
+  document.getElementById('lightVal').textContent=state.baseLight;
+}
+function updateColorValues(){
+  const hex=CM.hslToHex(state.baseHue,state.baseSat,state.baseLight);
+  const{r,g,b}=CM.hexToRgb(hex);
+  document.getElementById('hexVal').textContent=hex.toUpperCase();
+  document.getElementById('rgbVal').textContent=`${r}, ${g}, ${b}`;
+  document.getElementById('hslVal').textContent=`${state.baseHue}, ${state.baseSat}%, ${state.baseLight}%`;
+  document.getElementById('wheelCenter').textContent=hex.toUpperCase();
+  document.getElementById('wheelCenter').style.color=CM.getContrastColor(hex);
+}
 
-/* Color blindness chips */
-document.querySelectorAll('.cb-chip').forEach(chip=>{chip.addEventListener('click',()=>{document.querySelectorAll('.cb-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');state.cbMode=chip.dataset.cb;renderSwatches()})});
+/* Color Wheel Drawing */
+function drawWheel(){
+  const svg=document.getElementById('colorWheel');
+  const cx=160,cy=160,r=140;
+  let html='';
+  for(let a=0;a<360;a+=1){
+    const rad1=(a-.5)*Math.PI/180,rad2=(a+.5)*Math.PI/180;
+    html+=`<path d="M${cx},${cy} L${cx+r*Math.cos(rad1)},${cy+r*Math.sin(rad1)} A${r},${r} 0 0,1 ${cx+r*Math.cos(rad2)},${cy+r*Math.sin(rad2)} Z" fill="${CM.hslToHex(a,100,50)}"/>`;
+  }
+  html+=`<defs><radialGradient id="w"><stop offset="0%" stop-color="white" stop-opacity=".92"/><stop offset="65%" stop-color="white" stop-opacity="0"/></radialGradient></defs>`;
+  html+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#w)"/>`;
 
-/* Contrast Matrix */
-document.getElementById('matrixBtn').addEventListener('click',()=>{const colors=state.palette;const n=colors.length;let html='<div class="matrix-grid" style="grid-template-columns:60px repeat('+n+',1fr)"><div></div>';colors.forEach(s=>{html+=`<div class="matrix-header" style="width:100%;aspect-ratio:1;background:${s.hex};border-radius:4px"></div>`});colors.forEach((row,ri)=>{html+=`<div class="matrix-header" style="display:flex;align-items:center;font-size:9px">${row.hex.toUpperCase().slice(0,7)}</div>`;colors.forEach((col,ci)=>{const ratio=ri===ci?'—':ColorMath.contrastRatio(row.hex,col.hex).toFixed(1);const pass=ri===ci?'':parseFloat(ratio)>=4.5;html+=`<div class="matrix-cell" style="background:${ri===ci?'var(--wash)':pass?'#dcfce7':'#fee2e2'};color:${ri===ci?'var(--faint)':pass?'#166534':'#991b1b'}">${ratio}${ratio!=='—'?':1':''}</div>`})});html+='</div>';document.getElementById('matrixContent').innerHTML=html;document.getElementById('matrixModal').classList.add('show')});
+  const positions=HarmonyEngine.getPositions(state.harmony,state.baseHue);
+  const counts=[5,5,3,4,2,5,3];
+  const uniqueHues=[...new Set(positions)];
+  
+  positions.forEach((h,i)=>{
+    const rad=h*Math.PI/180;
+    const nodeR=i===0?r*.82:r*.72;
+    const nx=cx+nodeR*Math.cos(rad),ny=cy+nodeR*Math.sin(rad);
+    const color=CM.hslToHex(h,state.baseSat,state.baseLight);
+    const sz=i===0?16:12;
+    html+=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="rgba(128,128,128,.25)" stroke-width="1"/>`;
+    html+=`<circle cx="${nx}" cy="${ny}" r="${sz}" fill="${color}" stroke="var(--paper)" stroke-width="2.5" class="wheel-node" data-index="${i}" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.3))"/>`;
+    if(i===0) html+=`<circle cx="${nx}" cy="${ny}" r="${sz+5}" fill="none" stroke="var(--paper)" stroke-width="1.5" opacity=".5"/>`;
+  });
+  svg.innerHTML=html;
 
-/* WCAG Modal */
-document.getElementById('wcagBtn').addEventListener('click',()=>{const grid=document.getElementById('wcagGrid');const pairs=[];state.palette.forEach(s=>{[{fg:'#ffffff',bg:s.hex},{fg:'#000000',bg:s.hex}].forEach(p=>{const r=ColorMath.contrastRatio(p.fg,p.bg);pairs.push({...p,ratio:r,aa:r>=4.5,aaa:r>=7})})});for(let i=0;i<state.palette.length-1;i++){const r=ColorMath.contrastRatio(state.palette[i].hex,state.palette[i+1].hex);pairs.push({bg:state.palette[i].hex,fg:state.palette[i+1].hex,ratio:r,aa:r>=4.5,aaa:r>=7})}grid.innerHTML=pairs.map(p=>`<div class="wcag-pair"><div class="wcag-preview" style="background:${p.bg};color:${p.fg}">Aa</div><div class="wcag-info"><div class="wcag-ratio">${p.ratio.toFixed(2)}:1<span class="wcag-badge ${p.aa?'wcag-pass':'wcag-fail'}">AA ${p.aa?'PASS':'FAIL'}</span><span class="wcag-badge ${p.aaa?'wcag-pass':'wcag-fail'}">AAA ${p.aaa?'PASS':'FAIL'}</span></div><div style="font-size:var(--fs-2xs);margin-top:2px;font-family:var(--font-mono)">${p.bg.toUpperCase()} on ${p.fg.toUpperCase()}</div></div></div>`).join('');document.getElementById('wcagModal').classList.add('show')});
+  svg.querySelectorAll('.wheel-node').forEach(n=>{
+    n.addEventListener('mousedown',startDrag);
+    n.addEventListener('touchstart',startDrag,{passive:false});
+  });
+}
 
-/* Export Modal */
-function showExportModal(){const css=state.palette.map((s,i)=>`  --color-${i+1}: ${s.hex};`).join('\n');const json=JSON.stringify({name:document.getElementById('paletteName').value||'Untitled',colors:state.palette.map(s=>({hex:s.hex,rgb:ColorMath.hexToRgb(s.hex),hsl:ColorMath.hexToHsl(s.hex),name:getColorName(s.hex)}))},null,2);const tailwind=state.palette.map((s,i)=>`'${i+1}': '${s.hex}'`).join(',\n');document.getElementById('exportContent').innerHTML=`<div style="display:flex;flex-direction:column;gap:var(--s-4)"><div><label style="font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);display:block;margin-bottom:var(--s-2)">CSS Variables</label><div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);max-height:120px;overflow:auto;cursor:pointer" onclick="copyToClipboard(':root {\\n${css.replace(/'/g,"\\'")}\\n}')">:root {<br>${css.replace(/</g,'&lt;')}<br>}</div></div><div><label style="font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);display:block;margin-bottom:var(--s-2)">Tailwind Config</label><div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);max-height:120px;overflow:auto;cursor:pointer" onclick="copyToClipboard('colors: {\\n${tailwind.replace(/'/g,"\\'")}\\n}')">${tailwind}</div></div><div><label style="font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);display:block;margin-bottom:var(--s-2)">JSON</label><div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);max-height:120px;overflow:auto;cursor:pointer" onclick="copyToClipboard(\`${json.replace(/`/g,"\\`")}\`)">${json.slice(0,200)}...</div></div><button class="btn-primary" style="width:100%;justify-content:center" onclick="exportPNG()">Download PNG</button></div>`;document.getElementById('exportModal').classList.add('show')}
-function closeModals(){document.querySelectorAll('.modal-overlay,.matrix-overlay').forEach(m=>m.classList.remove('show'))}
+let dragging=false,dragIndex=-1;
+function startDrag(e){e.preventDefault();dragging=true;dragIndex=parseInt(e.target.dataset.index);document.addEventListener('mousemove',onDrag);document.addEventListener('mouseup',stopDrag);document.addEventListener('touchmove',onDrag,{passive:false});document.addEventListener('touchend',stopDrag)}
+function onDrag(e){if(!dragging)return;e.preventDefault();const svg=document.getElementById('colorWheel');const rect=svg.getBoundingClientRect();const px=e.touches?e.touches[0].clientX:e.clientX;const py=e.touches?e.touches[0].clientY:e.clientY;const cx=rect.left+rect.width/2;const cy=rect.top+rect.height/2;let angle=Math.atan2(py-cy,px-cx)*180/Math.PI;if(angle<0)angle+=360;state.baseHue=Math.round(angle)%360;generatePalette()}
+function stopDrag(){dragging=false;dragIndex=-1;document.removeEventListener('mousemove',onDrag);document.removeEventListener('mouseup',stopDrag);document.removeEventListener('touchmove',onDrag);document.removeEventListener('touchend',stopDrag)}
 
-/* Palette History */
-function addToHistory(){const key=state.palette.map(s=>s.hex).join(',');if(state.history.length>0&&state.history[0].key===key)return;state.history.unshift({key,colors:state.palette.map(s=>s.hex),name:document.getElementById('paletteName').value||''});if(state.history.length>12)state.history.pop();localStorage.setItem('paletteHistory',JSON.stringify(state.history));renderHistory()}
-function renderHistory(){document.getElementById('historyList').innerHTML=state.history.slice(0,8).map((h,i)=>`<div class="history-row" onclick="loadHistory(${i})">${h.colors.map(c=>`<div style="background:${c}"></div>`).join('')}</div>`).join('')}
-function loadHistory(i){const h=state.history[i];if(!h)return;saveState();state.palette=h.colors.map(c=>({hex:c,locked:false}));if(h.name)document.getElementById('paletteName').value=h.name;renderSwatches();const first=ColorMath.hexToHsl(h.colors[0]);state.baseHue=first.h;state.baseSat=first.s;state.baseLight=first.l;updateSliders();drawColorWheel();renderVariations()}
-function clearHistory(){state.history=[];localStorage.removeItem('paletteHistory');renderHistory()}
-function updateSliders(){document.getElementById('hueSlider').value=state.baseHue;document.getElementById('satSlider').value=state.baseSat;document.getElementById('lightSlider').value=state.baseLight;document.getElementById('hueVal').textContent=state.baseHue;document.getElementById('satVal').textContent=state.baseSat;document.getElementById('lightVal').textContent=state.baseLight;const hex=ColorMath.hslToHex(state.baseHue,state.baseSat,state.baseLight);document.getElementById('hexInput').value=hex;document.getElementById('colorPicker').value=hex}
+document.getElementById('colorWheel').addEventListener('click',e=>{
+  if(e.target.classList.contains('wheel-node'))return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  const cx=rect.left+rect.width/2;const cy=rect.top+rect.height/2;
+  let angle=Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;
+  if(angle<0)angle+=360;
+  state.baseHue=Math.round(angle)%360;
+  generatePalette();
+});
 
-/* Color Wheel */
-function drawColorWheel(){const svg=document.getElementById('colorWheel');const cx=140,cy=140,r=120;let html='';for(let a=0;a<360;a+=1){const rad1=(a-.5)*Math.PI/180,rad2=(a+.5)*Math.PI/180;html+=`<path d="M${cx},${cy} L${cx+r*Math.cos(rad1)},${cy+r*Math.sin(rad1)} A${r},${r} 0 0,1 ${cx+r*Math.cos(rad2)},${cy+r*Math.sin(rad2)} Z" fill="${ColorMath.hslToHex(a,100,50)}"/>`}html+=`<defs><radialGradient id="w"><stop offset="0%" stop-color="white" stop-opacity=".9"/><stop offset="70%" stop-color="white" stop-opacity="0"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#w)"/><circle cx="${cx}" cy="${cy}" r="30" fill="var(--paper)" stroke="var(--line)" stroke-width="1"/>`;const positions=HarmonyEngine.getPositions(state.harmony,state.baseHue);positions.forEach((h,i)=>{const rad=h*Math.PI/180;const nR=i===0?r*.85:r*.75;const nx=cx+nR*Math.cos(rad),ny=cy+nR*Math.sin(rad);const color=ColorMath.hslToHex(h,state.baseSat,state.baseLight);html+=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="rgba(128,128,128,.3)" stroke-width="1"/><circle cx="${nx}" cy="${ny}" r="${i===0?14:10}" fill="${color}" stroke="var(--paper)" stroke-width="2" class="wheel-node" data-hue="${h}" style="cursor:pointer"/>`;if(i===0)html+=`<circle cx="${nx}" cy="${ny}" r="18" fill="none" stroke="var(--paper)" stroke-width="1" opacity=".5"/>`});svg.innerHTML=html;svg.querySelectorAll('.wheel-node').forEach(n=>{n.addEventListener('mousedown',startWheelDrag);n.addEventListener('touchstart',startWheelDrag,{passive:false})})}
-let wheelDragging=false;
-function startWheelDrag(e){e.preventDefault();wheelDragging=true;document.addEventListener('mousemove',onWheelDrag);document.addEventListener('mouseup',stopWheelDrag);document.addEventListener('touchmove',onWheelDrag,{passive:false});document.addEventListener('touchend',stopWheelDrag)}
-function onWheelDrag(e){if(!wheelDragging)return;e.preventDefault();const svg=document.getElementById('colorWheel');const rect=svg.getBoundingClientRect();const cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;let angle=Math.atan2(cy-rect.top-rect.height/2,cx-rect.left-rect.width/2)*180/Math.PI;if(angle<0)angle+=360;state.baseHue=Math.round(angle);updateSliders();updateFromBase()}
-function stopWheelDrag(){wheelDragging=false;document.removeEventListener('mousemove',onWheelDrag);document.removeEventListener('mouseup',stopWheelDrag);document.removeEventListener('touchmove',onWheelDrag);document.removeEventListener('touchend',stopWheelDrag)}
-document.getElementById('colorWheel').addEventListener('click',e=>{if(e.target.classList.contains('wheel-node'))return;const rect=e.currentTarget.getBoundingClientRect();let angle=Math.atan2(e.clientY-rect.top-rect.height/2,e.clientX-rect.left-rect.width/2)*180/Math.PI;if(angle<0)angle+=360;state.baseHue=Math.round(angle);updateSliders();updateFromBase()});
+/* Palette Strip */
+function renderStrip(){
+  const strip=document.getElementById('paletteStrip');
+  strip.innerHTML=state.palette.map((s,i)=>{
+    const displayHex=state.cbMode!=='none'?simulateCB(s.hex,state.cbMode):s.hex;
+    const c=CM.getContrastColor(displayHex);
+    return`<div class="strip-color" style="background:${displayHex};color:${c}" onclick="copyText('${s.hex.toUpperCase()}')"><span class="strip-label">${s.hex.toUpperCase()}</span></div>`;
+  }).join('');
+}
 
-/* Gradient */
-document.querySelectorAll('.grad-type-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.grad-type-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.gradientType=b.dataset.type;updateGradient()}));
-document.getElementById('angleSlider').addEventListener('input',e=>{state.gradientAngle=parseInt(e.target.value);document.getElementById('angleVal').textContent=state.gradientAngle;document.getElementById('angleDial').style.setProperty('--angle',state.gradientAngle+'deg');updateGradient()});
-function updateGradient(){const colors=state.palette.slice(0,Math.max(2,state.gradientStops.length));const stops=colors.map((s,i)=>`${s.hex} ${Math.round((i/(colors.length-1))*100)}%`).join(', ');let css;switch(state.gradientType){case'radial':css=`radial-gradient(circle, ${stops})`;break;case'conic':css=`conic-gradient(from ${state.gradientAngle}deg, ${stops})`;break;default:css=`linear-gradient(${state.gradientAngle}deg, ${stops})`}document.getElementById('gradientCSS').textContent=css;document.getElementById('gradientPreview').style.background=css;document.getElementById('angleDial').style.setProperty('--angle',state.gradientAngle+'deg')}
-function copyGradient(){copyToClipboard(document.getElementById('gradientCSS').textContent)}
-function copyTailwind(){const c=state.palette;if(c.length<2)return;const dirMap={0:'to-r',45:'to-br',90:'to-b',135:'to-bl',180:'to-l',225:'to-tl',270:'to-t',315:'to-tr'};copyToClipboard(`bg-gradient-${dirMap[state.gradientAngle]||'to-r'} ${c.map(s=>`from-[${s.hex}]`).join(' ')} ${c.length>1?`to-[${c[c.length-1].hex}]`:''}`.replace(/\s+/g,' ').trim());showToast('Tailwind classes copied!')}
+/* All Color Values Tab */
+function renderAllColorValues(){
+  const el=document.getElementById('allColorValues');
+  el.innerHTML=`<div class="panel-label">All Palette Colors</div>`+state.palette.map((s,i)=>{
+    const{r,g,b}=CM.hexToRgb(s.hex);const{h,sl,l}=CM.hexToHsl(s.hex);
+    return`<div style="margin-bottom:var(--s-3)"><div style="display:flex;align-items:center;gap:var(--s-2);margin-bottom:var(--s-2)"><div style="width:32px;height:32px;border-radius:var(--r-sm);background:${s.hex};flex-shrink:0;border:1px solid var(--line)"></div><span style="font-size:var(--fs-sm);font-weight:var(--fw-semi)">Color ${i+1}</span></div>
+    <div class="color-row"><span class="label">HEX</span><span class="value" onclick="copyText('${s.hex.toUpperCase()}')">${s.hex.toUpperCase()}</span><button class="copy-btn" onclick="copyText('${s.hex.toUpperCase()}')">&#x2398;</button></div>
+    <div class="color-row"><span class="label">RGB</span><span class="value" onclick="copyText('rgb(${r}, ${g}, ${b})')">${r}, ${g}, ${b}</span><button class="copy-btn" onclick="copyText('rgb(${r}, ${g}, ${b})')">&#x2398;</button></div>
+    <div class="color-row"><span class="label">HSL</span><span class="value" onclick="copyText('hsl(${h}, ${sl}%, ${l}%)')">${h}, ${sl}%, ${l}%</span><button class="copy-btn" onclick="copyText('hsl(${h}, ${sl}%, ${l}%)')">&#x2398;</button></div>
+    <div class="color-row"><span class="label">CSS</span><span class="value" onclick="copyText('--color-${i+1}: ${s.hex};')">--color-${i+1}: ${s.hex};</span><button class="copy-btn" onclick="copyText('--color-${i+1}: ${s.hex};')">&#x2398;</button></div>
+    </div>`;
+  }).join('');
+}
+
+/* Preview Tab */
+function renderPreview(){
+  const el=document.getElementById('previewSection');
+  if(state.palette.length<2)return;
+  const c=state.palette;
+  el.innerHTML=`
+    <div class="panel-label">Hero Section Preview</div>
+    <div class="preview-card">
+      <div class="preview-hero" style="background:${c[0].hex};color:${CM.getContrastColor(c[0].hex)}">
+        <h3>Your Headline Here</h3>
+        <p>This is a preview of how your palette looks in a hero section with text and a call-to-action button.</p>
+        <button class="preview-btn" style="background:${c[1].hex};color:${CM.getContrastColor(c[1].hex)}">Get Started</button>
+      </div>
+    </div>
+    <div class="panel-label" style="margin-top:var(--s-4)">Card Preview</div>
+    <div class="preview-card">
+      <div style="background:${c[2]?.hex||c[0].hex};padding:var(--s-5);color:${CM.getContrastColor(c[2]?.hex||c[0].hex)}">
+        <div style="font-size:var(--fs-2xs);opacity:.7;text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2)">Category</div>
+        <div style="font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-2)">Card Title</div>
+        <div style="font-size:var(--fs-sm);opacity:.8;line-height:var(--lh-body)">A brief description using your third palette color as the background.</div>
+      </div>
+    </div>
+    <div class="panel-label" style="margin-top:var(--s-4)">Button Row</div>
+    <div style="display:flex;gap:var(--s-2);flex-wrap:wrap;margin-top:var(--s-2)">
+      ${c.map((s,i)=>`<button style="background:${s.hex};color:${CM.getContrastColor(s.hex)};padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);border:none;font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer">Color ${i+1}</button>`).join('')}
+    </div>
+    <div class="panel-label" style="margin-top:var(--s-4)">Contrast Matrix</div>
+    <div class="contrast-grid" style="grid-template-columns:40px repeat(${c.length},1fr)">
+      <div></div>${c.map(s=>`<div style="width:100%;aspect-ratio:1;background:${s.hex};border-radius:4px"></div>`).join('')}
+      ${c.map((row,ri)=>`<div style="font-size:9px;display:flex;align-items:center;color:var(--faint)">${row.hex.toUpperCase().slice(0,7)}</div>${c.map((col,ci)=>{
+        const ratio=ri===ci?'—':CM.contrastRatio(row.hex,col.hex).toFixed(1);
+        const pass=ri===ci?'':parseFloat(ratio)>=4.5;
+        return`<div class="contrast-cell" style="background:${ri===ci?'var(--wash)':pass?'#dcfce7':'#fee2e2'};color:${ri===ci?'var(--faint)':pass?'#166534':'#991b1b'}">${ratio}${ratio!=='—'?':1':''}</div>`;
+      }).join('')}`).join('')}
+    </div>`;
+}
+
+/* Export Tab */
+function renderExport(){
+  const el=document.getElementById('exportSection');
+  const cssVars=state.palette.map((s,i)=>`  --color-${i+1}: ${s.hex};`).join('\n');
+  const json=JSON.stringify({colors:state.palette.map((s,i)=>{const{r,g,b}=CM.hexToRgb(s.hex);const{h,sl,l}=CM.hexToHsl(s.hex);return{hex:s.hex,rgb:{r,g,b},hsl:{h,s:sl,l},name:`Color ${i+1}`}})},null,2);
+  const tailwind=state.palette.map((s,i)=>`'${i+1}': '${s.hex}'`).join(',\n');
+  const scss=state.palette.map((s,i)=>`$color-${i+1}: ${s.hex};`).join('\n');
+  el.innerHTML=`
+    <div class="panel-label">CSS Variables</div>
+    <div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);max-height:100px;overflow:auto;cursor:pointer;margin-bottom:var(--s-3)" onclick="copyText(':root {\\n${cssVars.replace(/'/g,"\\'")}\\n}')">:root {<br>${cssVars.replace(/</g,'&lt;')}<br>}</div>
+    <div class="panel-label">Tailwind Config</div>
+    <div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);max-height:100px;overflow:auto;cursor:pointer;margin-bottom:var(--s-3)" onclick="copyText('colors: {\\n${tailwind.replace(/'/g,"\\'")}\\n}')">colors: {<br>${tailwind}<br>}</div>
+    <div class="panel-label">SCSS Variables</div>
+    <div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);max-height:100px;overflow:auto;cursor:pointer;margin-bottom:var(--s-3)" onclick="copyText('${scss.replace(/'/g,"\\'")}')">${scss}</div>
+    <div class="panel-label">JSON</div>
+    <div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);max-height:120px;overflow:auto;cursor:pointer;margin-bottom:var(--s-3)" onclick="copyText('${json.replace(/'/g,"\\'")}')">${json.replace(/</g,'&lt;')}</div>
+    <div style="display:flex;gap:var(--s-2);flex-wrap:wrap">
+      <button class="btn-primary" onclick="exportPNG()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Export PNG</button>
+      <button class="btn-outline" onclick="copyAllColors()">Copy All Colors</button>
+    </div>`;
+}
+
+/* Copy & Toast */
+function copyText(text){tdtCopy(text).then(()=>showToast(`Copied: ${text.substring(0,50)}${text.length>50?'...':''}`))}
+function copyAllColors(){const all=state.palette.map(s=>s.hex.toUpperCase()).join(', ');copyText(all)}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
 
 /* Export PNG */
-function exportPNG(){const canvas=document.getElementById('exportCanvas'),c=canvas.getContext('2d');const colors=state.palette,name=document.getElementById('paletteName').value||'My Color Palette';const cols=Math.min(3,colors.length),rows=Math.ceil(colors.length/cols);const blockW=340,blockH=420,labelH=70,gap=24,pad=40,headerH=80;canvas.width=pad*2+cols*blockW+(cols-1)*gap;canvas.height=headerH+rows*(blockH+labelH)+(rows-1)*gap+pad;c.fillStyle='#ffffff';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#171717';c.font='bold 28px Inter,sans-serif';c.fillText(name,pad,pad+32);c.font='14px Inter,sans-serif';c.fillStyle='#71717A';c.fillText(`${colors.length} colors`,pad,pad+56);colors.forEach((swatch,i)=>{const col=i%cols,row=Math.floor(i/cols);const x=pad+col*(blockW+gap),y=headerH+pad+row*(blockH+labelH+gap);c.fillStyle=swatch.hex;c.beginPath();c.roundRect(x,y,blockW,blockH,8);c.fill();c.fillStyle='#171717';c.font='bold 18px ui-monospace,SFMono,monospace';c.fillText(swatch.hex.toUpperCase(),x,y+blockH+28);const rgb=ColorMath.hexToRgb(swatch.hex);c.fillStyle='#71717A';c.font='13px ui-monospace,SFMono,monospace';c.fillText(`RGB ${rgb.r}, ${rgb.g}, ${rgb.b}`,x,y+blockH+50)});tdtDownload(canvas.toDataURL('image/png'), `${name.replace(/\s+/g,'-').toLowerCase()}.png`);showToast('PNG exported!')}
+function exportPNG(){
+  const canvas=document.createElement('canvas');const c=canvas.getContext('2d');
+  const colors=state.palette;const name=state.harmony.charAt(0).toUpperCase()+state.harmony.slice(1)+' Palette';
+  const cols=Math.min(5,colors.length),rows=Math.ceil(colors.length/cols);
+  const bw=200,bh=260,labelH=60,gap=16,pad=40,headerH=70;
+  canvas.width=pad*2+cols*bw+(cols-1)*gap;
+  canvas.height=headerH+rows*(bh+labelH)+(rows-1)*gap+pad;
+  c.fillStyle='#ffffff';c.fillRect(0,0,canvas.width,canvas.height);
+  c.fillStyle='#171717';c.font='bold 24px Inter,sans-serif';c.fillText(name,pad,pad+28);
+  c.font='13px Inter,sans-serif';c.fillStyle='#71717A';c.fillText(`${colors.length} colors`,pad,pad+50);
+  colors.forEach((swatch,i)=>{
+    const col=i%cols,row=Math.floor(i/cols);
+    const x=pad+col*(bw+gap),y=headerH+pad+row*(bh+labelH+gap);
+    c.fillStyle=swatch.hex;c.beginPath();c.roundRect(x,y,bw,bh,8);c.fill();
+    c.fillStyle='#171717';c.font='bold 14px ui-monospace,SFMono,monospace';c.fillText(swatch.hex.toUpperCase(),x,y+bh+22);
+    const{r,g,b}=CM.hexToRgb(swatch.hex);c.fillStyle='#71717A';c.font='12px ui-monospace,SFMono,monospace';c.fillText(`RGB ${r}, ${g}, ${b}`,x,y+bh+42);
+  });
+  tdtDownload(canvas.toDataURL('image/png'), `${name.replace(/\s+/g,'-').toLowerCase()}.png`);showToast('PNG exported!');
+}
 
-/* Tab/harmony/events */
-document.querySelectorAll('.tab').forEach(tab=>{tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');tab.classList.add('active');document.getElementById('tab-'+tab.dataset.tab).style.display='';if(tab.dataset.tab==='wheel')setTimeout(drawColorWheel,50);if(tab.dataset.tab==='gradient')updateGradient()})});
-document.querySelectorAll('.harmony-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.harmony-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');state.harmony=btn.dataset.harmony;document.getElementById('harmonyName').textContent=state.harmony.charAt(0).toUpperCase()+state.harmony.slice(1);generatePalette()})});
-document.getElementById('hexInput').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){const{h,s,l}=ColorMath.hexToHsl(v);state.baseHue=h;state.baseSat=s;state.baseLight=l;updateSliders();document.getElementById('colorPicker').value=v;updateFromBase()}});
-document.getElementById('colorPicker').addEventListener('input',e=>{const{h,s,l}=ColorMath.hexToHsl(e.target.value);state.baseHue=h;state.baseSat=s;state.baseLight=l;updateSliders();updateFromBase()});
-['hue','sat','light'].forEach(key=>{document.getElementById(key+'Slider').addEventListener('input',function(){const v=parseInt(this.value);document.getElementById(key+'Val').textContent=v;if(key==='hue')state.baseHue=v;else if(key==='sat')state.baseSat=v;else state.baseLight=v;const hex=ColorMath.hslToHex(state.baseHue,state.baseSat,state.baseLight);document.getElementById('hexInput').value=hex;document.getElementById('colorPicker').value=hex;updateFromBase()})});
+/* History */
+function addToHistory(){
+  const key=state.palette.map(s=>s.hex).join(',');
+  if(state.history.length>0&&state.history[0].key===key)return;
+  state.history.unshift({key,colors:state.palette.map(s=>s.hex),harmony:state.harmony,hue:state.baseHue});
+  if(state.history.length>12)state.history.pop();
+  localStorage.setItem('cwHistory',JSON.stringify(state.history));
+  renderHistory();
+}
+function renderHistory(){
+  document.getElementById('historyList').innerHTML=state.history.slice(0,8).map((h,i)=>`<div class="history-row" onclick="loadHistory(${i})">${h.colors.map(c=>`<div style="background:${c}"></div>`).join('')}</div>`).join('');
+}
+function loadHistory(i){
+  const h=state.history[i];if(!h)return;
+  saveState();
+  state.palette=h.colors.map(c=>({hex:c}));
+  state.harmony=h.harmony||'compound';
+  state.baseHue=h.hue||CM.hexToHsl(h.colors[0]).h;
+  const{h:h2,s:sl,l}=CM.hexToHsl(h.colors[0]);
+  state.baseSat=sl;state.baseLight=l;
+  document.querySelectorAll('.harmony-btn').forEach(b=>{b.classList.toggle('active',b.dataset.harmony===state.harmony)});
+  updateAll();
+}
+function clearHistory(){state.history=[];localStorage.removeItem('cwHistory');renderHistory()}
+
+/* Sliders */
+['hue','sat','light'].forEach(key=>{
+  document.getElementById(key+'Slider').addEventListener('input',function(){
+    const v=parseInt(this.value);document.getElementById(key+'Val').textContent=v;
+    if(key==='hue')state.baseHue=v;else if(key==='sat')state.baseSat=v;else state.baseLight=v;
+    saveState();generatePalette();
+  });
+});
+
+/* Harmony Buttons */
+document.querySelectorAll('.harmony-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.harmony-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');state.harmony=btn.dataset.harmony;
+    saveState();generatePalette();
+  });
+});
+
+/* Tabs */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');
+    tab.classList.add('active');document.getElementById('tab-'+tab.dataset.tab).style.display='';
+  });
+});
+
+/* Color Blindness */
+document.querySelectorAll('.cb-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.cb-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');state.cbMode=chip.dataset.cb;
+    renderStrip();
+  });
+});
+
+/* Random */
+document.getElementById('randomBtn').addEventListener('click',()=>{
+  state.baseHue=Math.floor(Math.random()*360);
+  state.baseSat=40+Math.floor(Math.random()*50);
+  state.baseLight=35+Math.floor(Math.random()*40);
+  saveState();generatePalette();
+});
+
+/* Undo/Redo */
 document.getElementById('undoBtn').addEventListener('click',undo);
 document.getElementById('redoBtn').addEventListener('click',redo);
-document.getElementById('randomBtn').addEventListener('click',()=>{state.baseHue=Math.floor(Math.random()*360);state.baseSat=40+Math.floor(Math.random()*50);state.baseLight=35+Math.floor(Math.random()*40);updateSliders();generatePalette()});
-document.getElementById('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()});
-document.getElementById('createBtn').addEventListener('click',()=>{addToHistory();showToast('Palette saved!')});
-function copyToClipboard(text){tdtCopy(text).then(()=>showToast(`Copied: ${text.substring(0,40)}${text.length>40?'...':''}`))}
-function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();document.getElementById('randomBtn').click()}if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo()}if((e.metaKey||e.ctrlKey)&&e.key==='y'){e.preventDefault()}if(e.key==='Escape')closeModals()});
-function loadFromURL(){const params=new URLSearchParams(window.location.search);const name=params.get('name');if(name)document.getElementById('paletteName').value=name;const colors=[];for(let i=0;i<10;i++){const c=params.get('c'+i);if(c)colors.push({hex:c,locked:false})}if(colors.length>0){state.palette=colors;renderSwatches();const first=ColorMath.hexToHsl(colors[0].hex);state.baseHue=first.h;state.baseSat=first.s;state.baseLight=first.l;updateSliders();drawColorWheel();updateGradient()}}
-generatePalette();loadFromURL();renderHistory();
 
+/* Keyboard Shortcuts */
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key===' '){e.preventDefault();document.getElementById('randomBtn').click()}
+  if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo()}
+  if((e.metaKey||e.ctrlKey)&&e.key==='y'){e.preventDefault();redo()}
+});
 
-/* ------------------------------------------------------------------ *
- * Integration enhancements for the palette generator.
- * Appended after the tool's own script, so everything above is defined.
- * ------------------------------------------------------------------ */
-(function () {
-  var app = document.querySelector('.tdt-app--palette-generator');
-  if (!app) { return; }
+/* Modal */
+function closeModal(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('show'))}
 
-  /* --- 1. Wheel dragging -------------------------------------------
-     The original bound mousedown to each .wheel-node. But every palette
-     update calls drawColorWheel(), which does svg.innerHTML = html and
-     destroys the very node being dragged — so the drag died the moment
-     the palette first updated, and the wheel stopped responding.
-
-     Binding to the <svg> instead fixes it, because the svg element is
-     never replaced, only its children. Pointer capture then keeps events
-     coming even when the cursor leaves the element. Dragging anywhere on
-     the wheel now sets the hue, as it does in Adobe's. */
-  var svg = document.getElementById('colorWheel');
-  if (svg) {
-    /* Neutralise the old per-node binding so the two cannot both run. */
-    if (typeof window.startWheelDrag === 'function') {
-      window.startWheelDrag = function (e) { if (e && e.preventDefault) { e.preventDefault(); } };
-    }
-
-    var dragging = false;
-
-    function hueFromEvent(e) {
-      var rect = svg.getBoundingClientRect();
-      var px = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left - rect.width / 2;
-      var py = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top - rect.height / 2;
-      var angle = Math.atan2(py, px) * 180 / Math.PI;
-      if (angle < 0) { angle += 360; }
-      return Math.round(angle);
-    }
-
-    function apply(e) {
-      state.baseHue = hueFromEvent(e);
-      if (typeof updateSliders === 'function') { updateSliders(); }
-      if (typeof updateFromBase === 'function') { updateFromBase(); }
-    }
-
-    svg.style.touchAction = 'none';   /* stop the page scrolling under a drag */
-
-    svg.addEventListener('pointerdown', function (e) {
-      dragging = true;
-      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
-      e.preventDefault();
-      apply(e);
-    });
-
-    svg.addEventListener('pointermove', function (e) {
-      if (!dragging) { return; }
-      e.preventDefault();
-      apply(e);
-    });
-
-    ['pointerup', 'pointercancel'].forEach(function (evt) {
-      svg.addEventListener(evt, function (e) {
-        dragging = false;
-        try { svg.releasePointerCapture(e.pointerId); } catch (err) {}
-      });
-    });
-  }
-
-  /* --- 2. Click a swatch to copy its hex ---------------------------
-     Right-click already opened a format menu, but left-click — the
-     obvious gesture — did nothing. Ignores clicks on the swatch's own
-     buttons so lock and delete still work. */
-  var area = document.getElementById('swatchesArea');
-  if (area) {
-    area.addEventListener('click', function (e) {
-      if (e.target.closest('button, .swatch-action-btn, a')) { return; }
-      var card = e.target.closest('.swatch-card');
-      if (!card) { return; }
-      var i = parseInt(card.getAttribute('data-index'), 10);
-      var sw = state.palette[i];
-      if (!sw) { return; }
-      var hex = sw.hex.toUpperCase();
-      tdtCopy(hex).then(function (ok) {
-        if (typeof showToast === 'function') {
-          showToast(ok ? 'Copied ' + hex : 'Press Ctrl/Cmd+C to copy ' + hex);
-        }
-      });
-    });
-    area.style.cursor = 'pointer';
-    area.setAttribute('title', 'Click a colour to copy its hex');
-  }
-
-  /* --- 3. Download the palette as a PNG -----------------------------
-     exportPNG() existed but was buried behind the export modal. This puts
-     it on the toolbar next to Random, where it is actually findable. */
-  var toolbar = document.querySelector('.tdt-app--palette-generator .toolbar')
-             || document.querySelector('.tdt-app--palette-generator .canvas-toolbar');
-  var randomBtn = document.getElementById('randomBtn');
-  if (randomBtn && typeof exportPNG === 'function' && !document.getElementById('tdtPngBtn')) {
-    var btn = document.createElement('button');
-    btn.id = 'tdtPngBtn';
-    btn.type = 'button';
-    btn.className = randomBtn.className.replace(/\bactive\b/, '');
-    btn.textContent = 'Download PNG';
-    btn.setAttribute('aria-label', 'Download this palette as a PNG image');
-    btn.addEventListener('click', function () {
-      try {
-        exportPNG();
-      } catch (err) {
-        if (typeof showToast === 'function') { showToast('Could not export PNG'); }
-      }
-    });
-    randomBtn.parentNode.insertBefore(btn, randomBtn);
-  }
-})();
-TDT_PALETTE_GENERATOR_JS
+/* Init */
+generatePalette();renderHistory();
+TDT_COLOR_WHEEL_JS
 ,
 		),
 		'contrast-checker' => array(
@@ -492,9 +613,13 @@ TDT_PALETTE_GENERATOR_JS
 			'desc'  => 'Check any colour pair against WCAG AA and AAA, for normal and large text. Live ratio, pass/fail badges and suggested fixes. Free, no signup.',
 			'lede'  => 'Enter a foreground and background colour to get the exact contrast ratio and whether it clears WCAG AA and AAA. Everything runs in your browser.',
 			'css' => <<<'TDT_CONTRAST_CHECKER_CSS'
-.tdt-app *, .tdt-app *::before, .tdt-app *::after{box-sizing:border-box;margin:0;padding:0}.tdt-app, .tdt-app{height:100%;font-family:var(--font-sans);background:var(--canvas);color:var(--ink);overflow:hidden}.tdt-app{display:flex}.tdt-app .controls{width:480px;min-width:480px;height:100vh;background:var(--paper);display:flex;flex-direction:column;border-right:1px solid var(--line);overflow-y:auto;padding:var(--s-8) var(--s-7)}.tdt-app .controls::-webkit-scrollbar{width:5px}.tdt-app .controls::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}.tdt-app .page-title{font-family:var(--font-display);font-size:var(--fs-3xl);font-weight:var(--fw-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);margin-bottom:var(--s-3)}.tdt-app .page-desc{font-size:var(--fs-base);color:var(--sub);line-height:var(--lh-body);margin-bottom:var(--s-7)}.tdt-app .ratio-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-6);flex-wrap:wrap;gap:var(--s-2)}.tdt-app .ratio-label{font-size:var(--fs-sm);color:var(--sub);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}.tdt-app .ratio-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--r);font-size:var(--fs-sm);font-weight:var(--fw-bold);margin-left:var(--s-2)}.tdt-app .ratio-badge.pass{background:#dcfce7;color:#166534}.tdt-app .ratio-badge.warn{background:#fef3c7;color:#92400e}.tdt-app .ratio-badge.fail{background:#fee2e2;color:#991b1b}.tdt-app .compare-link{font-size:var(--fs-sm);color:var(--accent);cursor:pointer;font-weight:var(--fw-semi)}.tdt-app .color-inputs{display:flex;gap:var(--s-4);align-items:flex-start;margin-bottom:var(--s-5)}.tdt-app .color-field{flex:1}.tdt-app .color-field-label{font-size:var(--fs-xs);color:var(--sub);margin-bottom:var(--s-2);font-weight:var(--fw-medium)}.tdt-app .color-input-wrap{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-3);border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--paper);transition:.2s var(--ease-spring)}.tdt-app .color-input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(36,84,255,.1)}.tdt-app .color-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;cursor:pointer;position:relative;overflow:hidden}.tdt-app .color-dot input[type=color]{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);border:none;cursor:pointer}.tdt-app .color-hex-input{flex:1;border:none;outline:none;font-size:var(--fs-base);font-family:var(--font-sans);font-weight:var(--fw-bold);color:var(--ink);background:transparent}.tdt-app .swap-btn{width:36px;height:36px;border-radius:50%;background:var(--wash);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s var(--ease-spring);flex-shrink:0;margin-top:var(--s-6)}.tdt-app .swap-btn:hover{background:var(--line);transform:rotate(180deg)}.tdt-app .swap-btn svg{width:16px;height:16px;stroke:var(--ink-2)}.tdt-app .slider-row{display:flex;gap:var(--s-4);margin-bottom:var(--s-5)}.tdt-app .slider-col{flex:1}.tdt-app .slider-track{position:relative;height:40px;border-radius:var(--r-sm);overflow:hidden;cursor:pointer}.tdt-app .slider-track canvas{width:100%;height:100%;display:block}.tdt-app .slider-thumb{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);transform:translate(-50%,-50%);pointer-events:none;z-index:2}.tdt-app .slider-val{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.6);color:#fff;padding:2px 8px;border-radius:var(--r-sm);font-size:var(--fs-2xs);font-weight:var(--fw-bold);z-index:3}.tdt-app .result-tabs{display:flex;gap:0;border-bottom:1.5px solid var(--line);margin-bottom:var(--s-5)}.tdt-app .result-tab{padding:var(--s-3) var(--s-4);font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1.5px;transition:.15s var(--ease-spring)}.tdt-app .result-tab:hover{color:var(--ink-2)}.tdt-app .result-tab.active{color:var(--ink);border-bottom-color:var(--ink)}.tdt-app .summary-table{width:100%}.tdt-app .summary-row{display:grid;grid-template-columns:1fr 100px 100px;align-items:center;padding:var(--s-4) 0;border-bottom:1px solid var(--wash)}.tdt-app .summary-row:last-child{border-bottom:none}.tdt-app .summary-row.header{padding:var(--s-2) 0}.tdt-app .summary-row.header span{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi)}.tdt-app .summary-cat{font-size:var(--fs-base);font-weight:var(--fw-semi);color:var(--ink);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:help}.tdt-app .summary-val{display:flex;align-items:center;justify-content:center;gap:5px;font-size:var(--fs-sm);font-weight:var(--fw-semi)}.tdt-app .summary-val.pass{color:var(--green)}.tdt-app .summary-val.fail{color:var(--red)}.tdt-app .summary-val .icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px}.tdt-app .summary-val.pass .icon{background:#dcfce7;color:var(--green)}.tdt-app .summary-val.fail .icon{background:#fee2e2;color:var(--red)}.tdt-app .suggestions-list{display:flex;flex-direction:column;gap:var(--s-3)}.tdt-app .suggestion-item{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border-radius:var(--r-sm);background:var(--wash);cursor:pointer;transition:.15s var(--ease-spring);border:1.5px solid transparent}.tdt-app .suggestion-item:hover{border-color:var(--accent);background:#f0f0ff}.tdt-app .suggestion-preview{width:48px;height:48px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:var(--fs-base);font-weight:var(--fw-bold);flex-shrink:0}.tdt-app .suggestion-info{flex:1}.tdt-app .suggestion-ratio{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink)}.tdt-app .suggestion-desc{font-size:var(--fs-xs);color:var(--faint)}.tdt-app .suggestion-badge{padding:3px 8px;border-radius:var(--r-sm);font-size:var(--fs-2xs);font-weight:var(--fw-semi)}.tdt-app .suggestion-badge.pass{background:#dcfce7;color:#166534}.tdt-app .set-ratio-section{padding:var(--s-2) 0}.tdt-app .set-ratio-section label{display:block;font-size:var(--fs-xs);color:var(--sub);margin-bottom:var(--s-2);font-weight:var(--fw-medium)}.tdt-app .set-ratio-input{display:flex;gap:var(--s-2);align-items:center}.tdt-app .set-ratio-input input{flex:1;padding:var(--s-3) var(--s-4);border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-base);font-weight:var(--fw-bold);font-family:var(--font-sans);outline:none}.tdt-app .set-ratio-input input:focus{border-color:var(--accent)}.tdt-app .set-ratio-input span{font-size:var(--fs-base);color:var(--faint)}.tdt-app .target-row{display:flex;gap:var(--s-2);margin-top:var(--s-3)}.tdt-app .target-chip{padding:6px var(--s-4);border-radius:var(--r);font-size:var(--fs-xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans)}.tdt-app .target-chip:hover{border-color:var(--accent)}.tdt-app .target-chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .preview-panel{flex:1;height:100vh;display:flex;flex-direction:column;padding:var(--s-5) var(--s-6);overflow-y:auto}.tdt-app .preview-label{font-size:var(--fs-2xs);font-weight:var(--fw-semi);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-4)}.tdt-app .browser-mock{flex:1;background:var(--paper);border-radius:var(--r-lg);box-shadow:0 8px 40px rgba(0,0,0,.08);overflow:hidden;display:flex;flex-direction:column;min-height:500px}.tdt-app .browser-bar{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--s-4);background:var(--wash);border-bottom:1px solid var(--line)}.tdt-app .browser-dots{display:flex;gap:6px}.tdt-app .browser-dots span{width:10px;height:10px;border-radius:50%}.tdt-app .browser-dots span:first-child{background:#ff5f57}.tdt-app .browser-dots span:nth-child(2){background:#febc2e}.tdt-app .browser-dots span:last-child{background:#28c840}.tdt-app .browser-url{flex:1;padding:6px var(--s-3);border-radius:var(--r-sm);background:var(--paper);font-size:var(--fs-xs);color:var(--faint);border:1px solid var(--line)}.tdt-app .preview-content{flex:1;display:flex;position:relative;overflow:hidden}.tdt-app .preview-left{flex:1;background:#d4c5a9;display:flex;align-items:flex-end;padding:var(--s-6);position:relative;overflow:hidden}.tdt-app .preview-left::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23b8a88a'/%3E%3Cstop offset='100%25' stop-color='%238b7355'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23g)' width='400' height='400'/%3E%3Ccircle cx='200' cy='180' r='80' fill='%23a09078' opacity='0.5'/%3E%3Ccircle cx='160' cy='220' r='40' fill='%23c4b496' opacity='0.4'/%3E%3C/svg%3E") center/cover;opacity:.6}.tdt-app .preview-left-text{position:relative;z-index:1;color:#fff;font-size:var(--fs-sm);font-weight:var(--fw-medium);opacity:.8}.tdt-app .preview-right{flex:1;display:flex;flex-direction:column;justify-content:center;padding:var(--s-8) var(--s-7);transition:background-color .3s var(--ease-spring)}.tdt-app .preview-asterisk{font-size:48px;margin-bottom:var(--s-4);transition:color .3s;opacity:.8}.tdt-app .preview-heading{font-family:var(--font-display);font-size:36px;font-weight:var(--fw-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);margin-bottom:var(--s-4);transition:color .3s}.tdt-app .preview-desc{font-size:var(--fs-base);line-height:var(--lh-body);margin-bottom:var(--s-7);transition:color .3s;opacity:.85}.tdt-app .preview-btn{display:inline-flex;align-items:center;justify-content:center;padding:var(--s-4) var(--s-7);border-radius:var(--r-sm);font-size:var(--fs-base);font-weight:var(--fw-bold);border:none;cursor:pointer;transition:all .3s var(--ease-spring);width:fit-content;font-family:var(--font-sans)}.tdt-app .newsletter-card{flex:1;display:flex;align-items:center;justify-content:center;padding:var(--s-5)}.tdt-app .newsletter-inner{background:var(--paper);border-radius:var(--r-xl);padding:var(--s-8) var(--s-7);max-width:520px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,.06);transition:all .3s var(--ease-spring)}.tdt-app .newsletter-heading{font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:var(--fw-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);margin-bottom:var(--s-3);transition:color .3s}.tdt-app .newsletter-desc{font-size:var(--fs-base);line-height:var(--lh-body);margin-bottom:var(--s-6);transition:color .3s}.tdt-app .newsletter-form{display:flex;gap:var(--s-3);margin-bottom:var(--s-5)}.tdt-app .newsletter-input{flex:1;padding:var(--s-4);border-radius:var(--r-sm);font-size:var(--fs-base);font-family:var(--font-sans);outline:none;transition:all .3s var(--ease-spring);border:1.5px solid var(--line)}.tdt-app .newsletter-submit{padding:var(--s-4) var(--s-6);border-radius:var(--r-sm);font-size:var(--fs-base);font-weight:var(--fw-bold);border:none;cursor:pointer;transition:all .3s var(--ease-spring);font-family:var(--font-sans)}.tdt-app .newsletter-footer{font-size:var(--fs-xs);text-align:center;transition:color .3s}.tdt-app .newsletter-footer a{transition:color .3s}.tdt-app .preview-modes{display:flex;gap:var(--s-2);margin-bottom:var(--s-4);flex-wrap:wrap}.tdt-app .preview-mode-btn{padding:6px var(--s-4);border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--sub);font-family:var(--font-sans)}.tdt-app .preview-mode-btn:hover{border-color:var(--faint)}.tdt-app .preview-mode-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .cb-preview-row{display:flex;gap:var(--s-2);margin-bottom:var(--s-4);flex-wrap:wrap}.tdt-app .cb-preview-chip{padding:4px 10px;border-radius:var(--r);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans);color:var(--ink-2)}.tdt-app .cb-preview-chip:hover{border-color:var(--faint)}.tdt-app .cb-preview-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .custom-text-input{width:100%;padding:var(--s-3);border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-base);font-family:var(--font-sans);outline:none;margin-bottom:var(--s-3);color:var(--ink);background:var(--paper)}.tdt-app .custom-text-input:focus{border-color:var(--accent)}.tdt-app .text-size-slider{display:flex;align-items:center;gap:var(--s-3);margin-bottom:var(--s-4)}.tdt-app .text-size-slider label{font-size:var(--fs-xs);color:var(--sub);font-weight:var(--fw-medium);white-space:nowrap}.tdt-app .text-size-slider input[type=range]{flex:1;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--line);outline:none}.tdt-app .text-size-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--paper)}.tdt-app .text-size-slider span{font-size:var(--fs-xs);color:var(--faint);font-family:var(--font-mono);min-width:40px}.tdt-app .component-previews{display:flex;flex-direction:column;gap:var(--s-3);margin-top:var(--s-4)}.tdt-app .comp-preview{padding:var(--s-4);border-radius:var(--r-sm);border:1px solid var(--line)}.tdt-app .comp-preview-label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);margin-bottom:var(--s-2)}.tdt-app .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}.tdt-app .modal-overlay.show{display:flex}.tdt-app .modal{background:var(--paper);border-radius:var(--r-lg);padding:var(--s-7);max-width:560px;width:90%;max-height:85vh;overflow-y:auto;position:relative}.tdt-app .modal h2{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-5);letter-spacing:var(--ls-heading)}.tdt-app .modal-close{position:absolute;top:var(--s-4);right:var(--s-4);width:32px;height:32px;border-radius:var(--r-sm);background:var(--wash);border:none;color:var(--ink-2);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}.tdt-app .modal-close:hover{background:var(--line)}.tdt-app .export-section{margin-top:var(--s-5);padding:var(--s-4);background:var(--wash);border-radius:var(--r-sm);border:1px solid var(--line)}.tdt-app .export-section h3{font-size:var(--fs-sm);font-weight:var(--fw-bold);margin-bottom:var(--s-3)}.tdt-app .toast{position:fixed;bottom:var(--s-6);left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--paper);padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-sm);z-index:200;transition:.3s var(--ease-spring);pointer-events:none}.tdt-app .toast.show{transform:translateX(-50%) translateY(0)}
-@media(max-width:1000px){.tdt-app{flex-direction:column;overflow:auto}.tdt-app .controls{width:100%;min-width:auto;height:auto;border-right:none;border-bottom:1px solid var(--line);padding:var(--s-6) var(--s-5)}.tdt-app .preview-panel{height:auto;min-height:60vh;padding:var(--s-5)}.tdt-app .color-inputs{flex-direction:column}.tdt-app .swap-btn{margin:0 auto;transform:rotate(90deg)}.tdt-app .slider-row{flex-direction:column}}
+.tdt-app *, .tdt-app *::before, .tdt-app *::after{box-sizing:border-box;margin:0;padding:0}.tdt-app, .tdt-app{height:100%;font-family:var(--font-sans);background:var(--canvas);color:var(--ink);overflow:hidden}.tdt-app{display:flex}.tdt-app ::-webkit-scrollbar{width:6px}.tdt-app ::-webkit-scrollbar-track{background:transparent}.tdt-app ::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}.tdt-app button{font-family:var(--font-sans)}.tdt-app .theme-toggle{position:fixed;top:var(--s-4);right:var(--s-4);z-index:50;width:36px;height:36px;border-radius:var(--r-sm);background:var(--paper);border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease-spring);font-size:16px}.tdt-app .theme-toggle:hover{background:var(--wash);color:var(--ink)}.tdt-app .app{display:flex;width:100%;height:100vh}.tdt-app .sidebar{width:400px;min-width:400px;height:100vh;background:var(--paper);display:flex;flex-direction:column;border-right:1px solid var(--line);overflow-y:auto;z-index:10}.tdt-app .sidebar-header{padding:var(--s-6) var(--s-5) var(--s-4)}.tdt-app .sidebar-header h1{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);margin-bottom:var(--s-1)}.tdt-app .sidebar-header p{font-size:var(--fs-sm);color:var(--sub);line-height:var(--lh-body)}.tdt-app .main-panel{flex:1;height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden}.tdt-app .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 var(--s-5);overflow-x:auto;flex-shrink:0}.tdt-app .tab{padding:var(--s-3) var(--s-3);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s var(--ease-spring);display:flex;align-items:center;gap:6px;white-space:nowrap;user-select:none}.tdt-app .tab:hover{color:var(--ink-2)}.tdt-app .tab.active{color:var(--ink);border-bottom-color:var(--accent)}.tdt-app .tab svg{width:16px;height:16px}.tdt-app .panel-section{padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--line)}.tdt-app .panel-label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi);display:flex;align-items:center;justify-content:space-between}.tdt-app .color-input-group{display:flex;flex-direction:column;gap:var(--s-2)}.tdt-app .color-input-row{display:flex;align-items:center;gap:var(--s-2);background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-2) var(--s-3);font-size:var(--fs-xs)}.tdt-app .color-input-row .fmt{font-weight:var(--fw-semi);color:var(--faint);width:32px;flex-shrink:0;text-transform:uppercase;font-size:10px;letter-spacing:var(--ls-caps)}.tdt-app .color-input-row input[type=text]{flex:1;background:transparent;border:none;color:var(--ink);font-family:var(--font-mono);font-size:var(--fs-sm);outline:none;min-width:0}.tdt-app .color-input-row input[type=text]::placeholder{color:var(--faint)}.tdt-app .color-preview-box{width:36px;height:36px;border-radius:var(--r-sm);border:2px solid var(--line);cursor:pointer;overflow:hidden;flex-shrink:0}.tdt-app .color-preview-box input[type=color]{width:44px;height:44px;border:none;cursor:pointer;margin:-4px}.tdt-app .swap-btn{width:36px;height:36px;border-radius:var(--r-sm);background:var(--wash);border:1px solid var(--line);color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring);flex-shrink:0}.tdt-app .swap-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .swap-btn svg{width:16px;height:16px}.tdt-app .slider-group{margin-bottom:var(--s-3)}.tdt-app .slider-group label{display:flex;justify-content:space-between;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:6px;font-weight:var(--fw-semi)}.tdt-app .slider-group input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--line);outline:none}.tdt-app .slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.2)}.tdt-app .ratio-display{display:flex;align-items:center;gap:var(--s-4);padding:var(--s-5);background:var(--wash);border-radius:var(--r);margin:var(--s-4) var(--s-5);border:1px solid var(--line)}.tdt-app .ratio-number{font-family:var(--font-display);font-size:42px;font-weight:var(--fw-bold);line-height:1;letter-spacing:-0.03em}.tdt-app .ratio-label{font-size:var(--fs-sm);color:var(--sub);margin-top:2px}.tdt-app .ratio-badges{display:flex;flex-direction:column;gap:var(--s-2);flex:1}.tdt-app .badge-row{display:flex;gap:var(--s-2);align-items:center}.tdt-app .badge{padding:3px 10px;border-radius:var(--r-sm);font-size:var(--fs-2xs);font-weight:var(--fw-bold);text-transform:uppercase;letter-spacing:0.04em}.tdt-app .badge-pass{background:#dcfce7;color:#166534}.tdt-app .badge-fail{background:#fee2e2;color:#991b1b}.tdt-app .badge-label{font-size:var(--fs-2xs);color:var(--faint);min-width:80px}.tdt-app .target-section{padding:var(--s-3) var(--s-5);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}.tdt-app .target-chip{padding:4px 12px;border-radius:var(--r);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2)}.tdt-app .target-chip:hover{border-color:var(--faint)}.tdt-app .target-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .preview-area{flex:1;display:flex;flex-direction:column;overflow:auto;padding:var(--s-5);gap:var(--s-4)}.tdt-app .preview-section{border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}.tdt-app .preview-hero{padding:var(--s-7) var(--s-5);text-align:center}.tdt-app .preview-hero h3{font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:var(--fw-bold);margin-bottom:var(--s-2)}.tdt-app .preview-hero p{font-size:var(--fs-base);opacity:.85;line-height:var(--lh-body);max-width:480px;margin:0 auto}.tdt-app .preview-btn-display{display:inline-block;padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-base);font-weight:var(--fw-semi);margin-top:var(--s-4);border:none;cursor:pointer}.tdt-app .preview-card{padding:var(--s-5)}.tdt-app .preview-card .tag{font-size:var(--fs-2xs);opacity:.6;text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2)}.tdt-app .preview-card h4{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-2)}.tdt-app .preview-card p{font-size:var(--fs-sm);opacity:.8;line-height:var(--lh-body)}.tdt-app .preview-component{padding:var(--s-4) var(--s-5);display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center}.tdt-app .preview-input{padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);font-size:var(--fs-sm);border:2px solid;outline:none;min-width:160px}.tdt-app .preview-link{font-size:var(--fs-sm);font-weight:var(--fw-semi);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.tdt-app .textsize-row{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-5);border-bottom:1px solid var(--line)}.tdt-app .textsize-row label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);white-space:nowrap}.tdt-app .textsize-row span{font-size:var(--fs-xs);color:var(--ink);font-weight:var(--fw-bold);min-width:32px}.tdt-app .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}.tdt-app .modal-overlay.show{display:flex}.tdt-app .modal{background:var(--paper);border-radius:var(--r-lg);padding:var(--s-7);max-width:640px;width:92%;max-height:85vh;overflow-y:auto;position:relative}.tdt-app .modal h2{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-5);letter-spacing:var(--ls-heading)}.tdt-app .modal-close{position:absolute;top:var(--s-4);right:var(--s-4);width:32px;height:32px;border-radius:var(--r-sm);background:var(--wash);border:none;color:var(--ink-2);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring)}.tdt-app .modal-close:hover{background:var(--line)}.tdt-app .palette-pair-grid{display:grid;gap:var(--s-2)}.tdt-app .palette-pair{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);background:var(--wash);cursor:pointer;transition:.15s}.tdt-app .palette-pair:hover{background:var(--line-2)}.tdt-app .palette-pair .swatch{width:32px;height:32px;border-radius:var(--r-sm);border:1px solid var(--line);flex-shrink:0}.tdt-app .palette-pair .info{flex:1;font-size:var(--fs-xs)}.tdt-app .palette-pair .ratio{font-family:var(--font-mono);font-weight:var(--fw-bold);font-size:var(--fs-sm)}.tdt-app .cb-row{display:flex;gap:var(--s-2);flex-wrap:wrap}.tdt-app .cb-chip{padding:4px 10px;border-radius:var(--r);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2)}.tdt-app .cb-chip:hover{border-color:var(--faint)}.tdt-app .cb-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .history-row{display:flex;gap:var(--s-2);height:32px;border-radius:var(--r-sm);overflow:hidden;cursor:pointer;margin-bottom:var(--s-2);border:1px solid transparent;transition:.15s var(--ease-spring);align-items:center}.tdt-app .history-row:hover{border-color:var(--accent)}.tdt-app .history-swatch{width:24px;height:100%;border-radius:4px;flex-shrink:0}.tdt-app .history-ratio{font-size:var(--fs-2xs);color:var(--faint);font-family:var(--font-mono);margin-left:auto}.tdt-app .toast{position:fixed;bottom:var(--s-6);left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:var(--paper);padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-sm);z-index:200;transition:all .3s var(--ease-spring);pointer-events:none}.tdt-app .toast.show{transform:translateX(-50%) translateY(0)}.tdt-app .btn-primary{padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);background:var(--accent);color:#fff;border:none;font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}.tdt-app .btn-primary:hover{background:var(--accent2)}.tdt-app .btn-outline{padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}.tdt-app .btn-outline:hover{background:var(--wash);color:var(--ink)}
 
+
+@media(max-width:900px){.tdt-app .app{flex-direction:column;overflow:auto}.tdt-app .sidebar{width:100%;min-width:auto;height:auto;border-right:none;border-bottom:1px solid var(--line)}.tdt-app .main-panel{height:auto;min-height:60vh}.tdt-app .ratio-display{margin:var(--s-3);padding:var(--s-4)}.tdt-app .ratio-number{font-size:32px}
+}
+
+/* Tool-specific tokens the site does not define, scoped to the wrapper. */
 .tdt-app{
   --accent2:#4f6fff;
   --green:var(--free);
@@ -509,22 +634,20 @@ TDT_PALETTE_GENERATOR_JS
   --red:#FF6B6B;
 }
 
-/* These were authored as full-viewport apps: html/body carried height:100%
-   and overflow:hidden, and inner panels used 100vh. Inside a page that has a
-   header, footer and its own scroll, that has to become a bounded box.
-
-   A fixed height (not min-height) is deliberate: it reserves the space before
-   the JS runs, so the tool cannot push the footer down as it initialises.
-   That is the difference between a good and a bad CLS score here.
+/* These are authored as full-viewport apps: html/body carry height:100% and
+   overflow:hidden, and inner panels use 100vh. Inside a page with a header,
+   a footer and its own scroll, that has to become a bounded box.
 
    `position:relative; z-index:0` is the important line. The site header is
-   sticky at z-index 200; these tools ship modals at 100 and toasts at 200, so
-   a tool modal opened UNDER the header and a toast tied with it. Making
-   .tdt-app its own stacking context makes every z-index inside it local, so
-   the tool can never fight the site chrome again. `contain:layout paint` also
-   makes this the containing block for the tools' position:fixed overlays, so
-   they land inside the app rather than over the whole viewport — which is what
-   you want from a tool embedded in a page. */
+   sticky at z-index 200 and these tools ship overlays and toasts at 100-200,
+   so without a stacking context a tool overlay opens UNDER the site header.
+   Making .tdt-app its own context makes every z-index inside it local.
+   `contain:layout paint` also makes this the containing block for their
+   position:fixed overlays, so those land inside the app rather than over the
+   whole viewport.
+
+   Height is fixed rather than min-height so the space is reserved before the
+   JS runs, which keeps CLS near zero. */
 .tdt-app{
   position:relative;
   z-index:0;
@@ -537,261 +660,194 @@ TDT_PALETTE_GENERATOR_JS
   backdrop-filter:var(--glass-blur);
   box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
   contain:layout paint;
-}
-
-/* Break the app out of the prose column. These are workspaces, not
-   paragraphs — Adobe's colour wheel is the hero of its page and this should
-   be too. Clamped so it never exceeds the site's --max grid. */
-.tdt-app{
   width:min(100vw - (2 * var(--gutter)), var(--max));
   max-width:none;
   margin-inline:auto;
   margin-block:var(--s-6);
 }
-.single .entry-content > .tdt-app,
-.page .entry-content > .tdt-app{ max-width:none; }
 
-.tdt-app .canvas-panel,
-.tdt-app .preview-panel,
-.tdt-app .controls,
-.tdt-app .sidebar{ height:100%; max-height:100%; min-height:0; }
-
-/* The wheel was a fixed 280px on every screen — small enough that picking a
-   hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
-   It is an <svg> with a viewBox, so scaling the wrapper scales the drawing
-   cleanly with no JS change. */
-.tdt-app .wheel-wrap{
-  width:clamp(280px, 46vmin, 520px) !important;
-  height:clamp(280px, 46vmin, 520px) !important;
-}
-.tdt-app .wheel-wrap > svg,
-.tdt-app #colorWheel{ width:100%; height:100%; display:block; }
-
-/* Harmony tiles: Adobe shows these as generously sized diagram tiles, and at
-   40px ours were cramped enough that the diagrams were hard to read. */
-.tdt-app .harmony-btn{
-  width:52px; height:52px;
-  border-radius:var(--r);
-}
-.tdt-app .harmony-row{ gap:var(--s-3); }
-
-/* Tool chrome picks up the site's glass treatment so it reads as part of the
-   site rather than an embedded iframe. Deliberately limited to a handful of
-   chrome surfaces — never repeated across list items, per the performance
-   rule that keeps backdrop-filter off the 473-card grid. */
+/* Their own 100vh panels become 100% of that box. */
+.tdt-app .app,
 .tdt-app .sidebar,
-.tdt-app .controls,
-.tdt-app .controls-card,
-.tdt-app .toolbar{
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap{ height:100%; max-height:100%; min-height:0; }
+.tdt-app .app{ width:100%; }
+
+/* The wheel is the hero control and shipped at a fixed 320px. It scales with
+   the viewport instead, and gets genuinely large on a desktop. */
+.tdt-app .wheel-container{
+  width:clamp(300px, 44vmin, 520px) !important;
+  height:clamp(300px, 44vmin, 520px) !important;
+}
+.tdt-app .wheel-container > svg,
+.tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
+
+/* The rails were hard 380-400px, which starved the main panel on narrower
+   desktops. Fluid, with the same visual weight on a wide screen. */
+.tdt-app .sidebar{
+  width:clamp(320px, 30%, 420px) !important;
+  min-width:0 !important;
+}
+.tdt-app .main-panel,
+.tdt-app .preview-area{ min-width:0; }
+
+/* The gradient tool scrolls its own page rather than filling a viewport, so
+   it gets the box's scroll instead of the document's. */
+.tdt-app--gradient-generator{ overflow-y:auto; }
+.tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px); }
+
+/* Site glass on tool chrome, so it reads as part of the site rather than an
+   embedded iframe. Deliberately a handful of chrome surfaces only — never
+   repeated across list items, per the rule that keeps backdrop-filter off
+   the 473-card grid. */
+.tdt-app .sidebar,
+.tdt-app .controls-card{
   background:var(--glass-fill);
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
   border-color:var(--glass-border);
 }
-.tdt-app .swatch-card{ border-radius:var(--r-lg); }
 
 @media(max-width:900px){
-  /* Stacked, and tall enough that the wheel and the swatches are both usable
-     without the panels collapsing into slivers. */
   .tdt-app{
     height:auto;
-    min-height:auto;
     overflow:visible;
     width:auto;
     margin-inline:0;
     border-radius:var(--r-lg);
   }
-  .tdt-app .canvas-panel,
-  .tdt-app .preview-panel,
-  .tdt-app .controls,
-  .tdt-app .sidebar{ height:auto; max-height:none; }
-  .tdt-app .color-wheel,
-  .tdt-app .wheel,
-  .tdt-app #colorWheel{
+  .tdt-app .app{ flex-direction:column; height:auto; }
+  .tdt-app .app,
+  .tdt-app .sidebar,
+  .tdt-app .main-panel,
+  .tdt-app .wheel-panel,
+  .tdt-app .main-wrap{ height:auto; max-height:none; }
+  .tdt-app .sidebar{ width:100% !important; }
+  .tdt-app .wheel-container{
     width:min(78vw, 340px) !important;
     height:min(78vw, 340px) !important;
   }
-  /* Touch targets. 44px is the accessibility floor and several of these
-     shipped at 28-32px. */
+  /* 44px is the accessibility floor for touch targets. */
   .tdt-app button,
-  .tdt-app .tab,
-  .tdt-app .tiny-btn{ min-height:44px; }
-}
-
-/* ---------------------------------------------------------------------
-   Contrast checker: design-system alignment and preview layout.
-   Appended after the tool's own scoped CSS, so these win on source order.
-   --------------------------------------------------------------------- */
-
-/* The tool shipped its own semantic palette — #166534 on #dcfce7 for pass,
-   #991b1b for fail, #92400e for warn. This site already has meaning colours
-   for exactly this, and they are the measured, AA-checked ones. Reusing them
-   means a "pass" badge here is the same green as a "free" badge everywhere
-   else, which is the point of having tokens at all. */
-.tdt-app .ratio-badge.pass,
-.tdt-app .suggestion-badge.pass,
-.tdt-app .summary-val.pass .icon{
-  background:var(--free-bg) !important;
-  color:var(--free) !important;
-}
-.tdt-app .ratio-badge.warn,
-.tdt-app .suggestion-badge.warn{
-  background:var(--deal-bg) !important;
-  color:var(--deal) !important;
-}
-.tdt-app .ratio-badge.fail,
-.tdt-app .suggestion-badge.fail,
-.tdt-app .summary-val.fail .icon{
-  background:color-mix(in srgb, var(--red) 12%, transparent) !important;
-  color:var(--red) !important;
-}
-.tdt-app .suggestion-item:hover{ background:var(--header-hover) !important; }
-
-/* The preview panel is the point of this tool, so give it the room. The
-   controls rail was a hard 480px, which on a 1280px canvas left the preview
-   permanently cramped and, below ~1100px, squeezed to almost nothing. */
-.tdt-app .controls{
-  width:clamp(340px, 32%, 460px) !important;
-  min-width:0 !important;
-  padding:var(--s-6) var(--s-6) !important;
-}
-.tdt-app .preview-panel{
-  padding:var(--s-5) !important;
-  min-width:0;
-}
-
-/* Fill the empty space. The browser mock stretches, and the newsletter card
-   inside it was capped at 520px in an 800px area, which left most of the
-   preview blank — the opposite of useful when the whole job is judging a
-   colour pair at realistic size. */
-.tdt-app .browser-mock{
-  flex:1 1 auto;
-  min-height:0;
-  display:flex;
-  flex-direction:column;
-  border:1px solid var(--line);
-  border-radius:var(--r-lg);
-  box-shadow:var(--shadow-lg);
-}
-.tdt-app .preview-content{ flex:1 1 auto; min-height:0; }
-.tdt-app .newsletter-card{ padding:var(--s-6); }
-.tdt-app .newsletter-inner{
-  max-width:640px;
-  box-shadow:var(--shadow);
-  border:1px solid var(--line);
-}
-
-/* The hero preview's left block was a hardcoded beige (#d4c5a9) that belongs
-   to no palette on this site. It is a placeholder, so it should read as one:
-   a neutral surface from our own tokens with a subtle diagonal hatch. */
-.tdt-app .preview-left{
-  background:
-    repeating-linear-gradient(
-      45deg,
-      var(--wash) 0 10px,
-      var(--canvas) 10px 20px
-    ) !important;
-  border-right:1px solid var(--line);
-}
-.tdt-app .preview-left-text{
-  color:var(--faint) !important;
-  font-size:var(--fs-sm);
-  font-weight:var(--fw-medium);
-  letter-spacing:var(--ls-caps);
-  text-transform:uppercase;
-}
-
-/* Below the flex breakpoint the rail and preview stack, so let both breathe
-   rather than inheriting desktop proportions. */
-@media(max-width:900px){
-  .tdt-app .controls{
-    width:100% !important;
-    max-width:none !important;
-    padding:var(--s-5) !important;
-  }
-  .tdt-app .browser-mock{ min-height:420px; }
-  .tdt-app .newsletter-inner{ max-width:none; }
+  .tdt-app .tab{ min-height:44px; }
 }
 TDT_CONTRAST_CHECKER_CSS
 ,
 			'html' => <<<'TDT_CONTRAST_CHECKER_HTML'
-<aside class="controls">
-  <div class="ratio-header">
-    <div><span class="ratio-label">Contrast ratio</span><span class="ratio-badge" id="ratioBadge"><span id="ratioText">4.19 : 1</span></span></div>
-    <span class="compare-link" onclick="showExportModal()">Export Report</span>
+<div class="app">
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <p>Check foreground and background contrast ratios against WCAG 2.1 accessibility guidelines.</p>
   </div>
-  <div class="color-inputs">
-    <div class="color-field"><div class="color-field-label">Foreground color</div><div class="color-input-wrap"><div class="color-dot" id="fgDot" style="background:#82B394"><input type="color" id="fgPicker" value="#82B394"></div><input type="text" class="color-hex-input" id="fgHex" value="#82B394" maxlength="7" spellcheck="false"></div></div>
-    <button class="swap-btn" onclick="swapColors()" title="Swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg></button>
-    <div class="color-field"><div class="color-field-label">Background color</div><div class="color-input-wrap"><div class="color-dot" id="bgDot" style="background:#73008C"><input type="color" id="bgPicker" value="#73008C"></div><input type="text" class="color-hex-input" id="bgHex" value="#73008C" maxlength="7" spellcheck="false"></div></div>
+  <div class="tabs">
+    <div class="tab active" data-tab="colors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg> Colors</div>
+    <div class="tab" data-tab="values"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg> Values</div>
+    <div class="tab" data-tab="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Compare</div>
   </div>
-  <div class="slider-row">
-    <div class="slider-col"><div class="slider-track" id="fgSliderTrack"><canvas id="fgSliderCanvas" height="40"></canvas><div class="slider-thumb" id="fgSliderThumb" style="left:70%"></div><div class="slider-val" id="fgSliderVal">0.7</div></div></div>
-    <div class="slider-col"><div class="slider-track" id="bgSliderTrack"><canvas id="bgSliderCanvas" height="40"></canvas><div class="slider-thumb" id="bgSliderThumb" style="left:50%"></div><div class="slider-val" id="bgSliderVal">0.5</div></div></div>
-  </div>
-  <div class="result-tabs">
-    <div class="result-tab active" data-tab="summary">Summary</div>
-    <div class="result-tab" data-tab="suggestions">Suggestions</div>
-    <div class="result-tab" data-tab="setratio">Set ratio</div>
-  </div>
-  <div class="tab-panel" id="panel-summary">
-    <div class="summary-table">
-      <div class="summary-row header"><span>Category</span><span style="text-align:center">AA</span><span style="text-align:center">AAA</span></div>
-      <div class="summary-row"><span class="summary-cat" title=">= 18pt or >= 14pt bold">Large text</span><div class="summary-val" id="aaLarge"><span class="icon">&#10003;</span> Pass</div><div class="summary-val" id="aaaLarge"><span class="icon">&#10007;</span> Fail</div></div>
-      <div class="summary-row"><span class="summary-cat" title="< 18pt and < 14pt bold">Small text</span><div class="summary-val" id="aaSmall"><span class="icon">&#10007;</span> Fail</div><div class="summary-val" id="aaaSmall"><span class="icon">&#10007;</span> Fail</div></div>
-      <div class="summary-row"><span class="summary-cat" title="Icons and UI components">Graphics & UI</span><div class="summary-val" id="aaGraph"><span class="icon">&#10003;</span> Pass</div><div class="summary-val" id="aaaGraph"><span style="font-size:var(--fs-xs);color:var(--faint)">N/A</span></div></div>
+  <div class="tab-content" id="tab-colors">
+    <div class="panel-section">
+      <div class="panel-label">Foreground Color</div>
+      <div class="color-input-group">
+        <div class="color-input-row">
+          <span class="fmt">HEX</span>
+          <input type="text" id="fgHex" value="#1a1a2e" maxlength="7" spellcheck="false" placeholder="#000000">
+          <div class="color-preview-box"><input type="color" id="fgPicker" value="#1a1a2e"></div>
+        </div>
+        <div class="slider-group"><label><span>Hue</span><span id="fgHueVal">240</span>&deg;</label><input type="range" id="fgHueSlider" min="0" max="360" value="240"></div>
+        <div class="slider-group"><label><span>Saturation</span><span id="fgSatVal">64</span>%</label><input type="range" id="fgSatSlider" min="0" max="100" value="64"></div>
+        <div class="slider-group"><label><span>Lightness</span><span id="fgLightVal">14</span>%</label><input type="range" id="fgLightSlider" min="0" max="100" value="14"></div>
+      </div>
     </div>
-    <div class="component-previews" id="componentPreviews"></div>
+    <div class="panel-section" style="display:flex;justify-content:center;padding:var(--s-2) var(--s-5)">
+      <button class="swap-btn" id="swapBtn" title="Swap colors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg></button>
+    </div>
+    <div class="panel-section">
+      <div class="panel-label">Background Color</div>
+      <div class="color-input-group">
+        <div class="color-input-row">
+          <span class="fmt">HEX</span>
+          <input type="text" id="bgHex" value="#f0f0f0" maxlength="7" spellcheck="false" placeholder="#ffffff">
+          <div class="color-preview-box"><input type="color" id="bgPicker" value="#f0f0f0"></div>
+        </div>
+        <div class="slider-group"><label><span>Hue</span><span id="bgHueVal">0</span>&deg;</label><input type="range" id="bgHueSlider" min="0" max="360" value="0"></div>
+        <div class="slider-group"><label><span>Saturation</span><span id="bgSatVal">0</span>%</label><input type="range" id="bgSatSlider" min="0" max="100" value="0"></div>
+        <div class="slider-group"><label><span>Lightness</span><span id="bgLightVal">94</span>%</label><input type="range" id="bgLightSlider" min="0" max="100" value="94"></div>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-label">Color Blindness Simulation</div>
+      <div class="cb-row">
+        <button class="cb-chip active" data-cb="none">Normal</button>
+        <button class="cb-chip" data-cb="protanopia">Protanopia</button>
+        <button class="cb-chip" data-cb="deuteranopia">Deuteranopia</button>
+        <button class="cb-chip" data-cb="tritanopia">Tritanopia</button>
+        <button class="cb-chip" data-cb="achromatopsia">Mono</button>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-label">Recent Pairs <button class="btn-outline" onclick="clearHistory()" style="float:right;padding:2px 8px;font-size:10px">Clear</button></div>
+      <div id="historyList"></div>
+    </div>
   </div>
-  <div class="tab-panel" id="panel-suggestions" style="display:none"><div class="suggestions-list" id="suggestionsList"></div></div>
-  <div class="tab-panel" id="panel-setratio" style="display:none">
-    <div class="set-ratio-section">
-      <label>Target contrast ratio</label>
-      <div class="set-ratio-input"><input type="number" id="targetRatio" value="4.5" min="1" max="21" step="0.1"><span>: 1</span></div>
-      <div class="target-row"><button class="target-chip" data-ratio="3">3:1</button><button class="target-chip active" data-ratio="4.5">4.5:1</button><button class="target-chip" data-ratio="7">7:1</button></div>
-      <div style="margin-top:var(--s-5)"><div class="summary-row"><span class="summary-cat">Meets target?</span><div class="summary-val" id="targetResult" style="grid-column:span 2"><span class="icon">&#10003;</span> Yes</div></div>
-      <div style="margin-top:var(--s-3);padding:var(--s-3);border-radius:var(--r-sm);background:var(--wash);font-size:var(--fs-sm);color:var(--sub)" id="targetSuggestion"></div></div>
+  <div class="tab-content" id="tab-values" style="display:none">
+    <div class="panel-section" id="valuesPanel"></div>
+  </div>
+  <div class="tab-content" id="tab-compare" style="display:none">
+    <div class="panel-section">
+      <div class="panel-label">Compare Entire Palette</div>
+      <p style="font-size:var(--fs-xs);color:var(--sub);margin-bottom:var(--s-3)">Add colors to compare all pairs for WCAG compliance.</p>
+      <div id="paletteInput" style="display:flex;flex-wrap:wrap;gap:var(--s-2);margin-bottom:var(--s-3)"></div>
+      <button class="btn-outline" onclick="addPaletteColor()" style="margin-bottom:var(--s-3)">+ Add Color</button>
+      <div id="palettePairs"></div>
     </div>
   </div>
 </aside>
-<main class="preview-panel">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-4);flex-wrap:wrap;gap:var(--s-2)">
-    <span class="preview-label">Preview</span>
-    <div class="preview-modes">
-      <button class="preview-mode-btn active" data-mode="newsletter" onclick="setPreviewMode('newsletter')">Newsletter</button>
-      <button class="preview-mode-btn" data-mode="hero" onclick="setPreviewMode('hero')">Hero</button>
-      <button class="preview-mode-btn" data-mode="card" onclick="setPreviewMode('card')">Card</button>
-      <button class="preview-mode-btn" data-mode="custom" onclick="setPreviewMode('custom')">Custom</button>
+<main class="main-panel">
+  <div class="ratio-display" id="ratioDisplay">
+    <div>
+      <div class="ratio-number" id="ratioNumber">12.51</div>
+      <div class="ratio-label">contrast ratio</div>
+    </div>
+    <div class="ratio-badges">
+      <div class="badge-row"><span class="badge-label">Large Text</span><span class="badge badge-pass" id="badgeAALarge">AA PASS</span><span class="badge badge-pass" id="badgeAAALarge">AAA PASS</span></div>
+      <div class="badge-row"><span class="badge-label">Small Text</span><span class="badge badge-pass" id="badgeAASmall">AA PASS</span><span class="badge badge-pass" id="badgeAAASmall">AAA PASS</span></div>
+      <div class="badge-row"><span class="badge-label">UI Elements</span><span class="badge badge-pass" id="badgeAAUI">AA PASS</span></div>
     </div>
   </div>
-  <div style="display:flex;gap:var(--s-3);margin-bottom:var(--s-4);flex-wrap:wrap">
-    <div class="cb-preview-row" style="margin:0;flex:1"><button class="cb-preview-chip active" data-cb="none" onclick="setCBPreview('none',this)">Normal</button><button class="cb-preview-chip" data-cb="protanopia" onclick="setCBPreview('protanopia',this)">Protanopia</button><button class="cb-preview-chip" data-cb="deuteranopia" onclick="setCBPreview('deuteranopia',this)">Deuteranopia</button><button class="cb-preview-chip" data-cb="tritanopia" onclick="setCBPreview('tritanopia',this)">Tritanopia</button></div>
-    <div class="text-size-slider" style="margin:0;flex:1"><label>Size</label><input type="range" id="textSizeSlider" min="12" max="48" value="16" oninput="updateTextSize(this.value)"><span id="textSizeVal">16px</span></div>
+  <div class="target-section">
+    <span style="font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi)">Target Ratio</span>
+    <button class="target-chip" data-ratio="3">3:1</button>
+    <button class="target-chip" data-ratio="4.5">4.5:1</button>
+    <button class="target-chip active" data-ratio="7">7:1</button>
+    <input type="number" id="customRatio" min="1" max="21" step="0.1" value="7" style="width:60px;padding:4px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--wash);color:var(--ink);font-family:var(--font-mono);font-size:var(--fs-xs)">
+    <span style="font-size:var(--fs-2xs);color:var(--faint)">: 1</span>
   </div>
-  <div class="browser-mock">
-    <div class="browser-bar"><div class="browser-dots"><span></span><span></span><span></span></div><div class="browser-url">preview.example.com</div></div>
-    <div class="preview-content" id="preview-newsletter"><div class="newsletter-card"><div class="newsletter-inner" id="newsletterCard"><h2 class="newsletter-heading" id="nlHeading">New tools, worth knowing about</h2><p class="newsletter-desc" id="nlDesc">An occasional email when something genuinely good lands — with its drawbacks, not just the pitch.</p><div class="newsletter-form"><input type="text" class="newsletter-input" id="nlInput" placeholder="you@studio.com" readonly><button class="newsletter-submit" id="nlSubmit">Subscribe</button></div><p class="newsletter-footer" id="nlFooter">No spam, unsubscribe in one click. <a href="#" onclick="event.preventDefault()">Privacy</a>.</p></div></div></div>
-    <div class="preview-content" id="preview-hero" style="display:none"><div class="preview-left"><span class="preview-left-text">Image placeholder</span></div><div class="preview-right" id="heroRight"><div class="preview-asterisk" id="heroAsterisk">&#10038;</div><h2 class="preview-heading" id="heroHeading">We are Roadie</h2><p class="preview-desc" id="heroDesc">Roadie is full service pottery and ceramics studio offering workshops and classes.</p><button class="preview-btn" id="heroBtn">Shop now</button></div></div>
-    <div class="preview-content" id="preview-card" style="display:none;align-items:center;justify-content:center;padding:var(--s-8)"><div style="max-width:380px;width:100%"><div id="cardPreview" style="border-radius:var(--r-lg);padding:var(--s-7)"><div style="font-size:var(--fs-sm);font-weight:var(--fw-bold);margin-bottom:var(--s-2)" id="cardTag">PRODUCT</div><h3 style="font-family:var(--font-display);font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);margin-bottom:var(--s-3)" id="cardTitle">Design System Kit</h3><p style="font-size:var(--fs-base);line-height:var(--lh-body);margin-bottom:var(--s-5);opacity:.85" id="cardText">A complete toolkit for building accessible, consistent interfaces.</p><button style="padding:var(--s-3) var(--s-6);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-bold);border:none;cursor:pointer;font-family:var(--font-sans)" id="cardBtn">Get started</button></div></div></div>
-    <div class="preview-content" id="preview-custom" style="display:none;flex-direction:column;padding:var(--s-6);gap:var(--s-4)"><input type="text" class="custom-text-input" id="customTextInput" placeholder="Type your own text here..." oninput="updateCustomPreview()"><div id="customPreviewBox" style="padding:var(--s-6);border-radius:var(--r);text-align:center;transition:all .3s var(--ease-spring)"><span id="customPreviewText" style="font-weight:var(--fw-bold)">The quick brown fox jumps over the lazy dog</span></div></div>
+  <div class="textsize-row">
+    <label>Preview Text Size</label>
+    <input type="range" id="textSizeSlider" min="12" max="48" value="16" style="flex:1">
+    <span id="textSizeVal">16px</span>
   </div>
+  <div class="preview-area" id="previewArea"></div>
 </main>
-<div class="modal-overlay" id="compareModal"><div class="modal"><button class="modal-close" onclick="closeModals()">&times;</button><h2>Compare Entire Palette</h2><p style="font-size:var(--fs-sm);color:var(--sub);margin-bottom:var(--s-5)">Contrast ratios between all color pairs.</p><div id="compareGrid" style="display:grid;gap:var(--s-2);max-height:400px;overflow-y:auto"></div></div></div>
-<div class="modal-overlay" id="exportModal"><div class="modal"><button class="modal-close" onclick="closeModals()">&times;</button><h2>Export Contrast Report</h2><div id="exportContent"></div></div></div>
+</div>
+<div class="modal-overlay" id="compareModal"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><h2>Compare Palette Pairs</h2><div id="compareContent"></div></div></div>
 <div class="toast" id="toast"></div>
 TDT_CONTRAST_CHECKER_HTML
 ,
 			'js' => <<<'TDT_CONTRAST_CHECKER_JS'
+/* All three tools call navigator.clipboard.writeText(...) with no .catch().
+   That API rejects for ordinary reasons — an unfocused document, a
+   permissions policy, an insecure context — and without a catch the failure
+   is completely silent: no copy, no toast, no console error. */
 function tdtCopy(text){
   function legacy(){
     try{
       var ta=document.createElement('textarea');
-      ta.value=text;
-      ta.setAttribute('readonly','');
+      ta.value=text; ta.setAttribute('readonly','');
       ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
       document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
       var ok=document.execCommand('copy');
       document.body.removeChild(ta);
       return ok;
@@ -809,51 +865,218 @@ function tdtCopy(text){
    Firefox. The element has to be in the document. */
 function tdtDownload(href, filename){
   var a=document.createElement('a');
-  a.href=href;
-  a.download=filename;
-  a.rel='noopener';
+  a.href=href; a.download=filename; a.rel='noopener';
   a.style.display='none';
   document.body.appendChild(a);
   a.click();
-  setTimeout(function(){
-    if (a.parentNode) { a.parentNode.removeChild(a); }
-  }, 0);
+  setTimeout(function(){ if(a.parentNode){ a.parentNode.removeChild(a); } }, 0);
 }
 
 
-const WCAG={hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]},rgbToHex(r,g,b){return'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')},luminance(r,g,b){const a=[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return.2126*a[0]+.7152*a[1]+.0722*a[2]},contrastRatio(h1,h2){const[r1,g1,b1]=this.hexToRgb(h1),[r2,g2,b2]=this.hexToRgb(h2);const l1=this.luminance(r1,g1,b1),l2=this.luminance(r2,g2,b2);return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)},getContrastColor(hex){const[r,g,b]=this.hexToRgb(hex);return this.luminance(r,g,b)>.179?'#000000':'#ffffff'},rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;if(max===min){h=s=0}else{const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}},hslToRgb(h,s,l){h/=360;s/=100;l/=100;let r,g,b;if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const hue=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3)}return[Math.round(r*255),Math.round(g*255),Math.round(b*255)]},suggestColor(base,target,mode){const{h,s,l}=this.rgbToHsl(...this.hexToRgb(base));let best=base;for(let i=0;i<100;i++){const newL=l+(mode==='darken'?-1:1)*i;if(newL<0||newL>100)break;const test=this.rgbToHex(...this.hslToRgb(h,s,newL));if(this.contrastRatio(test,base)>=target){best=test;break}best=test}return best}};
-const CB_MATRICES={none:[[1,0,0],[0,1,0],[0,0,1]],protanopia:[[.567,.433,0],[.558,.442,0],[0,.242,.758]],deuteranopia:[[.625,.375,0],[.7,.3,0],[0,.3,.7]],tritanopia:[[.95,.05,0],[0,.433,.567],[0,.475,.525]]};
-function simulateCB(hex,type){const m=CB_MATRICES[type]||CB_MATRICES.none;const[r,g,b]=WCAG.hexToRgb(hex);return WCAG.rgbToHex(Math.round(m[0][0]*r+m[0][1]*g+m[0][2]*b),Math.round(m[1][0]*r+m[1][1]*g+m[1][2]*b),Math.round(m[2][0]*r+m[2][1]*g+m[2][2]*b))}
+const html=document.documentElement;
 
-let fgColor='#82B394',bgColor='#73008C',previewMode='newsletter',cbMode='none',textSize=16;
-function updateAll(){const ratio=WCAG.contrastRatio(fgColor,bgColor);document.getElementById('ratioText').textContent=ratio.toFixed(2)+' : 1';const badge=document.getElementById('ratioBadge');badge.className='ratio-badge '+(ratio>=7?'pass':ratio>=4.5?'pass':ratio>=3?'warn':'fail');updateSummary('aaLarge',ratio>=3);updateSummary('aaaLarge',ratio>=4.5);updateSummary('aaSmall',ratio>=4.5);updateSummary('aaaSmall',ratio>=7);updateSummary('aaGraph',ratio>=3);updateTarget();generateSuggestions();renderComponentPreviews();document.getElementById('fgDot').style.background=fgColor;document.getElementById('bgDot').style.background=bgColor;document.getElementById('fgPicker').value=fgColor;document.getElementById('bgPicker').value=bgColor;document.getElementById('fgHex').value=fgColor.toUpperCase();document.getElementById('bgHex').value=bgColor.toUpperCase();drawSlider('fg',fgColor);drawSlider('bg',bgColor);updatePreview()}
-function updateSummary(id,pass){const el=document.getElementById(id);el.className='summary-val '+(pass?'pass':'fail');el.innerHTML=`<span class="icon">${pass?'&#10003;':'&#10007;'}</span> ${pass?'Pass':'Fail'}`}
-function generateSuggestions(){const list=document.getElementById('suggestionsList');const fgHsl=WCAG.rgbToHsl(...WCAG.hexToRgb(fgColor)),bgHsl=WCAG.rgbToHsl(...WCAG.hexToRgb(bgColor));const suggestions=[];for(let step of[-20,-10,10,20]){const l1=Math.max(0,Math.min(100,fgHsl.l+step));const hex1=WCAG.rgbToHex(...WCAG.hslToRgb(fgHsl.h,fgHsl.s,l1));if(WCAG.contrastRatio(hex1,bgColor)>=4.5&&hex1!==fgColor)suggestions.push({fg:hex1,bg:bgColor,ratio:WCAG.contrastRatio(hex1,bgColor),desc:'Foreground adjust'});const l2=Math.max(0,Math.min(100,bgHsl.l+step));const hex2=WCAG.rgbToHex(...WCAG.hslToRgb(bgHsl.h,bgHsl.s,l2));if(WCAG.contrastRatio(fgColor,hex2)>=4.5&&hex2!==bgColor)suggestions.push({fg:fgColor,bg:hex2,ratio:WCAG.contrastRatio(fgColor,hex2),desc:'Background adjust'})}[{fg:'#000000',bg:bgColor,desc:'Black on bg'},{fg:'#ffffff',bg:bgColor,desc:'White on bg'},{fg:fgColor,bg:'#000000',desc:'FG on black'},{fg:fgColor,bg:'#ffffff',desc:'FG on white'}].forEach(r=>{r.ratio=WCAG.contrastRatio(r.fg,r.bg);if(r.ratio>=4.5)suggestions.push(r)});const seen=new Set();const unique=suggestions.filter(s=>{const k=s.fg+s.bg;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.ratio-a.ratio).slice(0,6);if(!unique.length){list.innerHTML='<div style="text-align:center;padding:var(--s-6);color:var(--faint);font-size:var(--fs-sm)">Current combination meets AA standards.</div>';return}list.innerHTML=unique.map(s=>`<div class="suggestion-item" onclick="applySuggestion('${s.fg}','${s.bg}')"><div class="suggestion-preview" style="background:${s.bg};color:${s.fg}">Aa</div><div class="suggestion-info"><div class="suggestion-ratio">${s.ratio.toFixed(2)}:1</div><div class="suggestion-desc">${s.desc}</div></div><span class="suggestion-badge pass">AA Pass</span></div>`).join('')}
-function applySuggestion(fg,bg){fgColor=fg;bgColor=bg;updateAll();showToast('Colors applied')}
-function updateTarget(){const target=parseFloat(document.getElementById('targetRatio').value)||4.5;const ratio=WCAG.contrastRatio(fgColor,bgColor);const pass=ratio>=target;const el=document.getElementById('targetResult');el.className='summary-val '+(pass?'pass':'fail');el.innerHTML=`<span class="icon">${pass?'&#10003;':'&#10007;'}</span> ${pass?'Yes':'No'}`;const sug=document.getElementById('targetSuggestion');if(!pass){const d=WCAG.suggestColor(bgColor,target,'darken'),l=WCAG.suggestColor(bgColor,target,'lighten');sug.innerHTML=`Try: <strong style="cursor:pointer;color:var(--accent)" onclick="bgColor='${d}';updateAll()">${d.toUpperCase()}</strong> or <strong style="cursor:pointer;color:var(--accent)" onclick="bgColor='${l}';updateAll()">${l.toUpperCase()}</strong>`}else sug.innerHTML='Meets the target ratio.'}
-function renderComponentPreviews(){const box=document.getElementById('componentPreviews');const c=WCAG.contrastRatio(fgColor,bgColor);box.innerHTML=`<div class="comp-preview"><div class="comp-preview-label">Button Preview</div><div style="display:flex;gap:var(--s-3)"><button style="padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-bold);border:none;background:${bgColor};color:${fgColor};font-family:var(--font-sans)">Primary</button><button style="padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-bold);border:2px solid ${fgColor};background:transparent;color:${fgColor};font-family:var(--font-sans)">Outline</button></div></div><div class="comp-preview"><div class="comp-preview-label">Input Preview</div><input style="width:100%;padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);font-size:var(--fs-sm);border:2px solid ${fgColor};background:${bgColor};color:${fgColor};font-family:var(--font-sans)" value="Input text" readonly></div><div class="comp-preview"><div class="comp-preview-label">Link Preview</div><a style="color:${fgColor};text-decoration:underline;font-size:var(--fs-sm);cursor:pointer">Sample link text (${c.toFixed(1)}:1)</a></div>`}
-function drawSlider(type,baseColor){const cv=document.getElementById(type+'SliderCanvas'),ctx=cv.getContext('2d');const rect=cv.parentElement.getBoundingClientRect();cv.width=rect.width*2;cv.height=80;cv.style.width=rect.width+'px';cv.style.height='40px';const{h,s}=WCAG.rgbToHsl(...WCAG.hexToRgb(baseColor));for(let i=0;i<cv.width;i++){const l=100-(i/cv.width)*100;const[r,g,b]=WCAG.hslToRgb(h,s,l);ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.fillRect(i,0,1,cv.height)}const{l}=WCAG.rgbToHsl(...WCAG.hexToRgb(baseColor));document.getElementById(type+'SliderThumb').style.left=(100-l)+'%';document.getElementById(type+'SliderVal').textContent=(l/100).toFixed(2)}
-function initSlider(type){const track=document.getElementById(type+'SliderTrack');let dragging=false;function update(e){const rect=track.getBoundingClientRect();const x=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));const l=Math.round((1-x)*100);const base=type==='fg'?fgColor:bgColor;const{h,s}=WCAG.rgbToHsl(...WCAG.hexToRgb(base));if(type==='fg')fgColor=WCAG.rgbToHex(...WCAG.hslToRgb(h,s,l));else bgColor=WCAG.rgbToHex(...WCAG.hslToRgb(h,s,l));updateAll()}track.addEventListener('mousedown',e=>{dragging=true;update(e)});document.addEventListener('mousemove',e=>{if(dragging)update(e)});document.addEventListener('mouseup',()=>dragging=false);track.addEventListener('touchstart',e=>{dragging=true;update(e.touches[0])},{passive:true});document.addEventListener('touchmove',e=>{if(dragging)update(e.touches[0])});document.addEventListener('touchend',()=>dragging=false)}
-function updatePreview(){const applyCB=(hex)=>cbMode!=='none'?simulateCB(hex,cbMode):hex;if(previewMode==='newsletter'){document.getElementById('newsletterCard').style.backgroundColor=applyCB(bgColor);document.getElementById('nlHeading').style.color=applyCB(fgColor);document.getElementById('nlHeading').style.fontSize=`clamp(20px,4vw,28px)`;document.getElementById('nlDesc').style.color=applyCB(fgColor);document.getElementById('nlInput').style.color=applyCB(fgColor);document.getElementById('nlInput').style.backgroundColor=WCAG.getContrastColor(bgColor)==='#000'?'rgba(255,255,255,.9)':'rgba(0,0,0,.1)';document.getElementById('nlSubmit').style.backgroundColor=applyCB(fgColor);document.getElementById('nlSubmit').style.color=applyCB(bgColor);document.getElementById('nlFooter').style.color=applyCB(fgColor)}else if(previewMode==='hero'){document.getElementById('heroRight').style.backgroundColor=applyCB(bgColor);document.getElementById('heroAsterisk').style.color=applyCB(fgColor);document.getElementById('heroHeading').style.color=applyCB(fgColor);document.getElementById('heroDesc').style.color=applyCB(fgColor);document.getElementById('heroBtn').style.backgroundColor=applyCB(fgColor);document.getElementById('heroBtn').style.color=applyCB(bgColor)}else if(previewMode==='card'){document.getElementById('cardPreview').style.backgroundColor=applyCB(bgColor);document.getElementById('cardTag').style.color=applyCB(fgColor);document.getElementById('cardTitle').style.color=applyCB(fgColor);document.getElementById('cardText').style.color=applyCB(fgColor);document.getElementById('cardBtn').style.backgroundColor=applyCB(fgColor);document.getElementById('cardBtn').style.color=applyCB(bgColor)}else if(previewMode==='custom'){document.getElementById('customPreviewBox').style.backgroundColor=applyCB(bgColor);document.getElementById('customPreviewText').style.color=applyCB(fgColor);document.getElementById('customPreviewText').style.fontSize=textSize+'px'}}
-function setPreviewMode(mode){previewMode=mode;document.querySelectorAll('.preview-mode-btn').forEach(b=>b.classList.remove('active'));document.querySelector(`[data-mode="${mode}"]`).classList.add('active');['newsletter','hero','card','custom'].forEach(m=>{document.getElementById('preview-'+m).style.display=m===mode?(m==='custom'?'flex':'flex'):'none'});updatePreview()}
-function setCBPreview(mode,el){cbMode=mode;document.querySelectorAll('.cb-preview-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');updatePreview()}
-function updateTextSize(val){textSize=parseInt(val);document.getElementById('textSizeVal').textContent=val+'px';updatePreview()}
-function updateCustomPreview(){const text=document.getElementById('customTextInput').value||'The quick brown fox jumps over the lazy dog';document.getElementById('customPreviewText').textContent=text;updatePreview()}
-function showCompareModal(){const colors=[fgColor,bgColor,'#000000','#ffffff','#6366f1','#ec4899','#f59e0b','#10b981'];const grid=document.getElementById('compareGrid');let html='<div style="display:grid;grid-template-columns:repeat('+colors.length+',1fr);gap:4px;font-size:10px"><div></div>';colors.forEach(c=>{html+=`<div style="text-align:center;font-weight:var(--fw-semi);padding:4px">${c.toUpperCase().slice(0,7)}</div>`});colors.forEach((row,ri)=>{html+=`<div style="font-weight:var(--fw-semi);padding:4px;display:flex;align-items:center;font-size:10px"><div style="width:14px;height:14px;border-radius:3px;background:${row};margin-right:4px;border:1px solid var(--line)"></div>${row.toUpperCase().slice(0,7)}</div>`;colors.forEach((col,ci)=>{const ratio=ri===ci?'—':WCAG.contrastRatio(row,col).toFixed(1);const pass=ratio==='—'?'':parseFloat(ratio)>=4.5;html+=`<div style="text-align:center;padding:4px;border-radius:3px;background:${pass?'#dcfce7':'var(--wash)'};font-weight:var(--fw-semi);font-size:10px">${ratio}${ratio!=='—'?':1':''}</div>`})});html+='</div>';grid.innerHTML=html;document.getElementById('compareModal').classList.add('show')}
-function showExportModal(){const ratio=WCAG.contrastRatio(fgColor,bgColor);const report=`WCAG Contrast Report\n${'='.repeat(40)}\nForeground: ${fgColor.toUpperCase()}\nBackground: ${bgColor.toUpperCase()}\nContrast Ratio: ${ratio.toFixed(2)}:1\n\nResults:\n  Large Text AA: ${ratio>=3?'PASS':'FAIL'}\n  Large Text AAA: ${ratio>=4.5?'PASS':'FAIL'}\n  Small Text AA: ${ratio>=4.5?'PASS':'FAIL'}\n  Small Text AAA: ${ratio>=7?'PASS':'FAIL'}\n  Graphics AA: ${ratio>=3?'PASS':'FAIL'}`;document.getElementById('exportContent').innerHTML=`<div style="background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-4);font-family:var(--font-mono);font-size:var(--fs-xs);white-space:pre-wrap;max-height:300px;overflow:auto;cursor:pointer;margin-bottom:var(--s-4)" onclick="copyToClipboard(this.textContent)">${report}</div><button class="btn-primary" style="width:100%;justify-content:center" onclick="copyToClipboard(\`${report.replace(/`/g,"\\`")}\`);showToast('Report copied!')">Copy Report to Clipboard</button>`;document.getElementById('exportModal').classList.add('show')}
-function closeModals(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('show'))}
-document.getElementById('fgPicker').addEventListener('input',e=>{fgColor=e.target.value;updateAll()});
-document.getElementById('bgPicker').addEventListener('input',e=>{bgColor=e.target.value;updateAll()});
-document.getElementById('fgHex').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){fgColor=v;updateAll()}});
-document.getElementById('bgHex').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){bgColor=v;updateAll()}});
-function swapColors(){[fgColor,bgColor]=[bgColor,fgColor];updateAll();showToast('Swapped')}
-document.querySelectorAll('.result-tab').forEach(tab=>{tab.addEventListener('click',()=>{document.querySelectorAll('.result-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(p=>p.style.display='none');tab.classList.add('active');document.getElementById('panel-'+tab.dataset.tab).style.display=''})});
-document.querySelectorAll('.target-chip').forEach(chip=>{chip.addEventListener('click',()=>{document.querySelectorAll('.target-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');document.getElementById('targetRatio').value=chip.dataset.ratio;updateTarget()})});
-document.getElementById('targetRatio').addEventListener('input',()=>{document.querySelectorAll('.target-chip').forEach(c=>c.classList.remove('active'));updateTarget()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
-function copyToClipboard(text){tdtCopy(text).then(()=>showToast('Copied!'))}
+const CM={
+  hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}},
+  rgbToHex(r,g,b){return'#'+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')},
+  rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;if(max===min){h=s=0}else{const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}},
+  hslToRgb(h,s,l){h/=360;s/=100;l/=100;let r,g,b;if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const hue=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3)}return{r:Math.round(r*255),g:Math.round(g*255),b:Math.round(b*255)}},
+  hslToHex(h,s,l){const{r,g,b}=this.hslToRgb(h,s,l);return this.rgbToHex(r,g,b)},
+  hexToHsl(hex){const{r,g,b}=this.hexToRgb(hex);return this.rgbToHsl(r,g,b)},
+  luminance(r,g,b){const a=[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return.2126*a[0]+.7152*a[1]+.0722*a[2]},
+  contrastRatio(h1,h2){const c1=this.hexToRgb(h1),c2=this.hexToRgb(h2);const l1=this.luminance(c1.r,c1.g,c1.b),l2=this.luminance(c2.r,c2.g,c2.b);return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)},
+  getContrastColor(hex){const{r,g,b}=this.hexToRgb(hex);return this.luminance(r,g,b)>.179?'#000000':'#ffffff'},
+  suggestFix(fg,bg,target){const{r:fr,g:fg2,b:fb}=this.hexToRgb(fg);const{r:br,g:gg,b:bb}=this.hexToRgb(bg);const fl=this.luminance(fr,fg2,fb);const bl=this.luminance(br,gg,bb);const ratio=(Math.max(fl,bl)+.05)/(Math.min(fl,bl)+.05);if(ratio>=target)return fg;const isFgLighter=fl>bl;for(let i=0;i<=100;i++){const step=isFgLighter?-i:i;const{h,s,l}=this.hexToHsl(fg);const newL=Math.max(0,Math.min(100,l+step));const newHex=this.hslToHex(h,s,newL);const newRgb=this.hexToRgb(newHex);const newLum=this.luminance(newRgb.r,newRgb.g,newRgb.b);const newRatio=(Math.max(newLum,bl)+.05)/(Math.min(newLum,bl)+.05);if(newRatio>=target)return newHex}return isFgLighter?'#ffffff':'#000000'}
+};
+
+const CB_MATRICES={none:[[1,0,0],[0,1,0],[0,0,1]],protanopia:[[.567,.433,0],[.558,.442,0],[0,.242,.758]],deuteranopia:[[.625,.375,0],[.7,.3,0],[0,.3,.7]],tritanopia:[[.95,.05,0],[0,.433,.567],[0,.475,.525]],achromatopsia:[[.299,.587,.114],[.299,.587,.114],[.299,.587,.114]]};
+function simulateCB(hex,type){const m=CB_MATRICES[type]||CB_MATRICES.none;const{r,g,b}=CM.hexToRgb(hex);return CM.rgbToHex(Math.round(m[0][0]*r+m[0][1]*g+m[0][2]*b),Math.round(m[1][0]*r+m[1][1]*g+m[1][2]*b),Math.round(m[2][0]*r+m[2][1]*g+m[2][2]*b))}
+
+const state={
+  fg:'#1a1a2e',bg:'#f0f0f0',
+  fgH:240,fgS:64,fgL:14,
+  bgH:0,bgS:0,bgL:94,
+  cbMode:'none',targetRatio:7,textSize:16,
+  palette:['#1a1a2e','#f0f0f0','#2454FF','#e74c3c','#2ecc71','#f39c12'],
+  history:JSON.parse(localStorage.getItem('ccHistory')||'[]')
+};
+
+function getFgHex(){return state.fg}
+function getBgHex(){return state.bg}
+function getDisplayFg(){return state.cbMode!=='none'?simulateCB(state.fg,state.cbMode):state.fg}
+function getDisplayBg(){return state.cbMode!=='none'?simulateCB(state.bg,state.cbMode):state.bg}
+
+function updateAll(){
+  const ratio=CM.contrastRatio(state.fg,state.bg);
+  document.getElementById('ratioNumber').textContent=ratio.toFixed(2);
+  updateBadges(ratio);
+  updatePreviews();
+  updateValues();
+  updateSliders();
+}
+
+function updateBadges(ratio){
+  const aaLarge=ratio>=3;const aaaLarge=ratio>=4.5;const aaSmall=ratio>=4.5;const aaaSmall=ratio>=7;const aaUI=ratio>=3;
+  setBadge('badgeAALarge',aaLarge);setBadge('badgeAAALarge',aaaLarge);
+  setBadge('badgeAASmall',aaSmall);setBadge('badgeAAASmall',aaaSmall);
+  setBadge('badgeAAUI',aaUI);
+}
+function setBadge(id,pass){const el=document.getElementById(id);el.textContent=pass?'PASS':'FAIL';el.className='badge '+(pass?'badge-pass':'badge-fail')}
+
+function updateSliders(){
+  document.getElementById('fgHueSlider').value=state.fgH;document.getElementById('fgHueVal').textContent=state.fgH;
+  document.getElementById('fgSatSlider').value=state.fgS;document.getElementById('fgSatVal').textContent=state.fgS;
+  document.getElementById('fgLightSlider').value=state.fgL;document.getElementById('fgLightVal').textContent=state.fgL;
+  document.getElementById('bgHueSlider').value=state.bgH;document.getElementById('bgHueVal').textContent=state.bgH;
+  document.getElementById('bgSatSlider').value=state.bgS;document.getElementById('bgSatVal').textContent=state.bgS;
+  document.getElementById('bgLightSlider').value=state.bgL;document.getElementById('bgLightVal').textContent=state.bgL;
+  document.getElementById('fgHex').value=state.fg;document.getElementById('fgPicker').value=state.fg;
+  document.getElementById('bgHex').value=state.bg;document.getElementById('bgPicker').value=state.bg;
+}
+
+function updatePreviews(){
+  const fg=getDisplayFg(),bg=getDisplayBg();
+  const ts=state.textSize;
+  const area=document.getElementById('previewArea');
+  area.innerHTML=`
+    <div class="preview-section" style="background:${bg};color:${fg}">
+      <div class="preview-hero">
+        <h3 style="font-size:${Math.max(20,ts*1.5)}px">Headline Text</h3>
+        <p style="font-size:${ts}px">This is how your body text will look with the selected foreground on background colors. Good contrast ensures readability for all users.</p>
+        <button class="preview-btn-display" style="background:${fg};color:${bg}">Call to Action</button>
+      </div>
+    </div>
+    <div class="preview-section" style="background:${bg};color:${fg}">
+      <div class="preview-card">
+        <div class="tag">Category</div>
+        <h4 style="font-size:${Math.max(18,ts*1.2)}px">Card Title</h4>
+        <p style="font-size:${ts}px">A description using your selected colors. Check how this text reads at your chosen size.</p>
+      </div>
+    </div>
+    <div class="preview-section" style="background:${bg}">
+      <div class="preview-component">
+        <input class="preview-input" style="background:transparent;border-color:${fg};color:${fg}" value="Input field text" readonly>
+        <a class="preview-link" style="color:${fg}">Link text underlined</a>
+      </div>
+    </div>
+    <div class="preview-section" style="background:${bg};padding:var(--s-5)">
+      <div style="font-size:${ts}px;line-height:1.6;color:${fg}">
+        <strong style="font-size:${Math.max(18,ts*1.1)}px">Large text (18pt+):</strong> The quick brown fox jumps over the lazy dog.<br>
+        <span>Normal text (${ts}px):</span> Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump!
+      </div>
+    </div>`;
+}
+
+function updateValues(){
+  const{r:fr,g:fg2,b:fb}=CM.hexToRgb(state.fg);const fHsl=CM.hexToHsl(state.fg);
+  const{r:br,g:gg,b:bb}=CM.hexToRgb(state.bg);const bHsl=CM.hexToHsl(state.bg);
+  const ratio=CM.contrastRatio(state.fg,state.bg);
+  document.getElementById('valuesPanel').innerHTML=`
+    <div class="panel-label">Color Values</div>
+    <div style="margin-bottom:var(--s-4)">
+      <div style="font-size:var(--fs-xs);font-weight:var(--fw-semi);margin-bottom:var(--s-2);display:flex;align-items:center;gap:var(--s-2)"><div style="width:16px;height:16px;border-radius:4px;background:${state.fg};border:1px solid var(--line)"></div> Foreground</div>
+      <div class="color-input-row" style="margin-bottom:var(--s-1)"><span class="fmt">HEX</span><input type="text" value="${state.fg.toUpperCase()}" readonly onclick="copyText('${state.fg.toUpperCase()}')" style="cursor:pointer"><button class="btn-outline" style="padding:2px 8px;font-size:10px" onclick="copyText('${state.fg.toUpperCase()}')">Copy</button></div>
+      <div class="color-input-row" style="margin-bottom:var(--s-1)"><span class="fmt">RGB</span><input type="text" value="rgb(${fr}, ${fg2}, ${fb})" readonly onclick="copyText('rgb(${fr}, ${fg2}, ${fb})')" style="cursor:pointer"><button class="btn-outline" style="padding:2px 8px;font-size:10px" onclick="copyText('rgb(${fr}, ${fg2}, ${fb})')">Copy</button></div>
+      <div class="color-input-row"><span class="fmt">HSL</span><input type="text" value="hsl(${fHsl.h}, ${fHsl.s}%, ${fHsl.l}%)" readonly onclick="copyText('hsl(${fHsl.h}, ${fHsl.s}%, ${fHsl.l}%)')" style="cursor:pointer"><button class="btn-outline" style="padding:2px 8px;font-size:10px" onclick="copyText('hsl(${fHsl.h}, ${fHsl.s}%, ${fHsl.l}%)')">Copy</button></div>
+    </div>
+    <div style="margin-bottom:var(--s-4)">
+      <div style="font-size:var(--fs-xs);font-weight:var(--fw-semi);margin-bottom:var(--s-2);display:flex;align-items:center;gap:var(--s-2)"><div style="width:16px;height:16px;border-radius:4px;background:${state.bg};border:1px solid var(--line)"></div> Background</div>
+      <div class="color-input-row" style="margin-bottom:var(--s-1)"><span class="fmt">HEX</span><input type="text" value="${state.bg.toUpperCase()}" readonly onclick="copyText('${state.bg.toUpperCase()}')" style="cursor:pointer"><button class="btn-outline" style="padding:2px 8px;font-size:10px" onclick="copyText('${state.bg.toUpperCase()}')">Copy</button></div>
+      <div class="color-input-row" style="margin-bottom:var(--s-1)"><span class="fmt">RGB</span><input type="text" value="rgb(${br}, ${gg}, ${bb})" readonly onclick="copyText('rgb(${br}, ${gg}, ${bb})')" style="cursor:pointer"><button class="btn-outline" style="padding:2px 8px;font-size:10px" onclick="copyText('rgb(${br}, ${gg}, ${bb})')">Copy</button></div>
+      <div class="color-input-row"><span class="fmt">HSL</span><input type="text" value="hsl(${bHsl.h}, ${bHsl.s}%, ${bHsl.l}%)" readonly onclick="copyText('hsl(${bHsl.h}, ${bHsl.s}%, ${bHsl.l}%)')" style="cursor:pointer"><button class="btn-outline" style="padding:2px 8px;font-size:10px" onclick="copyText('hsl(${bHsl.h}, ${bHsl.s}%, ${bHsl.l}%)')">Copy</button></div>
+    </div>
+    <div class="panel-label">Suggested Accessible Foreground</div>
+    <div style="display:flex;gap:var(--s-2);flex-wrap:wrap">
+      ${[4.5,7].map(t=>{const fix=CM.suggestFix(state.fg,state.bg,t);return`<div style="display:flex;align-items:center;gap:var(--s-2);background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-2) var(--s-3);cursor:pointer" onclick="setFg('${fix}')"><div style="width:20px;height:20px;border-radius:4px;background:${fix};border:1px solid var(--line)"></div><span style="font-size:var(--fs-xs);font-family:var(--font-mono)">${fix.toUpperCase()}</span><span style="font-size:var(--fs-2xs);color:var(--faint)">${t}:1</span></div>`}).join('')}
+    </div>`;
+}
+
+/* Palette Compare */
+function renderPalettePairs(){
+  const el=document.getElementById('palettePairs');
+  const colors=state.palette;
+  let pairs=[];
+  for(let i=0;i<colors.length;i++){
+    for(let j=0;j<colors.length;j++){
+      if(i===j)continue;
+      const ratio=CM.contrastRatio(colors[i],colors[j]);
+      pairs.push({fg:colors[i],bg:colors[j],ratio,aa:ratio>=4.5,aaa:ratio>=7});
+    }
+  }
+  pairs.sort((a,b)=>b.ratio-a.ratio);
+  el.innerHTML=`<div class="palette-pair-grid">${pairs.map(p=>`
+    <div class="palette-pair" onclick="setPair('${p.fg}','${p.bg}')">
+      <div class="swatch" style="background:${p.bg}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:${p.fg};font-size:10px;font-weight:700">Aa</div></div>
+      <div class="info"><div style="font-family:var(--font-mono);font-size:10px">${p.fg.toUpperCase()} on ${p.bg.toUpperCase()}</div></div>
+      <span class="badge ${p.aa?'badge-pass':'badge-fail'}" style="font-size:9px">${p.ratio.toFixed(1)}:1</span>
+    </div>`).join('')}</div>`;
+}
+function addPaletteColor(){
+  const hex=CM.randomHex();
+  state.palette.push(hex);
+  renderPaletteInput();renderPalettePairs();
+}
+function renderPaletteInput(){
+  document.getElementById('paletteInput').innerHTML=state.palette.map((c,i)=>`
+    <div style="display:flex;align-items:center;gap:4px;background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:2px 6px">
+      <div style="width:20px;height:20px;border-radius:4px;background:${c};cursor:pointer;border:1px solid var(--line)" onclick="removePaletteColor(${i})"></div>
+      <input type="text" value="${c.toUpperCase()}" style="width:70px;background:transparent;border:none;color:var(--ink);font-family:var(--font-mono);font-size:10px;outline:none" onchange="updatePaletteColor(${i},this.value)">
+    </div>`).join('');
+}
+function removePaletteColor(i){state.palette.splice(i,1);renderPaletteInput();renderPalettePairs()}
+function updatePaletteColor(i,v){if(/^#[0-9a-fA-F]{6}$/.test(v)){state.palette[i]=v;renderPalettePairs()}}
+function setFg(hex){state.fg=hex;const{h,s,l}=CM.hexToHsl(hex);state.fgH=h;state.fgS=s;state.fgL=l;addToHistory();updateAll()}
+function setBg(hex){state.bg=hex;const{h,s,l}=CM.hexToHsl(hex);state.bgH=h;state.bgS=s;state.bgL=l;addToHistory();updateAll()}
+function setPair(fg,bg){state.fg=fg;state.bg=bg;const fh=CM.hexToHsl(fg);const bh=CM.hexToHsl(bg);state.fgH=fh.h;state.fgS=fh.s;state.fgL=fh.l;state.bgH=bh.h;state.bgS=bh.s;state.bgL=bh.l;addToHistory();updateAll()}
+
+/* History */
+function addToHistory(){
+  const key=state.fg+state.bg;
+  if(state.history.length>0&&state.history[0].key===key)return;
+  state.history.unshift({key,fg:state.fg,bg:state.bg,ratio:CM.contrastRatio(state.fg,state.bg).toFixed(2)});
+  if(state.history.length>10)state.history.pop();
+  localStorage.setItem('ccHistory',JSON.stringify(state.history));
+  renderHistory();
+}
+function renderHistory(){
+  document.getElementById('historyList').innerHTML=state.history.slice(0,6).map((h,i)=>`
+    <div class="history-row" onclick="setPair('${h.fg}','${h.bg}')">
+      <div class="history-swatch" style="background:${h.bg}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:${h.fg};font-size:9px;font-weight:700">Aa</div></div>
+      <span style="font-size:var(--fs-2xs);font-family:var(--font-mono);color:var(--sub)">${h.fg.toUpperCase()} / ${h.bg.toUpperCase()}</span>
+      <span class="history-ratio">${h.ratio}:1</span>
+    </div>`).join('');
+}
+function clearHistory(){state.history=[];localStorage.removeItem('ccHistory');renderHistory()}
+
+/* Copy & Toast */
+function copyText(text){tdtCopy(text).then(()=>showToast(`Copied: ${text}`))}
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
-initSlider('fg');initSlider('bg');updateAll();
+function closeModal(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('show'))}
+
+/* Event Listeners */
+['fgHue','fgSat','fgLight','bgHue','bgSat','bgLight'].forEach(key=>{
+  document.getElementById(key+'Slider').addEventListener('input',function(){
+    const v=parseInt(this.value);
+    if(key==='fgHue')state.fgH=v;else if(key==='fgSat')state.fgS=v;else if(key==='fgLight')state.fgL=v;
+    else if(key==='bgHue')state.bgH=v;else if(key==='bgSat')state.bgS=v;else if(key==='bgLight')state.bgL=v;
+    if(key.startsWith('fg'))state.fg=CM.hslToHex(state.fgH,state.fgS,state.fgL);
+    else state.bg=CM.hslToHex(state.bgH,state.bgS,state.bgL);
+    addToHistory();updateAll();
+  });
+});
+document.getElementById('fgHex').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){state.fg=v;const{h,s,l}=CM.hexToHsl(v);state.fgH=h;state.fgS=s;state.fgL=l;addToHistory();updateAll()}});
+document.getElementById('bgHex').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){state.bg=v;const{h,s,l}=CM.hexToHsl(v);state.bgH=h;state.bgS=s;state.bgL=l;addToHistory();updateAll()}});
+document.getElementById('fgPicker').addEventListener('input',e=>{state.fg=e.target.value;const{h,s,l}=CM.hexToHsl(e.target.value);state.fgH=h;state.fgS=s;state.fgL=l;addToHistory();updateAll()});
+document.getElementById('bgPicker').addEventListener('input',e=>{state.bg=e.target.value;const{h,s,l}=CM.hexToHsl(e.target.value);state.bgH=h;state.bgS=s;state.bgL=l;addToHistory();updateAll()});
+document.getElementById('swapBtn').addEventListener('click',()=>{const tmp=state.fg;state.fg=state.bg;state.bg=tmp;const th=state.fgH,ts=state.fgS,tl=state.fgL;state.fgH=state.bgH;state.fgS=state.bgS;state.fgL=state.bgL;state.bgH=th;state.bgS=ts;state.bgL=tl;addToHistory();updateAll()});
+document.querySelectorAll('.target-chip').forEach(chip=>{chip.addEventListener('click',()=>{document.querySelectorAll('.target-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');state.targetRatio=parseFloat(chip.dataset.ratio);document.getElementById('customRatio').value=state.targetRatio})});
+document.getElementById('customRatio').addEventListener('change',e=>{state.targetRatio=parseFloat(e.target.value)||7;document.querySelectorAll('.target-chip').forEach(c=>c.classList.remove('active'))});
+document.getElementById('textSizeSlider').addEventListener('input',e=>{state.textSize=parseInt(e.target.value);document.getElementById('textSizeVal').textContent=state.textSize+'px';updatePreviews()});
+document.querySelectorAll('.cb-chip').forEach(chip=>{chip.addEventListener('click',()=>{document.querySelectorAll('.cb-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');state.cbMode=chip.dataset.cb;updateAll()})});
+document.querySelectorAll('.tab').forEach(tab=>{tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');tab.classList.add('active');document.getElementById('tab-'+tab.dataset.tab).style.display=''})});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();document.getElementById('swapBtn').click()}if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault()}});
+
+/* Init */
+addToHistory();renderPaletteInput();renderPalettePairs();updateAll();
 TDT_CONTRAST_CHECKER_JS
 ,
 		),
@@ -863,10 +1086,20 @@ TDT_CONTRAST_CHECKER_JS
 			'desc'  => 'Build linear, radial and conic CSS gradients visually and copy the code. Multiple stops, live preview, no signup.',
 			'lede'  => 'Build a gradient visually, adjust the stops and angle, and copy production-ready CSS. Everything runs in your browser.',
 			'css' => <<<'TDT_GRADIENT_GENERATOR_CSS'
-.tdt-app *, .tdt-app *::before, .tdt-app *::after{box-sizing:border-box;margin:0;padding:0}.tdt-app, .tdt-app{min-height:100vh;font-family:var(--font-sans);background:var(--canvas);color:var(--ink)}.tdt-app{display:flex;flex-direction:column}.tdt-app .preview-area{width:100%;height:35vh;min-height:220px;position:relative;transition:background .3s var(--ease-spring)}.tdt-app .main-wrap{flex:1;max-width:1100px;width:100%;margin:0 auto;padding:0 var(--s-5) var(--s-8)}.tdt-app .controls-card{background:var(--paper);border-radius:var(--r-lg);box-shadow:0 4px 24px rgba(0,0,0,.06);padding:var(--s-6);margin-top:-40px;position:relative;z-index:2}.tdt-app .top-row{display:flex;gap:var(--s-5);align-items:flex-start;margin-bottom:var(--s-6);flex-wrap:wrap}.tdt-app .stops-section{flex:1;min-width:280px}.tdt-app .stops-bar-wrap{position:relative;height:40px;margin-bottom:var(--s-2)}.tdt-app .stops-bar{width:100%;height:20px;border-radius:10px;position:relative;cursor:pointer;border:2px solid var(--line)}.tdt-app .stops-bar-gradient{position:absolute;inset:0;border-radius:var(--r-sm)}.tdt-app .stop-handle{position:absolute;top:50%;width:20px;height:28px;border-radius:var(--r-sm);border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);transform:translate(-50%,-50%);cursor:grab;z-index:5;transition:box-shadow .15s var(--ease-spring)}.tdt-app .stop-handle:hover{box-shadow:0 2px 12px rgba(0,0,0,.5)}.tdt-app .stop-handle.active{box-shadow:0 0 0 3px var(--accent),0 2px 12px rgba(0,0,0,.3)}.tdt-app .stops-labels{display:flex;justify-content:space-between}.tdt-app .stops-labels input{width:48px;padding:4px 6px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-xs);font-family:var(--font-mono);text-align:center;outline:none;background:var(--paper)}.tdt-app .stops-labels input:focus{border-color:var(--accent)}.tdt-app .type-toggle{display:flex;border:1.5px solid var(--line);border-radius:var(--r-sm);overflow:hidden}.tdt-app .type-btn{padding:var(--s-2) var(--s-5);font-size:var(--fs-sm);font-weight:var(--fw-semi);border:none;background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2);font-family:var(--font-sans)}.tdt-app .type-btn.active{background:var(--ink);color:var(--paper)}.tdt-app .type-btn:hover:not(.active){background:var(--wash)}.tdt-app .angle-section{display:flex;align-items:center;gap:var(--s-3)}.tdt-app .angle-dial{width:44px;height:44px;border-radius:50%;background:conic-gradient(from 0deg,var(--line),var(--line-2),var(--line),var(--line-2),var(--line));position:relative;cursor:pointer;border:2px solid var(--line)}.tdt-app .angle-dial::after{content:'';position:absolute;top:50%;left:50%;width:2px;height:18px;background:var(--ink);transform-origin:bottom center;transform:translate(-50%,-100%) rotate(var(--angle,90deg));border-radius:1px}.tdt-app .angle-input{width:52px;padding:6px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:var(--font-mono);text-align:center;outline:none}.tdt-app .angle-input:focus{border-color:var(--accent)}.tdt-app .angle-label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi)}.tdt-app .presets-section{flex:1;min-width:200px}.tdt-app .preset-category{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);margin-bottom:var(--s-2)}.tdt-app .presets-grid{display:flex;gap:var(--s-2);flex-wrap:wrap}.tdt-app .preset-swatch{width:36px;height:36px;border-radius:var(--r-sm);cursor:pointer;border:2px solid transparent;transition:.15s var(--ease-spring);flex-shrink:0}.tdt-app .preset-swatch:hover{transform:scale(1.1);border-color:var(--faint)}.tdt-app .preset-swatch.active{border-color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.15)}.tdt-app .random-btn{width:36px;height:36px;border-radius:var(--r-sm);background:var(--wash);border:1.5px solid var(--line);color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring);font-size:16px}.tdt-app .random-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .middle-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s-5)}.tdt-app .picker-section{display:flex;flex-direction:column;gap:4px}.tdt-app .section-label{font-size:var(--fs-2xs);font-weight:var(--fw-bold);text-transform:uppercase;letter-spacing:var(--ls-caps);color:var(--faint);margin-bottom:var(--s-1)}.tdt-app .picker-canvas-wrap{position:relative;width:100%;aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;cursor:crosshair;border:1px solid var(--line)}.tdt-app .picker-canvas-wrap canvas{width:100%;height:100%;display:block}.tdt-app .picker-cursor{position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none;z-index:2}.tdt-app .hue-slider-wrap{position:relative;height:18px;border-radius:9px;cursor:pointer;overflow:hidden;border:1px solid var(--line)}.tdt-app .hue-slider-wrap canvas{width:100%;height:100%;display:block}.tdt-app .hue-thumb{position:absolute;top:50%;width:10px;height:22px;border-radius:5px;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transform:translate(-50%,-50%);pointer-events:none;z-index:2}.tdt-app .alpha-slider-wrap{position:relative;height:18px;border-radius:9px;cursor:pointer;overflow:hidden;border:1px solid var(--line)}.tdt-app .alpha-slider-wrap .checkerboard{position:absolute;inset:0;border-radius:var(--r-sm);background:repeating-conic-gradient(var(--line) 0% 25%,var(--paper) 0% 50%) 50%/10px 10px}.tdt-app .alpha-slider-wrap canvas{position:relative;width:100%;height:100%;display:block;z-index:1}.tdt-app .alpha-thumb{position:absolute;top:50%;width:10px;height:22px;border-radius:5px;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transform:translate(-50%,-50%);pointer-events:none;z-index:3}.tdt-app .hex-rgba-section{display:flex;flex-direction:column;gap:var(--s-3)}.tdt-app .hex-input-wrap{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:var(--s-2) var(--s-3);gap:var(--s-2)}.tdt-app .hex-input-wrap:focus-within{border-color:var(--accent)}.tdt-app .hex-input{flex:1;border:none;outline:none;font-size:var(--fs-base);font-family:var(--font-mono);font-weight:var(--fw-bold);letter-spacing:.5px;background:transparent}.tdt-app .rgba-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-2)}.tdt-app .rgba-field{display:flex;flex-direction:column;align-items:center;gap:2px}.tdt-app .rgba-field label{font-size:var(--fs-2xs);color:var(--faint);font-weight:var(--fw-semi)}.tdt-app .rgba-field input{width:100%;padding:6px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:var(--font-mono);text-align:center;outline:none}.tdt-app .rgba-field input:focus{border-color:var(--accent)}.tdt-app .stops-list-section{display:flex;flex-direction:column;gap:var(--s-2)}.tdt-app .stop-row{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);border:1.5px solid var(--line);transition:.15s var(--ease-spring);cursor:pointer}.tdt-app .stop-row:hover{border-color:var(--faint)}.tdt-app .stop-row.active{border-color:var(--accent);background:var(--wash)}.tdt-app .stop-color-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;position:relative;overflow:hidden}.tdt-app .stop-color-dot input[type=color]{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);border:none;cursor:pointer}.tdt-app .stop-hex{flex:1;border:none;outline:none;font-size:var(--fs-sm);font-family:var(--font-mono);font-weight:var(--fw-medium);background:transparent;width:80px}.tdt-app .stop-pos{width:44px;padding:4px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-xs);font-family:var(--font-mono);text-align:center;outline:none}.tdt-app .stop-pos:focus{border-color:var(--accent)}.tdt-app .stop-remove{width:24px;height:24px;border-radius:50%;background:transparent;border:none;color:var(--faint);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:.15s var(--ease-spring)}.tdt-app .stop-remove:hover{background:#fee2e2;color:#dc2626}.tdt-app .add-stop-btn{display:flex;align-items:center;justify-content:center;gap:var(--s-2);padding:var(--s-2);border:1.5px dashed var(--line);border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:var(--fw-semi);color:var(--faint);cursor:pointer;transition:.15s var(--ease-spring);background:transparent;font-family:var(--font-sans)}.tdt-app .add-stop-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--wash)}.tdt-app .css-output{background:#1e1e2e;border-radius:var(--r-lg);margin-top:var(--s-5);overflow:hidden}.tdt-app .css-header{display:flex;align-items:center;justify-content:space-between;padding:var(--s-4) var(--s-5);border-bottom:1px solid #2e2e3e;flex-wrap:wrap;gap:var(--s-2)}.tdt-app .css-title{font-family:var(--font-display);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#fff;letter-spacing:var(--ls-caps);text-transform:uppercase}.tdt-app .css-tabs{display:flex;gap:var(--s-1)}.tdt-app .css-tab{padding:4px 12px;border-radius:var(--r-sm);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1px solid #444;background:transparent;color:#888;cursor:pointer;transition:.15s;font-family:var(--font-sans)}.tdt-app .css-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}.tdt-app .compat-toggle{display:flex;align-items:center;gap:var(--s-2);cursor:pointer;user-select:none}.tdt-app .compat-toggle input{display:none}.tdt-app .compat-check{width:18px;height:18px;border-radius:var(--r-sm);border:1.5px solid #555;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring)}.tdt-app .compat-toggle input:checked+.compat-check{background:var(--accent);border-color:var(--accent)}.tdt-app .compat-toggle input:checked+.compat-check::after{content:'\2713';color:#fff;font-size:12px;font-weight:var(--fw-bold)}.tdt-app .compat-label{font-size:var(--fs-xs);color:#999}.tdt-app .css-code{padding:var(--s-4) var(--s-5);font-family:var(--font-mono);font-size:var(--fs-sm);line-height:1.8;color:#a6e3a1;overflow-x:auto;counter-reset:line;max-height:200px;overflow-y:auto}.tdt-app .css-code .line{display:block;position:relative;padding-left:36px;white-space:pre-wrap}.tdt-app .css-code .line::before{counter-increment:line;content:counter(line);position:absolute;left:0;width:28px;text-align:right;color:#585b70;font-size:var(--fs-xs)}.tdt-app .css-code .prop{color:#89b4fa}.tdt-app .css-code .val{color:#a6e3a1}.tdt-app .copy-btn{display:flex;align-items:center;justify-content:center;gap:var(--s-2);width:calc(100% - var(--s-5)*2);margin:var(--s-4) var(--s-5) var(--s-5);padding:var(--s-3);border-radius:var(--r-sm);background:var(--paper);border:none;font-size:var(--fs-base);font-weight:var(--fw-bold);color:var(--ink);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans)}.tdt-app .copy-btn:hover{background:var(--wash);transform:translateY(-1px)}.tdt-app .copy-btn svg{width:18px;height:18px}.tdt-app .anim-toggle{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-3);padding:var(--s-3);background:var(--wash);border-radius:var(--r-sm);border:1px solid var(--line)}.tdt-app .anim-toggle label{font-size:var(--fs-xs);color:var(--sub);font-weight:var(--fw-medium);cursor:pointer;display:flex;align-items:center;gap:var(--s-2)}.tdt-app .anim-toggle input[type=checkbox]{accent-color:var(--accent)}.tdt-app .anim-speed{display:flex;align-items:center;gap:var(--s-2);margin-left:auto}.tdt-app .anim-speed label{font-size:var(--fs-2xs);color:var(--faint)}.tdt-app .anim-speed input{width:60px;padding:4px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-xs);font-family:var(--font-mono);text-align:center;outline:none}
-@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}.tdt-app .animated{background-size:200% 200%!important;animation:gradientShift var(--anim-speed,3s) ease infinite!important}.tdt-app .toast{position:fixed;bottom:var(--s-6);left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--paper);padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-sm);z-index:200;transition:.3s var(--ease-spring);pointer-events:none}.tdt-app .toast.show{transform:translateX(-50%) translateY(0)}
-@media(max-width:800px){.tdt-app .preview-area{height:25vh;min-height:160px}.tdt-app .controls-card{padding:var(--s-4);margin-top:-30px;border-radius:var(--r)}.tdt-app .top-row{flex-direction:column}.tdt-app .middle-row{grid-template-columns:1fr}.tdt-app .presets-section{min-width:auto}.tdt-app .picker-canvas-wrap{max-width:250px}}
+.tdt-app *, .tdt-app *::before, .tdt-app *::after{box-sizing:border-box;margin:0;padding:0}.tdt-app, .tdt-app{min-height:100vh;font-family:var(--font-sans);background:var(--canvas);color:var(--ink)}.tdt-app{display:flex;flex-direction:column}.tdt-app .theme-toggle{position:fixed;top:var(--s-4);right:var(--s-4);z-index:50;width:36px;height:36px;border-radius:var(--r-sm);background:var(--paper);border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease-spring);font-size:16px}.tdt-app .theme-toggle:hover{background:var(--wash);color:var(--ink)}.tdt-app .preview-area{width:100%;height:40vh;min-height:240px;position:relative;transition:background .3s var(--ease-spring);overflow:hidden}.tdt-app .preview-area .grain-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:var(--grain-opacity,0.15);mix-blend-mode:overlay}.tdt-app .preview-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}.tdt-app .preview-text{font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:var(--fw-bold);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.3);opacity:0;transition:opacity .3s}.tdt-app .preview-text.show{opacity:1}.tdt-app .main-wrap{flex:1;max-width:1200px;width:100%;margin:0 auto;padding:0 var(--s-5) var(--s-8)}.tdt-app .controls-card{background:var(--paper);border-radius:var(--r-lg);box-shadow:0 4px 24px rgba(0,0,0,.06);padding:var(--s-6);margin-top:-40px;position:relative;z-index:2}.tdt-app .tab-bar{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:var(--s-5);overflow-x:auto}.tdt-app .tab-btn{padding:var(--s-3) var(--s-4);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s var(--ease-spring);white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;font-family:var(--font-sans)}.tdt-app .tab-btn:hover{color:var(--ink-2)}.tdt-app .tab-btn.active{color:var(--ink);border-bottom-color:var(--accent)}.tdt-app .tab-content{display:none}.tdt-app .tab-content.active{display:block}.tdt-app .stops-bar-wrap{position:relative;height:48px;margin-bottom:var(--s-3)}.tdt-app .stops-bar{width:100%;height:24px;border-radius:12px;position:relative;cursor:pointer;border:2px solid var(--line);overflow:visible}.tdt-app .stops-bar-gradient{position:absolute;inset:0;border-radius:var(--r-sm)}.tdt-app .stop-handle{position:absolute;top:50%;width:22px;height:30px;border-radius:var(--r-sm);border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);transform:translate(-50%,-50%);cursor:grab;z-index:5;transition:box-shadow .15s var(--ease-spring)}.tdt-app .stop-handle:hover{box-shadow:0 2px 12px rgba(0,0,0,.5)}.tdt-app .stop-handle.active{box-shadow:0 0 0 3px var(--accent),0 2px 12px rgba(0,0,0,.3)}.tdt-app .type-toggle{display:flex;border:1.5px solid var(--line);border-radius:var(--r-sm);overflow:hidden}.tdt-app .type-btn{padding:var(--s-2) var(--s-4);font-size:var(--fs-sm);font-weight:var(--fw-semi);border:none;background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2);font-family:var(--font-sans)}.tdt-app .type-btn.active{background:var(--ink);color:var(--paper)}.tdt-app .type-btn:hover:not(.active){background:var(--wash)}.tdt-app .angle-section{display:flex;align-items:center;gap:var(--s-3)}.tdt-app .angle-dial{width:48px;height:48px;border-radius:50%;background:conic-gradient(from 0deg,var(--line),var(--line-2),var(--line),var(--line-2),var(--line));position:relative;cursor:pointer;border:2px solid var(--line)}.tdt-app .angle-dial::after{content:'';position:absolute;top:50%;left:50%;width:2px;height:20px;background:var(--ink);transform-origin:bottom center;transform:translate(-50%,-100%) rotate(var(--angle,90deg));border-radius:1px}.tdt-app .angle-input{width:56px;padding:6px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:var(--font-mono);text-align:center;outline:none}.tdt-app .angle-input:focus{border-color:var(--accent)}.tdt-app .stops-list{display:flex;flex-direction:column;gap:var(--s-2);max-height:200px;overflow-y:auto}.tdt-app .stop-row{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);border:1.5px solid var(--line);transition:.15s var(--ease-spring);cursor:pointer}.tdt-app .stop-row:hover{border-color:var(--faint)}.tdt-app .stop-row.active{border-color:var(--accent);background:var(--wash)}.tdt-app .stop-color-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;position:relative;overflow:hidden}.tdt-app .stop-color-dot input[type=color]{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);border:none;cursor:pointer}.tdt-app .stop-hex{flex:1;border:none;outline:none;font-size:var(--fs-sm);font-family:var(--font-mono);font-weight:var(--fw-medium);background:transparent;width:80px}.tdt-app .stop-pos{width:48px;padding:4px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-xs);font-family:var(--font-mono);text-align:center;outline:none}.tdt-app .stop-pos:focus{border-color:var(--accent)}.tdt-app .stop-remove{width:24px;height:24px;border-radius:50%;background:transparent;border:none;color:var(--faint);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:.15s var(--ease-spring)}.tdt-app .stop-remove:hover{background:#fee2e2;color:#dc2626}.tdt-app .add-stop-btn{display:flex;align-items:center;justify-content:center;gap:var(--s-2);padding:var(--s-2);border:1.5px dashed var(--line);border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:var(--fw-semi);color:var(--faint);cursor:pointer;transition:.15s var(--ease-spring);background:transparent;font-family:var(--font-sans)}.tdt-app .add-stop-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--wash)}.tdt-app .anim-panel{background:var(--wash);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-4);margin-top:var(--s-4)}.tdt-app .anim-row{display:flex;gap:var(--s-3);flex-wrap:wrap;align-items:flex-end}.tdt-app .anim-group{display:flex;flex-direction:column;gap:4px}.tdt-app .anim-group label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi)}.tdt-app .anim-group select, .tdt-app .anim-group input{padding:6px 10px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:var(--font-sans);background:var(--paper);color:var(--ink);outline:none}.tdt-app .anim-group select:focus, .tdt-app .anim-group input:focus{border-color:var(--accent)}.tdt-app .anim-group input[type=range]{width:120px;padding:0;height:6px;-webkit-appearance:none;background:var(--line);border:none;border-radius:3px}.tdt-app .anim-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--paper)}.tdt-app .anim-toggle-btn{padding:8px 16px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:.15s var(--ease-spring);border:1.5px solid var(--line);background:var(--paper);color:var(--ink-2);font-family:var(--font-sans)}.tdt-app .anim-toggle-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .anim-toggle-btn:hover:not(.active){background:var(--wash)}.tdt-app .preset-category{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi);margin-bottom:var(--s-2);margin-top:var(--s-3)}.tdt-app .preset-category:first-child{margin-top:0}.tdt-app .presets-grid{display:flex;gap:var(--s-2);flex-wrap:wrap}.tdt-app .preset-swatch{width:40px;height:40px;border-radius:var(--r-sm);cursor:pointer;border:2px solid transparent;transition:.15s var(--ease-spring);flex-shrink:0}.tdt-app .preset-swatch:hover{transform:scale(1.1);border-color:var(--faint)}.tdt-app .preset-swatch.active{border-color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.15)}.tdt-app .random-btn{width:40px;height:40px;border-radius:var(--r-sm);background:var(--wash);border:1.5px solid var(--line);color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring);font-size:18px}.tdt-app .random-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .picker-section{display:flex;flex-direction:column;gap:4px}.tdt-app .section-label{font-size:var(--fs-2xs);font-weight:var(--fw-bold);text-transform:uppercase;letter-spacing:var(--ls-caps);color:var(--faint);margin-bottom:var(--s-1)}.tdt-app .picker-canvas-wrap{position:relative;width:100%;aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;cursor:crosshair;border:1px solid var(--line)}.tdt-app .picker-canvas-wrap canvas{width:100%;height:100%;display:block}.tdt-app .picker-cursor{position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none;z-index:2}.tdt-app .hue-slider-wrap{position:relative;height:18px;border-radius:9px;cursor:pointer;overflow:hidden;border:1px solid var(--line)}.tdt-app .hue-slider-wrap canvas{width:100%;height:100%;display:block}.tdt-app .hue-thumb{position:absolute;top:50%;width:10px;height:22px;border-radius:5px;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transform:translate(-50%,-50%);pointer-events:none;z-index:2}.tdt-app .hex-input-wrap{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:var(--s-2) var(--s-3);gap:var(--s-2)}.tdt-app .hex-input-wrap:focus-within{border-color:var(--accent)}.tdt-app .hex-input{flex:1;border:none;outline:none;font-size:var(--fs-base);font-family:var(--font-mono);font-weight:var(--fw-bold);letter-spacing:.5px;background:transparent}.tdt-app .rgba-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-2)}.tdt-app .rgba-field{display:flex;flex-direction:column;align-items:center;gap:2px}.tdt-app .rgba-field label{font-size:var(--fs-2xs);color:var(--faint);font-weight:var(--fw-semi)}.tdt-app .rgba-field input{width:100%;padding:6px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:var(--font-mono);text-align:center;outline:none}.tdt-app .rgba-field input:focus{border-color:var(--accent)}.tdt-app .css-output{background:#1e1e2e;border-radius:var(--r-lg);margin-top:var(--s-5);overflow:hidden}.tdt-app .css-header{display:flex;align-items:center;justify-content:space-between;padding:var(--s-4) var(--s-5);border-bottom:1px solid #2e2e3e;flex-wrap:wrap;gap:var(--s-2)}.tdt-app .css-title{font-family:var(--font-display);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#fff;letter-spacing:var(--ls-caps);text-transform:uppercase}.tdt-app .css-tabs{display:flex;gap:var(--s-1)}.tdt-app .css-tab{padding:4px 12px;border-radius:var(--r-sm);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1px solid #444;background:transparent;color:#888;cursor:pointer;transition:.15s;font-family:var(--font-sans)}.tdt-app .css-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}.tdt-app .css-code{padding:var(--s-4) var(--s-5);font-family:var(--font-mono);font-size:var(--fs-sm);line-height:1.8;color:#a6e3a1;overflow-x:auto;max-height:200px;overflow-y:auto;white-space:pre-wrap}.tdt-app .copy-btn{display:flex;align-items:center;justify-content:center;gap:var(--s-2);width:calc(100% - var(--s-5)*2);margin:var(--s-4) var(--s-5) var(--s-5);padding:var(--s-3);border-radius:var(--r-sm);background:var(--paper);border:none;font-size:var(--fs-base);font-weight:var(--fw-bold);color:var(--ink);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans)}.tdt-app .copy-btn:hover{background:var(--wash);transform:translateY(-1px)}.tdt-app .copy-btn svg{width:18px;height:18px}.tdt-app .preview-modes{display:flex;gap:var(--s-2);margin-top:var(--s-3);flex-wrap:wrap}.tdt-app .preview-mode-btn{padding:6px 12px;border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);color:var(--ink-2);cursor:pointer;transition:.15s var(--ease-spring);font-family:var(--font-sans)}.tdt-app .preview-mode-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .preview-mode-btn:hover:not(.active){background:var(--wash)}.tdt-app .toast{position:fixed;bottom:var(--s-6);left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--paper);padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-sm);z-index:200;transition:.3s var(--ease-spring);pointer-events:none}.tdt-app .toast.show{transform:translateX(-50%) translateY(0)}.tdt-app .top-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5);margin-bottom:var(--s-5)}.tdt-app .bottom-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s-5)}
 
+
+@keyframes gradientFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes gradientSpin{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
+@keyframes gradientPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes gradientDiag{0%{background-position:0% 0%}50%{background-position:100% 100%}100%{background-position:0% 0%}}
+@keyframes gradientRadial{0%{background-size:100% 100%}50%{background-size:150% 150%}100%{background-size:100% 100%}}.tdt-app .anim-flow{background-size:200% 200%!important;animation:gradientFlow var(--anim-speed,3s) ease infinite}.tdt-app .anim-spin{animation:gradientSpin var(--anim-speed,3s) linear infinite}.tdt-app .anim-pulse{animation:gradientPulse var(--anim-speed,3s) ease-in-out infinite}.tdt-app .anim-diag{background-size:200% 200%!important;animation:gradientDiag var(--anim-speed,3s) ease infinite}.tdt-app .anim-radial{animation:gradientRadial var(--anim-speed,3s) ease-in-out infinite}.tdt-app .grain-controls{background:var(--wash);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-4);margin-top:var(--s-4)}.tdt-app .grain-row{display:flex;gap:var(--s-3);flex-wrap:wrap;align-items:flex-end}.tdt-app .grain-group{display:flex;flex-direction:column;gap:4px}.tdt-app .grain-group label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);font-weight:var(--fw-semi)}.tdt-app .grain-group select, .tdt-app .grain-group input{padding:6px 10px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-sm);font-family:var(--font-sans);background:var(--paper);color:var(--ink);outline:none}.tdt-app .grain-group select:focus, .tdt-app .grain-group input:focus{border-color:var(--accent)}.tdt-app .grain-group input[type=range]{width:120px;padding:0;height:6px;-webkit-appearance:none;background:var(--line);border:none;border-radius:3px}.tdt-app .grain-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--paper)}.tdt-app .grain-toggle-btn{padding:8px 16px;border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:.15s var(--ease-spring);border:1.5px solid var(--line);background:var(--paper);color:var(--ink-2);font-family:var(--font-sans)}.tdt-app .grain-toggle-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .grain-toggle-btn:hover:not(.active){background:var(--wash)}.tdt-app .grain-preview{height:80px;border-radius:var(--r-sm);overflow:hidden;position:relative;margin-top:var(--s-3);border:1px solid var(--line)}
+
+
+@media(max-width:900px){.tdt-app .preview-area{height:30vh;min-height:180px}.tdt-app .controls-card{padding:var(--s-4);margin-top:-30px;border-radius:var(--r)}.tdt-app .top-grid, .tdt-app .bottom-grid{grid-template-columns:1fr}.tdt-app .picker-canvas-wrap{max-width:250px}
+}
+
+/* Tool-specific tokens the site does not define, scoped to the wrapper. */
 .tdt-app{
   --accent2:#4f6fff;
   --green:var(--free);
@@ -881,22 +1114,20 @@ TDT_CONTRAST_CHECKER_JS
   --red:#FF6B6B;
 }
 
-/* These were authored as full-viewport apps: html/body carried height:100%
-   and overflow:hidden, and inner panels used 100vh. Inside a page that has a
-   header, footer and its own scroll, that has to become a bounded box.
-
-   A fixed height (not min-height) is deliberate: it reserves the space before
-   the JS runs, so the tool cannot push the footer down as it initialises.
-   That is the difference between a good and a bad CLS score here.
+/* These are authored as full-viewport apps: html/body carry height:100% and
+   overflow:hidden, and inner panels use 100vh. Inside a page with a header,
+   a footer and its own scroll, that has to become a bounded box.
 
    `position:relative; z-index:0` is the important line. The site header is
-   sticky at z-index 200; these tools ship modals at 100 and toasts at 200, so
-   a tool modal opened UNDER the header and a toast tied with it. Making
-   .tdt-app its own stacking context makes every z-index inside it local, so
-   the tool can never fight the site chrome again. `contain:layout paint` also
-   makes this the containing block for the tools' position:fixed overlays, so
-   they land inside the app rather than over the whole viewport — which is what
-   you want from a tool embedded in a page. */
+   sticky at z-index 200 and these tools ship overlays and toasts at 100-200,
+   so without a stacking context a tool overlay opens UNDER the site header.
+   Making .tdt-app its own context makes every z-index inside it local.
+   `contain:layout paint` also makes this the containing block for their
+   position:fixed overlays, so those land inside the app rather than over the
+   whole viewport.
+
+   Height is fixed rather than min-height so the space is reserved before the
+   JS runs, which keeps CLS near zero. */
 .tdt-app{
   position:relative;
   z-index:0;
@@ -909,132 +1140,273 @@ TDT_CONTRAST_CHECKER_JS
   backdrop-filter:var(--glass-blur);
   box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
   contain:layout paint;
-}
-
-/* Break the app out of the prose column. These are workspaces, not
-   paragraphs — Adobe's colour wheel is the hero of its page and this should
-   be too. Clamped so it never exceeds the site's --max grid. */
-.tdt-app{
   width:min(100vw - (2 * var(--gutter)), var(--max));
   max-width:none;
   margin-inline:auto;
   margin-block:var(--s-6);
 }
-.single .entry-content > .tdt-app,
-.page .entry-content > .tdt-app{ max-width:none; }
 
-.tdt-app .canvas-panel,
-.tdt-app .preview-panel,
-.tdt-app .controls,
-.tdt-app .sidebar{ height:100%; max-height:100%; min-height:0; }
-
-/* The wheel was a fixed 280px on every screen — small enough that picking a
-   hue is fiddly, and far from the hero element it is in Adobe's colour wheel.
-   It is an <svg> with a viewBox, so scaling the wrapper scales the drawing
-   cleanly with no JS change. */
-.tdt-app .wheel-wrap{
-  width:clamp(280px, 46vmin, 520px) !important;
-  height:clamp(280px, 46vmin, 520px) !important;
-}
-.tdt-app .wheel-wrap > svg,
-.tdt-app #colorWheel{ width:100%; height:100%; display:block; }
-
-/* Harmony tiles: Adobe shows these as generously sized diagram tiles, and at
-   40px ours were cramped enough that the diagrams were hard to read. */
-.tdt-app .harmony-btn{
-  width:52px; height:52px;
-  border-radius:var(--r);
-}
-.tdt-app .harmony-row{ gap:var(--s-3); }
-
-/* Tool chrome picks up the site's glass treatment so it reads as part of the
-   site rather than an embedded iframe. Deliberately limited to a handful of
-   chrome surfaces — never repeated across list items, per the performance
-   rule that keeps backdrop-filter off the 473-card grid. */
+/* Their own 100vh panels become 100% of that box. */
+.tdt-app .app,
 .tdt-app .sidebar,
-.tdt-app .controls,
-.tdt-app .controls-card,
-.tdt-app .toolbar{
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap{ height:100%; max-height:100%; min-height:0; }
+.tdt-app .app{ width:100%; }
+
+/* The wheel is the hero control and shipped at a fixed 320px. It scales with
+   the viewport instead, and gets genuinely large on a desktop. */
+.tdt-app .wheel-container{
+  width:clamp(300px, 44vmin, 520px) !important;
+  height:clamp(300px, 44vmin, 520px) !important;
+}
+.tdt-app .wheel-container > svg,
+.tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
+
+/* The rails were hard 380-400px, which starved the main panel on narrower
+   desktops. Fluid, with the same visual weight on a wide screen. */
+.tdt-app .sidebar{
+  width:clamp(320px, 30%, 420px) !important;
+  min-width:0 !important;
+}
+.tdt-app .main-panel,
+.tdt-app .preview-area{ min-width:0; }
+
+/* The gradient tool scrolls its own page rather than filling a viewport, so
+   it gets the box's scroll instead of the document's. */
+.tdt-app--gradient-generator{ overflow-y:auto; }
+.tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px); }
+
+/* Site glass on tool chrome, so it reads as part of the site rather than an
+   embedded iframe. Deliberately a handful of chrome surfaces only — never
+   repeated across list items, per the rule that keeps backdrop-filter off
+   the 473-card grid. */
+.tdt-app .sidebar,
+.tdt-app .controls-card{
   background:var(--glass-fill);
   -webkit-backdrop-filter:var(--glass-blur);
   backdrop-filter:var(--glass-blur);
   border-color:var(--glass-border);
 }
-.tdt-app .swatch-card{ border-radius:var(--r-lg); }
 
 @media(max-width:900px){
-  /* Stacked, and tall enough that the wheel and the swatches are both usable
-     without the panels collapsing into slivers. */
   .tdt-app{
     height:auto;
-    min-height:auto;
     overflow:visible;
     width:auto;
     margin-inline:0;
     border-radius:var(--r-lg);
   }
-  .tdt-app .canvas-panel,
-  .tdt-app .preview-panel,
-  .tdt-app .controls,
-  .tdt-app .sidebar{ height:auto; max-height:none; }
-  .tdt-app .color-wheel,
-  .tdt-app .wheel,
-  .tdt-app #colorWheel{
+  .tdt-app .app{ flex-direction:column; height:auto; }
+  .tdt-app .app,
+  .tdt-app .sidebar,
+  .tdt-app .main-panel,
+  .tdt-app .wheel-panel,
+  .tdt-app .main-wrap{ height:auto; max-height:none; }
+  .tdt-app .sidebar{ width:100% !important; }
+  .tdt-app .wheel-container{
     width:min(78vw, 340px) !important;
     height:min(78vw, 340px) !important;
   }
-  /* Touch targets. 44px is the accessibility floor and several of these
-     shipped at 28-32px. */
+  /* 44px is the accessibility floor for touch targets. */
   .tdt-app button,
-  .tdt-app .tab,
-  .tdt-app .tiny-btn{ min-height:44px; }
+  .tdt-app .tab{ min-height:44px; }
 }
 TDT_GRADIENT_GENERATOR_CSS
 ,
 			'html' => <<<'TDT_GRADIENT_GENERATOR_HTML'
-<div class="preview-area" id="previewArea"></div>
+<div class="preview-area" id="previewArea">
+  <canvas class="grain-overlay" id="grainCanvas"></canvas>
+  <div class="preview-overlay"><span class="preview-text" id="previewText">Gradient Preview</span></div>
+</div>
 <div class="main-wrap">
   <div class="controls-card">
-    <div class="top-row">
-      <div class="stops-section">
-        <div class="stops-bar-wrap"><div class="stops-bar" id="stopsBar"><div class="stops-bar-gradient" id="stopsBarGradient"></div></div><div id="stopHandles"></div></div>
-        <div class="stops-labels"><input type="number" id="stopLabelStart" min="0" max="100" value="0"><input type="number" id="stopLabelEnd" min="0" max="100" value="100"></div>
-        <div class="anim-toggle"><label><input type="checkbox" id="animCheck" onchange="toggleAnimation()"> Animate</label><div class="anim-speed"><label>Speed</label><input type="number" id="animSpeed" value="3" min="1" max="20" onchange="updateAnimSpeed()">s</div></div>
-      </div>
-      <div><div class="type-toggle"><button class="type-btn active" data-type="linear">Linear</button><button class="type-btn" data-type="radial">Radial</button><button class="type-btn" data-type="conic">Conic</button></div></div>
-      <div class="angle-section"><div><div class="angle-dial" id="angleDial"></div><div class="angle-label" style="text-align:center;margin-top:4px">Ang</div></div><div><input type="number" class="angle-input" id="angleInput" min="0" max="360" value="90"><div class="angle-label" style="text-align:center;margin-top:4px">Deg</div></div></div>
-      <div class="presets-section">
-        <div style="display:flex;align-items:center;gap:var(--s-2);margin-bottom:var(--s-2)"><span class="preset-category" style="margin:0">Presets</span><button class="random-btn" onclick="randomGradient()" title="Random gradient">&#127922;</button></div>
-        <div class="presets-grid" id="presets"></div>
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="editor">Editor</button>
+      <button class="tab-btn" data-tab="animation">Animation</button>
+      <button class="tab-btn" data-tab="grain">Grain</button>
+      <button class="tab-btn" data-tab="presets">Presets</button>
+      <button class="tab-btn" data-tab="preview">Preview</button>
+    </div>
+
+    <!-- Editor Tab -->
+    <div class="tab-content active" id="tab-editor">
+      <div class="top-grid">
+        <div>
+          <div class="stops-bar-wrap"><div class="stops-bar" id="stopsBar"><div class="stops-bar-gradient" id="stopsBarGradient"></div></div><div id="stopHandles"></div></div>
+          <div style="display:flex;gap:var(--s-3);align-items:center;flex-wrap:wrap">
+            <div class="type-toggle"><button class="type-btn active" data-type="linear">Linear</button><button class="type-btn" data-type="radial">Radial</button><button class="type-btn" data-type="conic">Conic</button></div>
+            <div class="angle-section"><input type="number" class="angle-input" id="angleInput" min="0" max="360" value="90"><div class="angle-dial" id="angleDial"></div></div>
+          </div>
+          <div class="stops-list" id="stopsList"></div>
+          <button class="add-stop-btn" onclick="addStop()">+ Add Color Stop <span style="opacity:.6;font-size:10px">(${stops.length}/15)</span></button>
+        </div>
+        <div class="picker-section">
+          <div class="section-label">Color Picker</div>
+          <div class="picker-canvas-wrap" id="pickerWrap"><canvas id="pickerCanvas"></canvas><div class="picker-cursor" id="pickerCursor"></div></div>
+          <div style="height:var(--s-2)"></div>
+          <div class="hue-slider-wrap" id="hueSliderWrap"><canvas id="hueCanvas"></canvas><div class="hue-thumb" id="hueThumb"></div></div>
+          <div style="height:var(--s-3)"></div>
+          <div class="hex-input-wrap"><span style="font-size:var(--fs-sm);color:var(--faint);font-weight:var(--fw-semi)">HEX</span><input type="text" class="hex-input" id="hexInput" value="#630E33" maxlength="9" spellcheck="false"></div>
+          <div style="height:var(--s-3)"></div>
+          <div class="section-label">RGBA</div>
+          <div class="rgba-grid">
+            <div class="rgba-field"><label>R</label><input type="number" id="rInput" min="0" max="255" value="99"></div>
+            <div class="rgba-field"><label>G</label><input type="number" id="gInput" min="0" max="255" value="14"></div>
+            <div class="rgba-field"><label>B</label><input type="number" id="bInput" min="0" max="255" value="51"></div>
+            <div class="rgba-field"><label>A</label><input type="number" id="aInput" min="0" max="100" value="100"></div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="middle-row">
-      <div class="picker-section">
-        <div class="section-label">Picker</div>
-        <div class="picker-canvas-wrap" id="pickerWrap"><canvas id="pickerCanvas"></canvas><div class="picker-cursor" id="pickerCursor"></div></div>
-        <div style="height:var(--s-2)"></div>
-        <div class="hue-slider-wrap" id="hueSliderWrap"><canvas id="hueCanvas"></canvas><div class="hue-thumb" id="hueThumb"></div></div>
-        <div style="height:var(--s-2)"></div>
-        <div class="alpha-slider-wrap" id="alphaSliderWrap"><div class="checkerboard"></div><canvas id="alphaCanvas"></canvas><div class="alpha-thumb" id="alphaThumb"></div></div>
+
+    <!-- Animation Tab -->
+    <div class="tab-content" id="tab-animation">
+      <div class="anim-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-3)">
+          <span class="section-label" style="margin:0">Animation Controls</span>
+          <button class="anim-toggle-btn" id="animToggle" onclick="toggleAnimation()">Enable Animation</button>
+        </div>
+        <div class="anim-row">
+          <div class="anim-group">
+            <label>Animation Type</label>
+            <select id="animType" onchange="updateAnimation()">
+              <option value="flow">Flow (background-position)</option>
+              <option value="spin">Hue Rotate</option>
+              <option value="pulse">Pulse (scale)</option>
+              <option value="diag">Diagonal Flow</option>
+              <option value="radial">Radial Pulse</option>
+            </select>
+          </div>
+          <div class="anim-group">
+            <label>Speed</label>
+            <input type="range" id="animSpeed" min="1" max="20" value="3" oninput="updateAnimSpeed()">
+          </div>
+          <div class="anim-group">
+            <label>Duration: <span id="speedVal">3</span>s</label>
+          </div>
+          <div class="anim-group">
+            <label>Easing</label>
+            <select id="animEasing" onchange="updateAnimation()">
+              <option value="ease">Ease</option>
+              <option value="linear">Linear</option>
+              <option value="ease-in">Ease In</option>
+              <option value="ease-out">Ease Out</option>
+              <option value="ease-in-out">Ease In Out</option>
+              <option value="cubic-bezier(.16,1,.3,1)">Spring</option>
+            </select>
+          </div>
+          <div class="anim-group">
+            <label>Direction</label>
+            <select id="animDirection" onchange="updateAnimation()">
+              <option value="normal">Normal</option>
+              <option value="reverse">Reverse</option>
+              <option value="alternate">Alternate</option>
+              <option value="alternate-reverse">Alt Reverse</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:var(--s-3);padding:var(--s-3);background:var(--paper);border-radius:var(--r-sm);border:1px solid var(--line)">
+          <div class="section-label" style="margin-bottom:var(--s-2)">Animation Preview</div>
+          <div style="height:80px;border-radius:var(--r-sm);overflow:hidden" id="animPreviewBox"></div>
+        </div>
       </div>
-      <div class="hex-rgba-section">
-        <div class="section-label">Hex</div>
-        <div class="hex-input-wrap"><input type="text" class="hex-input" id="hexInput" value="#630E33" maxlength="9" spellcheck="false"></div>
-        <div class="section-label" style="margin-top:var(--s-3)">RGBA</div>
-        <div class="rgba-grid"><div class="rgba-field"><label>R</label><input type="number" id="rInput" min="0" max="255" value="99"></div><div class="rgba-field"><label>G</label><input type="number" id="gInput" min="0" max="255" value="14"></div><div class="rgba-field"><label>B</label><input type="number" id="bInput" min="0" max="255" value="51"></div><div class="rgba-field"><label>A</label><input type="number" id="aInput" min="0" max="100" value="100"></div></div>
+    </div>
+
+    <!-- Grain Tab -->
+    <div class="tab-content" id="tab-grain">
+      <div class="grain-controls">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-3)">
+          <span class="section-label" style="margin:0">Film Grain / Noise Overlay</span>
+          <button class="grain-toggle-btn" id="grainToggle" onclick="toggleGrain()">Enable Grain</button>
+        </div>
+        <div class="grain-row">
+          <div class="grain-group">
+            <label>Grain Type</label>
+            <select id="grainType" onchange="updateGrain()">
+              <option value="noise">Film Noise</option>
+              <option value="static">Static</option>
+              <option value="dots">Halftone Dots</option>
+              <option value="lines">Scan Lines</option>
+              <option value="paper">Paper Texture</option>
+            </select>
+          </div>
+          <div class="grain-group">
+            <label>Intensity</label>
+            <input type="range" id="grainIntensity" min="1" max="100" value="20" oninput="updateGrain()">
+          </div>
+          <div class="grain-group">
+            <label>Size</label>
+            <input type="range" id="grainSize" min="1" max="10" value="3" oninput="updateGrain()">
+          </div>
+          <div class="grain-group">
+            <label>Speed</label>
+            <input type="range" id="grainSpeed" min="0" max="10" value="5" oninput="updateGrain()">
+          </div>
+          <div class="grain-group">
+            <label>Blend Mode</label>
+            <select id="grainBlend" onchange="updateGrain()">
+              <option value="overlay">Overlay</option>
+              <option value="multiply">Multiply</option>
+              <option value="screen">Screen</option>
+              <option value="soft-light">Soft Light</option>
+              <option value="hard-light">Hard Light</option>
+              <option value="color-dodge">Color Dodge</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:var(--s-3);margin-top:var(--s-3)">
+          <div class="grain-group">
+            <label>Opacity: <span id="grainOpacityVal">20</span>%</label>
+            <input type="range" id="grainOpacity" min="0" max="100" value="20" oninput="updateGrain()">
+          </div>
+          <div class="grain-group">
+            <label>Animate Grain</label>
+            <select id="grainAnimate" onchange="updateGrain()">
+              <option value="off">Off</option>
+              <option value="slow">Slow</option>
+              <option value="medium" selected>Medium</option>
+              <option value="fast">Fast</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:var(--s-3);padding:var(--s-3);background:var(--paper);border-radius:var(--r-sm);border:1px solid var(--line)">
+          <div class="section-label" style="margin-bottom:var(--s-2)">Grain Preview</div>
+          <div class="grain-preview" id="grainPreview"></div>
+        </div>
       </div>
-      <div class="stops-list-section">
-        <div class="section-label">Stops</div>
-        <div id="stopsList"></div>
-        <button class="add-stop-btn" onclick="addStop()">+ Add Stop</button>
+    </div>
+
+    <!-- Presets Tab -->
+    <div class="tab-content" id="tab-presets">
+      <div id="presetsContainer"></div>
+    </div>
+
+    <!-- Preview Tab -->
+    <div class="tab-content" id="tab-preview">
+      <div class="section-label">Preview Mode</div>
+      <div class="preview-modes">
+        <button class="preview-mode-btn active" data-mode="full">Full Background</button>
+        <button class="preview-mode-btn" data-mode="text">Gradient Text</button>
+        <button class="preview-mode-btn" data-mode="card">Card</button>
+        <button class="preview-mode-btn" data-mode="button">Button</button>
+        <button class="preview-mode-btn" data-mode="border">Gradient Border</button>
       </div>
+      <div style="margin-top:var(--s-4);min-height:200px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)" id="previewModeBox"></div>
     </div>
   </div>
+
+  <!-- CSS Output -->
   <div class="css-output">
     <div class="css-header">
-      <span class="css-title">CSS</span>
-      <div class="css-tabs"><button class="css-tab active" onclick="setCSSTab('css',this)">CSS</button><button class="css-tab" onclick="setCSSTab('vars',this)">CSS Vars</button><button class="css-tab" onclick="setCSSTab('tailwind',this)">Tailwind</button><button class="css-tab" onclick="setCSSTab('scss',this)">SCSS</button></div>
-      <label class="compat-toggle"><input type="checkbox" id="compatCheck"><span class="compat-check"></span><span class="compat-label">IE6+</span></label>
+      <span class="css-title">CSS Output</span>
+      <div class="css-tabs">
+        <button class="css-tab active" onclick="setCSSTab('css',this)">CSS</button>
+        <button class="css-tab" onclick="setCSSTab('vars',this)">CSS Vars</button>
+        <button class="css-tab" onclick="setCSSTab('tailwind',this)">Tailwind</button>
+        <button class="css-tab" onclick="setCSSTab('scss',this)">SCSS</button>
+        <button class="css-tab" onclick="setCSSTab('animation',this)">Animation</button>
+      </div>
     </div>
     <div class="css-code" id="cssCode"></div>
     <button class="copy-btn" onclick="copyOutput()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy to clipboard</button>
@@ -1044,16 +1416,18 @@ TDT_GRADIENT_GENERATOR_CSS
 TDT_GRADIENT_GENERATOR_HTML
 ,
 			'js' => <<<'TDT_GRADIENT_GENERATOR_JS'
+/* All three tools call navigator.clipboard.writeText(...) with no .catch().
+   That API rejects for ordinary reasons — an unfocused document, a
+   permissions policy, an insecure context — and without a catch the failure
+   is completely silent: no copy, no toast, no console error. */
 function tdtCopy(text){
   function legacy(){
     try{
       var ta=document.createElement('textarea');
-      ta.value=text;
-      ta.setAttribute('readonly','');
+      ta.value=text; ta.setAttribute('readonly','');
       ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
       document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
       var ok=document.execCommand('copy');
       document.body.removeChild(ta);
       return ok;
@@ -1071,28 +1445,41 @@ function tdtCopy(text){
    Firefox. The element has to be in the document. */
 function tdtDownload(href, filename){
   var a=document.createElement('a');
-  a.href=href;
-  a.download=filename;
-  a.rel='noopener';
+  a.href=href; a.download=filename; a.rel='noopener';
   a.style.display='none';
   document.body.appendChild(a);
   a.click();
-  setTimeout(function(){
-    if (a.parentNode) { a.parentNode.removeChild(a); }
-  }, 0);
+  setTimeout(function(){ if(a.parentNode){ a.parentNode.removeChild(a); } }, 0);
 }
 
 
+const html=document.documentElement;
+
 const C={hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]},rgbToHex(r,g,b){return'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')},rgbToHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;if(max===min){h=s=0}else{const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break}}return[h*360,s*100,l*100]},hslToRgb(h,s,l){h/=360;s/=100;l/=100;let r,g,b;if(s===0){r=g=b=l}else{const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const hue=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};r=hue(p,q,h+1/3);g=hue(p,q,h);b=hue(p,q,h-1/3)}return[Math.round(r*255),Math.round(g*255),Math.round(b*255)]},hslToHex(h,s,l){const[r,g,b]=this.hslToRgb(h,s,l);return this.rgbToHex(r,g,b)},hexToHsl(hex){const[r,g,b]=this.hexToRgb(hex);return this.rgbToHsl(r,g,b)}};
-let stops=[{color:'#630E33',pos:0},{color:'#94BBE9',pos:100}],activeStop=0,gradType='linear',angle=90,pickerHue=330,pickerSat=82,pickerLit=27,pickerAlpha=100,currentCSS='css';
-const presetCategories={Warm:[['#f5576c','#ff6a00'],['#fa709a','#fee140'],['#fccb90','#d57eeb'],['#ff9a9e','#fecfef']],Cool:[['#667eea','#764ba2'],['#4facfe','#00f2fe'],['#43e97b','#38f9d7'],['#00cdac','#8ddad5']],Vivid:[['#f093fb','#f5576c'],['#4facfe','#00f2fe'],['#fa709a','#fee140'],['#a18cd1','#fbc2eb']],Muted:[['#e0c3fc','#8ec5fc'],['#d4afc9','#8e9eab'],['#bdc2e8','#bdc2e8'],['#e8dcd4','#d4c5b9']]};
+
+let stops=[{color:'#630E33',pos:0},{color:'#94BBE9',pos:100}],activeStop=0,gradType='linear',angle=90,pickerHue=330,pickerSat=82,pickerLit=27,pickerAlpha=100,currentCSS='css',animEnabled=false;
+const presetCategories={
+  Sunset:[['#f5576c','#ff6a00'],['#fa709a','#fee140'],['#ff9a9e','#fecfef'],['#f093fb','#f5576c'],['#ffecd2','#fcb69f'],['#ff6a00','#ee0979'],['#f7971e','#ffd200']],
+  Ocean:[['#667eea','#764ba2'],['#4facfe','#00f2fe'],['#43e97b','#38f9d7'],['#00cdac','#8ddad5'],['#0093E9','#80D0C7'],['#065A82','#4FC3F7'],['#00416A','#4BA3C7']],
+  Neon:[['#00f260','#0575e6'],['#fc5c7d','#6a82fb'],['#11998e','#38ef7d'],['#ee0979','#ff6a00'],['#f7971e','#ffd200'],['#00F260','#0575E6'],['#D946EF','#8B5CF6']],
+  Pastel:[['#e0c3fc','#8ec5fc'],['#f5f7fa','#c3cfe2'],['#fdfcfb','#e2d1c3'],['#ffecd2','#fcb69f'],['#a1c4fd','#c2e9fb'],['#fbc2eb','#a6c1ee'],['#fdcbf1','#e6dee9']],
+  Dark:[['#0f0c29','#302b63','#24243e'],['#1a1a2e','#16213e','#0f3460'],['#000000','#434343'],['#141E30','#243B55'],['#0C0C1D','#1A1A2E'],['#1B1B2F','#162447','#1F4068'],['#0D0D0D','#1A1A2E']],
+  Vivid:[['#f093fb','#f5576c'],['#4facfe','#00f2fe'],['#fa709a','#fee140'],['#a18cd1','#fbc2eb'],['#fad0c4','#ffd1ff'],['#FF3CAC','#784BA0','#2B86C5'],['#00CDAC','#8DDAD5']],
+  Cosmic:[['#2C3E50','#FD746C'],['#0F2027','#203A43','#2C5364'],['#141E30','#243B55'],['#1A2980','#26D0CE'],['#4568DC','#B06AB3'],['#0F0C29','#302B63','#24243E'],['#360033','#0b8793']],
+  Earth:[['#3C3B3F','#605C3C'],['#56ab2f','#a8e063'],['#134E5E','#71B280'],['#C9D6FF','#E2E2E2'],['#D4A574','#C08552'],['#8B7355','#A0522D','#8B4513'],['#2E8B57','#228B22']],
+  Candy:[['#FF6B6B','#FFE66D'],['#A8E6CF','#FFD3B6'],['#FF8C94','#FFDDE1'],['#6C5CE7','#A29BFE'],['#FD79A8','#FDCB6E'],['#E17055','#FDCB6E','#00B894'],['#D63031','#E17055']],
+  Retro:[['#F7DC6F','#F39C12'],['#E74C3C','#C0392B'],['#2ECC71','#27AE60'],['#3498DB','#2980B9'],['#9B59B6','#8E44AD'],['#F1C40F','#E67E22','#E74C3C'],['#1ABC9C','#16A085']],
+  Sunset2:[['#FF512F','#DD2476'],['#F09819','#EDDE5D'],['#FF416C','#FF4B2B'],['#FC5C7D','#6A82FB'],['#D4A574','#C08552'],['#F2994A','#F2C94C','#EB5757'],['#FF7E5F','#FEB47B']],
+  Gradient2:[['#667eea','#764ba2','#f093fb'],['#4facfe','#00f2fe','#43e97b'],['#fa709a','#fee140','#43e97b'],['#a18cd1','#fbc2eb','#fad0c4'],['#ffecd2','#fcb69f','#ff9a9e'],['#4568DC','#B06AB3','#FF6B6B'],['#0F2027','#203A43','#2C5364']]
+};
 
 function getCSS(){const sorted=[...stops].sort((a,b)=>a.pos-b.pos);const cs=sorted.map(s=>{const[r,g,b]=C.hexToRgb(s.color);return`rgba(${r}, ${g}, ${b}, 1) ${s.pos}%`}).join(', ');if(gradType==='linear')return`linear-gradient(${angle}deg, ${cs})`;if(gradType==='radial')return`radial-gradient(circle, ${cs})`;return`conic-gradient(from ${angle}deg, ${cs})`}
 function getCSSVars(){const sorted=[...stops].sort((a,b)=>a.pos-b.pos);return`:root {\n${sorted.map((s,i)=>`  --gradient-${i+1}: ${s.color};`).join('\n')}\n  --gradient: ${getCSS()};\n}`}
-function getTailwind(){const c=[...stops].sort((a,b)=>a.pos-b.pos);const dirMap={0:'to-r',45:'to-br',90:'to-b',135:'to-bl',180:'to-l',225:'to-tl',270:'to-t',315:'to-tr'};return`// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      backgroundImage: {\n        'custom-gradient': '${getCSS()}',\n      }\n    }\n  }\n}`}
-function getSCSS(){const sorted=[...stops].sort((a,b)=>a.pos-b_pos);const vars=sorted.map((s,i)=>`$gradient-${i+1}: ${s.color};`).join('\n');return`${vars}\n\n$gradient: ${getCSS()};\n\n// Usage: background: $gradient;`}
+function getAnimationCSS(){const css=getCSS();return`/* Animated Gradient */\n.gradient-animated {\n  background: ${css};\n  background-size: 200% 200%;\n  animation: gradient-${document.getElementById('animType').value} ${document.getElementById('animSpeed').value}s ${document.getElementById('animEasing').value} infinite ${document.getElementById('animDirection').value};\n}\n\n@keyframes gradient-flow {\n  0% { background-position: 0% 50%; }\n  50% { background-position: 100% 50%; }\n  100% { background-position: 0% 50%; }\n}\n\n@keyframes gradient-spin {\n  0% { filter: hue-rotate(0deg); }\n  100% { filter: hue-rotate(360deg); }\n}\n\n@keyframes gradient-pulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.05); }\n}\n\n@keyframes gradient-diag {\n  0% { background-position: 0% 0%; }\n  50% { background-position: 100% 100%; }\n  100% { background-position: 0% 0%; }\n}\n\n@keyframes gradient-radial {\n  0%, 100% { background-size: 100% 100%; }\n  50% { background-size: 150% 150%; }\n}`}
+function getTailwind(){return`// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      backgroundImage: {\n        'custom-gradient': '${getCSS()}',\n      }\n    }\n  }\n}`}
+function getSCSS(){const sorted=[...stops].sort((a,b)=>a.pos-b.pos);const vars=sorted.map((s,i)=>`$gradient-${i+1}: ${s.color};`).join('\n');return`${vars}\n\n$gradient: ${getCSS()};\n\n// Usage: background: $gradient;`}
 
-function renderAll(){const css=getCSS(),fb=[...stops].sort((a,b)=>a.pos-b.pos)[0].color;document.getElementById('previewArea').style.background=css;document.getElementById('stopsBarGradient').style.background=`linear-gradient(90deg, ${[...stops].sort((a,b)=>a.pos-b.pos).map(s=>s.color+' '+s.pos+'%').join(', ')})`;renderHandles();renderStopsList();renderCSS();updateAngleDial();renderPresets()}
+function renderAll(){const css=getCSS();document.getElementById('previewArea').style.background=css;document.getElementById('stopsBarGradient').style.background=`linear-gradient(90deg, ${[...stops].sort((a,b)=>a.pos-b.pos).map(s=>s.color+' '+s.pos+'%').join(', ')})`;renderHandles();renderStopsList();renderCSS();updateAngleDial();renderPresets();updateAnimation();renderPreviewMode();if(grainEnabled)updateGrain()}
 function renderHandles(){const wrap=document.getElementById('stopHandles');wrap.innerHTML='';stops.forEach((s,i)=>{const h=document.createElement('div');h.className='stop-handle'+(i===activeStop?' active':'');h.style.left=s.pos+'%';h.style.background=s.color;h.style.position='absolute';h.style.top='10px';h.onmousedown=e=>{activeStop=i;startHandleDrag(e,i);renderAll()};h.ontouchstart=e=>{activeStop=i;startHandleDrag(e.touches[0],i);renderAll()};wrap.appendChild(h)})}
 let dragHandle=null;
 function startHandleDrag(e,i){dragHandle=i;const bar=document.getElementById('stopsBar');function onMove(ev){const rect=bar.getBoundingClientRect();stops[i].pos=Math.max(0,Math.min(100,Math.round(((ev.clientX||ev.pageX)-rect.left)/rect.width*100)));renderAll()}function onUp(){dragHandle=null;document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp)}document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp)}
@@ -1102,23 +1489,21 @@ function selectStop(i){activeStop=i;updatePickerFromColor(stops[i].color);render
 function changeStopColor(i,v){if(/^#?[0-9a-fA-F]{3,8}$/.test(v)){if(!v.startsWith('#'))v='#'+v;stops[i].color=v;updatePickerFromColor(v);renderAll()}}
 function changeStopPos(i,v){stops[i].pos=Math.max(0,Math.min(100,parseInt(v)||0));renderAll()}
 function removeStop(i){if(stops.length<=2)return;stops.splice(i,1);if(activeStop>=stops.length)activeStop=stops.length-1;renderAll()}
-function addStop(){const sorted=[...stops].sort((a,b)=>a.pos-b.pos);let newPos=50;for(let i=0;i<sorted.length-1;i++){newPos=Math.round((sorted[i].pos+sorted[i+1].pos)/2);break}stops.push({color:'#888888',pos:newPos});activeStop=stops.length-1;updatePickerFromColor('#888888');renderAll()}
-function renderCSS(){let code;switch(currentCSS){case'vars':code=getCSSVars();break;case'tailwind':code=getTailwind();break;case'scss':try{code=getSCSS()}catch(e){code=getCSSVars()}break;default:code=getCSS();if(document.getElementById('compatCheck').checked){const sorted=[...stops].sort((a,b)=>a.pos-b.pos);const ie=sorted.map(s=>s.color+' '+s.pos+'%').join(', ');code+=`\n/* Fallback */\nbackground: ${sorted[0].color};\n/* Webkit */\nbackground: -webkit-linear-gradient(left, ${ie});\n/* Mozilla */\nbackground: -moz-linear-gradient(right, ${ie});\n/* MS */\nbackground: -ms-linear-gradient(left, ${ie});`}}document.getElementById('cssCode').innerHTML=code.split('\n').map((l,i)=>`<span class="line"><span class="val">${l.replace(/</g,'&lt;')}</span></span>`).join('')}
+function addStop(){if(stops.length>=15){showToast('Maximum 15 color stops reached');return}const sorted=[...stops].sort((a,b)=>a.pos-b.pos);let newPos=50;for(let i=0;i<sorted.length-1;i++){newPos=Math.round((sorted[i].pos+sorted[i+1].pos)/2);break}stops.push({color:'#888888',pos:newPos});activeStop=stops.length-1;updatePickerFromColor('#888888');renderAll()}
+function renderCSS(){let code;switch(currentCSS){case'vars':code=getCSSVars();break;case'tailwind':code=getTailwind();break;case'scss':code=getSCSS();break;case'animation':code=getAnimationCSS();break;default:code='background: '+getCSS()+';'}document.getElementById('cssCode').textContent=code}
 function setCSSTab(tab,el){currentCSS=tab;document.querySelectorAll('.css-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderCSS()}
-document.getElementById('compatCheck').addEventListener('change',renderCSS);
-function copyOutput(){let code;switch(currentCSS){case'vars':code=getCSSVars();break;case'tailwind':code=getTailwind();break;case'scss':try{code=getSCSS()}catch(e){code=getCSSVars()}break;default:code='background: '+getCSS()+';'}tdtCopy(code).then(()=>showToast('Copied to clipboard!'))}
+function copyOutput(){let code;switch(currentCSS){case'vars':code=getCSSVars();break;case'tailwind':code=getTailwind();break;case'scss':code=getSCSS();break;case'animation':code=getAnimationCSS();break;default:code='background: '+getCSS()+';'}tdtCopy(code).then(()=>showToast('Copied to clipboard!'))}
 function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
 
-/* Random gradient */
-function randomGradient(){const randColor=()=>'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');const count=2+Math.floor(Math.random()*3);stops=[];for(let i=0;i<count;i++){stops.push({color:randColor(),pos:Math.round(i/(count-1)*100)})}activeStop=0;updatePickerFromColor(stops[0].color);angle=Math.floor(Math.random()*360);document.getElementById('angleInput').value=angle;renderAll();showToast('Random gradient generated')}
-
 /* Animation */
-function toggleAnimation(){const preview=document.getElementById('previewArea');if(document.getElementById('animCheck').checked){preview.classList.add('animated');updateAnimSpeed()}else{preview.classList.remove('animated')}}
-function updateAnimSpeed(){document.getElementById('previewArea').style.setProperty('--anim-speed',document.getElementById('animSpeed').value+'s')}
+function toggleAnimation(){animEnabled=!animEnabled;const btn=document.getElementById('animToggle');btn.classList.toggle('active',animEnabled);btn.textContent=animEnabled?'Animation On':'Enable Animation';updateAnimation()}
+function updateAnimation(){const preview=document.getElementById('previewArea');const animType=document.getElementById('animType').value;const speed=document.getElementById('animSpeed').value+'s';const easing=document.getElementById('animEasing').value;const dir=document.getElementById('animDirection').value;preview.className='preview-area';preview.style.animation='';preview.style.backgroundSize='';if(animEnabled){preview.style.setProperty('--anim-speed',speed);if(animType==='flow'){preview.style.backgroundSize='200% 200%';preview.style.animation=`gradientFlow ${speed} ${easing} infinite ${dir}`;}else if(animType==='spin'){preview.style.animation=`gradientSpin ${speed} linear infinite ${dir}`;}else if(animType==='pulse'){preview.style.animation=`gradientPulse ${speed} ${easing} infinite ${dir}`;}else if(animType==='diag'){preview.style.backgroundSize='200% 200%';preview.style.animation=`gradientDiag ${speed} ${easing} infinite ${dir}`;}else if(animType==='radial'){preview.style.animation=`gradientRadial ${speed} ${easing} infinite ${dir}`;}}document.getElementById('speedVal').textContent=document.getElementById('animSpeed').value;renderCSS();const box=document.getElementById('animPreviewBox');box.style.background=getCSS();box.style.backgroundSize='200% 200%';box.style.animation=animEnabled?`gradientFlow ${speed} ${easing} infinite ${dir}`:'none'}
+function updateAnimSpeed(){updateAnimation()}
 
 /* Presets */
-function renderPresets(){const el=document.getElementById('presets');const allPresets=Object.values(presetCategories).flat();el.innerHTML=allPresets.map((p,i)=>`<div class="preset-swatch" style="background:linear-gradient(135deg,${p[0]},${p[1]})" onclick="applyPreset(${i})" title="${p[0]} to ${p[1]}"></div>`).join('')+'<button class="random-btn" onclick="randomGradient()" title="Random">&#127922;</button>'}
-function applyPreset(i){const all=Object.values(presetCategories).flat();const p=all[i];if(!p)return;stops=[{color:p[0],pos:0},{color:p[1],pos:100}];activeStop=0;updatePickerFromColor(p[0]);renderAll()}
+function renderPresets(){const el=document.getElementById('presetsContainer');el.innerHTML=Object.entries(presetCategories).map(([cat,presets])=>`<div class="preset-category">${cat}</div><div class="presets-grid">${presets.map((p,i)=>`<div class="preset-swatch" style="background:linear-gradient(135deg,${p.join(',')})" onclick="applyPreset('${cat}',${i})" title="${p[0]} to ${p[1]}"></div>`).join('')}</div>`).join('')+'<div class="preset-category">Random</div><div class="presets-grid"><button class="random-btn" onclick="randomGradient()" title="Random gradient">&#127922;</button></div>'}
+function applyPreset(cat,i){const p=presetCategories[cat][i];if(!p)return;stops=p.map((c,j)=>({color:c,pos:Math.round(j/(p.length-1)*100)}));activeStop=0;updatePickerFromColor(p[0]);renderAll()}
+function randomGradient(){const randColor=()=>'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');const count=2+Math.floor(Math.random()*3);stops=[];for(let i=0;i<count;i++){stops.push({color:randColor(),pos:Math.round(i/(count-1)*100)})}activeStop=0;updatePickerFromColor(stops[0].color);angle=Math.floor(Math.random()*360);document.getElementById('angleInput').value=angle;renderAll();showToast('Random gradient generated')}
 
 /* Angle */
 document.getElementById('angleInput').addEventListener('input',e=>{angle=Math.max(0,Math.min(360,parseInt(e.target.value)||0));renderAll()});
@@ -1131,32 +1516,87 @@ function startAngleDrag(e){function move(ev){const dial=document.getElementById(
 let pickerDragging=false;
 function drawPicker(){const cv=document.getElementById('pickerCanvas'),ctx=cv.getContext('2d'),wrap=document.getElementById('pickerWrap');cv.width=wrap.clientWidth*2;cv.height=wrap.clientHeight*2;const w=cv.width,h=cv.height;const[r,g,b]=C.hslToRgb(pickerHue,100,50);const gradH=ctx.createLinearGradient(0,0,w,0);gradH.addColorStop(0,'#fff');gradH.addColorStop(1,C.rgbToHex(r,g,b));ctx.fillStyle=gradH;ctx.fillRect(0,0,w,h);const gradV=ctx.createLinearGradient(0,0,0,h);gradV.addColorStop(0,'rgba(0,0,0,0)');gradV.addColorStop(1,'#000');ctx.fillStyle=gradV;ctx.fillRect(0,0,w,h);document.getElementById('pickerCursor').style.left=(pickerSat/100*w/2)+'px';document.getElementById('pickerCursor').style.top=((1-pickerLit/100)*h/2)+'px'}
 function drawHue(){const cv=document.getElementById('hueCanvas'),ctx=cv.getContext('2d'),wrap=document.getElementById('hueSliderWrap');cv.width=wrap.clientWidth*2;cv.height=wrap.clientHeight*2;const grad=ctx.createLinearGradient(0,0,cv.width,0);for(let i=0;i<=360;i+=30)grad.addColorStop(i/360,C.hslToHex(i,100,50));ctx.fillStyle=grad;ctx.fillRect(0,0,cv.width,cv.height);document.getElementById('hueThumb').style.left=(pickerHue/360*100)+'%'}
-function drawAlpha(){const cv=document.getElementById('alphaCanvas'),ctx=cv.getContext('2d'),wrap=document.getElementById('alphaSliderWrap');cv.width=wrap.clientWidth*2;cv.height=wrap.clientHeight*2;const[r,g,b]=C.hslToRgb(pickerHue,pickerSat,pickerLit);const grad=ctx.createLinearGradient(0,0,cv.width,0);grad.addColorStop(0,`rgba(${r},${g},${b},0)`);grad.addColorStop(1,`rgba(${r},${g},${b},1)`);ctx.fillStyle=grad;ctx.fillRect(0,0,cv.width,cv.height);document.getElementById('alphaThumb').style.left=pickerAlpha+'%'}
 document.getElementById('pickerWrap').addEventListener('mousedown',e=>{pickerDragging='picker';handlePicker(e)});
 document.getElementById('hueSliderWrap').addEventListener('mousedown',e=>{pickerDragging='hue';handleHue(e)});
-document.getElementById('alphaSliderWrap').addEventListener('mousedown',e=>{pickerDragging='alpha';handleAlpha(e)});
-document.addEventListener('mousemove',e=>{if(pickerDragging==='picker')handlePicker(e);if(pickerDragging==='hue')handleHue(e);if(pickerDragging==='alpha')handleAlpha(e)});
+document.addEventListener('mousemove',e=>{if(pickerDragging==='picker')handlePicker(e);if(pickerDragging==='hue')handleHue(e)});
 document.addEventListener('mouseup',()=>pickerDragging=false);
 document.getElementById('pickerWrap').addEventListener('touchstart',e=>{pickerDragging='picker';handlePicker(e.touches[0])},{passive:true});
 document.getElementById('hueSliderWrap').addEventListener('touchstart',e=>{pickerDragging='hue';handleHue(e.touches[0])},{passive:true});
-document.getElementById('alphaSliderWrap').addEventListener('touchstart',e=>{pickerDragging='alpha';handleAlpha(e.touches[0])},{passive:true});
-document.addEventListener('touchmove',e=>{if(pickerDragging==='picker')handlePicker(e.touches[0]);if(pickerDragging==='hue')handleHue(e.touches[0]);if(pickerDragging==='alpha')handleAlpha(e.touches[0])});
+document.addEventListener('touchmove',e=>{if(pickerDragging==='picker')handlePicker(e.touches[0]);if(pickerDragging==='hue')handleHue(e.touches[0])});
 document.addEventListener('touchend',()=>pickerDragging=false);
 function handlePicker(e){const rect=document.getElementById('pickerWrap').getBoundingClientRect();pickerSat=Math.round(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*100);pickerLit=Math.round((1-Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height)))*100);updateColorFromPicker()}
 function handleHue(e){const rect=document.getElementById('hueSliderWrap').getBoundingClientRect();pickerHue=Math.round(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*360);updateColorFromPicker()}
-function handleAlpha(e){const rect=document.getElementById('alphaSliderWrap').getBoundingClientRect();pickerAlpha=Math.round(Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*100);updateColorFromPicker()}
-function updateColorFromPicker(){const hex=C.hslToHex(pickerHue,pickerSat,pickerLit);if(stops[activeStop])stops[activeStop].color=hex;updateInputsFromColor(hex);drawPicker();drawHue();drawAlpha();renderAll()}
-function updatePickerFromColor(hex){const[h,s,l]=C.hexToHsl(hex);pickerHue=h;pickerSat=s;pickerLit=l;updateInputsFromColor(hex);drawPicker();drawHue();drawAlpha()}
+function updateColorFromPicker(){const hex=C.hslToHex(pickerHue,pickerSat,pickerLit);if(stops[activeStop])stops[activeStop].color=hex;updateInputsFromColor(hex);drawPicker();drawHue();renderAll()}
+function updatePickerFromColor(hex){const[h,s,l]=C.hexToHsl(hex);pickerHue=h;pickerSat=s;pickerLit=l;updateInputsFromColor(hex);drawPicker();drawHue()}
 function updateInputsFromColor(hex){const[r,g,b]=C.hexToRgb(hex);document.getElementById('hexInput').value=hex.toUpperCase();document.getElementById('rInput').value=r;document.getElementById('gInput').value=g;document.getElementById('bInput').value=b;document.getElementById('aInput').value=pickerAlpha}
 document.getElementById('hexInput').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#?[0-9a-fA-F]{3,8}$/.test(v)){if(stops[activeStop])stops[activeStop].color=v;updatePickerFromColor(v);renderAll()}});
 ['rInput','gInput','bInput'].forEach(id=>{document.getElementById(id).addEventListener('input',()=>{const r=parseInt(document.getElementById('rInput').value)||0,g=parseInt(document.getElementById('gInput').value)||0,b=parseInt(document.getElementById('bInput').value)||0;const hex=C.rgbToHex(r,g,b);if(stops[activeStop])stops[activeStop].color=hex;updatePickerFromColor(hex);renderAll()})});
-document.getElementById('aInput').addEventListener('input',e=>{pickerAlpha=Math.max(0,Math.min(100,parseInt(e.target.value)||0));drawAlpha()});
-document.getElementById('stopLabelStart').addEventListener('change',e=>{const sorted=[...stops].sort((a,b)=>a.pos-b.pos);if(sorted[0])sorted[0].pos=parseInt(e.target.value)||0;renderAll()});
-document.getElementById('stopLabelEnd').addEventListener('change',e=>{const sorted=[...stops].sort((a,b)=>a.pos-b.pos);if(sorted[sorted.length-1])sorted[sorted.length-1].pos=parseInt(e.target.value)||100;renderAll()});
-document.querySelectorAll('.type-btn').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.type-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');gradType=b.dataset.type;renderAll()})});
 
-renderPresets();updatePickerFromColor('#630E33');renderAll();
-window.addEventListener('resize',()=>{drawPicker();drawHue();drawAlpha()});
+/* Preview Modes */
+let previewMode='full';
+function renderPreviewMode(){const box=document.getElementById('previewModeBox');const css=getCSS();if(previewMode==='full'){box.style.cssText=`background:${css};min-height:200px`;}else if(previewMode==='text'){box.style.cssText=`background:${css};-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-family:var(--font-display);font-size:48px;font-weight:700;text-align:center;padding:40px;display:flex;align-items:center;justify-content:center`;box.textContent='Gradient Text';}else if(previewMode==='card'){box.style.cssText=`padding:0;overflow:hidden`;box.innerHTML=`<div style="background:${css};padding:32px;color:#fff"><div style="font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">Category</div><div style="font-family:var(--font-display);font-size:24px;font-weight:700;margin-bottom:8px">Card Title</div><div style="font-size:14px;opacity:.85;line-height:1.5">A beautiful card with a gradient background using your custom colors.</div></div>`;}else if(previewMode==='button'){box.style.cssText=`display:flex;align-items:center;justify-content:center;min-height:200px;background:var(--wash)`;box.innerHTML=`<button style="background:${css};color:#fff;border:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:var(--font-sans)">Button Label</button>`;}else if(previewMode==='border'){box.style.cssText=`display:flex;align-items:center;justify-content:center;min-height:200px;background:var(--wash)`;box.innerHTML=`<div style="border:3px solid transparent;border-radius:12px;background:linear-gradient(var(--wash),var(--wash)) padding-box,${css} border-box;padding:32px;font-family:var(--font-display);font-size:18px;font-weight:600;text-align:center">Gradient Border</div>`;}}
+document.querySelectorAll('.preview-mode-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.preview-mode-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');previewMode=btn.dataset.mode;renderPreviewMode()})});
+
+/* Tabs */
+document.querySelectorAll('.tab-btn').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));btn.classList.add('active');document.getElementById('tab-'+btn.dataset.tab).classList.add('active')})});
+
+renderPresets();updatePickerFromColor('#630E33');renderAll();renderPreviewMode();initGrain();
+window.addEventListener('resize',()=>{drawPicker();drawHue()});
+
+/* Grain Generator */
+let grainEnabled=false,grainAnimFrame=null,grainCanvas,grainCtx;
+function initGrain(){grainCanvas=document.getElementById('grainCanvas');grainCtx=grainCanvas.getContext('2d');grainCanvas.style.display='none'}
+function toggleGrain(){grainEnabled=!grainEnabled;const btn=document.getElementById('grainToggle');btn.classList.toggle('active',grainEnabled);btn.textContent=grainEnabled?'Grain On':'Enable Grain';updateGrain()}
+function updateGrain(){
+  const intensity=parseInt(document.getElementById('grainIntensity').value);
+  const size=parseInt(document.getElementById('grainSize').value);
+  const blend=document.getElementById('grainBlend').value;
+  const opacity=parseInt(document.getElementById('grainOpacity').value);
+  const animate=document.getElementById('grainAnimate').value;
+  const type=document.getElementById('grainType').value;
+  document.getElementById('grainOpacityVal').textContent=opacity;
+  document.getElementById('previewArea').style.setProperty('--grain-opacity',opacity/100);
+  grainCanvas.style.mixBlendMode=blend;
+  grainCanvas.style.opacity=opacity/100;
+  if(grainAnimFrame){cancelAnimationFrame(grainAnimFrame);grainAnimFrame=null}
+  if(!grainEnabled){grainCanvas.style.display='none';return}
+  grainCanvas.style.display='block';
+  function renderGrain(){
+    const w=grainCanvas.parentElement.clientWidth;const h=grainCanvas.parentElement.clientHeight;
+    grainCanvas.width=w;grainCanvas.height=h;
+    const imgData=grainCtx.createImageData(w,h);const data=imgData.data;
+    if(type==='noise'){
+      for(let i=0;i<data.length;i+=4){const v=Math.random()*255;data[i]=v;data[i+1]=v;data[i+2]=v;data[i+3]=intensity*2.55}
+    }else if(type==='static'){
+      for(let i=0;i<data.length;i+=4){const v=Math.random()>0.5?255:0;data[i]=v;data[i+1]=v;data[i+2]=v;data[i+3]=intensity*2}
+    }else if(type==='dots'){
+      for(let y=0;y<h;y+=size*2){for(let x=0;x<w;x+=size*2){if(Math.random()>0.5){for(let dy=0;dy<size;dy++){for(let dx=0;dx<size;dx++){const idx=((y+dy)*w+(x+dx))*4;if(idx<data.length-3){data[idx]=255;data[idx+1]=255;data[idx+2]=255;data[idx+3]=intensity*2.55}}}}}
+    }else if(type==='lines'){
+      for(let y=0;y<h;y++){if(y%size<1){for(let x=0;x<w;x++){const idx=(y*w+x)*4;data[idx]=255;data[idx+1]=255;data[idx+2]=255;data[idx+3]=intensity*2}}}
+    }else if(type==='paper'){
+      for(let i=0;i<data.length;i+=4){const v=Math.random()*40+115;data[i]=v;data[i+1]=v;data[i+2]=v;data[i+3]=intensity*1.5}
+    }
+    grainCtx.putImageData(imgData,0,0);
+    if(animate!=='off'&&grainEnabled){
+      const fps=animate==='slow'?8:animate==='medium'?15:30;
+      setTimeout(()=>{grainAnimFrame=requestAnimationFrame(renderGrain)},1000/fps)
+    }
+  }
+  renderGrain();
+  // Update grain preview box
+  const grainPreview=document.getElementById('grainPreview');
+  grainPreview.style.background=getCSS();
+  const existingCanvas=grainPreview.querySelector('canvas');
+  if(existingCanvas)existingCanvas.remove();
+  const pc=document.createElement('canvas');
+  pc.style.cssText='width:100%;height:100%;position:absolute;top:0;left:0;mix-blend-mode:'+blend;
+  grainPreview.appendChild(pc);
+  const pctx=pc.getContext('2d');
+  pc.width=grainPreview.clientWidth;pc.height=grainPreview.clientHeight;
+  const pid=pctx.createImageData(pc.width,pc.height);const pd=pid.data;
+  for(let i=0;i<pd.length;i+=4){const v=Math.random()*255;pd[i]=v;pd[i+1]=v;pd[i+2]=v;pd[i+3]=intensity*2.55}
+  pctx.putImageData(pid,0,0);
+}
 TDT_GRADIENT_GENERATOR_JS
 ,
 		),
@@ -1186,7 +1626,7 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 	   footer for that is a wasted hop. Rendered here rather than in page
 	   content so all three stay in sync automatically when a tool is added. */
 	$nav = array(
-		'palette-generator'  => array( 'Palette generator',  '/color-palette-generator/' ),
+		'color-wheel'        => array( 'Colour wheel',       '/color-palette-generator/' ),
 		'contrast-checker'   => array( 'Contrast checker',   '/color-contrast-checker/' ),
 		'gradient-generator' => array( 'Gradient generator', '/css-gradient-generator/' ),
 	);
