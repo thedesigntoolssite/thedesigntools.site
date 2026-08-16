@@ -1846,15 +1846,120 @@ TDT_CONTRAST_CHECKER_JS
   background-color:var(--accent-ink, #fff) !important;
 }
 
-/* Panels become site surfaces: paper, hairline border, soft shadow — the
-   same treatment the other two tools and the tool cards use. */
+/* =====================================================================
+   Match the colour wheel and contrast checker exactly.
+
+   Those two share one design language; the gradient tool was authored
+   separately and used its own — pill-ish tabs with a background swap,
+   rem literals instead of the spacing scale, sentence-case labels, heavy
+   custom shadows, a pure-black export box. The values below are copied
+   from the wheel tool so all three render identically.
+
+   CSS only. No markup, no JS, no behaviour.
+   ===================================================================== */
+
+/* Panels: paper surface, hairline border, the site's own shadow. */
 .tdt-app .gg-preview-section,
-.tdt-app .gg-controls-section,
+.tdt-app .gg-controls-section{
+  background:var(--paper) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--r-lg) !important;
+  box-shadow:var(--shadow) !important;
+}
+
+/* Tabs: underline, not a background swap. Exactly the wheel tool's values —
+   faint by default, ink when active, 2px accent underline, no fill. */
+.tdt-app .gg-tabs{
+  display:flex;
+  gap:0;
+  border-bottom:1px solid var(--line) !important;
+  background:transparent !important;
+  padding:0 var(--s-5);
+  overflow-x:auto;
+  flex-shrink:0;
+}
+.tdt-app .gg-tab-btn{
+  flex:0 0 auto !important;
+  padding:var(--s-3) var(--s-3) !important;
+  font-family:var(--font-sans);
+  font-size:var(--fs-sm) !important;
+  font-weight:var(--fw-medium) !important;
+  color:var(--faint) !important;
+  background:transparent !important;
+  border:none;
+  border-bottom:2px solid transparent !important;
+  border-radius:0 !important;
+  transition:all .2s var(--ease-spring);
+}
+.tdt-app .gg-tab-btn:hover{ color:var(--ink-2) !important; }
+.tdt-app .gg-tab-btn.active{
+  color:var(--ink) !important;
+  border-bottom-color:var(--accent) !important;
+  background:transparent !important;
+}
+
+/* Sections divided by hairlines, on the site's spacing scale. */
+.tdt-app .gg-tab-content{
+  padding:var(--s-4) var(--s-5) !important;
+  gap:var(--s-4) !important;
+}
+.tdt-app .gg-control-group{ gap:var(--s-2) !important; }
+.tdt-app .gg-btn-row{ gap:var(--s-3) !important; }
+
+/* Labels: the uppercase micro-label the other two use. */
+.tdt-app #wp-gradient-tool-wrapper label,
+.tdt-app .gg-section-label{
+  font-size:var(--fs-2xs) !important;
+  font-weight:var(--fw-semi) !important;
+  color:var(--faint) !important;
+  text-transform:uppercase;
+  letter-spacing:var(--ls-caps);
+  margin-bottom:var(--s-2);
+}
+
+/* Buttons: the wheel tool's primary and ghost. */
+.tdt-app .gg-btn{
+  padding:var(--s-2) var(--s-4) !important;
+  border-radius:var(--r-sm) !important;
+  background:var(--accent) !important;
+  color:var(--accent-ink, #fff) !important;
+  font-family:var(--font-sans);
+  font-size:var(--fs-sm) !important;
+  font-weight:var(--fw-semi) !important;
+  border:none !important;
+  box-shadow:none !important;
+  transition:all .18s var(--ease-spring);
+}
+.tdt-app .gg-btn:hover{ filter:brightness(.94); }
+.tdt-app .gg-btn-ghost{
+  background:var(--wash) !important;
+  border:1px solid var(--line) !important;
+  color:var(--ink) !important;
+}
+.tdt-app .gg-btn-ghost:hover{ background:var(--header-hover) !important; }
+
+/* Inset surfaces — stop bar, preview box, presets — use --wash on a hairline,
+   like the wheel tool's .color-row. */
+.tdt-app .gg-stops-bar,
+.tdt-app .gg-preview-box{
+  background:var(--wash) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--r) !important;
+  box-shadow:none !important;
+}
+.tdt-app .gg-preset-btn{ border-radius:var(--r-sm) !important; }
+
+/* The export box was pure black with its own mono stack. It is code, so it
+   gets --wash and the site's mono, like every other code surface here. */
 .tdt-app .gg-export-box{
-  background:var(--paper);
-  border:1px solid var(--line);
-  border-radius:var(--r-lg);
-  box-shadow:var(--shadow);
+  background:var(--wash) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--r-sm) !important;
+  color:var(--ink) !important;
+  padding:var(--s-4) !important;
+  font-family:var(--font-mono) !important;
+  font-size:var(--fs-sm) !important;
+  box-shadow:none !important;
 }
 
 /* Headings inside the tool use the display face, like every other heading
