@@ -395,9 +395,18 @@ body[class]{
    tinted page wash reads continuously behind and above it. The bar itself is
    transparent — the pill is .tdt-header-inner — which is why there is no
    border-bottom here any more. */
+/* z-index 10000 puts the header — and the mobile menu it contains — above the
+   film-grain overlay at 9998. Only the consent dialog (99999) sits higher,
+   which it must. */
 .site-header{ background:transparent; border-bottom:0;
-  position:sticky; top:0; z-index:200; padding:12px var(--gutter) 0; }
-.tdt-header-inner{ max-width:var(--max); margin:0 auto; padding:11px 12px 11px 18px;
+  position:sticky; top:0; z-index:10000; padding:12px var(--gutter) 0; }
+/* position+z-index are load-bearing, not cosmetic: .tdt-mobile-nav is a
+   sibling with a positive z-index, so a static pill paints underneath it and
+   the close X disappears behind the open menu. The hamburger's own z-index
+   cannot fix this — backdrop-filter makes this pill a stacking context, so
+   any z-index on its children is confined inside it. */
+.tdt-header-inner{ position:relative; z-index:2;
+  max-width:var(--max); margin:0 auto; padding:11px 12px 11px 18px;
   display:flex; align-items:center; justify-content:space-between; gap:20px;
   background:var(--header-bg); border:1px solid var(--header-line);
   border-radius:999px;
@@ -1022,10 +1031,20 @@ body[class]{
 .tdt-hamburger.is-open span:nth-child(1){ transform:rotate(45deg) translate(5px,5px); }
 .tdt-hamburger.is-open span:nth-child(2){ opacity:0; }
 .tdt-hamburger.is-open span:nth-child(3){ transform:rotate(-45deg) translate(5px,-5px); }
-.tdt-mobile-nav{ position:fixed; top:60px; left:0; right:0; bottom:0; background:var(--canvas);
-  transform:translateX(-100%); transition:transform .3s; z-index:199; padding:20px; overflow-y:auto;
-  display:none; }
+/* top was hard-coded to 60px, which never matched the floating pill: the
+   header's real bottom edge is ~149px at rest and ~74px once it pins on
+   scroll. The panel therefore sliced across the header, and the amount it
+   covered changed with scroll position. It now starts at 0 and pads its
+   content down to whatever --header-h currently measures (set in JS), so the
+   pill floats cleanly above it at any scroll offset. */
+.tdt-mobile-nav{ position:fixed; inset:0; background:var(--canvas);
+  transform:translateX(-100%); transition:transform .3s; z-index:1;
+  padding:calc(var(--header-h, 74px) + 12px) 20px 20px; overflow-y:auto;
+  overscroll-behavior:contain; display:none; }
 .tdt-mobile-nav.is-open{ transform:translateX(0); display:block; }
+/* The JS has added .nav-open to <body> all along, but no rule ever matched it,
+   so the page scrolled freely behind the open menu. */
+body.nav-open{ overflow:hidden; }
 .tdt-mobile-nav a{ display:block; padding:12px 16px; color:var(--ink)!important;
   border-bottom:1px solid var(--line); font-weight:500; }
 .tdt-mobile-nav a:hover{ background:rgba(23,23,23,.05); }
@@ -1366,6 +1385,17 @@ document.addEventListener('DOMContentLoaded', function(){
   const nav = document.querySelector('.tdt-mobile-nav');
   if(!toggle || !nav){ return; }
 
+  /* The header is a floating pill whose bottom edge moves: ~149px at rest,
+     ~74px once it pins on scroll. Measure it rather than assume, so the menu
+     content always clears the pill instead of hiding behind it. */
+  function syncHeaderH(){
+    const h = document.querySelector('.site-header');
+    if (h) {
+      document.documentElement.style.setProperty(
+        '--header-h', Math.round(h.getBoundingClientRect().bottom) + 'px');
+    }
+  }
+
   function closeNav(){
     toggle.classList.remove('is-open');
     nav.classList.remove('is-open');
@@ -1373,6 +1403,7 @@ document.addEventListener('DOMContentLoaded', function(){
     toggle.setAttribute('aria-expanded', 'false');
   }
   function openNav(){
+    syncHeaderH();
     toggle.classList.add('is-open');
     nav.classList.add('is-open');
     document.body.classList.add('nav-open');
@@ -1383,8 +1414,8 @@ document.addEventListener('DOMContentLoaded', function(){
     (nav.classList.contains('is-open') ? closeNav : openNav)();
   });
   nav.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', closeNav); });
-  // Tapping the dimmed backdrop (body::after, driven by .nav-open) closes
-  // the menu — previously there was no way to dismiss it except a nav link.
+  // Any click that is neither the panel nor the toggle closes the menu. The
+  // panel is full-screen, so in practice this backs up the Escape key.
   document.addEventListener('click', function(e){
     if (! document.body.classList.contains('nav-open')) { return; }
     if (nav.contains(e.target) || toggle.contains(e.target)) { return; }
@@ -1392,6 +1423,9 @@ document.addEventListener('DOMContentLoaded', function(){
   });
   document.addEventListener('keydown', function(e){
     if ('Escape' === e.key) { closeNav(); }
+  });
+  window.addEventListener('resize', function(){
+    if (document.body.classList.contains('nav-open')) { syncHeaderH(); }
   });
 });
 </script>
