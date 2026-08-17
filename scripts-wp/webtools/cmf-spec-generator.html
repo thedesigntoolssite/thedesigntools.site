@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CMF Spec Sheet Generator Pro</title>
+    <style>
+        /* ── Reset & Base ── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-primary: #f4f6fa;
+            --bg-card: #ffffff;
+            --bg-sidebar: #1a1e2c;
+            --text-primary: #1a1e2c;
+            --text-secondary: #4a5068;
+            --text-light: #8b92a8;
+            --text-white: #f0f2f8;
+            --accent: #4f6ef7;
+            --accent-hover: #3a56d4;
+            --accent-light: #e9edfe;
+            --border: #e2e6ee;
+            --shadow: 0 8px 30px rgba(26, 30, 44, 0.08);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.25s ease;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            line-height: 1.5;
+        }
+
+        /* ── App Container ── */
+        .app {
+            max-width: 1440px;
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            min-height: 85vh;
+            max-height: 92vh;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            background: var(--bg-sidebar);
+            padding: 32px 24px;
+            overflow-y: auto;
+            color: var(--text-white);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-header .logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+        .sidebar-header h1 span {
+            color: var(--accent);
+        }
+
+        .sidebar-sub {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: -8px;
+            font-weight: 400;
+        }
+
+        /* ── Form Styles ── */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-white);
+            transition: var(--transition);
+            outline: none;
+            width: 100%;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.2);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-group select option {
+            background: var(--bg-sidebar);
+            color: var(--text-white);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 44px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .color-picker-wrapper input[type="color"] {
+            width: 44px;
+            height: 44px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+            background: transparent;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .color-picker-wrapper input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .color-picker-wrapper input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 4px;
+        }
+
+        .color-hex {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6);
+            font-family: monospace;
+        }
+
+        /* Advanced Details */
+        .advanced-details {
+            margin-top: 8px;
+        }
+
+        .advanced-details summary {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            padding: 6px 0;
+            transition: var(--transition);
+        }
+
+        .advanced-details summary:hover {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .advanced-details summary::-webkit-details-marker {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .advanced-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .advanced-grid .form-group label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .advanced-grid .form-group input {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(79, 110, 247, 0.35);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-white);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-white);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-icon {
+            padding: 6px 10px;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        /* ── Entries List ── */
+        .entries-section {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .entries-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .entries-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+            letter-spacing: 0.3px;
+        }
+
+        .entries-header .count {
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 2px 10px;
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .entries-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .entries-list::-webkit-scrollbar {
+            width: 3px;
+        }
+        .entries-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+
+        .entry-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .entry-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .entry-swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .entry-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .entry-info .name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-white);
+        }
+
+        .entry-info .details {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .entry-info .details span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .entry-info .details .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .entry-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .entry-actions button {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+
+        .entry-actions button:hover {
+            color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .entry-actions .delete-btn:hover {
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .badge-advanced {
+            font-size: 9px;
+            background: var(--accent);
+            color: #fff;
+            padding: 1px 8px;
+            border-radius: 12px;
+            margin-left: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.7;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .empty-state .icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+            opacity: 0.4;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* ── Main Panel ── */
+        .main-panel {
+            padding: 32px 40px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+        .main-panel::-webkit-scrollbar-thumb {
+            background: #d0d5e0;
+            border-radius: 4px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .panel-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
+        }
+
+        .panel-header .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .panel-header .actions .btn {
+            font-size: 13px;
+        }
+
+        /* ── Spec Sheet Preview ── */
+        .spec-sheet {
+            background: #ffffff;
+            border-radius: var(--radius);
+            padding: 32px 36px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            flex: 1;
+            min-height: 400px;
+            transition: all 0.3s ease;
+        }
+
+        .spec-sheet.empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .spec-sheet.empty .big-icon {
+            font-size: 56px;
+            opacity: 0.3;
+            margin-bottom: 16px;
+        }
+
+        .spec-sheet.empty h3 {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .spec-sheet.empty p {
+            font-size: 14px;
+            max-width: 340px;
+        }
+
+        /* ── Spec Sheet Content ── */
+        .spec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: 24px;
+            border-bottom: 2px solid var(--bg-primary);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .spec-header .title-group h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+        }
+
+        .spec-header .title-group .sub {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .spec-header .meta-group {
+            text-align: right;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .spec-header .meta-group strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .spec-table {
+            min-width: 1200px;
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .spec-table thead {
+            background: var(--bg-primary);
+        }
+
+        .spec-table thead th {
+            text-align: left;
+            padding: 10px 12px;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .spec-table tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .spec-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .spec-table .swatch-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spec-table .swatch-cell .swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .spec-table .swatch-cell .hex {
+            font-size: 11px;
+            font-family: monospace;
+            color: var(--text-light);
+        }
+
+        .spec-table .material-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .spec-footer {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-light);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .spec-footer .notes {
+            color: var(--text-secondary);
+            max-width: 60%;
+        }
+
+        /* ── Print Styles ── */
+        @media print {
+            body {
+                padding: 0;
+                background: #fff;
+                display: block;
+            }
+            .app {
+                display: block;
+                max-height: none;
+                min-height: auto;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .sidebar {
+                display: none !important;
+            }
+            .main-panel {
+                padding: 20px 32px;
+                background: #fff;
+                overflow: visible;
+            }
+            .panel-header .actions {
+                display: none !important;
+            }
+            .spec-sheet {
+                padding: 0;
+                box-shadow: none;
+                border-radius: 0;
+                min-height: auto;
+            }
+            .spec-sheet.empty {
+                display: none !important;
+            }
+            .spec-table thead {
+                background: #f4f6fa !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .spec-table .swatch-cell .swatch {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .spec-table .material-badge {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .entry-swatch {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .btn {
+                display: none !important;
+            }
+            .panel-header h2 {
+                font-size: 18px;
+            }
+            .spec-header .title-group h1 {
+                font-size: 22px;
+            }
+            .spec-table {
+                min-width: 100%;
+            }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .app {
+                grid-template-columns: 1fr;
+                max-height: none;
+                min-height: auto;
+            }
+            .sidebar {
+                max-height: 500px;
+                overflow-y: auto;
+            }
+            .main-panel {
+                padding: 24px;
+            }
+            .spec-sheet {
+                padding: 24px;
+            }
+            .advanced-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+            .app {
+                border-radius: var(--radius-sm);
+            }
+            .sidebar {
+                padding: 20px 16px;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .advanced-grid {
+                grid-template-columns: 1fr;
+            }
+            .main-panel {
+                padding: 16px;
+            }
+            .spec-sheet {
+                padding: 16px;
+            }
+            .spec-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .spec-header .meta-group {
+                text-align: left;
+                width: 100%;
+            }
+            .panel-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .panel-header .actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            .panel-header .actions .btn {
+                flex: 1;
+                justify-content: center;
+            }
+            .spec-table thead th,
+            .spec-table tbody td {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .spec-table .swatch-cell .swatch {
+                width: 18px;
+                height: 18px;
+            }
+            .entries-header {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* ── Animations ── */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .entry-item {
+            animation: slideIn 0.2s ease forwards;
+        }
+
+        /* toast notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-sidebar);
+            color: var(--text-white);
+            padding: 14px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(16px);
+            transition: all 0.3s ease;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar">
+            <div>
+                <div class="sidebar-header">
+                    <div class="logo">◆</div>
+                    <div class="sidebar-title">CMF<span>Spec</span></div>
+                </div>
+                <div class="sidebar-sub">Color · Material · Finish · Properties</div>
+            </div>
+
+            <!-- Project Info -->
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="form-group">
+                    <label>Project Name</label>
+                    <input type="text" id="projectName" placeholder="e.g. Aurora Headphones" value="Premium Office Chair" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Client</label>
+                        <input type="text" id="client" placeholder="Client name" value="ErgoNomic Designs" />
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="projectDate" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Designer</label>
+                    <input type="text" id="designer" placeholder="Designer name" value="Ana Martinez" />
+                </div>
+            </div>
+
+            <!-- Add CMF Entry -->
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="sidebar-section-label">Add CMF Entry</div>
+
+                <div class="form-group">
+                    <label>Part / Component</label>
+                    <input type="text" id="partName" placeholder="e.g. Seat Shell, Armrest" />
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Color</label>
+                        <div class="color-picker-wrapper">
+                            <input type="color" id="partColor" value="#4f6ef7" />
+                            <span class="color-hex" id="colorHexDisplay">#4f6ef7</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Material</label>
+                        <input type="text" id="partMaterial" placeholder="e.g. Aluminum, Leather" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Finish</label>
+                        <input type="text" id="partFinish" placeholder="e.g. Matte, Glossy" />
+                    </div>
+                    <div class="form-group">
+                        <label>Texture</label>
+                        <input type="text" id="partTexture" placeholder="e.g. Smooth, Grain" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="partNotes" placeholder="Additional details..." rows="1"></textarea>
+                </div>
+
+                <!-- Advanced Material Properties -->
+                <details class="advanced-details">
+                    <summary>Advanced Material Properties</summary>
+                    <div class="advanced-grid">
+                        <div class="form-group"><label>Grain</label><input type="text" id="matGrain" placeholder="e.g. Fine, Coarse" /></div>
+                        <div class="form-group"><label>Draft Angle</label><input type="text" id="matDraftAngle" placeholder="e.g. 1.5°" /></div>
+                        <div class="form-group"><label>Hardness</label><input type="text" id="matHardness" placeholder="e.g. Shore 85A" /></div>
+                        <div class="form-group"><label>Surface Roughness</label><input type="text" id="matRoughness" placeholder="e.g. Ra 0.8" /></div>
+                        <div class="form-group"><label>Treatment</label><input type="text" id="matTreatment" placeholder="e.g. Anodized" /></div>
+                        <div class="form-group"><label>Thickness</label><input type="text" id="matThickness" placeholder="e.g. 1.2 mm" /></div>
+                        <div class="form-group"><label>Gloss Level</label><input type="text" id="matGloss" placeholder="e.g. 80 GU" /></div>
+                        <div class="form-group"><label>Flammability</label><input type="text" id="matFlammability" placeholder="e.g. UL94 V-0" /></div>
+                        <div class="form-group"><label>Chem Resistance</label><input type="text" id="matChemRes" placeholder="e.g. Excellent" /></div>
+                        <div class="form-group"><label>UV Stability</label><input type="text" id="matUVStab" placeholder="e.g. 1000 hrs" /></div>
+                    </div>
+                </details>
+
+                <button class="btn btn-primary btn-block" id="addEntryBtn">
+                    <span>＋</span> Add Entry
+                </button>
+            </div>
+
+            <!-- Entries List -->
+            <div class="entries-section">
+                <div class="entries-header">
+                    <h3>Entries</h3>
+                    <span class="count" id="entryCount">0</span>
+                </div>
+                <div class="entries-list" id="entriesList">
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>No entries yet.<br />Add your first CMF specification.</p>
+                    </div>
+                </div>
+
+                <button class="btn btn-danger btn-block btn-sm" id="clearAllBtn" style="margin-top:12px;">
+                    Clear All
+                </button>
+            </div>
+        </aside>
+
+        <!-- ===== MAIN PANEL ===== -->
+        <main class="main-panel">
+            <div class="panel-header">
+                <h2>📄 Spec Sheet Preview</h2>
+                <div class="actions">
+                    <button class="btn btn-secondary" id="printBtn" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);">
+                        🖨️ Print
+                    </button>
+                    <button class="btn btn-primary" id="generateBtn">
+                        ✦ Generate
+                    </button>
+                </div>
+            </div>
+
+            <div class="spec-sheet empty" id="specSheet">
+                <div class="big-icon">📐</div>
+                <h3>No CMF Data</h3>
+                <p>Add entries in the sidebar and click <strong>Generate</strong> to create a professional spec sheet.</p>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  STATE
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        let entries = [];
+        let idCounter = 0;
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  DOM REFS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const $ = (sel) => document.querySelector(sel);
+        const $$ = (sel) => document.querySelectorAll(sel);
+
+        const projectName = $('#projectName');
+        const client = $('#client');
+        const projectDate = $('#projectDate');
+        const designer = $('#designer');
+
+        const partName = $('#partName');
+        const partColor = $('#partColor');
+        const colorHexDisplay = $('#colorHexDisplay');
+        const partMaterial = $('#partMaterial');
+        const partFinish = $('#partFinish');
+        const partTexture = $('#partTexture');
+        const partNotes = $('#partNotes');
+
+        // Advanced fields
+        const matGrain = $('#matGrain');
+        const matDraftAngle = $('#matDraftAngle');
+        const matHardness = $('#matHardness');
+        const matRoughness = $('#matRoughness');
+        const matTreatment = $('#matTreatment');
+        const matThickness = $('#matThickness');
+        const matGloss = $('#matGloss');
+        const matFlammability = $('#matFlammability');
+        const matChemRes = $('#matChemRes');
+        const matUVStab = $('#matUVStab');
+
+        const addBtn = $('#addEntryBtn');
+        const entriesList = $('#entriesList');
+        const entryCount = $('#entryCount');
+        const clearAllBtn = $('#clearAllBtn');
+        const generateBtn = $('#generateBtn');
+        const printBtn = $('#printBtn');
+        const specSheet = $('#specSheet');
+        const toast = $('#toast');
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  INIT
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function init() {
+            const today = new Date().toISOString().split('T')[0];
+            projectDate.value = today;
+
+            partColor.addEventListener('input', () => {
+                colorHexDisplay.textContent = partColor.value;
+            });
+
+            addBtn.addEventListener('click', addEntry);
+
+            partName.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') addEntry();
+            });
+
+            clearAllBtn.addEventListener('click', () => {
+                if (entries.length === 0) return;
+                if (confirm('Delete all CMF entries?')) {
+                    entries = [];
+                    renderEntries();
+                    updateSpecSheet();
+                    showToast('All entries cleared', 'error');
+                }
+            });
+
+            generateBtn.addEventListener('click', updateSpecSheet);
+
+            printBtn.addEventListener('click', () => {
+                if (entries.length === 0) {
+                    showToast('Add at least one CMF entry first', 'error');
+                    return;
+                }
+                window.print();
+            });
+
+            loadDemoData();
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  DEMO DATA (10 Entries)
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function loadDemoData() {
+            const demo = [{
+                id: ++idCounter,
+                part: 'Seat Shell',
+                color: '#2d3748',
+                material: 'PC/ABS',
+                finish: 'Matte',
+                texture: 'Fine Grain',
+                notes: 'Structural base',
+                grain: 'Fine',
+                draftAngle: '3°',
+                hardness: 'Rockwell R118',
+                roughness: 'Ra 0.4',
+                treatment: 'UV Coating',
+                thickness: '3.5 mm',
+                gloss: '30 GU',
+                flammability: 'UL94 V-0',
+                chemRes: 'Good',
+                uvStab: '500 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Seat Cushion',
+                color: '#1a202c',
+                material: 'Polyurethane Foam',
+                finish: 'Soft-touch',
+                texture: 'Open Cell',
+                notes: 'High-resilience',
+                grain: 'Open Cell',
+                draftAngle: 'N/A',
+                hardness: 'Shore 25A',
+                roughness: 'Ra 2.5',
+                treatment: 'Antimicrobial',
+                thickness: '40 mm',
+                gloss: '10 GU',
+                flammability: 'CAL 117',
+                chemRes: 'Fair',
+                uvStab: '200 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Backrest Frame',
+                color: '#4a5568',
+                material: 'Nylon 6',
+                finish: 'Matte',
+                texture: 'Ribbed',
+                notes: 'Glass-filled',
+                grain: 'Matte',
+                draftAngle: '2°',
+                hardness: 'Rockwell R120',
+                roughness: 'Ra 0.8',
+                treatment: 'Glass-filled',
+                thickness: '4.0 mm',
+                gloss: '20 GU',
+                flammability: 'UL94 V-2',
+                chemRes: 'Excellent',
+                uvStab: '800 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Armrest Pad',
+                color: '#2d2d2d',
+                material: 'PU Leather',
+                finish: 'Smooth',
+                texture: 'Smooth',
+                notes: 'Topcoat finish',
+                grain: 'Smooth',
+                draftAngle: 'N/A',
+                hardness: 'Shore 60A',
+                roughness: 'Ra 0.2',
+                treatment: 'Topcoat',
+                thickness: '2.0 mm',
+                gloss: '15 GU',
+                flammability: 'FMVSS 302',
+                chemRes: 'Good',
+                uvStab: '300 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Gas Cylinder',
+                color: '#c0c0c0',
+                material: 'Steel',
+                finish: 'Polished',
+                texture: 'Polished',
+                notes: 'Chrome plated',
+                grain: 'Polished',
+                draftAngle: 'N/A',
+                hardness: 'HRC 32',
+                roughness: 'Ra 0.1',
+                treatment: 'Chrome Plated',
+                thickness: '1.5 mm',
+                gloss: '90 GU',
+                flammability: 'Non-flammable',
+                chemRes: 'Excellent',
+                uvStab: '1000 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Base Star',
+                color: '#718096',
+                material: 'Aluminum',
+                finish: 'Shot-blasted',
+                texture: 'Shot-blasted',
+                notes: 'Anodized finish',
+                grain: 'Shot-blasted',
+                draftAngle: '5°',
+                hardness: 'HB 80',
+                roughness: 'Ra 1.6',
+                treatment: 'Anodized',
+                thickness: '5.0 mm',
+                gloss: '40 GU',
+                flammability: 'Non-flammable',
+                chemRes: 'Excellent',
+                uvStab: '1500 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Caster Wheel',
+                color: '#1a202c',
+                material: 'Polyurethane',
+                finish: 'Tread',
+                texture: 'Tread',
+                notes: 'Durable caster',
+                grain: 'Tread',
+                draftAngle: 'N/A',
+                hardness: 'Shore 95A',
+                roughness: 'Ra 1.2',
+                treatment: 'None',
+                thickness: '10 mm',
+                gloss: '60 GU',
+                flammability: 'UL94 HB',
+                chemRes: 'Good',
+                uvStab: '400 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Tilt Mechanism',
+                color: '#a0aec0',
+                material: 'Die-cast Zinc',
+                finish: 'As-cast',
+                texture: 'As-cast',
+                notes: 'Powder coated',
+                grain: 'As-cast',
+                draftAngle: '1°',
+                hardness: 'HB 100',
+                roughness: 'Ra 3.2',
+                treatment: 'Powder Coat',
+                thickness: '6.0 mm',
+                gloss: '25 GU',
+                flammability: 'Non-flammable',
+                chemRes: 'Excellent',
+                uvStab: '1200 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Lumbar Support',
+                color: '#2f855a',
+                material: 'PP',
+                finish: 'Ribbed',
+                texture: 'Ribbed',
+                notes: 'Anti-static',
+                grain: 'Ribbed',
+                draftAngle: '2.5°',
+                hardness: 'Rockwell R100',
+                roughness: 'Ra 0.6',
+                treatment: 'Anti-static',
+                thickness: '3.0 mm',
+                gloss: '10 GU',
+                flammability: 'UL94 V-2',
+                chemRes: 'Good',
+                uvStab: '600 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Headrest',
+                color: '#553c9a',
+                material: 'Memory Foam + Fabric',
+                finish: 'Knit',
+                texture: 'Knit',
+                notes: 'Fire retardant',
+                grain: 'Knit',
+                draftAngle: 'N/A',
+                hardness: 'Shore 15A',
+                roughness: 'Ra 3.0',
+                treatment: 'Fire Retardant',
+                thickness: '25 mm',
+                gloss: '5 GU',
+                flammability: 'CAL 117',
+                chemRes: 'Fair',
+                uvStab: '250 hrs'
+            }];
+
+            entries = demo;
+            renderEntries();
+            updateSpecSheet();
+            showToast('10 demo entries loaded', 'success');
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  ADD ENTRY
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function addEntry() {
+            const name = partName.value.trim();
+            if (!name) {
+                showToast('Please enter a part / component name', 'error');
+                partName.focus();
+                return;
+            }
+
+            const entry = {
+                id: ++idCounter,
+                part: name,
+                color: partColor.value,
+                material: partMaterial.value.trim() || '—',
+                finish: partFinish.value.trim() || '—',
+                texture: partTexture.value.trim() || '—',
+                notes: partNotes.value.trim() || '',
+                grain: matGrain.value.trim() || '—',
+                draftAngle: matDraftAngle.value.trim() || '—',
+                hardness: matHardness.value.trim() || '—',
+                roughness: matRoughness.value.trim() || '—',
+                treatment: matTreatment.value.trim() || '—',
+                thickness: matThickness.value.trim() || '—',
+                gloss: matGloss.value.trim() || '—',
+                flammability: matFlammability.value.trim() || '—',
+                chemRes: matChemRes.value.trim() || '—',
+                uvStab: matUVStab.value.trim() || '—',
+            };
+
+            entries.push(entry);
+            renderEntries();
+            updateSpecSheet();
+
+            // Clear basic fields (keep advanced and color)
+            partName.value = '';
+            partMaterial.value = '';
+            partFinish.value = '';
+            partTexture.value = '';
+            partNotes.value = '';
+            // Optionally clear advanced? No, leave them for convenience if adding similar parts.
+            // But we clear them to avoid confusion.
+            matGrain.value = '';
+            matDraftAngle.value = '';
+            matHardness.value = '';
+            matRoughness.value = '';
+            matTreatment.value = '';
+            matThickness.value = '';
+            matGloss.value = '';
+            matFlammability.value = '';
+            matChemRes.value = '';
+            matUVStab.value = '';
+
+            partName.focus();
+            showToast(`Added “${entry.part}”`, 'success');
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  DELETE ENTRY
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function deleteEntry(id) {
+            const entry = entries.find(e => e.id === id);
+            if (!entry) return;
+            if (!confirm(`Delete “${entry.part}”?`)) return;
+            entries = entries.filter(e => e.id !== id);
+            renderEntries();
+            updateSpecSheet();
+            showToast(`Removed “${entry.part}”`, 'error');
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  RENDER ENTRIES
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function renderEntries() {
+            entryCount.textContent = entries.length;
+
+            if (entries.length === 0) {
+                entriesList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>No entries yet.<br />Add your first CMF specification.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            entries.forEach((e) => {
+                const color = e.color || '#888';
+                const hasAdvanced = e.grain || e.draftAngle || e.hardness || e.roughness || e.treatment || e.thickness || e
+                    .gloss || e.flammability || e.chemRes || e.uvStab;
+                html += `
+                    <div class="entry-item">
+                        <div class="entry-swatch" style="background:${color};"></div>
+                        <div class="entry-info">
+                            <div class="name">
+                                ${escHtml(e.part)}
+                                ${hasAdvanced ? '<span class="badge-advanced">Advanced</span>' : ''}
+                            </div>
+                            <div class="details">
+                                <span><span class="dot" style="background:${color};"></span> ${escHtml(color)}</span>
+                                <span>${escHtml(e.material)}</span>
+                                <span>${escHtml(e.finish)}</span>
+                            </div>
+                        </div>
+                        <div class="entry-actions">
+                            <button class="delete-btn" data-id="${e.id}" title="Delete">✕</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            entriesList.innerHTML = html;
+
+            entriesList.querySelectorAll('.delete-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    deleteEntry(Number(btn.dataset.id));
+                });
+            });
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  UPDATE SPEC SHEET
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function updateSpecSheet() {
+            if (entries.length === 0) {
+                specSheet.className = 'spec-sheet empty';
+                specSheet.innerHTML = `
+                    <div class="big-icon">📐</div>
+                    <h3>No CMF Data</h3>
+                    <p>Add entries in the sidebar and click <strong>Generate</strong> to create a professional spec sheet.</p>
+                `;
+                return;
+            }
+
+            specSheet.className = 'spec-sheet';
+
+            const pName = escHtml(projectName.value) || 'Untitled Project';
+            const pClient = escHtml(client.value) || '—';
+            const pDate = escHtml(projectDate.value) || '—';
+            const pDesigner = escHtml(designer.value) || '—';
+
+            let rows = '';
+            entries.forEach((e) => {
+                const color = e.color || '#888';
+                rows += `
+                    <tr>
+                        <td><strong>${escHtml(e.part)}</strong></td>
+                        <td>
+                            <div class="swatch-cell">
+                                <div class="swatch" style="background:${color};"></div>
+                                <span class="hex">${escHtml(color)}</span>
+                            </div>
+                        </td>
+                        <td><span class="material-badge">${escHtml(e.material)}</span></td>
+                        <td>${escHtml(e.finish)}</td>
+                        <td>${escHtml(e.grain)}</td>
+                        <td>${escHtml(e.draftAngle)}</td>
+                        <td>${escHtml(e.hardness)}</td>
+                        <td>${escHtml(e.roughness)}</td>
+                        <td>${escHtml(e.treatment)}</td>
+                        <td>${escHtml(e.thickness)}</td>
+                        <td>${escHtml(e.gloss)}</td>
+                        <td>${escHtml(e.flammability)}</td>
+                        <td>${escHtml(e.chemRes)}</td>
+                        <td>${escHtml(e.uvStab)}</td>
+                    </tr>
+                `;
+            });
+
+            specSheet.innerHTML = `
+                <div class="spec-header">
+                    <div class="title-group">
+                        <h2 class="spec-doc-title">${pName}</h2>
+                        <div class="sub">CMF Specification Sheet</div>
+                    </div>
+                    <div class="meta-group">
+                        <div><strong>Client</strong> ${pClient}</div>
+                        <div><strong>Date</strong> ${pDate}</div>
+                        <div><strong>Designer</strong> ${pDesigner}</div>
+                    </div>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="spec-table">
+                        <thead>
+                            <tr>
+                                <th>Part</th>
+                                <th>Color</th>
+                                <th>Material</th>
+                                <th>Finish</th>
+                                <th>Grain</th>
+                                <th>Draft Angle</th>
+                                <th>Hardness</th>
+                                <th>Roughness</th>
+                                <th>Treatment</th>
+                                <th>Thickness</th>
+                                <th>Gloss</th>
+                                <th>Flammability</th>
+                                <th>Chem Resistance</th>
+                                <th>UV Stability</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="spec-footer">
+                    <span>Generated with CMF Spec Generator Pro</span>
+                    <span class="notes">${entries.length} entries · Rev. 1.0</span>
+                </div>
+            `;
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  TOAST
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        let toastTimer = null;
+
+        function showToast(msg, type = 'success') {
+            toast.textContent = msg;
+            toast.className = `toast ${type}`;
+            clearTimeout(toastTimer);
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2800);
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  UTILITY
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function escHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  BOOT
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>

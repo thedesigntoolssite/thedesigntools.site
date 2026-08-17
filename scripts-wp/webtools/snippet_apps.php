@@ -1,18 +1,25 @@
 <?php
 /**
- * Interactive tools — palette generator, contrast checker, gradient generator.
+ * Interactive tools — palette generator, contrast checker, gradient generator,
+ * CMF spec sheet generator, invoice generator.
  *
- * All three run entirely client-side: no uploads, no file inputs, no network
+ * All of them run entirely client-side: no uploads, no file inputs, no network
  * calls, nothing persisted server-side. The only storage any of them touches is
  * the visitor's own localStorage (palette history), which never leaves the
- * device.
+ * device. That claim is load-bearing — it is stated on the tool pages, so any
+ * future edit that adds a network call has to change the copy too.
  *
  * Integration notes that matter if you edit this:
  *
- *  - The tools were authored against this site's design tokens, so their own
- *    :root / [data-theme] token blocks were stripped at build time. They
- *    inherit --font-sans, --fs-*, --accent and the rest from snippet 9, which
- *    is why they follow the site's light/dark automatically.
+ *  - The first three tools were authored against this site's design tokens, so
+ *    their own :root / [data-theme] blocks were stripped at build time and they
+ *    inherit --font-sans, --fs-*, --accent and the rest from snippet 9.
+ *  - The CMF and invoice tools were NOT. They ship their own vocabulary
+ *    (--bg-sidebar, --text-white, --primary …) and, in the invoice tool's case,
+ *    an --accent that would have overwritten the site's. scope_css() strips the
+ *    custom properties, and *_enhance.css restates them against site tokens.
+ *    Deleting one of those enhance files does not degrade the tool gracefully —
+ *    it renders it unstyled.
  *  - Every selector is scoped under .tdt-app. Nothing leaks into the site.
  *  - JavaScript is emitted in wp_footer, NEVER inside shortcode output.
  *    wpautop() injects <p> and <br> into script blocks that flow through
@@ -3032,6 +3039,2785 @@ module.exports = {
 TDT_GRADIENT_GENERATOR_JS
 ,
 		),
+		'cmf-spec-generator' => array(
+			'title' => 'CMF Spec Sheet Generator',
+			'h1'    => 'CMF spec sheet generator',
+			'desc'  => 'Build a colour, material and finish spec sheet for manufacturing. Grain, draft angle, hardness, Ra, gloss, UL94 and UV stability per part. Free, print-ready, no signup.',
+			'lede'  => 'Specify colour, material and finish for every part, down to draft angle, Shore hardness, surface roughness and flammability rating, then print the sheet or save it as a PDF. Everything runs in your browser.',
+			'css' => <<<'TDT_CMF_SPEC_GENERATOR_CSS'
+.tdt-app *, .tdt-app *::before, .tdt-app *::after{
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }.tdt-app{
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            line-height: 1.5;
+        }.tdt-app .app{
+            max-width: 1440px;
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            min-height: 85vh;
+            max-height: 92vh;
+        }.tdt-app .sidebar{
+            background: var(--bg-sidebar);
+            padding: 32px 24px;
+            overflow-y: auto;
+            color: var(--text-white);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }.tdt-app .sidebar::-webkit-scrollbar{
+            width: 4px;
+        }.tdt-app .sidebar::-webkit-scrollbar-track{
+            background: rgba(255, 255, 255, 0.05);
+        }.tdt-app .sidebar::-webkit-scrollbar-thumb{
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }.tdt-app .sidebar-header{
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }.tdt-app .sidebar-header .logo{
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #fff;
+            flex-shrink: 0;
+        }.tdt-app .sidebar-header h1{
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }.tdt-app .sidebar-header h1 span{
+            color: var(--accent);
+        }.tdt-app .sidebar-sub{
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: -8px;
+            font-weight: 400;
+        }.tdt-app .form-group{
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }.tdt-app .form-group label{
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: rgba(255, 255, 255, 0.6);
+        }.tdt-app .form-group input, .tdt-app .form-group select, .tdt-app .form-group textarea{
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-white);
+            transition: var(--transition);
+            outline: none;
+            width: 100%;
+        }.tdt-app .form-group input:focus, .tdt-app .form-group select:focus, .tdt-app .form-group textarea:focus{
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.2);
+        }.tdt-app .form-group input::placeholder, .tdt-app .form-group textarea::placeholder{
+            color: rgba(255, 255, 255, 0.3);
+        }.tdt-app .form-group select option{
+            background: var(--bg-sidebar);
+            color: var(--text-white);
+        }.tdt-app .form-group textarea{
+            resize: vertical;
+            min-height: 44px;
+        }.tdt-app .form-row{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }.tdt-app .color-picker-wrapper{
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }.tdt-app .color-picker-wrapper input[type="color"]{
+            width: 44px;
+            height: 44px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+            background: transparent;
+            cursor: pointer;
+            flex-shrink: 0;
+        }.tdt-app .color-picker-wrapper input[type="color"]::-webkit-color-swatch-wrapper{
+            padding: 0;
+        }.tdt-app .color-picker-wrapper input[type="color"]::-webkit-color-swatch{
+            border: none;
+            border-radius: 4px;
+        }.tdt-app .color-hex{
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6);
+            font-family: monospace;
+        }.tdt-app .advanced-details{
+            margin-top: 8px;
+        }.tdt-app .advanced-details summary{
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            padding: 6px 0;
+            transition: var(--transition);
+        }.tdt-app .advanced-details summary:hover{
+            color: rgba(255, 255, 255, 0.8);
+        }.tdt-app .advanced-details summary::-webkit-details-marker{
+            color: rgba(255, 255, 255, 0.3);
+        }.tdt-app .advanced-grid{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }.tdt-app .advanced-grid .form-group label{
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.4);
+        }.tdt-app .advanced-grid .form-group input{
+            padding: 6px 10px;
+            font-size: 12px;
+        }.tdt-app .btn{
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }.tdt-app .btn-primary{
+            background: var(--accent);
+            color: #fff;
+        }.tdt-app .btn-primary:hover{
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(79, 110, 247, 0.35);
+        }.tdt-app .btn-secondary{
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-white);
+        }.tdt-app .btn-secondary:hover{
+            background: rgba(255, 255, 255, 0.15);
+        }.tdt-app .btn-danger{
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }.tdt-app .btn-danger:hover{
+            background: rgba(239, 68, 68, 0.25);
+        }.tdt-app .btn-success{
+            background: #10b981;
+            color: #fff;
+        }.tdt-app .btn-success:hover{
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+        }.tdt-app .btn-outline{
+            background: transparent;
+            color: var(--text-white);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }.tdt-app .btn-outline:hover{
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.25);
+        }.tdt-app .btn-block{
+            width: 100%;
+            justify-content: center;
+        }.tdt-app .btn-sm{
+            padding: 6px 12px;
+            font-size: 12px;
+        }.tdt-app .btn-icon{
+            padding: 6px 10px;
+            font-size: 16px;
+            line-height: 1;
+        }.tdt-app .entries-section{
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }.tdt-app .entries-header{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }.tdt-app .entries-header h3{
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.8);
+            letter-spacing: 0.3px;
+        }.tdt-app .entries-header .count{
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 2px 10px;
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.6);
+        }.tdt-app .entries-list{
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }.tdt-app .entries-list::-webkit-scrollbar{
+            width: 3px;
+        }.tdt-app .entries-list::-webkit-scrollbar-thumb{
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }.tdt-app .entry-item{
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }.tdt-app .entry-item:hover{
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.05);
+        }.tdt-app .entry-swatch{
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }.tdt-app .entry-info{
+            flex: 1;
+            min-width: 0;
+        }.tdt-app .entry-info .name{
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-white);
+        }.tdt-app .entry-info .details{
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }.tdt-app .entry-info .details span{
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }.tdt-app .entry-info .details .dot{
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }.tdt-app .entry-actions{
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }.tdt-app .entry-actions button{
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            transition: var(--transition);
+            font-size: 14px;
+        }.tdt-app .entry-actions button:hover{
+            color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.05);
+        }.tdt-app .entry-actions .delete-btn:hover{
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.15);
+        }.tdt-app .badge-advanced{
+            font-size: 9px;
+            background: var(--accent);
+            color: #fff;
+            padding: 1px 8px;
+            border-radius: 12px;
+            margin-left: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.7;
+        }.tdt-app .empty-state{
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.25);
+        }.tdt-app .empty-state .icon{
+            font-size: 36px;
+            margin-bottom: 8px;
+            opacity: 0.4;
+        }.tdt-app .empty-state p{
+            font-size: 14px;
+        }.tdt-app .main-panel{
+            padding: 32px 40px;
+            overflow-y: auto;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+        }.tdt-app .main-panel::-webkit-scrollbar{
+            width: 6px;
+        }.tdt-app .main-panel::-webkit-scrollbar-thumb{
+            background: #d0d5e0;
+            border-radius: 4px;
+        }.tdt-app .panel-header{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }.tdt-app .panel-header h2{
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
+        }.tdt-app .panel-header .actions{
+            display: flex;
+            gap: 10px;
+        }.tdt-app .panel-header .actions .btn{
+            font-size: 13px;
+        }.tdt-app .spec-sheet{
+            background: #ffffff;
+            border-radius: var(--radius);
+            padding: 32px 36px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            flex: 1;
+            min-height: 400px;
+            transition: all 0.3s ease;
+        }.tdt-app .spec-sheet.empty{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            text-align: center;
+        }.tdt-app .spec-sheet.empty .big-icon{
+            font-size: 56px;
+            opacity: 0.3;
+            margin-bottom: 16px;
+        }.tdt-app .spec-sheet.empty h3{
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }.tdt-app .spec-sheet.empty p{
+            font-size: 14px;
+            max-width: 340px;
+        }.tdt-app .spec-header{
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: 24px;
+            border-bottom: 2px solid var(--bg-primary);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }.tdt-app .spec-header .title-group h1{
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+        }.tdt-app .spec-header .title-group .sub{
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }.tdt-app .spec-header .meta-group{
+            text-align: right;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }.tdt-app .spec-header .meta-group strong{
+            color: var(--text-primary);
+            font-weight: 600;
+        }.tdt-app .table-scroll{
+            overflow-x: auto;
+            width: 100%;
+            margin-bottom: 20px;
+        }.tdt-app .spec-table{
+            min-width: 1200px;
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }.tdt-app .spec-table thead{
+            background: var(--bg-primary);
+        }.tdt-app .spec-table thead th{
+            text-align: left;
+            padding: 10px 12px;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }.tdt-app .spec-table tbody td{
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }.tdt-app .spec-table tbody tr:last-child td{
+            border-bottom: none;
+        }.tdt-app .spec-table .swatch-cell{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }.tdt-app .spec-table .swatch-cell .swatch{
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }.tdt-app .spec-table .swatch-cell .hex{
+            font-size: 11px;
+            font-family: monospace;
+            color: var(--text-light);
+        }.tdt-app .spec-table .material-badge{
+            display: inline-block;
+            padding: 2px 10px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }.tdt-app .spec-footer{
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-light);
+            flex-wrap: wrap;
+            gap: 8px;
+        }.tdt-app .spec-footer .notes{
+            color: var(--text-secondary);
+            max-width: 60%;
+        }
+
+        
+        @media print {.tdt-app{
+                padding: 0;
+                background: #fff;
+                display: block;
+            }.tdt-app .app{
+                display: block;
+                max-height: none;
+                min-height: auto;
+                border-radius: 0;
+                box-shadow: none;
+            }.tdt-app .sidebar{
+                display: none !important;
+            }.tdt-app .main-panel{
+                padding: 20px 32px;
+                background: #fff;
+                overflow: visible;
+            }.tdt-app .panel-header .actions{
+                display: none !important;
+            }.tdt-app .spec-sheet{
+                padding: 0;
+                box-shadow: none;
+                border-radius: 0;
+                min-height: auto;
+            }.tdt-app .spec-sheet.empty{
+                display: none !important;
+            }.tdt-app .spec-table thead{
+                background: #f4f6fa !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }.tdt-app .spec-table .swatch-cell .swatch{
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }.tdt-app .spec-table .material-badge{
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }.tdt-app .entry-swatch{
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }.tdt-app .btn{
+                display: none !important;
+            }.tdt-app .panel-header h2{
+                font-size: 18px;
+            }.tdt-app .spec-header .title-group h1{
+                font-size: 22px;
+            }.tdt-app .spec-table{
+                min-width: 100%;
+            }
+        }
+
+        
+        @media (max-width: 1024px) {.tdt-app .app{
+                grid-template-columns: 1fr;
+                max-height: none;
+                min-height: auto;
+            }.tdt-app .sidebar{
+                max-height: 500px;
+                overflow-y: auto;
+            }.tdt-app .main-panel{
+                padding: 24px;
+            }.tdt-app .spec-sheet{
+                padding: 24px;
+            }.tdt-app .advanced-grid{
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {.tdt-app{
+                padding: 12px;
+            }.tdt-app .app{
+                border-radius: var(--radius-sm);
+            }.tdt-app .sidebar{
+                padding: 20px 16px;
+            }.tdt-app .form-row{
+                grid-template-columns: 1fr;
+            }.tdt-app .advanced-grid{
+                grid-template-columns: 1fr;
+            }.tdt-app .main-panel{
+                padding: 16px;
+            }.tdt-app .spec-sheet{
+                padding: 16px;
+            }.tdt-app .spec-header{
+                flex-direction: column;
+                align-items: flex-start;
+            }.tdt-app .spec-header .meta-group{
+                text-align: left;
+                width: 100%;
+            }.tdt-app .panel-header{
+                flex-direction: column;
+                align-items: flex-start;
+            }.tdt-app .panel-header .actions{
+                width: 100%;
+                flex-wrap: wrap;
+            }.tdt-app .panel-header .actions .btn{
+                flex: 1;
+                justify-content: center;
+            }.tdt-app .spec-table thead th, .tdt-app .spec-table tbody td{
+                padding: 8px 10px;
+                font-size: 12px;
+            }.tdt-app .spec-table .swatch-cell .swatch{
+                width: 18px;
+                height: 18px;
+            }.tdt-app .entries-header{
+                flex-wrap: wrap;
+            }
+        }
+
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }.tdt-app .entry-item{
+            animation: slideIn 0.2s ease forwards;
+        }.tdt-app .toast{
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-sidebar);
+            color: var(--text-white);
+            padding: 14px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(16px);
+            transition: all 0.3s ease;
+            z-index: 999;
+            pointer-events: none;
+        }.tdt-app .toast.show{
+            opacity: 1;
+            transform: translateY(0);
+        }.tdt-app .toast.success{
+            border-left: 4px solid #10b981;
+        }.tdt-app .toast.error{
+            border-left: 4px solid #ef4444;
+        }
+    
+/* Tool-specific tokens the site does not define, scoped to the wrapper. */
+.tdt-app{
+  --accent2:#4f6fff;
+  --green:var(--free);
+  --red:#B42318;
+  --sidebar-w:100%;
+  --angle:90deg;
+  --anim-speed:6s;
+}
+:root[data-theme="dark"] .tdt-app{
+  --accent2:#9DB4FF;
+  --green:#4ADE80;
+  --red:#FF6B6B;
+}
+
+/* These are authored as full-viewport apps: html/body carry height:100% and
+   overflow:hidden, and inner panels use 100vh. That has to be undone here, but
+   the first attempt over-corrected: a fixed height plus overflow:hidden — and
+   `contain:paint`, which clips as well — meant anything taller than the box was
+   cut off and unreachable. Whole panels were hidden below the fold of a box
+   that could not scroll.
+
+   So the app now sizes to its content and clips nothing. min-height still
+   reserves space before the JS runs, which is what keeps CLS down, but it is a
+   floor rather than a ceiling.
+
+   `isolation:isolate` gives the stacking context that keeps the tools' own
+   z-index values from fighting the site header, without the clipping that
+   `contain:paint` brought with it. */
+.tdt-app{
+  position:relative;
+  isolation:isolate;
+  min-height:clamp(520px, 62vh, 760px);
+  height:auto;
+  overflow:visible;
+  contain:none;
+  /* Sized to the CONTAINER, never the viewport. The old
+     `min(100vw - gutters, --max)` measured against the viewport while the page
+     content sits in a WordPress is-layout-constrained wrapper, so the tool and
+     the text around it were different widths and their edges never lined up.
+     100vw also counts the scrollbar, which is what produced the horizontal
+     scroll on a page tall enough to have one. */
+  width:100%;
+  max-width:100%;
+  margin-inline:0;
+  /* Clear the sticky header when jumped to, and give the tool real air above
+     it rather than sitting tight under the menu bar. */
+  margin-block:var(--s-7) var(--s-8);
+  scroll-margin-top:96px;
+  /* A much lighter capsule. The heavy glass panel plus border plus shadow read
+     as a window bolted onto the page; the tool should feel like part of it. */
+  background:transparent;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+
+/* Their 100vh panels expand to fit instead of scrolling inside a fixed box. */
+.tdt-app .app,
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap,
+.tdt-app .preview-area{
+  height:auto !important;
+  max-height:none !important;
+  min-height:0;
+  overflow:visible !important;
+}
+.tdt-app .app{
+  width:100%;
+  max-width:100%;
+  align-items:stretch;
+  gap:var(--s-5);
+}
+
+/* Flex and grid children default to min-width:auto, which refuses to shrink
+   below their content — the usual cause of horizontal overflow in a flex
+   layout. This lets every panel shrink to the available width instead of
+   pushing the page sideways. */
+.tdt-app .app > *,
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap,
+.tdt-app .preview-area,
+.tdt-app .gg-container,
+.tdt-app .gg-container > *{
+  min-width:0;
+  max-width:100%;
+}
+
+/* Anything genuinely wider than the column — a code block, a wide table —
+   scrolls inside its own box rather than the page. */
+.tdt-app pre,
+.tdt-app code,
+.tdt-app .gg-export-box,
+.tdt-app table{ max-width:100%; overflow-x:auto; }
+
+/* Dialogs shipped at fixed 560-640px, which overflows a 360px phone. Cap them
+   to the viewport with a gutter either side. */
+.tdt-app .modal,
+.tdt-app .modal-content,
+.tdt-app [role="dialog"]{
+  max-width:min(100% - (2 * var(--s-4)), 640px);
+  box-sizing:border-box;
+}
+
+/* Canvases and SVGs should never force the layout wider than its column. */
+.tdt-app canvas,
+.tdt-app svg,
+.tdt-app img{ max-width:100%; }
+
+/* Air. The panels sat flush against each other inside the old box; now they
+   are separate surfaces with room to breathe. */
+/* ONE rule for the panel surface across all three tools. The gradient tool's
+   sections are listed here rather than styled separately, so "same design
+   language" is guaranteed by construction instead of by keeping two sets of
+   values in sync by hand. */
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .controls-card,
+.tdt-app .gg-controls-section,
+.tdt-app .gg-preview-section{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+  padding:var(--s-6);
+}
+.tdt-app .sidebar{ border-right:1px solid var(--line) !important; }
+.tdt-app .wheel-panel{ padding:var(--s-7) var(--s-5); }
+
+/* The wheel is the hero control and shipped at a fixed 320px.
+
+   The first attempt used clamp(300px, 44vmin, 520px), but vmin is measured
+   against the VIEWPORT, not the panel the wheel sits in — so on a normal
+   window it resolved to about 300px and the wheel never grew, leaving most
+   of the canvas empty above and below it.
+
+   Sized against the panel instead: 92% of the available width, capped so it
+   stays sensible on a very wide screen. aspect-ratio keeps it circular
+   without needing a matching height. */
+.tdt-app .wheel-container{
+  width:min(92%, 560px) !important;
+  height:auto !important;
+  aspect-ratio:1 / 1;
+  max-width:100%;
+}
+.tdt-app .wheel-container > svg,
+.tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
+
+/* The wheel panel gets the leftover height, so centre the wheel in it and
+   stop the padding eating the space the wheel could be using. */
+.tdt-app .wheel-panel{
+  padding:var(--s-4) !important;
+  justify-content:center;
+}
+
+/* The palette strip was a fixed 80px, which reads as an afterthought under a
+   large wheel. Taller, so the colours are actually judgeable, and the hex
+   labels get room to breathe. */
+.tdt-app .palette-strip{
+  height:clamp(104px, 13vh, 148px) !important;
+  flex-shrink:0;
+}
+.tdt-app .palette-strip .swatch-hex,
+.tdt-app .palette-strip [class*="hex"]{
+  font-size:var(--fs-xs);
+  font-family:var(--font-mono);
+}
+
+/* Four tabs did not fit the rail, so "Export" was clipped. Let them shrink
+   and wrap rather than overflow. */
+.tdt-app .tabs{
+  flex-wrap:wrap;
+  overflow-x:visible;
+  padding:0 var(--s-4);
+}
+.tdt-app .tab{
+  padding:var(--s-3) var(--s-2) !important;
+  white-space:nowrap;
+}
+
+/* The rails were hard 380-400px, which starved the main panel. */
+.tdt-app .sidebar{
+  width:clamp(320px, 30%, 420px) !important;
+  min-width:0 !important;
+}
+.tdt-app .main-panel,
+.tdt-app .preview-area{ min-width:0; }
+.tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px) !important; }
+
+@media(max-width:900px){
+  .tdt-app{ min-height:0; margin-block:var(--s-5) var(--s-6); }
+  .tdt-app .app{ flex-direction:column; }
+  .tdt-app .sidebar{ width:100% !important; }
+  .tdt-app .wheel-container{
+    width:min(86%, 360px) !important;
+    height:auto !important;
+  }
+  /* 44px is the accessibility floor for touch targets. */
+  .tdt-app button,
+  .tdt-app .tab{ min-height:44px; }
+}
+
+/* CMF Spec Generator — design-language adaptation.
+ *
+ * This tool differs from the first three: they were authored against this
+ * site's tokens, so build.py could simply strip their :root block. This one
+ * ships its own vocabulary (--bg-sidebar, --text-white, --border …), and
+ * scope_css() strips custom properties out of :root — so every var() would
+ * resolve to nothing and the tool would render unstyled. They are redefined
+ * here in terms of the site's tokens instead of being deleted.
+ *
+ * The visible change is the sidebar. The tool ships a dark navy panel; the
+ * colour wheel and contrast checker both use --paper with a --line edge, in
+ * both themes. Matching that is the point of the exercise, but it means every
+ * rgba(255,255,255,…) in the original — which assumed a dark panel — becomes
+ * invisible and has to be restated. Behaviour is untouched throughout.
+ */
+
+.tdt-app{
+  /* Surfaces */
+  --bg-primary:   var(--canvas);
+  --bg-card:      var(--paper);
+  --bg-sidebar:   var(--paper);
+  --preview-bg:   var(--paper);
+
+  /* Type */
+  --text-primary:   var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-light:     var(--sub);
+  --text-white:     var(--ink);   /* named for a dark panel that is now light */
+
+  /* Interaction */
+  --accent-hover: var(--accent2);
+  --accent-light: rgba(36,84,255,.10);
+  --border:       var(--line);
+
+  --shadow:     0 8px 30px rgba(23,23,23,.08);
+  --radius:     var(--r-lg);
+  --radius-sm:  var(--r-sm);
+  --transition: .25s ease;
+}
+
+/* ── Shell ────────────────────────────────────────────────────────────────
+   Authored as a centred full-viewport app: body is a flex centring context,
+   .app is min-height:85vh/max-height:92vh. Inside a page that produces a box
+   that cannot grow and clips its own content — the exact failure the first
+   three tools hit. */
+.tdt-app{ display:block; padding:0; background:transparent; min-height:0; height:auto; }
+.tdt-app .app{
+  display:grid; grid-template-columns:360px 1fr;
+  min-height:0; max-height:none; height:auto;
+  max-width:100%; border-radius:var(--r-lg);
+  border:1px solid var(--line); box-shadow:none;
+  background:var(--paper); overflow:hidden;
+}
+
+/* ── Sidebar: light panel, matching the other tools ─────────────────────── */
+.tdt-app .sidebar{
+  background:var(--paper); color:var(--ink);
+  border-right:1px solid var(--line);
+  padding:var(--s-5) var(--s-5) var(--s-6);
+  max-height:none; overflow-y:visible; gap:var(--s-6);
+}
+.tdt-app .sidebar::-webkit-scrollbar-track{ background:transparent; }
+.tdt-app .sidebar::-webkit-scrollbar-thumb{ background:var(--line); }
+
+.tdt-app .sidebar-header .logo{ background:var(--accent); border-radius:var(--r-sm); }
+/* The tool's own top-level heading is stripped at build time so the page keeps
+   exactly one. That left a bare logo square sitting on top of .sidebar-sub,
+   which carries margin-top:-8px to tuck under a heading that no longer
+   existed. The title is a div in the markup now, so the header reads as a
+   header again.
+
+   Note: no literal heading tags in these comments. This file is emitted inside
+   a style block, and a literal one made every HTML-regex heading count on the
+   page report two — including this project's own SEO audit. */
+.tdt-app .sidebar-title{
+  font-family:var(--font-display); font-size:var(--fs-lg);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-heading); color:var(--ink);
+  line-height:var(--lh-heading);
+}
+.tdt-app .sidebar-title span{ color:var(--accent); }
+.tdt-app .sidebar-sub{ color:var(--sub); font-size:var(--fs-sm); margin-top:4px; }
+
+/* Section label — was an inline rgba(255,255,255,.7) that no stylesheet could
+   override without !important; it is a class in the markup now. */
+.tdt-app .sidebar-section-label{
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); text-transform:uppercase; color:var(--faint);
+}
+
+/* ── Form controls ──────────────────────────────────────────────────────── */
+.tdt-app .form-group label{
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); color:var(--faint);
+}
+.tdt-app .form-group input,
+.tdt-app .form-group select,
+.tdt-app .form-group textarea{
+  background:var(--wash); border:1px solid var(--control-line);
+  color:var(--ink); font-family:var(--font-sans); font-size:var(--fs-sm);
+  border-radius:var(--r-sm); min-height:40px;
+}
+.tdt-app .form-group input:focus,
+.tdt-app .form-group select:focus,
+.tdt-app .form-group textarea:focus{
+  border-color:var(--accent); background:var(--paper);
+  box-shadow:0 0 0 3px rgba(36,84,255,.12);
+}
+.tdt-app .form-group input::placeholder,
+.tdt-app .form-group textarea::placeholder{ color:var(--faint); }
+.tdt-app .form-group select option{ background:var(--paper); color:var(--ink); }
+
+.tdt-app .color-picker-wrapper input[type="color"]{
+  border:1px solid var(--control-line); border-radius:var(--r-sm);
+}
+.tdt-app .color-hex{ color:var(--sub); font-family:var(--font-mono,ui-monospace,monospace); }
+
+.tdt-app .advanced-details summary{ color:var(--sub); font-size:var(--fs-2xs);
+  letter-spacing:var(--ls-caps); }
+.tdt-app .advanced-details summary:hover{ color:var(--ink); }
+.tdt-app .advanced-grid{ border-top:1px solid var(--line); }
+.tdt-app .advanced-grid .form-group label{ color:var(--faint); }
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.tdt-app .btn{ font-family:var(--font-sans); font-weight:var(--fw-semi);
+  border-radius:var(--r-sm); min-height:44px; }
+/* Not #fff: --accent is a light blue in dark mode, where white text on it
+   measures 2.62:1. --accent-ink is defined per theme for exactly this. */
+.tdt-app .btn-primary{ background:var(--accent); color:var(--accent-ink); }
+.tdt-app .btn-primary:hover{ background:var(--accent2); box-shadow:none; }
+.tdt-app .btn-secondary{ background:var(--wash); color:var(--ink);
+  border:1px solid var(--control-line); }
+.tdt-app .btn-secondary:hover{ background:var(--paper); }
+.tdt-app .btn-outline{ color:var(--ink); border:1px solid var(--control-line); }
+.tdt-app .btn-outline:hover{ background:var(--wash); border-color:var(--ink); }
+.tdt-app .btn-danger{ background:rgba(180,35,24,.10); color:var(--red,#B42318); }
+.tdt-app .btn-danger:hover{ background:rgba(180,35,24,.18); }
+.tdt-app .btn-sm{ min-height:36px; }
+
+/* ── Entries list ───────────────────────────────────────────────────────── */
+.tdt-app .entries-header h3{ font-family:var(--font-display); color:var(--ink);
+  font-size:var(--fs-sm); font-weight:var(--fw-semi); }
+.tdt-app .entries-header .count{ background:var(--wash); color:var(--sub);
+  border:1px solid var(--line); }
+.tdt-app .entries-list::-webkit-scrollbar-thumb{ background:var(--line); }
+
+.tdt-app .entry-item{ background:var(--wash); border:1px solid var(--line);
+  border-radius:var(--r-sm); }
+.tdt-app .entry-item:hover{ background:var(--paper); border-color:var(--line-hover); }
+.tdt-app .entry-swatch{ border:1px solid var(--control-line); }
+.tdt-app .entry-info .name{ color:var(--ink); font-weight:var(--fw-medium); }
+.tdt-app .entry-info .details{ color:var(--sub); }
+.tdt-app .entry-actions button{ color:var(--sub); min-width:32px; min-height:32px; }
+.tdt-app .entry-actions button:hover{ color:var(--ink); background:var(--wash); }
+.tdt-app .empty-state{ color:var(--faint); }
+
+/* ── Main panel and spec sheet ──────────────────────────────────────────── */
+.tdt-app .main-panel{ background:var(--canvas); padding:var(--s-5);
+  overflow:visible; height:auto; }
+.tdt-app .panel-header h2{ font-family:var(--font-display); color:var(--ink);
+  font-size:var(--fs-lg); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-heading); }
+
+.tdt-app .spec-sheet{ background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:none; }
+.tdt-app .spec-sheet.empty h3{ color:var(--ink-2); }
+.tdt-app .spec-sheet.empty p{ color:var(--sub); }
+
+.tdt-app .spec-header{ border-bottom:1px solid var(--line); }
+/* The generated document title is an h2, not an h1: the page already carries
+   one, and two h1s means neither is unambiguously the page subject. */
+.tdt-app .spec-doc-title{ font-family:var(--font-display); font-size:var(--fs-xl);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-heading); color:var(--ink); }
+.tdt-app .spec-header .title-group .sub{ color:var(--sub); }
+.tdt-app .spec-header .meta-group{ color:var(--ink-2); }
+.tdt-app .spec-header .meta-group strong{ color:var(--ink); }
+
+.tdt-app .spec-table thead{ background:var(--wash); }
+.tdt-app .spec-table thead th{ color:var(--ink-2); border-bottom:1px solid var(--line); }
+.tdt-app .spec-table tbody td{ color:var(--ink); border-bottom:1px solid var(--line); }
+.tdt-app .spec-table .swatch-cell .swatch{ border:1px solid var(--control-line); }
+.tdt-app .spec-table .swatch-cell .hex{ color:var(--sub); }
+.tdt-app .spec-table .material-badge{ background:var(--accent-light); color:var(--accent); }
+.tdt-app .spec-footer{ border-top:1px solid var(--line); color:var(--sub); }
+.tdt-app .spec-footer .notes{ color:var(--ink-2); }
+
+/* ── Toast ──────────────────────────────────────────────────────────────── */
+.tdt-app .toast{ background:var(--solid); color:var(--solid-ink);
+  border-radius:var(--r-sm); font-family:var(--font-sans); }
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media(max-width:1024px){
+  .tdt-app .app{ grid-template-columns:1fr; }
+  .tdt-app .sidebar{ border-right:none; border-bottom:1px solid var(--line);
+    max-height:none; }
+}
+@media(max-width:600px){
+  .tdt-app .sidebar{ padding:var(--s-4); }
+  .tdt-app .main-panel{ padding:var(--s-4); }
+}
+TDT_CMF_SPEC_GENERATOR_CSS
+,
+			'html' => <<<'TDT_CMF_SPEC_GENERATOR_HTML'
+<div class="app" id="app">
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar">
+            <div>
+                <div class="sidebar-header">
+                    <div class="logo">◆</div>
+                    <div class="sidebar-title">CMF<span>Spec</span></div>
+                </div>
+                <div class="sidebar-sub">Color · Material · Finish · Properties</div>
+            </div>
+
+            <!-- Project Info -->
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="form-group">
+                    <label>Project Name</label>
+                    <input type="text" id="projectName" placeholder="e.g. Aurora Headphones" value="Premium Office Chair" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Client</label>
+                        <input type="text" id="client" placeholder="Client name" value="ErgoNomic Designs" />
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="projectDate" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Designer</label>
+                    <input type="text" id="designer" placeholder="Designer name" value="Ana Martinez" />
+                </div>
+            </div>
+
+            <!-- Add CMF Entry -->
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="sidebar-section-label">Add CMF Entry</div>
+
+                <div class="form-group">
+                    <label>Part / Component</label>
+                    <input type="text" id="partName" placeholder="e.g. Seat Shell, Armrest" />
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Color</label>
+                        <div class="color-picker-wrapper">
+                            <input type="color" id="partColor" value="#4f6ef7" />
+                            <span class="color-hex" id="colorHexDisplay">#4f6ef7</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Material</label>
+                        <input type="text" id="partMaterial" placeholder="e.g. Aluminum, Leather" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Finish</label>
+                        <input type="text" id="partFinish" placeholder="e.g. Matte, Glossy" />
+                    </div>
+                    <div class="form-group">
+                        <label>Texture</label>
+                        <input type="text" id="partTexture" placeholder="e.g. Smooth, Grain" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="partNotes" placeholder="Additional details..." rows="1"></textarea>
+                </div>
+
+                <!-- Advanced Material Properties -->
+                <details class="advanced-details">
+                    <summary>Advanced Material Properties</summary>
+                    <div class="advanced-grid">
+                        <div class="form-group"><label>Grain</label><input type="text" id="matGrain" placeholder="e.g. Fine, Coarse" /></div>
+                        <div class="form-group"><label>Draft Angle</label><input type="text" id="matDraftAngle" placeholder="e.g. 1.5°" /></div>
+                        <div class="form-group"><label>Hardness</label><input type="text" id="matHardness" placeholder="e.g. Shore 85A" /></div>
+                        <div class="form-group"><label>Surface Roughness</label><input type="text" id="matRoughness" placeholder="e.g. Ra 0.8" /></div>
+                        <div class="form-group"><label>Treatment</label><input type="text" id="matTreatment" placeholder="e.g. Anodized" /></div>
+                        <div class="form-group"><label>Thickness</label><input type="text" id="matThickness" placeholder="e.g. 1.2 mm" /></div>
+                        <div class="form-group"><label>Gloss Level</label><input type="text" id="matGloss" placeholder="e.g. 80 GU" /></div>
+                        <div class="form-group"><label>Flammability</label><input type="text" id="matFlammability" placeholder="e.g. UL94 V-0" /></div>
+                        <div class="form-group"><label>Chem Resistance</label><input type="text" id="matChemRes" placeholder="e.g. Excellent" /></div>
+                        <div class="form-group"><label>UV Stability</label><input type="text" id="matUVStab" placeholder="e.g. 1000 hrs" /></div>
+                    </div>
+                </details>
+
+                <button class="btn btn-primary btn-block" id="addEntryBtn">
+                    <span>＋</span> Add Entry
+                </button>
+            </div>
+
+            <!-- Entries List -->
+            <div class="entries-section">
+                <div class="entries-header">
+                    <h3>Entries</h3>
+                    <span class="count" id="entryCount">0</span>
+                </div>
+                <div class="entries-list" id="entriesList">
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>No entries yet.<br />Add your first CMF specification.</p>
+                    </div>
+                </div>
+
+                <button class="btn btn-danger btn-block btn-sm" id="clearAllBtn" style="margin-top:12px;">
+                    Clear All
+                </button>
+            </div>
+        </aside>
+
+        <!-- ===== MAIN PANEL ===== -->
+        <main class="main-panel">
+            <div class="panel-header">
+                <h2>📄 Spec Sheet Preview</h2>
+                <div class="actions">
+                    <button class="btn btn-secondary" id="printBtn" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);">
+                        🖨️ Print
+                    </button>
+                    <button class="btn btn-primary" id="generateBtn">
+                        ✦ Generate
+                    </button>
+                </div>
+            </div>
+
+            <div class="spec-sheet empty" id="specSheet">
+                <div class="big-icon">📐</div>
+                <h3>No CMF Data</h3>
+                <p>Add entries in the sidebar and click <strong>Generate</strong> to create a professional spec sheet.</p>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+TDT_CMF_SPEC_GENERATOR_HTML
+,
+			'js' => <<<'TDT_CMF_SPEC_GENERATOR_JS'
+/* Clipboard.
+   All three tools call navigator.clipboard.writeText(...) with no .catch(),
+   which fails silently. tdtCopy adds three things that matter:
+
+     1. A real fallback. The async API rejects for ordinary reasons — an
+        unfocused document, a permissions policy, an insecure context.
+     2. Honest reporting. The tools call .then(() => showToast('Copied!')),
+        so a shim that merely resolves(false) still claims success. When both
+        methods fail this rejects, so the toast does not lie.
+     3. A last resort that always works: select the text so the visitor can
+        press the shortcut themselves, and say so. */
+function tdtCopy(text){
+  text = String(text == null ? '' : text);
+
+  function legacy(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+
+  /* An unfocused document is the most common reason writeText rejects. */
+  try{ window.focus(); }catch(e){}
+
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text)
+      .then(function(){ return true; })
+      .catch(function(){
+        if (legacy()) { return true; }
+        return Promise.reject(new Error('clipboard unavailable'));
+      });
+  }
+  if (legacy()) { return Promise.resolve(true); }
+  return Promise.reject(new Error('clipboard unavailable'));
+}
+
+/* When a copy genuinely cannot happen, select the source text so the visitor
+   can copy it by hand, and tell them — rather than showing a success toast
+   for something that did not occur. */
+window.addEventListener('DOMContentLoaded', function(){
+  var app = document.querySelector('.tdt-app');
+  if (!app) { return; }
+  app.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if (!btn) { return; }
+    var label = (btn.textContent || '').toLowerCase();
+    if (label.indexOf('copy') === -1) { return; }
+    setTimeout(function(){
+      if (!window.__tdtCopyFailed) { return; }
+      window.__tdtCopyFailed = false;
+      var out = app.querySelector('#ggCssOutput, .gg-export-box, pre, code');
+      if (!out) { return; }
+      try{
+        var r = document.createRange();
+        r.selectNodeContents(out);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }catch(err){}
+    }, 60);
+  }, true);
+});
+
+/* A detached <a download> click is unreliable in Chrome and a no-op in
+   Firefox. The element has to be in the document. */
+function tdtDownload(href, filename){
+  var a=document.createElement('a');
+  a.href=href; a.download=filename; a.rel='noopener';
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ if(a.parentNode){ a.parentNode.removeChild(a); } }, 0);
+}
+
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  STATE
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        let entries = [];
+        let idCounter = 0;
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  DOM REFS
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const $ = (sel) => document.querySelector(sel);
+        const $$ = (sel) => document.querySelectorAll(sel);
+
+        const projectName = $('#projectName');
+        const client = $('#client');
+        const projectDate = $('#projectDate');
+        const designer = $('#designer');
+
+        const partName = $('#partName');
+        const partColor = $('#partColor');
+        const colorHexDisplay = $('#colorHexDisplay');
+        const partMaterial = $('#partMaterial');
+        const partFinish = $('#partFinish');
+        const partTexture = $('#partTexture');
+        const partNotes = $('#partNotes');
+
+        // Advanced fields
+        const matGrain = $('#matGrain');
+        const matDraftAngle = $('#matDraftAngle');
+        const matHardness = $('#matHardness');
+        const matRoughness = $('#matRoughness');
+        const matTreatment = $('#matTreatment');
+        const matThickness = $('#matThickness');
+        const matGloss = $('#matGloss');
+        const matFlammability = $('#matFlammability');
+        const matChemRes = $('#matChemRes');
+        const matUVStab = $('#matUVStab');
+
+        const addBtn = $('#addEntryBtn');
+        const entriesList = $('#entriesList');
+        const entryCount = $('#entryCount');
+        const clearAllBtn = $('#clearAllBtn');
+        const generateBtn = $('#generateBtn');
+        const printBtn = $('#printBtn');
+        const specSheet = $('#specSheet');
+        const toast = $('#toast');
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  INIT
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function init() {
+            const today = new Date().toISOString().split('T')[0];
+            projectDate.value = today;
+
+            partColor.addEventListener('input', () => {
+                colorHexDisplay.textContent = partColor.value;
+            });
+
+            addBtn.addEventListener('click', addEntry);
+
+            partName.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') addEntry();
+            });
+
+            clearAllBtn.addEventListener('click', () => {
+                if (entries.length === 0) return;
+                if (confirm('Delete all CMF entries?')) {
+                    entries = [];
+                    renderEntries();
+                    updateSpecSheet();
+                    showToast('All entries cleared', 'error');
+                }
+            });
+
+            generateBtn.addEventListener('click', updateSpecSheet);
+
+            printBtn.addEventListener('click', () => {
+                if (entries.length === 0) {
+                    showToast('Add at least one CMF entry first', 'error');
+                    return;
+                }
+                window.print();
+            });
+
+            loadDemoData();
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  DEMO DATA (10 Entries)
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function loadDemoData() {
+            const demo = [{
+                id: ++idCounter,
+                part: 'Seat Shell',
+                color: '#2d3748',
+                material: 'PC/ABS',
+                finish: 'Matte',
+                texture: 'Fine Grain',
+                notes: 'Structural base',
+                grain: 'Fine',
+                draftAngle: '3°',
+                hardness: 'Rockwell R118',
+                roughness: 'Ra 0.4',
+                treatment: 'UV Coating',
+                thickness: '3.5 mm',
+                gloss: '30 GU',
+                flammability: 'UL94 V-0',
+                chemRes: 'Good',
+                uvStab: '500 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Seat Cushion',
+                color: '#1a202c',
+                material: 'Polyurethane Foam',
+                finish: 'Soft-touch',
+                texture: 'Open Cell',
+                notes: 'High-resilience',
+                grain: 'Open Cell',
+                draftAngle: 'N/A',
+                hardness: 'Shore 25A',
+                roughness: 'Ra 2.5',
+                treatment: 'Antimicrobial',
+                thickness: '40 mm',
+                gloss: '10 GU',
+                flammability: 'CAL 117',
+                chemRes: 'Fair',
+                uvStab: '200 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Backrest Frame',
+                color: '#4a5568',
+                material: 'Nylon 6',
+                finish: 'Matte',
+                texture: 'Ribbed',
+                notes: 'Glass-filled',
+                grain: 'Matte',
+                draftAngle: '2°',
+                hardness: 'Rockwell R120',
+                roughness: 'Ra 0.8',
+                treatment: 'Glass-filled',
+                thickness: '4.0 mm',
+                gloss: '20 GU',
+                flammability: 'UL94 V-2',
+                chemRes: 'Excellent',
+                uvStab: '800 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Armrest Pad',
+                color: '#2d2d2d',
+                material: 'PU Leather',
+                finish: 'Smooth',
+                texture: 'Smooth',
+                notes: 'Topcoat finish',
+                grain: 'Smooth',
+                draftAngle: 'N/A',
+                hardness: 'Shore 60A',
+                roughness: 'Ra 0.2',
+                treatment: 'Topcoat',
+                thickness: '2.0 mm',
+                gloss: '15 GU',
+                flammability: 'FMVSS 302',
+                chemRes: 'Good',
+                uvStab: '300 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Gas Cylinder',
+                color: '#c0c0c0',
+                material: 'Steel',
+                finish: 'Polished',
+                texture: 'Polished',
+                notes: 'Chrome plated',
+                grain: 'Polished',
+                draftAngle: 'N/A',
+                hardness: 'HRC 32',
+                roughness: 'Ra 0.1',
+                treatment: 'Chrome Plated',
+                thickness: '1.5 mm',
+                gloss: '90 GU',
+                flammability: 'Non-flammable',
+                chemRes: 'Excellent',
+                uvStab: '1000 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Base Star',
+                color: '#718096',
+                material: 'Aluminum',
+                finish: 'Shot-blasted',
+                texture: 'Shot-blasted',
+                notes: 'Anodized finish',
+                grain: 'Shot-blasted',
+                draftAngle: '5°',
+                hardness: 'HB 80',
+                roughness: 'Ra 1.6',
+                treatment: 'Anodized',
+                thickness: '5.0 mm',
+                gloss: '40 GU',
+                flammability: 'Non-flammable',
+                chemRes: 'Excellent',
+                uvStab: '1500 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Caster Wheel',
+                color: '#1a202c',
+                material: 'Polyurethane',
+                finish: 'Tread',
+                texture: 'Tread',
+                notes: 'Durable caster',
+                grain: 'Tread',
+                draftAngle: 'N/A',
+                hardness: 'Shore 95A',
+                roughness: 'Ra 1.2',
+                treatment: 'None',
+                thickness: '10 mm',
+                gloss: '60 GU',
+                flammability: 'UL94 HB',
+                chemRes: 'Good',
+                uvStab: '400 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Tilt Mechanism',
+                color: '#a0aec0',
+                material: 'Die-cast Zinc',
+                finish: 'As-cast',
+                texture: 'As-cast',
+                notes: 'Powder coated',
+                grain: 'As-cast',
+                draftAngle: '1°',
+                hardness: 'HB 100',
+                roughness: 'Ra 3.2',
+                treatment: 'Powder Coat',
+                thickness: '6.0 mm',
+                gloss: '25 GU',
+                flammability: 'Non-flammable',
+                chemRes: 'Excellent',
+                uvStab: '1200 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Lumbar Support',
+                color: '#2f855a',
+                material: 'PP',
+                finish: 'Ribbed',
+                texture: 'Ribbed',
+                notes: 'Anti-static',
+                grain: 'Ribbed',
+                draftAngle: '2.5°',
+                hardness: 'Rockwell R100',
+                roughness: 'Ra 0.6',
+                treatment: 'Anti-static',
+                thickness: '3.0 mm',
+                gloss: '10 GU',
+                flammability: 'UL94 V-2',
+                chemRes: 'Good',
+                uvStab: '600 hrs'
+            }, {
+                id: ++idCounter,
+                part: 'Headrest',
+                color: '#553c9a',
+                material: 'Memory Foam + Fabric',
+                finish: 'Knit',
+                texture: 'Knit',
+                notes: 'Fire retardant',
+                grain: 'Knit',
+                draftAngle: 'N/A',
+                hardness: 'Shore 15A',
+                roughness: 'Ra 3.0',
+                treatment: 'Fire Retardant',
+                thickness: '25 mm',
+                gloss: '5 GU',
+                flammability: 'CAL 117',
+                chemRes: 'Fair',
+                uvStab: '250 hrs'
+            }];
+
+            entries = demo;
+            renderEntries();
+            updateSpecSheet();
+            showToast('10 demo entries loaded', 'success');
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  ADD ENTRY
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function addEntry() {
+            const name = partName.value.trim();
+            if (!name) {
+                showToast('Please enter a part / component name', 'error');
+                partName.focus();
+                return;
+            }
+
+            const entry = {
+                id: ++idCounter,
+                part: name,
+                color: partColor.value,
+                material: partMaterial.value.trim() || '—',
+                finish: partFinish.value.trim() || '—',
+                texture: partTexture.value.trim() || '—',
+                notes: partNotes.value.trim() || '',
+                grain: matGrain.value.trim() || '—',
+                draftAngle: matDraftAngle.value.trim() || '—',
+                hardness: matHardness.value.trim() || '—',
+                roughness: matRoughness.value.trim() || '—',
+                treatment: matTreatment.value.trim() || '—',
+                thickness: matThickness.value.trim() || '—',
+                gloss: matGloss.value.trim() || '—',
+                flammability: matFlammability.value.trim() || '—',
+                chemRes: matChemRes.value.trim() || '—',
+                uvStab: matUVStab.value.trim() || '—',
+            };
+
+            entries.push(entry);
+            renderEntries();
+            updateSpecSheet();
+
+            // Clear basic fields (keep advanced and color)
+            partName.value = '';
+            partMaterial.value = '';
+            partFinish.value = '';
+            partTexture.value = '';
+            partNotes.value = '';
+            // Optionally clear advanced? No, leave them for convenience if adding similar parts.
+            // But we clear them to avoid confusion.
+            matGrain.value = '';
+            matDraftAngle.value = '';
+            matHardness.value = '';
+            matRoughness.value = '';
+            matTreatment.value = '';
+            matThickness.value = '';
+            matGloss.value = '';
+            matFlammability.value = '';
+            matChemRes.value = '';
+            matUVStab.value = '';
+
+            partName.focus();
+            showToast(`Added “${entry.part}”`, 'success');
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  DELETE ENTRY
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function deleteEntry(id) {
+            const entry = entries.find(e => e.id === id);
+            if (!entry) return;
+            if (!confirm(`Delete “${entry.part}”?`)) return;
+            entries = entries.filter(e => e.id !== id);
+            renderEntries();
+            updateSpecSheet();
+            showToast(`Removed “${entry.part}”`, 'error');
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  RENDER ENTRIES
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function renderEntries() {
+            entryCount.textContent = entries.length;
+
+            if (entries.length === 0) {
+                entriesList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>No entries yet.<br />Add your first CMF specification.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            entries.forEach((e) => {
+                const color = e.color || '#888';
+                const hasAdvanced = e.grain || e.draftAngle || e.hardness || e.roughness || e.treatment || e.thickness || e
+                    .gloss || e.flammability || e.chemRes || e.uvStab;
+                html += `
+                    <div class="entry-item">
+                        <div class="entry-swatch" style="background:${color};"></div>
+                        <div class="entry-info">
+                            <div class="name">
+                                ${escHtml(e.part)}
+                                ${hasAdvanced ? '<span class="badge-advanced">Advanced</span>' : ''}
+                            </div>
+                            <div class="details">
+                                <span><span class="dot" style="background:${color};"></span> ${escHtml(color)}</span>
+                                <span>${escHtml(e.material)}</span>
+                                <span>${escHtml(e.finish)}</span>
+                            </div>
+                        </div>
+                        <div class="entry-actions">
+                            <button class="delete-btn" data-id="${e.id}" title="Delete">✕</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            entriesList.innerHTML = html;
+
+            entriesList.querySelectorAll('.delete-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    deleteEntry(Number(btn.dataset.id));
+                });
+            });
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  UPDATE SPEC SHEET
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function updateSpecSheet() {
+            if (entries.length === 0) {
+                specSheet.className = 'spec-sheet empty';
+                specSheet.innerHTML = `
+                    <div class="big-icon">📐</div>
+                    <h3>No CMF Data</h3>
+                    <p>Add entries in the sidebar and click <strong>Generate</strong> to create a professional spec sheet.</p>
+                `;
+                return;
+            }
+
+            specSheet.className = 'spec-sheet';
+
+            const pName = escHtml(projectName.value) || 'Untitled Project';
+            const pClient = escHtml(client.value) || '—';
+            const pDate = escHtml(projectDate.value) || '—';
+            const pDesigner = escHtml(designer.value) || '—';
+
+            let rows = '';
+            entries.forEach((e) => {
+                const color = e.color || '#888';
+                rows += `
+                    <tr>
+                        <td><strong>${escHtml(e.part)}</strong></td>
+                        <td>
+                            <div class="swatch-cell">
+                                <div class="swatch" style="background:${color};"></div>
+                                <span class="hex">${escHtml(color)}</span>
+                            </div>
+                        </td>
+                        <td><span class="material-badge">${escHtml(e.material)}</span></td>
+                        <td>${escHtml(e.finish)}</td>
+                        <td>${escHtml(e.grain)}</td>
+                        <td>${escHtml(e.draftAngle)}</td>
+                        <td>${escHtml(e.hardness)}</td>
+                        <td>${escHtml(e.roughness)}</td>
+                        <td>${escHtml(e.treatment)}</td>
+                        <td>${escHtml(e.thickness)}</td>
+                        <td>${escHtml(e.gloss)}</td>
+                        <td>${escHtml(e.flammability)}</td>
+                        <td>${escHtml(e.chemRes)}</td>
+                        <td>${escHtml(e.uvStab)}</td>
+                    </tr>
+                `;
+            });
+
+            specSheet.innerHTML = `
+                <div class="spec-header">
+                    <div class="title-group">
+                        <h2 class="spec-doc-title">${pName}</h2>
+                        <div class="sub">CMF Specification Sheet</div>
+                    </div>
+                    <div class="meta-group">
+                        <div><strong>Client</strong> ${pClient}</div>
+                        <div><strong>Date</strong> ${pDate}</div>
+                        <div><strong>Designer</strong> ${pDesigner}</div>
+                    </div>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="spec-table">
+                        <thead>
+                            <tr>
+                                <th>Part</th>
+                                <th>Color</th>
+                                <th>Material</th>
+                                <th>Finish</th>
+                                <th>Grain</th>
+                                <th>Draft Angle</th>
+                                <th>Hardness</th>
+                                <th>Roughness</th>
+                                <th>Treatment</th>
+                                <th>Thickness</th>
+                                <th>Gloss</th>
+                                <th>Flammability</th>
+                                <th>Chem Resistance</th>
+                                <th>UV Stability</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="spec-footer">
+                    <span>Generated with CMF Spec Generator Pro</span>
+                    <span class="notes">${entries.length} entries · Rev. 1.0</span>
+                </div>
+            `;
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  TOAST
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        let toastTimer = null;
+
+        function showToast(msg, type = 'success') {
+            toast.textContent = msg;
+            toast.className = `toast ${type}`;
+            clearTimeout(toastTimer);
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2800);
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  UTILITY
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function escHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  BOOT
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        document.addEventListener('DOMContentLoaded', init);
+TDT_CMF_SPEC_GENERATOR_JS
+,
+		),
+		'invoice-generator' => array(
+			'title' => 'Invoice Generator',
+			'h1'    => 'Invoice generator',
+			'desc'  => 'Create and print a freelance design invoice in the browser. Line items, per-item tax, discounts and your own logo. Nothing is uploaded and no account is needed.',
+			'lede'  => 'Fill in your details, add line items with their own tax rates, and print the invoice or save it as a PDF. Nothing is uploaded and nothing is stored — close the tab and it is gone.',
+			'css' => <<<'TDT_INVOICE_GENERATOR_CSS'
+.tdt-app #invoice-tool{
+      font-family: var(--font);
+      color: var(--text);
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      background: var(--light-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }.tdt-app #invoice-tool *{
+      box-sizing: border-box;
+    }.tdt-app #invoice-tool h2{
+      margin-top: 0;
+      color: var(--primary);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 8px;
+    }.tdt-app #invoice-tool fieldset{
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 15px;
+      padding: 12px 15px;
+      background: #fff;
+    }.tdt-app #invoice-tool legend{
+      font-weight: 600;
+      color: var(--primary);
+      padding: 0 6px;
+    }.tdt-app #invoice-tool label{
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }.tdt-app #invoice-tool input, .tdt-app #invoice-tool textarea{
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }.tdt-app #invoice-tool input:focus, .tdt-app #invoice-tool textarea:focus{
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }.tdt-app #invoice-tool .form-row{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }.tdt-app #invoice-tool .form-row.three{
+      grid-template-columns: 1fr 1fr 1fr;
+    }.tdt-app #invoice-tool table{
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      background: #fff;
+    }.tdt-app #invoice-tool table th, .tdt-app #invoice-tool table td{
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      vertical-align: middle;
+    }.tdt-app #invoice-tool table th{
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.85rem;
+    }.tdt-app #invoice-tool .item-amount{
+      text-align: right;
+      font-weight: 600;
+    }.tdt-app #invoice-tool .remove-row{
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+    }.tdt-app #invoice-tool .remove-row:hover{
+      background: #c0392b;
+    }.tdt-app #invoice-tool .btn{
+      display: inline-block;
+      padding: 10px 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-right: 10px;
+      margin-top: 10px;
+    }.tdt-app #invoice-tool .btn.secondary{
+      background: #6c757d;
+    }.tdt-app #invoice-tool .btn:hover{
+      opacity: 0.9;
+    }.tdt-app #invoice-tool .totals-inputs{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+    }.tdt-app #invoice-tool .totals-inputs label{
+      margin: 0;
+      white-space: nowrap;
+    }.tdt-app #invoice-tool .totals-inputs input{
+      width: 100px;
+      margin: 0;
+    }.tdt-app #invoice-tool .invoice-preview{
+      background: var(--preview-bg);
+      border-radius: 8px;
+      padding: 25px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      height: fit-content;
+      font-size: 0.95rem;
+    }.tdt-app #invoice-tool .invoice-preview h3{
+      margin-top: 0;
+      color: var(--primary);
+      text-align: center;
+    }.tdt-app #invoice-tool .preview-header{
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 15px;
+    }.tdt-app #invoice-tool .preview-logo{
+      max-width: 120px;
+      max-height: 80px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }.tdt-app #invoice-tool .preview-company{
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+    }.tdt-app #invoice-tool .preview-client{
+      margin-bottom: 15px;
+    }.tdt-app #invoice-tool .preview-details{
+      display: flex;
+      justify-content: flex-end;
+      gap: 20px;
+      margin-bottom: 20px;
+    }.tdt-app #invoice-tool .preview-details div{
+      text-align: right;
+    }.tdt-app #invoice-tool .preview-table{
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 15px;
+    }.tdt-app #invoice-tool .preview-table th, .tdt-app #invoice-tool .preview-table td{
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+      font-size: 0.9rem;
+    }.tdt-app #invoice-tool .preview-table th{
+      background: var(--primary);
+      color: #fff;
+    }.tdt-app #invoice-tool .preview-table td.amount, .tdt-app #invoice-tool .preview-table th.amount{
+      text-align: right;
+    }.tdt-app #invoice-tool .preview-totals{
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }.tdt-app #invoice-tool .preview-totals table{
+      width: 250px;
+      border-collapse: collapse;
+    }.tdt-app #invoice-tool .preview-totals td{
+      padding: 6px 8px;
+      border: none;
+    }.tdt-app #invoice-tool .preview-totals tr.total-row td{
+      font-weight: 700;
+      border-top: 2px solid var(--primary);
+    }.tdt-app #invoice-tool .preview-notes{
+      margin-top: 15px;
+      padding: 10px;
+      background: #f1f1f1;
+      border-radius: 6px;
+      white-space: pre-wrap;
+    }
+    
+    @media (max-width: 900px) {.tdt-app #invoice-tool{
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 600px) {.tdt-app #invoice-tool .form-row, .tdt-app #invoice-tool .form-row.three{
+        grid-template-columns: 1fr;
+      }.tdt-app #invoice-tool table{
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }.tdt-app #invoice-tool .invoice-preview{
+        padding: 15px;
+      }.tdt-app #invoice-tool .preview-header{
+        flex-direction: column;
+      }.tdt-app #invoice-tool .preview-details{
+        flex-direction: column;
+        align-items: flex-end;
+      }
+    }
+    
+    @media print {.tdt-app #invoice-tool .invoice-preview{
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 20px;
+      }.tdt-app #invoice-tool .invoice-form, .tdt-app #invoice-tool .btn{
+        display: none !important;
+      }
+    }
+
+/* Tool-specific tokens the site does not define, scoped to the wrapper. */
+.tdt-app{
+  --accent2:#4f6fff;
+  --green:var(--free);
+  --red:#B42318;
+  --sidebar-w:100%;
+  --angle:90deg;
+  --anim-speed:6s;
+}
+:root[data-theme="dark"] .tdt-app{
+  --accent2:#9DB4FF;
+  --green:#4ADE80;
+  --red:#FF6B6B;
+}
+
+/* These are authored as full-viewport apps: html/body carry height:100% and
+   overflow:hidden, and inner panels use 100vh. That has to be undone here, but
+   the first attempt over-corrected: a fixed height plus overflow:hidden — and
+   `contain:paint`, which clips as well — meant anything taller than the box was
+   cut off and unreachable. Whole panels were hidden below the fold of a box
+   that could not scroll.
+
+   So the app now sizes to its content and clips nothing. min-height still
+   reserves space before the JS runs, which is what keeps CLS down, but it is a
+   floor rather than a ceiling.
+
+   `isolation:isolate` gives the stacking context that keeps the tools' own
+   z-index values from fighting the site header, without the clipping that
+   `contain:paint` brought with it. */
+.tdt-app{
+  position:relative;
+  isolation:isolate;
+  min-height:clamp(520px, 62vh, 760px);
+  height:auto;
+  overflow:visible;
+  contain:none;
+  /* Sized to the CONTAINER, never the viewport. The old
+     `min(100vw - gutters, --max)` measured against the viewport while the page
+     content sits in a WordPress is-layout-constrained wrapper, so the tool and
+     the text around it were different widths and their edges never lined up.
+     100vw also counts the scrollbar, which is what produced the horizontal
+     scroll on a page tall enough to have one. */
+  width:100%;
+  max-width:100%;
+  margin-inline:0;
+  /* Clear the sticky header when jumped to, and give the tool real air above
+     it rather than sitting tight under the menu bar. */
+  margin-block:var(--s-7) var(--s-8);
+  scroll-margin-top:96px;
+  /* A much lighter capsule. The heavy glass panel plus border plus shadow read
+     as a window bolted onto the page; the tool should feel like part of it. */
+  background:transparent;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+
+/* Their 100vh panels expand to fit instead of scrolling inside a fixed box. */
+.tdt-app .app,
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap,
+.tdt-app .preview-area{
+  height:auto !important;
+  max-height:none !important;
+  min-height:0;
+  overflow:visible !important;
+}
+.tdt-app .app{
+  width:100%;
+  max-width:100%;
+  align-items:stretch;
+  gap:var(--s-5);
+}
+
+/* Flex and grid children default to min-width:auto, which refuses to shrink
+   below their content — the usual cause of horizontal overflow in a flex
+   layout. This lets every panel shrink to the available width instead of
+   pushing the page sideways. */
+.tdt-app .app > *,
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .wheel-panel,
+.tdt-app .main-wrap,
+.tdt-app .preview-area,
+.tdt-app .gg-container,
+.tdt-app .gg-container > *{
+  min-width:0;
+  max-width:100%;
+}
+
+/* Anything genuinely wider than the column — a code block, a wide table —
+   scrolls inside its own box rather than the page. */
+.tdt-app pre,
+.tdt-app code,
+.tdt-app .gg-export-box,
+.tdt-app table{ max-width:100%; overflow-x:auto; }
+
+/* Dialogs shipped at fixed 560-640px, which overflows a 360px phone. Cap them
+   to the viewport with a gutter either side. */
+.tdt-app .modal,
+.tdt-app .modal-content,
+.tdt-app [role="dialog"]{
+  max-width:min(100% - (2 * var(--s-4)), 640px);
+  box-sizing:border-box;
+}
+
+/* Canvases and SVGs should never force the layout wider than its column. */
+.tdt-app canvas,
+.tdt-app svg,
+.tdt-app img{ max-width:100%; }
+
+/* Air. The panels sat flush against each other inside the old box; now they
+   are separate surfaces with room to breathe. */
+/* ONE rule for the panel surface across all three tools. The gradient tool's
+   sections are listed here rather than styled separately, so "same design
+   language" is guaranteed by construction instead of by keeping two sets of
+   values in sync by hand. */
+.tdt-app .sidebar,
+.tdt-app .main-panel,
+.tdt-app .controls-card,
+.tdt-app .gg-controls-section,
+.tdt-app .gg-preview-section{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+  padding:var(--s-6);
+}
+.tdt-app .sidebar{ border-right:1px solid var(--line) !important; }
+.tdt-app .wheel-panel{ padding:var(--s-7) var(--s-5); }
+
+/* The wheel is the hero control and shipped at a fixed 320px.
+
+   The first attempt used clamp(300px, 44vmin, 520px), but vmin is measured
+   against the VIEWPORT, not the panel the wheel sits in — so on a normal
+   window it resolved to about 300px and the wheel never grew, leaving most
+   of the canvas empty above and below it.
+
+   Sized against the panel instead: 92% of the available width, capped so it
+   stays sensible on a very wide screen. aspect-ratio keeps it circular
+   without needing a matching height. */
+.tdt-app .wheel-container{
+  width:min(92%, 560px) !important;
+  height:auto !important;
+  aspect-ratio:1 / 1;
+  max-width:100%;
+}
+.tdt-app .wheel-container > svg,
+.tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
+
+/* The wheel panel gets the leftover height, so centre the wheel in it and
+   stop the padding eating the space the wheel could be using. */
+.tdt-app .wheel-panel{
+  padding:var(--s-4) !important;
+  justify-content:center;
+}
+
+/* The palette strip was a fixed 80px, which reads as an afterthought under a
+   large wheel. Taller, so the colours are actually judgeable, and the hex
+   labels get room to breathe. */
+.tdt-app .palette-strip{
+  height:clamp(104px, 13vh, 148px) !important;
+  flex-shrink:0;
+}
+.tdt-app .palette-strip .swatch-hex,
+.tdt-app .palette-strip [class*="hex"]{
+  font-size:var(--fs-xs);
+  font-family:var(--font-mono);
+}
+
+/* Four tabs did not fit the rail, so "Export" was clipped. Let them shrink
+   and wrap rather than overflow. */
+.tdt-app .tabs{
+  flex-wrap:wrap;
+  overflow-x:visible;
+  padding:0 var(--s-4);
+}
+.tdt-app .tab{
+  padding:var(--s-3) var(--s-2) !important;
+  white-space:nowrap;
+}
+
+/* The rails were hard 380-400px, which starved the main panel. */
+.tdt-app .sidebar{
+  width:clamp(320px, 30%, 420px) !important;
+  min-width:0 !important;
+}
+.tdt-app .main-panel,
+.tdt-app .preview-area{ min-width:0; }
+.tdt-app--gradient-generator .preview-area{ height:min(40vh, 380px) !important; }
+
+@media(max-width:900px){
+  .tdt-app{ min-height:0; margin-block:var(--s-5) var(--s-6); }
+  .tdt-app .app{ flex-direction:column; }
+  .tdt-app .sidebar{ width:100% !important; }
+  .tdt-app .wheel-container{
+    width:min(86%, 360px) !important;
+    height:auto !important;
+  }
+  /* 44px is the accessibility floor for touch targets. */
+  .tdt-app button,
+  .tdt-app .tab{ min-height:44px; }
+}
+
+/* Invoice Generator — design-language adaptation.
+ *
+ * The tool's :root declared --accent and --border among others. Left alone
+ * those would have overwritten the SITE's --accent (its blue is #3498db, ours
+ * is #2454FF) on every page the tool appears on. scope_css() strips custom
+ * properties out of :root, which prevents the leak but leaves every var()
+ * unresolved — so they are restated here against the site's tokens.
+ *
+ * Two colour pairs in the original are hardcoded light-mode assumptions:
+ * table headers are dark navy with #fff text, and several surfaces are literal
+ * #fff. In dark mode those become white-on-white or a white slab in a dark
+ * page. They use --solid/--solid-ink and --paper here, which are defined for
+ * both themes. Behaviour is untouched.
+ */
+
+.tdt-app{
+  --primary:    var(--ink);
+  /* No --accent here. `--accent: var(--accent)` is a self-reference, which CSS
+     treats as a cycle: the property becomes guaranteed-invalid inside this
+     scope, so every `background:var(--accent)` fell back to transparent and the
+     primary buttons rendered as bare text. The site's --accent inherits into
+     .tdt-app on its own; it never needed restating. */
+  --light-bg:   var(--wash);
+  --border:     var(--line);
+  --text:       var(--ink);
+  --preview-bg: var(--paper);
+  --font:       var(--font-sans);
+}
+
+/* ── Shell ──────────────────────────────────────────────────────────────── */
+.tdt-app{ display:block; padding:0; background:transparent; min-height:0; height:auto; }
+.tdt-app #invoice-tool{
+  max-width:100%; background:transparent; padding:0;
+  box-shadow:none; border-radius:0; gap:var(--s-5);
+  font-family:var(--font-sans); color:var(--ink);
+}
+
+/* ── Form side ──────────────────────────────────────────────────────────── */
+.tdt-app #invoice-tool h2{
+  font-family:var(--font-display); font-size:var(--fs-lg);
+  font-weight:var(--fw-semi); letter-spacing:var(--ls-heading);
+  color:var(--ink); border-bottom:1px solid var(--line); padding-bottom:var(--s-3);
+}
+.tdt-app #invoice-tool fieldset{
+  background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--r-lg); padding:var(--s-4) var(--s-4) var(--s-2);
+  margin-bottom:var(--s-4);
+}
+.tdt-app #invoice-tool legend{
+  font-family:var(--font-display); font-weight:var(--fw-semi);
+  font-size:var(--fs-sm); color:var(--ink); padding:0 var(--s-2);
+}
+.tdt-app #invoice-tool label{
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); text-transform:uppercase; color:var(--faint);
+}
+.tdt-app #invoice-tool input,
+.tdt-app #invoice-tool textarea{
+  background:var(--wash); border:1px solid var(--control-line);
+  border-radius:var(--r-sm); color:var(--ink);
+  font-family:var(--font-sans); font-size:var(--fs-sm); min-height:40px;
+}
+.tdt-app #invoice-tool input:focus,
+.tdt-app #invoice-tool textarea:focus{
+  outline:none; border-color:var(--accent); background:var(--paper);
+  box-shadow:0 0 0 3px rgba(36,84,255,.12);
+}
+.tdt-app #invoice-tool input::placeholder,
+.tdt-app #invoice-tool textarea::placeholder{ color:var(--faint); }
+
+/* Line-item table. --solid/--solid-ink is the site's guaranteed-contrast
+   pair, so the header reads correctly in both themes rather than being navy
+   with white text regardless of background. */
+.tdt-app #invoice-tool table{ background:transparent; }
+.tdt-app #invoice-tool table th,
+.tdt-app #invoice-tool table td{
+  border:1px solid var(--line); color:var(--ink); vertical-align:middle;
+}
+.tdt-app #invoice-tool table th{
+  background:var(--solid); color:var(--solid-ink);
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); text-transform:uppercase;
+}
+.tdt-app #invoice-tool table input{ margin-bottom:0; min-height:36px; }
+.tdt-app #invoice-tool .item-amount{ color:var(--ink); font-weight:var(--fw-semi); }
+
+.tdt-app #invoice-tool .remove-row{
+  background:rgba(180,35,24,.10); color:var(--red,#B42318);
+  border-radius:var(--r-sm); min-width:32px; min-height:32px;
+}
+.tdt-app #invoice-tool .remove-row:hover{ background:rgba(180,35,24,.20); }
+
+.tdt-app #invoice-tool .btn{
+  font-family:var(--font-sans); font-size:var(--fs-sm); font-weight:var(--fw-semi);
+  background:var(--accent); color:var(--accent-ink); border-radius:999px;
+  min-height:44px; padding:0 20px;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.tdt-app #invoice-tool .btn:hover{ opacity:.88; }
+.tdt-app #invoice-tool .btn.secondary{
+  background:var(--paper); color:var(--ink); border:1px solid var(--control-line);
+}
+.tdt-app #invoice-tool .btn.secondary:hover{ background:var(--wash); opacity:1; }
+.tdt-app #invoice-tool .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+.tdt-app #invoice-tool .totals-inputs label{ text-transform:none;
+  font-size:var(--fs-sm); color:var(--ink-2); letter-spacing:0; }
+
+/* ── Preview side ───────────────────────────────────────────────────────── */
+.tdt-app #invoice-tool .invoice-preview{
+  background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:none; padding:var(--s-5);
+  color:var(--ink);
+}
+.tdt-app #invoice-tool .invoice-preview h3{
+  font-family:var(--font-display); font-size:var(--fs-lg);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-caps); color:var(--ink);
+}
+.tdt-app #invoice-tool .preview-header{ border-bottom:1px solid var(--line); }
+.tdt-app #invoice-tool .preview-company{
+  font-family:var(--font-display); color:var(--ink); font-weight:var(--fw-semi);
+}
+.tdt-app #invoice-tool .preview-table th,
+.tdt-app #invoice-tool .preview-table td{ border:1px solid var(--line); color:var(--ink); }
+.tdt-app #invoice-tool .preview-table th{ background:var(--solid); color:var(--solid-ink); }
+.tdt-app #invoice-tool .preview-totals tr.total-row td{
+  border-top:1px solid var(--ink); color:var(--ink); font-weight:var(--fw-bold);
+}
+.tdt-app #invoice-tool .preview-notes{
+  background:var(--wash); border:1px solid var(--line);
+  border-radius:var(--r-sm); color:var(--ink-2);
+}
+
+/* ── Print ──────────────────────────────────────────────────────────────
+   The original hid the whole document with `body * { visibility:hidden }` and
+   revealed only the preview. Scoped under .tdt-app that rule cannot reach the
+   site's header and footer, so printing would have produced the invoice with
+   site chrome around it. This hides the chrome explicitly instead. */
+@media print{
+  .site-header, .tdt-footer, .tdt-share, .tdt-related-posts,
+  .tdt-newsletter, .tdt-consent, .tdt-tool-h1,
+  .tdt-app #invoice-tool .invoice-form{ display:none !important; }
+  .tdt-app #invoice-tool{ display:block; }
+  .tdt-app #invoice-tool .invoice-preview{
+    border:none; border-radius:0; padding:0; box-shadow:none;
+  }
+  .tdt-app #invoice-tool .preview-table th{
+    -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+  }
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media(max-width:900px){
+  .tdt-app #invoice-tool{ grid-template-columns:1fr; }
+}
+TDT_INVOICE_GENERATOR_CSS
+,
+			'html' => <<<'TDT_INVOICE_GENERATOR_HTML'
+<div id="invoice-tool">
+
+  <!-- FORM SECTION -->
+  <div class="invoice-form">
+    <h2>Create Invoice</h2>
+    <form id="invoice-form" onsubmit="return false;">
+      <!-- Company Info -->
+      <fieldset>
+        <legend>Your Company</legend>
+        <label for="logo-url">Logo URL (optional)</label>
+        <input type="text" id="logo-url" placeholder="https://example.com/logo.png">
+        <div class="form-row">
+          <div>
+            <label for="company-name">Company Name *</label>
+            <input type="text" id="company-name" value="My Company">
+          </div>
+          <div>
+            <label for="company-email">Email</label>
+            <input type="email" id="company-email" placeholder="info@company.com">
+          </div>
+        </div>
+        <label for="company-address">Address</label>
+        <input type="text" id="company-address" placeholder="123 Main St, City, Country">
+        <div class="form-row">
+          <div>
+            <label for="company-phone">Phone</label>
+            <input type="tel" id="company-phone" placeholder="+1 234 567 890">
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Client Info -->
+      <fieldset>
+        <legend>Bill To</legend>
+        <label for="client-name">Client Name *</label>
+        <input type="text" id="client-name" placeholder="Client Name">
+        <label for="client-email">Client Email</label>
+        <input type="email" id="client-email" placeholder="client@email.com">
+        <label for="client-address">Client Address</label>
+        <input type="text" id="client-address" placeholder="Address">
+      </fieldset>
+
+      <!-- Invoice Details -->
+      <fieldset>
+        <legend>Invoice Details</legend>
+        <div class="form-row three">
+          <div>
+            <label for="invoice-number">Invoice Number</label>
+            <input type="text" id="invoice-number" value="INV-0001">
+          </div>
+          <div>
+            <label for="invoice-date">Date</label>
+            <input type="date" id="invoice-date">
+          </div>
+          <div>
+            <label for="due-date">Due Date</label>
+            <input type="date" id="due-date">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="currency">Currency</label>
+            <input type="text" id="currency" value="$" style="width:80px;">
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Line Items -->
+      <fieldset>
+        <legend>Line Items</legend>
+        <table id="items-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Tax %</th>
+              <th>Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="items-body">
+            <!-- Rows added by JS -->
+          </tbody>
+        </table>
+        <button type="button" class="btn secondary" id="add-row">+ Add Item</button>
+      </fieldset>
+
+      <!-- Totals & Notes -->
+      <fieldset>
+        <legend>Totals &amp; Notes</legend>
+        <div class="totals-inputs">
+          <label for="discount">Discount:</label>
+          <input type="number" id="discount" min="0" step="0.01" value="0">
+          <span style="margin-left:10px;">(amount subtracted after tax)</span>
+        </div>
+        <label for="notes">Notes / Terms</label>
+        <textarea id="notes" rows="3" placeholder="Payment due within 30 days..."></textarea>
+      </fieldset>
+
+      <div>
+        <button type="button" class="btn" id="print-btn">🖨 Print / Save PDF</button>
+        <button type="button" class="btn secondary" id="reset-btn">Reset</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- PREVIEW SECTION -->
+  <div class="invoice-preview" id="invoice-preview">
+    <h3>INVOICE</h3>
+    <div class="preview-header">
+      <div>
+        <img class="preview-logo" id="preview-logo" src="" alt="Logo" style="display:none;">
+        <div class="preview-company" id="preview-company-name"></div>
+        <div id="preview-company-address"></div>
+        <div id="preview-company-email"></div>
+        <div id="preview-company-phone"></div>
+      </div>
+      <div class="preview-details">
+        <div>
+          <strong>Invoice #:</strong> <span id="preview-invoice-number"></span><br>
+          <strong>Date:</strong> <span id="preview-invoice-date"></span><br>
+          <strong>Due Date:</strong> <span id="preview-due-date"></span>
+        </div>
+      </div>
+    </div>
+    <div class="preview-client">
+      <strong>Bill To:</strong><br>
+      <span id="preview-client-name"></span><br>
+      <span id="preview-client-address"></span><br>
+      <span id="preview-client-email"></span>
+    </div>
+    <table class="preview-table">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Qty</th>
+          <th>Unit Price</th>
+          <th>Tax %</th>
+          <th class="amount">Amount</th>
+        </tr>
+      </thead>
+      <tbody id="preview-items-body"></tbody>
+    </table>
+    <div class="preview-totals">
+      <table>
+        <tr><td>Subtotal:</td><td id="preview-subtotal">0.00</td></tr>
+        <tr><td>Tax:</td><td id="preview-tax">0.00</td></tr>
+        <tr><td>Discount:</td><td id="preview-discount">0.00</td></tr>
+        <tr class="total-row"><td>Total:</td><td id="preview-total">0.00</td></tr>
+      </table>
+    </div>
+    <div class="preview-notes" id="preview-notes" style="display:none;"></div>
+  </div>
+</div>
+TDT_INVOICE_GENERATOR_HTML
+,
+			'js' => <<<'TDT_INVOICE_GENERATOR_JS'
+/* Clipboard.
+   All three tools call navigator.clipboard.writeText(...) with no .catch(),
+   which fails silently. tdtCopy adds three things that matter:
+
+     1. A real fallback. The async API rejects for ordinary reasons — an
+        unfocused document, a permissions policy, an insecure context.
+     2. Honest reporting. The tools call .then(() => showToast('Copied!')),
+        so a shim that merely resolves(false) still claims success. When both
+        methods fail this rejects, so the toast does not lie.
+     3. A last resort that always works: select the text so the visitor can
+        press the shortcut themselves, and say so. */
+function tdtCopy(text){
+  text = String(text == null ? '' : text);
+
+  function legacy(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+
+  /* An unfocused document is the most common reason writeText rejects. */
+  try{ window.focus(); }catch(e){}
+
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text)
+      .then(function(){ return true; })
+      .catch(function(){
+        if (legacy()) { return true; }
+        return Promise.reject(new Error('clipboard unavailable'));
+      });
+  }
+  if (legacy()) { return Promise.resolve(true); }
+  return Promise.reject(new Error('clipboard unavailable'));
+}
+
+/* When a copy genuinely cannot happen, select the source text so the visitor
+   can copy it by hand, and tell them — rather than showing a success toast
+   for something that did not occur. */
+window.addEventListener('DOMContentLoaded', function(){
+  var app = document.querySelector('.tdt-app');
+  if (!app) { return; }
+  app.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if (!btn) { return; }
+    var label = (btn.textContent || '').toLowerCase();
+    if (label.indexOf('copy') === -1) { return; }
+    setTimeout(function(){
+      if (!window.__tdtCopyFailed) { return; }
+      window.__tdtCopyFailed = false;
+      var out = app.querySelector('#ggCssOutput, .gg-export-box, pre, code');
+      if (!out) { return; }
+      try{
+        var r = document.createRange();
+        r.selectNodeContents(out);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }catch(err){}
+    }, 60);
+  }, true);
+});
+
+/* A detached <a download> click is unreliable in Chrome and a no-op in
+   Firefox. The element has to be in the document. */
+function tdtDownload(href, filename){
+  var a=document.createElement('a');
+  a.href=href; a.download=filename; a.rel='noopener';
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ if(a.parentNode){ a.parentNode.removeChild(a); } }, 0);
+}
+
+
+(function() {
+  const currencyInput = document.getElementById('currency');
+  const discountInput = document.getElementById('discount');
+  const itemsBody = document.getElementById('items-body');
+  const previewItemsBody = document.getElementById('preview-items-body');
+
+  // Helper: get all line items from form
+  function getLineItems() {
+    const rows = itemsBody.querySelectorAll('tr');
+    const items = [];
+    rows.forEach(row => {
+      const desc = row.querySelector('.item-desc').value.trim() || 'Item';
+      const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+      const price = parseFloat(row.querySelector('.item-price').value) || 0;
+      const taxRate = parseFloat(row.querySelector('.item-tax').value) || 0;
+      const amount = qty * price;
+      const taxAmount = amount * taxRate / 100;
+      items.push({ desc, qty, price, taxRate, amount, taxAmount });
+    });
+    return items;
+  }
+
+  // Helper: format number as currency string
+  function formatMoney(num, currency) {
+    return currency + num.toFixed(2);
+  }
+
+  // Update preview and totals
+  function updatePreview() {
+    const currency = currencyInput.value || '$';
+    const discount = parseFloat(discountInput.value) || 0;
+
+    // Company
+    const logoUrl = document.getElementById('logo-url').value.trim();
+    const logoImg = document.getElementById('preview-logo');
+    if (logoUrl) {
+      logoImg.src = logoUrl;
+      logoImg.style.display = 'block';
+    } else {
+      logoImg.style.display = 'none';
+    }
+    document.getElementById('preview-company-name').textContent = document.getElementById('company-name').value || 'Company Name';
+    document.getElementById('preview-company-address').textContent = document.getElementById('company-address').value;
+    document.getElementById('preview-company-email').textContent = document.getElementById('company-email').value;
+    document.getElementById('preview-company-phone').textContent = document.getElementById('company-phone').value;
+
+    // Client
+    document.getElementById('preview-client-name').textContent = document.getElementById('client-name').value || 'Client Name';
+    document.getElementById('preview-client-address').textContent = document.getElementById('client-address').value;
+    document.getElementById('preview-client-email').textContent = document.getElementById('client-email').value;
+
+    // Invoice details
+    document.getElementById('preview-invoice-number').textContent = document.getElementById('invoice-number').value;
+    document.getElementById('preview-invoice-date').textContent = document.getElementById('invoice-date').value;
+    document.getElementById('preview-due-date').textContent = document.getElementById('due-date').value;
+
+    // Items
+    const items = getLineItems();
+    let subtotal = 0;
+    let taxTotal = 0;
+    previewItemsBody.innerHTML = '';
+    items.forEach(item => {
+      subtotal += item.amount;
+      taxTotal += item.taxAmount;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(item.desc)}</td>
+        <td>${item.qty}</td>
+        <td>${formatMoney(item.price, currency)}</td>
+        <td>${item.taxRate}%</td>
+        <td class="amount">${formatMoney(item.amount + item.taxAmount, currency)}</td>
+      `;
+      previewItemsBody.appendChild(tr);
+    });
+
+    // Update line item amount cells in form
+    itemsBody.querySelectorAll('tr').forEach((row, index) => {
+      const item = items[index];
+      if (item) {
+        row.querySelector('.item-amount').textContent = formatMoney(item.amount + item.taxAmount, currency);
+      }
+    });
+
+    // Totals
+    const total = subtotal + taxTotal - discount;
+    document.getElementById('preview-subtotal').textContent = formatMoney(subtotal, currency);
+    document.getElementById('preview-tax').textContent = formatMoney(taxTotal, currency);
+    document.getElementById('preview-discount').textContent = formatMoney(discount, currency);
+    document.getElementById('preview-total').textContent = formatMoney(total, currency);
+
+    // Notes
+    const notes = document.getElementById('notes').value;
+    const notesDiv = document.getElementById('preview-notes');
+    if (notes.trim()) {
+      notesDiv.textContent = notes;
+      notesDiv.style.display = 'block';
+    } else {
+      notesDiv.style.display = 'none';
+    }
+  }
+
+  // Simple escape for HTML
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Add a new line item row
+  function addRow() {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" class="item-desc" placeholder="Description" value="Item"></td>
+      <td><input type="number" class="item-qty" value="1" min="0" step="any"></td>
+      <td><input type="number" class="item-price" value="0.00" min="0" step="0.01"></td>
+      <td><input type="number" class="item-tax" value="0" min="0" step="0.01"></td>
+      <td class="item-amount">0.00</td>
+      <td><button type="button" class="remove-row">✕</button></td>
+    `;
+    itemsBody.appendChild(tr);
+    updatePreview();
+  }
+
+  // Remove a line item row
+  function removeRow(btn) {
+    const tr = btn.closest('tr');
+    if (itemsBody.children.length > 1) {
+      tr.remove();
+      updatePreview();
+    } else {
+      alert('At least one item is required.');
+    }
+  }
+
+  // Event delegation for items table
+  itemsBody.addEventListener('input', updatePreview);
+  itemsBody.addEventListener('click', function(e) {
+    if (e.target.classList.contains('remove-row')) {
+      removeRow(e.target);
+    }
+  });
+
+  document.getElementById('add-row').addEventListener('click', addRow);
+
+  // Add initial row
+  addRow();
+
+  // Attach input listeners to all form fields
+  const form = document.getElementById('invoice-form');
+  form.addEventListener('input', updatePreview);
+
+  // Print button
+  document.getElementById('print-btn').addEventListener('click', function() {
+    window.print();
+  });
+
+  // Reset button
+  document.getElementById('reset-btn').addEventListener('click', function() {
+    if (confirm('Reset all fields?')) {
+      location.reload();
+    }
+  });
+
+  // Set default dates
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('invoice-date').value = today;
+  document.getElementById('due-date').value = today;
+
+  // Initial update
+  updatePreview();
+})();
+TDT_INVOICE_GENERATOR_JS
+,
+		),
 	);
 	return $apps;
 }
@@ -3061,6 +5847,8 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 		'color-wheel'        => array( 'Colour wheel',       '/color-palette-generator/' ),
 		'contrast-checker'   => array( 'Contrast checker',   '/color-contrast-checker/' ),
 		'gradient-generator' => array( 'Gradient generator', '/css-gradient-generator/' ),
+		'cmf-spec-generator' => array( 'CMF spec sheet',     '/cmf-spec-sheet-generator/' ),
+		'invoice-generator'  => array( 'Invoice generator',  '/invoice-generator/' ),
 	);
 
 	$out = '<nav class="tdt-app-switch" aria-label="Free browser tools">';
@@ -3180,66 +5968,3 @@ add_action( 'wp_footer', function () {
 		echo "\n</script>\n";
 	}
 }, 20 );
-
-/* ------------------------------------------------------ usage analytics
-
-   Consent-gated, matching how GA4 is already loaded on this site (snippet 13).
-   If the visitor has not consented, gtag simply does not exist and every call
-   here is a no-op — no queue, no fallback, nothing retained.
-
-   Only interaction counts are recorded. No colour values, no palettes, no
-   inputs of any kind leave the browser: what someone is designing is their
-   business, and the privacy policy says nothing is collected, so nothing is. */
-add_action( 'wp_footer', function () {
-	if ( ! tdt_app_queue() ) { return; }
-	?>
-<script id="tdt-app-analytics">
-(function(){
-  var app = document.querySelector('.tdt-app');
-  if (!app) { return; }
-  var slug = app.getAttribute('data-app') || 'unknown';
-
-  function track(action, label){
-    if (typeof window.gtag !== 'function') { return; }   /* no consent, no-op */
-    window.gtag('event', action, {
-      event_category: 'interactive_tool',
-      event_label: slug + (label ? ':' + label : '')
-    });
-  }
-
-  /* Engagement, not a pageview: did they actually scroll the tool into view. */
-  var seen = false;
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if (e.isIntersecting && !seen) { seen = true; track('tool_view'); io.disconnect(); }
-      });
-    }, { threshold: 0.4 });
-    io.observe(app);
-  }
-
-  /* First meaningful interaction, once per session per tool. */
-  var engaged = false;
-  ['click','input','change'].forEach(function(evt){
-    app.addEventListener(evt, function(){
-      if (engaged) { return; }
-      engaged = true;
-      track('tool_engage');
-    }, { passive: true, once: false });
-  });
-
-  /* Completion proxy: copying output is the point of all three tools. */
-  app.addEventListener('click', function(e){
-    var t = e.target.closest('button, .copy-menu-item, .swatch-card');
-    if (!t) { return; }
-    var txt = (t.textContent || '').toLowerCase();
-    if (txt.indexOf('copy') > -1 || t.classList.contains('copy-menu-item')) {
-      track('tool_copy');
-    } else if (txt.indexOf('export') > -1 || txt.indexOf('download') > -1) {
-      track('tool_export');
-    }
-  }, { passive: true });
-})();
-</script>
-	<?php
-}, 21 );

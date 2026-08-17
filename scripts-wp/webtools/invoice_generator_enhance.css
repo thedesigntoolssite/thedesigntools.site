@@ -1,0 +1,155 @@
+/* Invoice Generator — design-language adaptation.
+ *
+ * The tool's :root declared --accent and --border among others. Left alone
+ * those would have overwritten the SITE's --accent (its blue is #3498db, ours
+ * is #2454FF) on every page the tool appears on. scope_css() strips custom
+ * properties out of :root, which prevents the leak but leaves every var()
+ * unresolved — so they are restated here against the site's tokens.
+ *
+ * Two colour pairs in the original are hardcoded light-mode assumptions:
+ * table headers are dark navy with #fff text, and several surfaces are literal
+ * #fff. In dark mode those become white-on-white or a white slab in a dark
+ * page. They use --solid/--solid-ink and --paper here, which are defined for
+ * both themes. Behaviour is untouched.
+ */
+
+.tdt-app{
+  --primary:    var(--ink);
+  /* No --accent here. `--accent: var(--accent)` is a self-reference, which CSS
+     treats as a cycle: the property becomes guaranteed-invalid inside this
+     scope, so every `background:var(--accent)` fell back to transparent and the
+     primary buttons rendered as bare text. The site's --accent inherits into
+     .tdt-app on its own; it never needed restating. */
+  --light-bg:   var(--wash);
+  --border:     var(--line);
+  --text:       var(--ink);
+  --preview-bg: var(--paper);
+  --font:       var(--font-sans);
+}
+
+/* ── Shell ──────────────────────────────────────────────────────────────── */
+.tdt-app{ display:block; padding:0; background:transparent; min-height:0; height:auto; }
+.tdt-app #invoice-tool{
+  max-width:100%; background:transparent; padding:0;
+  box-shadow:none; border-radius:0; gap:var(--s-5);
+  font-family:var(--font-sans); color:var(--ink);
+}
+
+/* ── Form side ──────────────────────────────────────────────────────────── */
+.tdt-app #invoice-tool h2{
+  font-family:var(--font-display); font-size:var(--fs-lg);
+  font-weight:var(--fw-semi); letter-spacing:var(--ls-heading);
+  color:var(--ink); border-bottom:1px solid var(--line); padding-bottom:var(--s-3);
+}
+.tdt-app #invoice-tool fieldset{
+  background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--r-lg); padding:var(--s-4) var(--s-4) var(--s-2);
+  margin-bottom:var(--s-4);
+}
+.tdt-app #invoice-tool legend{
+  font-family:var(--font-display); font-weight:var(--fw-semi);
+  font-size:var(--fs-sm); color:var(--ink); padding:0 var(--s-2);
+}
+.tdt-app #invoice-tool label{
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); text-transform:uppercase; color:var(--faint);
+}
+.tdt-app #invoice-tool input,
+.tdt-app #invoice-tool textarea{
+  background:var(--wash); border:1px solid var(--control-line);
+  border-radius:var(--r-sm); color:var(--ink);
+  font-family:var(--font-sans); font-size:var(--fs-sm); min-height:40px;
+}
+.tdt-app #invoice-tool input:focus,
+.tdt-app #invoice-tool textarea:focus{
+  outline:none; border-color:var(--accent); background:var(--paper);
+  box-shadow:0 0 0 3px rgba(36,84,255,.12);
+}
+.tdt-app #invoice-tool input::placeholder,
+.tdt-app #invoice-tool textarea::placeholder{ color:var(--faint); }
+
+/* Line-item table. --solid/--solid-ink is the site's guaranteed-contrast
+   pair, so the header reads correctly in both themes rather than being navy
+   with white text regardless of background. */
+.tdt-app #invoice-tool table{ background:transparent; }
+.tdt-app #invoice-tool table th,
+.tdt-app #invoice-tool table td{
+  border:1px solid var(--line); color:var(--ink); vertical-align:middle;
+}
+.tdt-app #invoice-tool table th{
+  background:var(--solid); color:var(--solid-ink);
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); text-transform:uppercase;
+}
+.tdt-app #invoice-tool table input{ margin-bottom:0; min-height:36px; }
+.tdt-app #invoice-tool .item-amount{ color:var(--ink); font-weight:var(--fw-semi); }
+
+.tdt-app #invoice-tool .remove-row{
+  background:rgba(180,35,24,.10); color:var(--red,#B42318);
+  border-radius:var(--r-sm); min-width:32px; min-height:32px;
+}
+.tdt-app #invoice-tool .remove-row:hover{ background:rgba(180,35,24,.20); }
+
+.tdt-app #invoice-tool .btn{
+  font-family:var(--font-sans); font-size:var(--fs-sm); font-weight:var(--fw-semi);
+  background:var(--accent); color:var(--accent-ink); border-radius:999px;
+  min-height:44px; padding:0 20px;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.tdt-app #invoice-tool .btn:hover{ opacity:.88; }
+.tdt-app #invoice-tool .btn.secondary{
+  background:var(--paper); color:var(--ink); border:1px solid var(--control-line);
+}
+.tdt-app #invoice-tool .btn.secondary:hover{ background:var(--wash); opacity:1; }
+.tdt-app #invoice-tool .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+.tdt-app #invoice-tool .totals-inputs label{ text-transform:none;
+  font-size:var(--fs-sm); color:var(--ink-2); letter-spacing:0; }
+
+/* ── Preview side ───────────────────────────────────────────────────────── */
+.tdt-app #invoice-tool .invoice-preview{
+  background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:none; padding:var(--s-5);
+  color:var(--ink);
+}
+.tdt-app #invoice-tool .invoice-preview h3{
+  font-family:var(--font-display); font-size:var(--fs-lg);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-caps); color:var(--ink);
+}
+.tdt-app #invoice-tool .preview-header{ border-bottom:1px solid var(--line); }
+.tdt-app #invoice-tool .preview-company{
+  font-family:var(--font-display); color:var(--ink); font-weight:var(--fw-semi);
+}
+.tdt-app #invoice-tool .preview-table th,
+.tdt-app #invoice-tool .preview-table td{ border:1px solid var(--line); color:var(--ink); }
+.tdt-app #invoice-tool .preview-table th{ background:var(--solid); color:var(--solid-ink); }
+.tdt-app #invoice-tool .preview-totals tr.total-row td{
+  border-top:1px solid var(--ink); color:var(--ink); font-weight:var(--fw-bold);
+}
+.tdt-app #invoice-tool .preview-notes{
+  background:var(--wash); border:1px solid var(--line);
+  border-radius:var(--r-sm); color:var(--ink-2);
+}
+
+/* ── Print ──────────────────────────────────────────────────────────────
+   The original hid the whole document with `body * { visibility:hidden }` and
+   revealed only the preview. Scoped under .tdt-app that rule cannot reach the
+   site's header and footer, so printing would have produced the invoice with
+   site chrome around it. This hides the chrome explicitly instead. */
+@media print{
+  .site-header, .tdt-footer, .tdt-share, .tdt-related-posts,
+  .tdt-newsletter, .tdt-consent, .tdt-tool-h1,
+  .tdt-app #invoice-tool .invoice-form{ display:none !important; }
+  .tdt-app #invoice-tool{ display:block; }
+  .tdt-app #invoice-tool .invoice-preview{
+    border:none; border-radius:0; padding:0; box-shadow:none;
+  }
+  .tdt-app #invoice-tool .preview-table th{
+    -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+  }
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media(max-width:900px){
+  .tdt-app #invoice-tool{ grid-template-columns:1fr; }
+}

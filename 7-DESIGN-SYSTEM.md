@@ -125,10 +125,20 @@ chips almost invisible in dark mode.
 | Token | Meaning |
 |---|---|
 | `--accent` `#2454FF` | Interactive: links, focus, primary action |
+| `--accent-ink` | Text/icon colour for anything painted `background:var(--accent)` |
 | `--free` `#076B43` | This tool is free |
 | `--deal` `#9A4708` | There is a discount |
 | `--oss` `#0F766E` | Open source |
 | `--sponsored` `#7C3AED` | Paid placement — **must always be visually distinct** |
+
+**`--accent` is not a fixed colour — it flips to a lighter blue in dark mode**
+(`#2454FF` → `#7D9BFF`) so it still reads against a dark surface. That means
+`color:#fff` on an accent-filled background is a light-mode assumption: at
+the dark-mode value it measures roughly 2.6:1, which fails WCAG AA (4.5:1).
+Any button or badge with `background:var(--accent)` must take its text from
+`--accent-ink` (`#FFFFFF` light, `#0B0D12` dark), never a literal colour.
+This is the same class of bug as `--line` vs `--control-line` above — a
+token that changes per theme, paired with a literal that doesn't.
 | `--solid` / `--solid-ink` | High-contrast pill (Submit a Tool, active chips) |
 
 ### The rules that are not negotiable

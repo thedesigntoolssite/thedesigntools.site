@@ -1,0 +1,199 @@
+/* CMF Spec Generator — design-language adaptation.
+ *
+ * This tool differs from the first three: they were authored against this
+ * site's tokens, so build.py could simply strip their :root block. This one
+ * ships its own vocabulary (--bg-sidebar, --text-white, --border …), and
+ * scope_css() strips custom properties out of :root — so every var() would
+ * resolve to nothing and the tool would render unstyled. They are redefined
+ * here in terms of the site's tokens instead of being deleted.
+ *
+ * The visible change is the sidebar. The tool ships a dark navy panel; the
+ * colour wheel and contrast checker both use --paper with a --line edge, in
+ * both themes. Matching that is the point of the exercise, but it means every
+ * rgba(255,255,255,…) in the original — which assumed a dark panel — becomes
+ * invisible and has to be restated. Behaviour is untouched throughout.
+ */
+
+.tdt-app{
+  /* Surfaces */
+  --bg-primary:   var(--canvas);
+  --bg-card:      var(--paper);
+  --bg-sidebar:   var(--paper);
+  --preview-bg:   var(--paper);
+
+  /* Type */
+  --text-primary:   var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-light:     var(--sub);
+  --text-white:     var(--ink);   /* named for a dark panel that is now light */
+
+  /* Interaction */
+  --accent-hover: var(--accent2);
+  --accent-light: rgba(36,84,255,.10);
+  --border:       var(--line);
+
+  --shadow:     0 8px 30px rgba(23,23,23,.08);
+  --radius:     var(--r-lg);
+  --radius-sm:  var(--r-sm);
+  --transition: .25s ease;
+}
+
+/* ── Shell ────────────────────────────────────────────────────────────────
+   Authored as a centred full-viewport app: body is a flex centring context,
+   .app is min-height:85vh/max-height:92vh. Inside a page that produces a box
+   that cannot grow and clips its own content — the exact failure the first
+   three tools hit. */
+.tdt-app{ display:block; padding:0; background:transparent; min-height:0; height:auto; }
+.tdt-app .app{
+  display:grid; grid-template-columns:360px 1fr;
+  min-height:0; max-height:none; height:auto;
+  max-width:100%; border-radius:var(--r-lg);
+  border:1px solid var(--line); box-shadow:none;
+  background:var(--paper); overflow:hidden;
+}
+
+/* ── Sidebar: light panel, matching the other tools ─────────────────────── */
+.tdt-app .sidebar{
+  background:var(--paper); color:var(--ink);
+  border-right:1px solid var(--line);
+  padding:var(--s-5) var(--s-5) var(--s-6);
+  max-height:none; overflow-y:visible; gap:var(--s-6);
+}
+.tdt-app .sidebar::-webkit-scrollbar-track{ background:transparent; }
+.tdt-app .sidebar::-webkit-scrollbar-thumb{ background:var(--line); }
+
+.tdt-app .sidebar-header .logo{ background:var(--accent); border-radius:var(--r-sm); }
+/* The tool's own top-level heading is stripped at build time so the page keeps
+   exactly one. That left a bare logo square sitting on top of .sidebar-sub,
+   which carries margin-top:-8px to tuck under a heading that no longer
+   existed. The title is a div in the markup now, so the header reads as a
+   header again.
+
+   Note: no literal heading tags in these comments. This file is emitted inside
+   a style block, and a literal one made every HTML-regex heading count on the
+   page report two — including this project's own SEO audit. */
+.tdt-app .sidebar-title{
+  font-family:var(--font-display); font-size:var(--fs-lg);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-heading); color:var(--ink);
+  line-height:var(--lh-heading);
+}
+.tdt-app .sidebar-title span{ color:var(--accent); }
+.tdt-app .sidebar-sub{ color:var(--sub); font-size:var(--fs-sm); margin-top:4px; }
+
+/* Section label — was an inline rgba(255,255,255,.7) that no stylesheet could
+   override without !important; it is a class in the markup now. */
+.tdt-app .sidebar-section-label{
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); text-transform:uppercase; color:var(--faint);
+}
+
+/* ── Form controls ──────────────────────────────────────────────────────── */
+.tdt-app .form-group label{
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); color:var(--faint);
+}
+.tdt-app .form-group input,
+.tdt-app .form-group select,
+.tdt-app .form-group textarea{
+  background:var(--wash); border:1px solid var(--control-line);
+  color:var(--ink); font-family:var(--font-sans); font-size:var(--fs-sm);
+  border-radius:var(--r-sm); min-height:40px;
+}
+.tdt-app .form-group input:focus,
+.tdt-app .form-group select:focus,
+.tdt-app .form-group textarea:focus{
+  border-color:var(--accent); background:var(--paper);
+  box-shadow:0 0 0 3px rgba(36,84,255,.12);
+}
+.tdt-app .form-group input::placeholder,
+.tdt-app .form-group textarea::placeholder{ color:var(--faint); }
+.tdt-app .form-group select option{ background:var(--paper); color:var(--ink); }
+
+.tdt-app .color-picker-wrapper input[type="color"]{
+  border:1px solid var(--control-line); border-radius:var(--r-sm);
+}
+.tdt-app .color-hex{ color:var(--sub); font-family:var(--font-mono,ui-monospace,monospace); }
+
+.tdt-app .advanced-details summary{ color:var(--sub); font-size:var(--fs-2xs);
+  letter-spacing:var(--ls-caps); }
+.tdt-app .advanced-details summary:hover{ color:var(--ink); }
+.tdt-app .advanced-grid{ border-top:1px solid var(--line); }
+.tdt-app .advanced-grid .form-group label{ color:var(--faint); }
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.tdt-app .btn{ font-family:var(--font-sans); font-weight:var(--fw-semi);
+  border-radius:var(--r-sm); min-height:44px; }
+/* Not #fff: --accent is a light blue in dark mode, where white text on it
+   measures 2.62:1. --accent-ink is defined per theme for exactly this. */
+.tdt-app .btn-primary{ background:var(--accent); color:var(--accent-ink); }
+.tdt-app .btn-primary:hover{ background:var(--accent2); box-shadow:none; }
+.tdt-app .btn-secondary{ background:var(--wash); color:var(--ink);
+  border:1px solid var(--control-line); }
+.tdt-app .btn-secondary:hover{ background:var(--paper); }
+.tdt-app .btn-outline{ color:var(--ink); border:1px solid var(--control-line); }
+.tdt-app .btn-outline:hover{ background:var(--wash); border-color:var(--ink); }
+.tdt-app .btn-danger{ background:rgba(180,35,24,.10); color:var(--red,#B42318); }
+.tdt-app .btn-danger:hover{ background:rgba(180,35,24,.18); }
+.tdt-app .btn-sm{ min-height:36px; }
+
+/* ── Entries list ───────────────────────────────────────────────────────── */
+.tdt-app .entries-header h3{ font-family:var(--font-display); color:var(--ink);
+  font-size:var(--fs-sm); font-weight:var(--fw-semi); }
+.tdt-app .entries-header .count{ background:var(--wash); color:var(--sub);
+  border:1px solid var(--line); }
+.tdt-app .entries-list::-webkit-scrollbar-thumb{ background:var(--line); }
+
+.tdt-app .entry-item{ background:var(--wash); border:1px solid var(--line);
+  border-radius:var(--r-sm); }
+.tdt-app .entry-item:hover{ background:var(--paper); border-color:var(--line-hover); }
+.tdt-app .entry-swatch{ border:1px solid var(--control-line); }
+.tdt-app .entry-info .name{ color:var(--ink); font-weight:var(--fw-medium); }
+.tdt-app .entry-info .details{ color:var(--sub); }
+.tdt-app .entry-actions button{ color:var(--sub); min-width:32px; min-height:32px; }
+.tdt-app .entry-actions button:hover{ color:var(--ink); background:var(--wash); }
+.tdt-app .empty-state{ color:var(--faint); }
+
+/* ── Main panel and spec sheet ──────────────────────────────────────────── */
+.tdt-app .main-panel{ background:var(--canvas); padding:var(--s-5);
+  overflow:visible; height:auto; }
+.tdt-app .panel-header h2{ font-family:var(--font-display); color:var(--ink);
+  font-size:var(--fs-lg); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-heading); }
+
+.tdt-app .spec-sheet{ background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:none; }
+.tdt-app .spec-sheet.empty h3{ color:var(--ink-2); }
+.tdt-app .spec-sheet.empty p{ color:var(--sub); }
+
+.tdt-app .spec-header{ border-bottom:1px solid var(--line); }
+/* The generated document title is an h2, not an h1: the page already carries
+   one, and two h1s means neither is unambiguously the page subject. */
+.tdt-app .spec-doc-title{ font-family:var(--font-display); font-size:var(--fs-xl);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-heading); color:var(--ink); }
+.tdt-app .spec-header .title-group .sub{ color:var(--sub); }
+.tdt-app .spec-header .meta-group{ color:var(--ink-2); }
+.tdt-app .spec-header .meta-group strong{ color:var(--ink); }
+
+.tdt-app .spec-table thead{ background:var(--wash); }
+.tdt-app .spec-table thead th{ color:var(--ink-2); border-bottom:1px solid var(--line); }
+.tdt-app .spec-table tbody td{ color:var(--ink); border-bottom:1px solid var(--line); }
+.tdt-app .spec-table .swatch-cell .swatch{ border:1px solid var(--control-line); }
+.tdt-app .spec-table .swatch-cell .hex{ color:var(--sub); }
+.tdt-app .spec-table .material-badge{ background:var(--accent-light); color:var(--accent); }
+.tdt-app .spec-footer{ border-top:1px solid var(--line); color:var(--sub); }
+.tdt-app .spec-footer .notes{ color:var(--ink-2); }
+
+/* ── Toast ──────────────────────────────────────────────────────────────── */
+.tdt-app .toast{ background:var(--solid); color:var(--solid-ink);
+  border-radius:var(--r-sm); font-family:var(--font-sans); }
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media(max-width:1024px){
+  .tdt-app .app{ grid-template-columns:1fr; }
+  .tdt-app .sidebar{ border-right:none; border-bottom:1px solid var(--line);
+    max-height:none; }
+}
+@media(max-width:600px){
+  .tdt-app .sidebar{ padding:var(--s-4); }
+  .tdt-app .main-panel{ padding:var(--s-4); }
+}

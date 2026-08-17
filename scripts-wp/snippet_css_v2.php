@@ -54,6 +54,10 @@ add_action( 'wp_head', function () {
      Filter chips used it and were barely distinguishable from the page.
      --control-line is the same idea at a contrast that actually qualifies. */
   --control-line:#8A8A94;   /* 3.42:1 on --paper */
+  /* --accent flips to a LIGHT blue in dark mode, so white-on-accent silently
+     drops from 5.55:1 to 2.62:1 there. Any button painted with --accent must
+     take its text colour from this, never a literal #fff. */
+  --accent-ink:#FFFFFF;
   --line-hover:#D4D4D8;
   --accent:#2454FF;
   --accent-ink:#FFFFFF;
@@ -168,6 +172,7 @@ add_action( 'wp_head', function () {
   --line-2:rgba(255,255,255,.06);
   --wash:rgba(255,255,255,.07);
   --control-line:#6B7488;   /* 3.72:1 on --paper in dark */
+  --accent-ink:#0B0D12;
   --line-hover:rgba(255,255,255,.28);
   --accent:#7D9BFF;
   --accent-ink:#0B0D12;
@@ -752,7 +757,7 @@ body[class]{
 .tdt-newsletter__form input{ flex:1 1 auto; min-height:44px; padding:10px 14px; font-size:13px; border:1px solid var(--line);
   border-radius:var(--r); background:var(--canvas); color:var(--ink); outline:none; transition:border .15s; }
 .tdt-newsletter__form input:focus{ border-color:var(--accent); }
-.tdt-newsletter__form button{ min-height:44px; padding:10px 20px; background:var(--accent); color:#fff; border:none;
+.tdt-newsletter__form button{ min-height:44px; padding:10px 20px; background:var(--accent); color:var(--accent-ink); border:none;
   border-radius:var(--r); font-weight:600; font-size:13px; cursor:pointer; transition:background .15s; }
 .tdt-newsletter__form button:hover{ background:#1843CC; }
 .tdt-hp{ position:absolute; left:-9999px; opacity:0; pointer-events:none; }
@@ -1576,30 +1581,43 @@ document.querySelectorAll('.tdt-newsletter__form').forEach(function(form){
 
 // Mobile nav toggle
 add_action( 'wp_footer', function () { ?>
-<script id="tdt-disciplines-dropdown">
+<script id="tdt-nav-dropdowns">
 document.addEventListener('DOMContentLoaded', function(){
-  var wrap = document.querySelector('.tdt-nav-dropdown');
-  var trigger = document.getElementById('tdt-disciplines-trigger');
-  if (!wrap || !trigger) { return; }
+  /* Was written for exactly one dropdown: querySelector('.tdt-nav-dropdown')
+     took the first, and the trigger was looked up by the disciplines id. The
+     moment a second dropdown was added to the nav it would have been inert.
+     This binds each one and keeps only one open at a time. */
+  var wraps = [].slice.call(document.querySelectorAll('.tdt-nav-dropdown'));
+  if (!wraps.length) { return; }
 
-  function close(){
-    wrap.classList.remove('is-open');
-    trigger.setAttribute('aria-expanded', 'false');
+  function close(w){
+    w.classList.remove('is-open');
+    var t = w.querySelector('.tdt-nav-dropdown__trigger');
+    if (t) { t.setAttribute('aria-expanded', 'false'); }
   }
-  function open(){
-    wrap.classList.add('is-open');
-    trigger.setAttribute('aria-expanded', 'true');
-  }
+  function closeAll(){ wraps.forEach(close); }
 
-  trigger.addEventListener('click', function(e){
-    e.stopPropagation();
-    (wrap.classList.contains('is-open') ? close : open)();
+  wraps.forEach(function(w){
+    var trigger = w.querySelector('.tdt-nav-dropdown__trigger');
+    if (!trigger) { return; }
+    trigger.addEventListener('click', function(e){
+      e.stopPropagation();
+      var wasOpen = w.classList.contains('is-open');
+      closeAll();
+      if (!wasOpen) {
+        w.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
   });
+
   document.addEventListener('click', function(e){
-    if (wrap.classList.contains('is-open') && !wrap.contains(e.target)) { close(); }
+    wraps.forEach(function(w){
+      if (w.classList.contains('is-open') && !w.contains(e.target)) { close(w); }
+    });
   });
   document.addEventListener('keydown', function(e){
-    if ('Escape' === e.key) { close(); }
+    if ('Escape' === e.key) { closeAll(); }
   });
 });
 </script>

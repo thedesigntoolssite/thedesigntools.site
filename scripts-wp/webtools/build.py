@@ -30,9 +30,14 @@ What is applied, and nothing else:
 import re, json, pathlib
 
 TOOLS = [
-    ("color-wheel",        "color-wheel.html"),
-    ("contrast-checker",   "color-contrast-checker.html"),
-    ("gradient-generator", "gradient-generator.html"),
+    ("color-wheel",         "color-wheel.html"),
+    ("contrast-checker",    "color-contrast-checker.html"),
+    ("gradient-generator",  "gradient-generator.html"),
+    # Added 17 Aug 2026. Unlike the first three these were NOT authored against
+    # this site's tokens — they ship their own vocabulary, so their :root is
+    # remapped in *_enhance.css rather than simply dropped.
+    ("cmf-spec-generator",  "cmf-spec-generator.html"),
+    ("invoice-generator",   "invoice-generator.html"),
 ]
 
 EXTRA_TOKENS = """

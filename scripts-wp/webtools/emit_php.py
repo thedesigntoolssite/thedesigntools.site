@@ -28,23 +28,50 @@ META = {
         'lede': 'Build a gradient visually, adjust the stops and angle, and copy production-'
                 'ready CSS. Everything runs in your browser.',
     },
+    'cmf-spec-generator': {
+        'title': 'CMF Spec Sheet Generator',
+        'h1': 'CMF spec sheet generator',
+        'desc': 'Build a colour, material and finish spec sheet for manufacturing. Grain, '
+                'draft angle, hardness, Ra, gloss, UL94 and UV stability per part. Free, '
+                'print-ready, no signup.',
+        'lede': 'Specify colour, material and finish for every part, down to draft angle, '
+                'Shore hardness, surface roughness and flammability rating, then print the '
+                'sheet or save it as a PDF. Everything runs in your browser.',
+    },
+    'invoice-generator': {
+        'title': 'Invoice Generator',
+        'h1': 'Invoice generator',
+        'desc': 'Create and print a freelance design invoice in the browser. Line items, '
+                'per-item tax, discounts and your own logo. Nothing is uploaded and no '
+                'account is needed.',
+        'lede': 'Fill in your details, add line items with their own tax rates, and print '
+                'the invoice or save it as a PDF. Nothing is uploaded and nothing is stored '
+                '— close the tab and it is gone.',
+    },
 }
 
 PHP_HEAD = r'''<?php
 /**
- * Interactive tools — palette generator, contrast checker, gradient generator.
+ * Interactive tools — palette generator, contrast checker, gradient generator,
+ * CMF spec sheet generator, invoice generator.
  *
- * All three run entirely client-side: no uploads, no file inputs, no network
+ * All of them run entirely client-side: no uploads, no file inputs, no network
  * calls, nothing persisted server-side. The only storage any of them touches is
  * the visitor's own localStorage (palette history), which never leaves the
- * device.
+ * device. That claim is load-bearing — it is stated on the tool pages, so any
+ * future edit that adds a network call has to change the copy too.
  *
  * Integration notes that matter if you edit this:
  *
- *  - The tools were authored against this site's design tokens, so their own
- *    :root / [data-theme] token blocks were stripped at build time. They
- *    inherit --font-sans, --fs-*, --accent and the rest from snippet 9, which
- *    is why they follow the site's light/dark automatically.
+ *  - The first three tools were authored against this site's design tokens, so
+ *    their own :root / [data-theme] blocks were stripped at build time and they
+ *    inherit --font-sans, --fs-*, --accent and the rest from snippet 9.
+ *  - The CMF and invoice tools were NOT. They ship their own vocabulary
+ *    (--bg-sidebar, --text-white, --primary …) and, in the invoice tool's case,
+ *    an --accent that would have overwritten the site's. scope_css() strips the
+ *    custom properties, and *_enhance.css restates them against site tokens.
+ *    Deleting one of those enhance files does not degrade the tool gracefully —
+ *    it renders it unstyled.
  *  - Every selector is scoped under .tdt-app. Nothing leaks into the site.
  *  - JavaScript is emitted in wp_footer, NEVER inside shortcode output.
  *    wpautop() injects <p> and <br> into script blocks that flow through
@@ -110,6 +137,8 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 		'color-wheel'        => array( 'Colour wheel',       '/color-palette-generator/' ),
 		'contrast-checker'   => array( 'Contrast checker',   '/color-contrast-checker/' ),
 		'gradient-generator' => array( 'Gradient generator', '/css-gradient-generator/' ),
+		'cmf-spec-generator' => array( 'CMF spec sheet',     '/cmf-spec-sheet-generator/' ),
+		'invoice-generator'  => array( 'Invoice generator',  '/invoice-generator/' ),
 	);
 
 	$out = '<nav class="tdt-app-switch" aria-label="Free browser tools">';

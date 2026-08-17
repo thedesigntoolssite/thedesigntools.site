@@ -695,3 +695,22 @@ add_filter( 'the_content', function ( $content ) {
 	if ( ! is_page( 'alternatives' ) ) { return $content; }
 	return preg_replace( '#<h1(\s[^>]*)?>(.*?)</h1>#is', '<h2$1>$2</h2>', $content, 1 );
 }, 8 );
+
+
+/* ------------------------------------------------- sitemap cache invalidation
+   Rank Math caches each sitemap in the database and does not always drop that
+   cache when a page is created through the REST API rather than the editor.
+   The symptom is silent and easy to miss: the page is live, indexable and
+   linked, but absent from page-sitemap.xml, so Google finds it only by
+   crawling. Two pages published today (/newsletter/ and the two tool pages)
+   were missing for exactly this reason.
+
+   Invalidating on save costs nothing — the sitemap regenerates on next
+   request — and it removes a failure mode that otherwise needs someone to
+   notice a URL missing from an XML file. */
+add_action( 'save_post', function ( $post_id ) {
+	if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) { return; }
+	if ( class_exists( '\\RankMath\\Sitemap\\Cache' ) ) {
+		\RankMath\Sitemap\Cache::invalidate_storage();
+	}
+}, 20 );
