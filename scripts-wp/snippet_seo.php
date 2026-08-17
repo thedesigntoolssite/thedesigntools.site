@@ -182,13 +182,25 @@ if ( tdt_rank_math_active() ) {
 	}, 20 );
 
 	add_filter( 'rank_math/frontend/title', function ( $title ) {
-		if ( tdt_rm_has_manual( 'title' ) ) { return $title; }
+		/* Blog posts are hand-written and now carry hand-written Rank Math
+		   titles — shorter, keyword-led, and under the ~60 characters Google
+		   shows. The computed version here is only ever "post title | The
+		   Design Tools Blog", which was longer and buried the keyword, and it
+		   was winning because the manual-value guard was not catching post
+		   titles. The computed path exists for the 473 generated tool pages
+		   and the archives, which have no manual titles and never will. */
+		if ( is_singular( 'post' ) || tdt_rm_has_manual( 'title' ) ) { return $title; }
 		$ours = tdt_seo_title();
 		return $ours ? $ours : $title;
 	}, 20 );
 
+	/* Both loops below previously had no manual-value guard at all, so a
+	   description or title typed into Rank Math by hand was honoured in the
+	   search snippet but silently discarded on social cards — the same page
+	   describing itself two different ways depending on where it was seen. */
 	foreach ( array( 'facebook/og_description', 'twitter/twitter_description' ) as $hook ) {
 		add_filter( 'rank_math/opengraph/' . $hook, function ( $desc ) {
+			if ( is_singular( 'post' ) || tdt_rm_has_manual( 'description' ) ) { return $desc; }
 			$ours = tdt_seo_description_short();
 			return $ours ? $ours : $desc;
 		}, 20 );
@@ -196,7 +208,12 @@ if ( tdt_rank_math_active() ) {
 
 	foreach ( array( 'facebook/og_title', 'twitter/twitter_title' ) as $hook ) {
 		add_filter( 'rank_math/opengraph/' . $hook, function ( $title ) {
-			$ours = tdt_seo_title();
+			if ( is_singular( 'post' ) || tdt_rm_has_manual( 'title' ) ) { return $title; }
+			/* A social card carries the bare headline. The "| The Design
+			   Tools" suffix earns its place in a search result, where the
+			   site name tells you who is answering; in a shared card it only
+			   eats width that the headline needs. */
+			$ours = preg_replace( '/\s*\|\s*The Design Tools.*$/', '', tdt_seo_title() );
 			return $ours ? $ours : $title;
 		}, 20 );
 	}
@@ -273,23 +290,16 @@ add_action( 'wp_head', function () {
 		echo '<script type="application/ld+json">' . wp_json_encode( $schema ) . '</script>' . "\n"; // phpcs:ignore
 	}
 
-	if ( is_singular( 'post' ) ) {
-		$id     = get_the_ID();
-		$image  = get_the_post_thumbnail_url( $id, 'large' );
-		$schema = array(
-			'@context'      => 'https://schema.org',
-			'@type'         => 'BlogPosting',
-			'headline'      => get_the_title(),
-			'description'   => wp_strip_all_tags( get_the_excerpt() ),
-			'datePublished' => get_the_date( 'c', $id ),
-			'dateModified'  => get_the_modified_date( 'c', $id ),
-			'author'        => array( '@type' => 'Organization', 'name' => 'The Design Tools' ),
-			'publisher'     => array( '@type' => 'Organization', 'name' => 'The Design Tools' ),
-			'mainEntityOfPage' => get_permalink( $id ),
-		);
-		if ( $image ) { $schema['image'] = $image; }
-		echo '<script type="application/ld+json">' . wp_json_encode( $schema ) . '</script>' . "\n"; // phpcs:ignore
-	}
+	/* No BlogPosting here on purpose. Rank Math already emits one inside its
+	   @graph for every single post, and describing the same article twice
+	   with two different node shapes is worse than describing it once: Google
+	   has to pick a winner, and conflicting markup is a known way to lose the
+	   rich result entirely. Verified on a live post — the page was declaring
+	   the article three times (Article + BlogPosting + BlogPosting) while
+	   Yoast was also installed.
+
+	   The FAQPage and WebApplication emitters further down stay, because Rank
+	   Math emits neither. */
 
 	if ( is_front_page() ) {
 		$schema = array(
@@ -330,6 +340,22 @@ add_action( 'wp_head', function () {
 		}
 	}
 }, 6 );
+
+/* ---------------------------------------------------- social share image
+   Every post was shipping without an og:image, so a shared link rendered as
+   a bare text row on every platform — the single biggest lever on whether a
+   share gets clicked. Rank Math derives og:image from the featured image, so
+   this only fills in when there is no featured image, and never competes
+   with a tag Rank Math is already emitting. */
+add_action( 'wp_head', function () {
+	if ( ! is_singular() || has_post_thumbnail() ) { return; }
+
+	$img = 'https://thedesigntools.site/wp-content/uploads/2026/08/og-default.png';
+	echo '<meta property="og:image" content="' . esc_url( $img ) . '" />' . "\n";
+	echo '<meta property="og:image:width" content="1200" />' . "\n";
+	echo '<meta property="og:image:height" content="630" />' . "\n";
+	echo '<meta name="twitter:image" content="' . esc_url( $img ) . '" />' . "\n";
+}, 5 );
 
 /* ------------------------------------------------------- BreadcrumbList
 
@@ -543,7 +569,21 @@ add_action( 'wp_head', function () {
 /* ------------------------------------------------------ title tag override */
 
 add_filter( 'pre_get_document_title', function ( $title ) {
-	return tdt_seo_title();
+	/* This is the tag that actually ships, and it used to override everything
+	   unconditionally — including a title typed into Rank Math by hand, which
+	   is why the og:title and the <title> on the same post disagreed.
+
+	   Rank Math filters this at priority 10, so by the time we run at 20 the
+	   hand-written title is already sitting in $title. Posts all carry one
+	   now, and they beat the computed "post title | The Design Tools Blog":
+	   shorter, keyword-led, and inside the ~60 characters Google renders.
+	   The computed path stays for the 473 generated tool pages and the
+	   archives, which have no manual titles and never will. */
+	if ( is_singular( 'post' ) || tdt_rm_has_manual( 'title' ) ) {
+		if ( '' !== trim( (string) $title ) ) { return $title; }
+	}
+	$ours = tdt_seo_title();
+	return $ours ? $ours : $title;
 }, 20 );
 
 /* --------------------------------------------- retired-listing redirects

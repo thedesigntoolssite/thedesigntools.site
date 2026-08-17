@@ -1746,3 +1746,133 @@ add_shortcode( 'tools_index', function () {
 	return '<p class="tdt-index__count">' . count( $seen ) . ' tools, every one reviewed by hand.</p>' . $out;
 } );
 
+
+/* --------------------------------------------------------- share the post */
+/* Appended to every single post, so there is nothing to remember at publish
+   time and the wording lives in one place.
+
+   These are plain share-intent links, not the networks' official buttons. The
+   official SDKs set third-party cookies on page load — before the reader has
+   clicked anything — which drags the site into consent-banner territory and
+   costs a script round-trip per network. Nothing here loads until the reader
+   actually chooses to share.
+
+   Text pills rather than brand-coloured logo icons: it matches the
+   typographic restraint of the rest of the site and avoids shipping
+   trademarked artwork.
+
+   Priority 19 so this lands above the newsletter form at 20 — sharing is the
+   low-commitment ask and belongs first; the email signup closes. */
+add_filter( 'the_content', function ( $content ) {
+	if ( is_admin() || is_feed() || wp_doing_ajax() ) { return $content; }
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
+	return $content . tdt_share_strip( get_the_ID() );
+}, 19 );
+
+function tdt_share_strip( $post_id ) {
+	$url = get_permalink( $post_id );
+	if ( ! $url ) { return ''; }
+
+	$u = rawurlencode( $url );
+	$t = rawurlencode( get_the_title( $post_id ) );
+
+	/* Chosen for who actually reads this site. Copy link leads because
+	   designers share in Slack, Discord and Notion far more than on any
+	   public network. X and Reddit are where tool round-ups travel; LinkedIn
+	   is where the B2B readers are. Facebook is deliberately absent — it
+	   sends close to nothing for B2B tooling content and would only add
+	   another cold button to the row. */
+	$links = array(
+		array( 'X',        'https://x.com/intent/tweet?text=' . $t . '&url=' . $u ),
+		array( 'LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' . $u ),
+		array( 'Reddit',   'https://www.reddit.com/submit?url=' . $u . '&title=' . $t ),
+		array( 'Email',    'mailto:?subject=' . $t . '&body=' . $u ),
+	);
+
+	$out  = '<aside class="tdt-share" aria-labelledby="tdt-share-h">';
+	$out .= '<h2 class="tdt-share__h" id="tdt-share-h">Found this useful? Pass it on.</h2>';
+	$out .= '<div class="tdt-share__row">';
+	$out .= '<button type="button" class="tdt-share__btn tdt-share__btn--copy"'
+	      . ' data-url="' . esc_attr( $url ) . '">Copy link</button>';
+
+	foreach ( $links as $l ) {
+		$ext  = ( 0 === strpos( $l[1], 'mailto:' ) )
+			? '' : ' target="_blank" rel="noopener noreferrer"';
+		$out .= '<a class="tdt-share__btn" href="' . esc_url( $l[1] ) . '"' . $ext
+		      . ' aria-label="Share this post on ' . esc_attr( $l[0] ) . '">'
+		      . esc_html( $l[0] ) . '</a>';
+	}
+
+	$out .= '</div>';
+	$out .= '<p class="tdt-share__status" role="status" aria-live="polite"></p>';
+	$out .= '</aside>';
+
+	return $out;
+}
+
+add_action( 'wp_footer', function () {
+	if ( ! is_singular( 'post' ) ) { return; }
+	?>
+<script id="tdt-share-js">
+(function(){
+  var box = document.querySelector('.tdt-share');
+  if (!box) { return; }
+  var row    = box.querySelector('.tdt-share__row');
+  var status = box.querySelector('.tdt-share__status');
+  var copy   = box.querySelector('.tdt-share__btn--copy');
+  var url    = copy ? copy.getAttribute('data-url') : location.href;
+
+  function say(m){ if (status) { status.textContent = m; } }
+
+  /* Where the OS offers a share sheet, one tap reaches any app the reader
+     already uses — which beats every link in this row on a phone. Added in
+     JS so it only appears where it actually works. */
+  if (navigator.share) {
+    var nat = document.createElement('button');
+    nat.type = 'button';
+    nat.className = 'tdt-share__btn tdt-share__btn--native';
+    nat.textContent = 'Share…';
+    nat.addEventListener('click', function(){
+      navigator.share({ title: document.title, url: url })
+        .catch(function(){ /* the reader dismissed the sheet; not an error */ });
+    });
+    row.insertBefore(nat, row.firstChild);
+  }
+
+  if (!copy) { return; }
+
+  copy.addEventListener('click', function(){
+    /* Clipboard writes fail on an unfocused window and on any non-secure
+       origin. Every branch reports what actually happened — a share button
+       that claims success it did not achieve is worse than none at all. */
+    function done(){
+      copy.textContent = 'Copied';
+      say('Link copied to clipboard.');
+      setTimeout(function(){ copy.textContent = 'Copy link'; }, 2000);
+    }
+    function failed(){ say('Could not copy automatically. The link is: ' + url); }
+    function legacy(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) { done(); } else { failed(); }
+      } catch (e) { failed(); }
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(done, legacy);
+    } else {
+      legacy();
+    }
+  });
+})();
+</script>
+	<?php
+}, 99 );

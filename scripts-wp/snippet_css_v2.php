@@ -1012,6 +1012,30 @@ body[class]{
 .tdt-disc-card__name{ font-weight:600; font-size:13px; line-height:1.3; }
 .tdt-disc-card__count{ font-size:11px; color:var(--faint); }
 
+/* ---------- share strip (foot of every post) ---------- */
+.tdt-share{ margin:var(--s-7) 0 var(--s-5); padding-top:var(--s-5);
+  border-top:1px solid var(--line); }
+.tdt-share__h{ font-family:var(--font-display); font-size:var(--fs-lg);
+  font-weight:var(--fw-semi); letter-spacing:var(--ls-heading);
+  line-height:var(--lh-heading); color:var(--ink); margin:0 0 var(--s-4); }
+.tdt-share__row{ display:flex; flex-wrap:wrap; gap:var(--s-2); }
+/* min-height 44px is the accessibility floor for a tap target, and the row
+   wraps rather than scrolls so no option is ever hidden off-screen. */
+.tdt-share__btn{ font:inherit; font-size:var(--fs-sm); font-weight:var(--fw-medium);
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:44px; padding:0 18px; border-radius:999px;
+  border:1px solid var(--control-line); background:var(--paper);
+  color:var(--ink)!important; text-decoration:none!important; cursor:pointer;
+  transition:background .15s, border-color .15s; }
+.tdt-share__btn:hover{ background:var(--wash); border-color:var(--ink); }
+.tdt-share__btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.tdt-share__btn--copy, .tdt-share__btn--native{ background:var(--solid);
+  border-color:var(--solid); color:var(--solid-ink)!important; }
+.tdt-share__btn--copy:hover, .tdt-share__btn--native:hover{ opacity:.88;
+  background:var(--solid); border-color:var(--solid); }
+.tdt-share__status{ font-size:var(--fs-xs); color:var(--sub);
+  margin:var(--s-3) 0 0; min-height:1.2em; }
+
 /* ---------- mobile hamburger nav ---------- */
 /* The bars are --ink, which is correct in both themes, but the button sat on
    no background of its own: once the menu opened, the X floated over whatever
