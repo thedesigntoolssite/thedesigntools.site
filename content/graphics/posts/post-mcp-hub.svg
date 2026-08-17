@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200"
+     font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="1200" fill="#12151C"/>
+  <g transform="translate(0,285)">
+    <rect x="0" y="0" width="1200" height="630" fill="#191D27"/>
+    <rect x="0" y="0" width="8" height="630" fill="#60A5FA"/>
+    <text x="104" y="104" font-size="26" font-weight="700" fill="#60A5FA" letter-spacing="3.4">MCP SERVERS</text>
+    <text x="104" y="186" font-size="58" font-weight="700" fill="#FFFFFF" letter-spacing="-1.6">For design</text>
+    <text x="104" y="250" font-size="58" font-weight="700" fill="#FFFFFF" letter-spacing="-1.6">and engineering</text>
+    <text x="104" y="330" font-size="34" font-weight="600" fill="#FFFFFF">Figma · Adobe</text><rect x="978" y="295" width="118" height="44" rx="22" fill="#A78BFA" fill-opacity="0.16"/><text x="1037.0" y="326" text-anchor="middle" font-size="25" font-weight="700" fill="#A78BFA">Design</text><line x1="104" y1="362" x2="1096" y2="362" stroke="#FFFFFF" stroke-opacity="0.08"/><text x="104" y="398" font-size="34" font-weight="600" fill="#FFFFFF">Blender · Rhino</text><rect x="1030" y="363" width="66" height="44" rx="22" fill="#4ADE80" fill-opacity="0.16"/><text x="1063.0" y="394" text-anchor="middle" font-size="25" font-weight="700" fill="#4ADE80">3D</text><line x1="104" y1="430" x2="1096" y2="430" stroke="#FFFFFF" stroke-opacity="0.08"/><text x="104" y="466" font-size="34" font-weight="600" fill="#FFFFFF">FreeCAD · Onshape</text><rect x="1017" y="431" width="79" height="44" rx="22" fill="#60A5FA" fill-opacity="0.16"/><text x="1056.5" y="462" text-anchor="middle" font-size="25" font-weight="700" fill="#60A5FA">CAD</text><line x1="104" y1="498" x2="1096" y2="498" stroke="#FFFFFF" stroke-opacity="0.08"/><text x="104" y="534" font-size="34" font-weight="600" fill="#FFFFFF">Official vs community</text><rect x="874" y="499" width="222" height="44" rx="22" fill="#FBBF24" fill-opacity="0.16"/><text x="985.0" y="530" text-anchor="middle" font-size="25" font-weight="700" fill="#FBBF24">Stated plainly</text><line x1="104" y1="566" x2="1096" y2="566" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="104" y="600" font-size="24" fill="#6B7280">thedesigntools.site</text>
+  </g>
+</svg>

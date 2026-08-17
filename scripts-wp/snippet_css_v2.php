@@ -667,14 +667,14 @@ body[class]{
 
 /* ---------- browse: discoverable filters ---------- */
 .tdt-browse{ max-width:var(--max); margin:0 auto; padding:var(--rhythm) var(--gutter); }
+/* Horizontal padding is not decoration here: the bar is a bordered, rounded
+   glass panel, and its children are fully-rounded pills. With padding:14px 0
+   those pills ran into the panel's own curved edge, which is what made the
+   module read as a pill jammed inside a square. */
 .tdt-browse__bar{ position:sticky; top:68px; z-index:50; background:var(--canvas);
-  padding:14px 0 12px; margin-bottom:6px; }
-.tdt-search{ width:100%; padding:12px 16px; font-size:14px; font-family:inherit;
-  border:1px solid var(--line); border-radius:999px; background:var(--paper);
-  color:var(--ink); outline:none; transition:all .15s; }
-.tdt-search:focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(36,84,255,.08); }
-.tdt-search::placeholder{ color:var(--faint); }
+  padding:16px 18px 18px; margin-bottom:14px; }
 .tdt-filter-group{ margin-top:14px; }
+.tdt-filter-group:first-child{ margin-top:0; }
 .tdt-filter-group__label{ display:block; font-size:11px; font-weight:650;
   text-transform:uppercase; letter-spacing:.06em; color:var(--faint); margin-bottom:8px; }
 .tdt-filters{ display:flex; gap:7px; flex-wrap:wrap; }
@@ -866,11 +866,12 @@ body[class]{
   font-weight:650; color:var(--accent)!important; text-decoration:none!important; }
 .wp-block-post-excerpt__more-link:hover{ text-decoration:underline!important; }
 
-/* Featured images are hidden in the listing, not deleted. Only some posts have
-   one, and a grid where a single card carries a large image and the rest do not
-   reads as broken rather than varied. The image still appears on the post
-   itself and is still what social platforms use when a URL is shared. */
-.blog .wp-block-post-featured-image{ display:none!important; }
+/* This used to be `.blog .wp-block-post-featured-image{ display:none!important }`.
+   The reasoning was sound at the time — only some posts had an image, and a
+   grid where one card carries a large image and the rest do not reads as
+   broken. That premise is gone: every post now has a purpose-made graphic, so
+   the listing shows them. Kept as a note because the rule was deliberate and
+   the next person to see a ragged grid should know why it was there. */
 
 /* Archive heading, aligned to the same container as the grid. */
 .blog main h1{ max-width:var(--max)!important; margin-left:auto!important;
@@ -1011,6 +1012,162 @@ body[class]{
   color:hsl(var(--tint,220) 55% 27%); font-weight:750; font-size:19px; letter-spacing:-.02em; }
 .tdt-disc-card__name{ font-weight:600; font-size:13px; line-height:1.3; }
 .tdt-disc-card__count{ font-size:11px; color:var(--faint); }
+
+/* ---------- blog / archive / search post cards ----------
+   The blog is a core Query Loop, not Elementor. Elementor's free tier has no
+   Loop Grid widget (that is Pro), so a dynamic post grid cannot be built from
+   native Elementor widgets here — and paid plugins are off the table. Styling
+   the core blocks keeps the listing fully editable in the Site Editor with
+   drag-and-drop blocks, and costs nothing.
+
+   Scoped to the listing contexts only, so a Query Loop dropped anywhere else
+   keeps its own look. */
+body.blog .wp-block-post-template,
+body.archive .wp-block-post-template,
+body.search .wp-block-post-template{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:22px; list-style:none; padding:0; margin:0;
+}
+body.blog .wp-block-post,
+body.archive .wp-block-post,
+body.search .wp-block-post{
+  display:flex; flex-direction:column;
+  background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--r-lg); overflow:hidden;
+  transition:border-color .18s, box-shadow .18s, transform .18s;
+}
+body.blog .wp-block-post:hover,
+body.archive .wp-block-post:hover,
+body.search .wp-block-post:hover{
+  border-color:var(--line-hover); transform:translateY(-2px);
+  box-shadow:0 10px 30px rgba(23,23,23,.08);
+}
+
+/* The template puts the title before the image. Reordering visually rather
+   than editing the template keeps the heading first in the DOM, which is the
+   right reading order for a screen reader, while the eye still gets the image
+   first — the usual card convention. */
+body.blog .wp-block-post-featured-image,
+body.archive .wp-block-post-featured-image,
+body.search .wp-block-post-featured-image{
+  order:-1; margin:0; width:100%; aspect-ratio:1200/630; overflow:hidden;
+  background:var(--wash); border-bottom:1px solid var(--line);
+}
+/* The core block wraps the img in an anchor, which is display:inline and so
+   has no height for the img's height:100% to resolve against — the whole
+   figure collapsed to 0x0 and no post image rendered at all. */
+body.blog .wp-block-post-featured-image a,
+body.archive .wp-block-post-featured-image a,
+body.search .wp-block-post-featured-image a{
+  display:block; width:100%; height:100%;
+}
+body.blog .wp-block-post-featured-image img,
+body.archive .wp-block-post-featured-image img,
+body.search .wp-block-post-featured-image img{
+  width:100%; height:100%; object-fit:cover; display:block;
+  transition:transform .4s var(--ease-spring);
+}
+body.blog .wp-block-post:hover .wp-block-post-featured-image img,
+body.archive .wp-block-post:hover .wp-block-post-featured-image img{ transform:scale(1.03); }
+
+body.blog .wp-block-post-title,
+body.archive .wp-block-post-title,
+body.search .wp-block-post-title{
+  font-family:var(--font-display); font-size:var(--fs-md); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-heading); line-height:var(--lh-heading);
+  margin:18px 20px 0; order:1;
+}
+body.blog .wp-block-post-title a,
+body.archive .wp-block-post-title a,
+body.search .wp-block-post-title a{ color:var(--ink)!important; text-decoration:none!important; }
+
+/* The date sits in two nested core groups; target the date itself so the
+   wrappers cannot reintroduce their own spacing. */
+body.blog .wp-block-post-date,
+body.archive .wp-block-post-date,
+body.search .wp-block-post-date{
+  font-size:var(--fs-2xs); font-weight:var(--fw-medium); letter-spacing:var(--ls-caps);
+  text-transform:uppercase; color:var(--faint); margin:10px 20px 0; order:2;
+}
+body.blog .wp-block-post-date time{ margin:0; }
+
+body.blog .wp-block-post-excerpt,
+body.archive .wp-block-post-excerpt,
+body.search .wp-block-post-excerpt{ margin:10px 20px 20px; order:3; flex:1 1 auto;
+  display:flex; flex-direction:column; }
+body.blog .wp-block-post-excerpt__excerpt,
+body.archive .wp-block-post-excerpt__excerpt,
+body.search .wp-block-post-excerpt__excerpt{
+  font-size:var(--fs-sm); line-height:var(--lh-body); color:var(--sub); margin:0;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
+  overflow:hidden; flex:1 1 auto;
+}
+body.blog .wp-block-post-excerpt__more-text,
+body.archive .wp-block-post-excerpt__more-text,
+body.search .wp-block-post-excerpt__more-text{ margin:14px 0 0; }
+body.blog .wp-block-post-excerpt__more-link,
+body.archive .wp-block-post-excerpt__more-link,
+body.search .wp-block-post-excerpt__more-link{
+  font-size:var(--fs-sm); font-weight:var(--fw-medium);
+  color:var(--accent)!important; text-decoration:none!important;
+}
+body.blog .wp-block-post-excerpt__more-link:hover{ text-decoration:underline!important; }
+body.blog .wp-block-post-excerpt__more-link::after{ content:" \2192"; }
+
+/* The template's trailing spacer was doing the job padding now does. */
+body.blog .wp-block-post .wp-block-spacer,
+body.archive .wp-block-post .wp-block-spacer,
+body.search .wp-block-post .wp-block-spacer{ display:none; }
+
+/* A card with no featured image should not collapse to a title on bare page
+   background — it still needs the top edge the image was providing. */
+body.blog .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,
+body.archive .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,
+body.search .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{ margin-top:22px; }
+
+/* ---------- global search ---------- */
+.tdt-vh{ position:absolute!important; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+.tdt-search-toggle{ display:inline-flex; align-items:center; justify-content:center;
+  width:36px; height:36px; padding:0; border-radius:999px; cursor:pointer;
+  border:1px solid transparent; background:none; color:var(--ink-2);
+  transition:background .15s, color .15s, border-color .15s; }
+.tdt-search-toggle svg{ width:18px; height:18px; }
+.tdt-search-toggle:hover{ background:var(--wash); color:var(--ink); border-color:var(--control-line); }
+.tdt-search-toggle[aria-expanded="true"]{ background:var(--solid); border-color:var(--solid); color:var(--solid-ink); }
+.tdt-search-toggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* Sits under the floating pill rather than inside it: the pill is a fixed
+   height and a full-width field cannot live there without squeezing the nav. */
+.tdt-search-panel{ max-width:var(--max); margin:10px auto 0; padding:0 var(--gutter); }
+.tdt-search-panel[hidden]{ display:none; }
+
+.tdt-search-form{ display:flex; align-items:center; gap:10px;
+  background:var(--paper); border:1px solid var(--control-line);
+  border-radius:999px; padding:6px 6px 6px 16px;
+  box-shadow:0 10px 30px rgba(23,23,23,.08); }
+.tdt-search-form__icon{ display:inline-flex; color:var(--sub); flex:0 0 auto; }
+.tdt-search-form__icon svg{ width:18px; height:18px; }
+.tdt-search-form__input{ flex:1 1 auto; min-width:0; font:inherit;
+  font-size:var(--fs-base); color:var(--ink); background:none; border:0;
+  outline:none; padding:10px 0; }
+.tdt-search-form__input::placeholder{ color:var(--faint); }
+.tdt-search-form__input::-webkit-search-cancel-button{ -webkit-appearance:none; }
+.tdt-search-form__go{ flex:0 0 auto; font:inherit; font-size:var(--fs-sm);
+  font-weight:var(--fw-medium); min-height:40px; padding:0 20px; border-radius:999px;
+  border:1px solid var(--solid); background:var(--solid); color:var(--solid-ink);
+  cursor:pointer; transition:opacity .15s; }
+.tdt-search-form__go:hover{ opacity:.88; }
+.tdt-search-form__go:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.tdt-search-form:focus-within{ border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(36,84,255,.10), 0 10px 30px rgba(23,23,23,.08); }
+
+/* In the mobile menu the field is always visible — an icon that reveals a
+   field is a desktop affordance; on a phone the menu is already the overlay. */
+.tdt-mobile-nav__search{ margin-bottom:14px; }
+.tdt-mobile-nav__search .tdt-search-form{ box-shadow:none; }
+.tdt-mobile-nav__search .tdt-search-form__go{ padding:0 14px; }
 
 /* ---------- share strip (foot of every post) ---------- */
 .tdt-share{ margin:var(--s-7) 0 var(--s-5); padding-top:var(--s-5);
@@ -1708,21 +1865,6 @@ add_action( 'wp_head', function () { ?>
   outline:2px solid var(--accent); outline-offset:3px; border-radius:8px;
 }
 
-/* ---------- search affordance ---------- */
-/* The search input sits directly in .tdt-browse__bar with no wrapper, so the
-   script wraps it at runtime to give the hint a positioning context rather
-   than hard-coding an offset that would drift with the layout. */
-.tdt-search-wrap{ position:relative; display:flex; flex:1 1 auto; min-width:0; }
-.tdt-search-wrap .tdt-search{ width:100%; }
-.tdt-kbd{
-  position:absolute; right:10px; top:50%; transform:translateY(-50%);
-  font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
-  color:var(--faint); background:var(--paper); border:1px solid var(--line);
-  border-radius:5px; padding:4px 7px; pointer-events:none;
-  transition:opacity .2s var(--ease-spring);
-}
-.tdt-search-wrap .tdt-search:focus ~ .tdt-kbd{ opacity:0; }
-@media(max-width:640px){ .tdt-kbd{ display:none; } }
 
 @media (prefers-reduced-motion: reduce){
   .tdt-card,.tdt-deal-card.tdt-partner-card,.tdt-btn,.tdt-cta,.tdt-chip{
@@ -1734,30 +1876,54 @@ add_action( 'wp_head', function () { ?>
 <?php }, 100 );
 
 // Press "/" to jump to search — standard on directory and docs sites, and
-// it costs nothing for people who never discover it.
+// it costs nothing for people who never discover it. This used to focus the
+// per-page tool search box; that box is gone, so it now opens the global one.
 add_action( 'wp_footer', function () { ?>
-<script id="tdt-search-key">
+<script id="tdt-global-search">
 (function(){
-  var input = document.getElementById('tdt-search');
-  if (!input) { return; }
-  // Wrap so the hint can be positioned against the field itself.
-  var wrap = document.createElement('span');
-  wrap.className = 'tdt-search-wrap';
-  input.parentNode.insertBefore(wrap, input);
-  wrap.appendChild(input);
-  var hint = document.createElement('span');
-  hint.className = 'tdt-kbd';
-  hint.textContent = '/';
-  hint.setAttribute('aria-hidden', 'true');
-  wrap.appendChild(hint);
+  var toggle = document.querySelector('.tdt-search-toggle');
+  var panel  = document.getElementById('tdt-search-panel');
+  if (!toggle || !panel) { return; }
+  var input = panel.querySelector('.tdt-search-form__input');
+
+  function open(){
+    panel.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    if (input) { input.focus(); input.select(); }
+  }
+  function close(){
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+  function isOpen(){ return !panel.hidden; }
+
+  toggle.addEventListener('click', function(e){
+    e.stopPropagation();
+    isOpen() ? close() : open();
+  });
+
   document.addEventListener('keydown', function(e){
+    if ('Escape' === e.key && isOpen()) { close(); toggle.focus(); return; }
     if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) { return; }
     var t = e.target.tagName;
     // Don't hijack the key while someone is typing somewhere else.
     if (t === 'INPUT' || t === 'TEXTAREA' || e.target.isContentEditable) { return; }
     e.preventDefault();
-    input.focus();
-    input.select();
+    open();
+  });
+
+  // Clicking away closes it, but never while the click is inside the field.
+  document.addEventListener('click', function(e){
+    if (!isOpen() || panel.contains(e.target) || toggle.contains(e.target)) { return; }
+    close();
+  });
+
+  // An empty query would land on a bare results page, which helps nobody.
+  document.querySelectorAll('.tdt-search-form').forEach(function(f){
+    f.addEventListener('submit', function(e){
+      var field = f.querySelector('.tdt-search-form__input');
+      if (field && !field.value.trim()) { e.preventDefault(); field.focus(); }
+    });
   });
 })();
 </script>

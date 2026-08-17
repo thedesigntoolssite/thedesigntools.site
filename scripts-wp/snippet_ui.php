@@ -378,9 +378,12 @@ add_shortcode( 'tools_browse', function () {
 
 	ob_start(); ?>
 	<div class="tdt-browse" data-locked-discipline="<?php echo esc_attr( $locked_discipline ); ?>">
+		<?php /* The bar used to be a bordered, shadowed glass panel wrapping a
+		   single fully-rounded search pill with no horizontal padding — a pill
+		   inside a square, two containers doing one job. Search is now global
+		   in the header, so the input is gone and the panel wraps what it
+		   should have wrapped all along: the filters. */ ?>
 		<div class="tdt-browse__bar">
-			<input type="search" class="tdt-search" id="tdt-search" placeholder="Search tools&hellip;" autocomplete="off">
-		</div>
 		<?php if ( ! $locked_discipline ) : ?>
 		<div class="tdt-filter-group">
 			<span class="tdt-filter-group__label">Discipline</span>
@@ -408,13 +411,14 @@ add_shortcode( 'tools_browse', function () {
 			</button>
 			<button type="button" class="tdt-clear" id="tdt-clear" hidden>Clear filters</button>
 		</div>
+		</div><?php /* /.tdt-browse__bar */ ?>
 		<p class="tdt-count" id="tdt-count" role="status" aria-live="polite"><?php echo (int) $total_count; ?> tools</p>
 		<div class="tdt-grid" id="tdt-browse-grid">
 			<?php while ( $q->have_posts() ) : $q->the_post(); echo tdt_tool_card( get_the_ID(), false, $locked_discipline ); endwhile; wp_reset_postdata(); ?>
 		</div>
 		<div class="tdt-empty" id="tdt-empty" hidden>
 			<p class="tdt-empty__title">No tools match those filters</p>
-			<p class="tdt-empty__hint">Try removing a filter, or search by a different term.</p>
+			<p class="tdt-empty__hint">Try removing a filter, or search the whole site from the header.</p>
 			<button type="button" class="tdt-empty__reset" id="tdt-empty-reset">Clear all filters</button>
 		</div>
 		<button class="tdt-load-more" id="tdt-load-more"<?php echo $has_more ? '' : ' hidden'; ?>>Load more tools</button>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200"
+     font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="1200" fill="#12151C"/>
+  <g transform="translate(0,285)">
+    <rect x="0" y="0" width="1200" height="630" fill="#191D27"/>
+    <rect x="0" y="0" width="8" height="630" fill="#60A5FA"/>
+    <text x="104" y="104" font-size="26" font-weight="700" fill="#60A5FA" letter-spacing="3.4">MCP FOR PRODUCT DESIGN</text>
+    <text x="104" y="186" font-size="58" font-weight="700" fill="#FFFFFF" letter-spacing="-1.6">Design-to-code,</text>
+    <text x="104" y="250" font-size="58" font-weight="700" fill="#FFFFFF" letter-spacing="-1.6">honestly</text>
+    <text x="104" y="344" font-size="34" font-weight="600" fill="#FFFFFF">Figma Dev Mode</text><rect x="952" y="309" width="144" height="44" rx="22" fill="#4ADE80" fill-opacity="0.16"/><text x="1024.0" y="340" text-anchor="middle" font-size="25" font-weight="700" fill="#4ADE80">Official</text><line x1="104" y1="376" x2="1096" y2="376" stroke="#FFFFFF" stroke-opacity="0.08"/><text x="104" y="428" font-size="34" font-weight="600" fill="#FFFFFF">Mobbin</text><rect x="939" y="393" width="157" height="44" rx="22" fill="#60A5FA" fill-opacity="0.16"/><text x="1017.5" y="424" text-anchor="middle" font-size="25" font-weight="700" fill="#60A5FA">Reference</text><line x1="104" y1="460" x2="1096" y2="460" stroke="#FFFFFF" stroke-opacity="0.08"/><text x="104" y="512" font-size="34" font-weight="600" fill="#FFFFFF">Sketch</text><rect x="965" y="477" width="131" height="44" rx="22" fill="#9AA3B2" fill-opacity="0.16"/><text x="1030.5" y="508" text-anchor="middle" font-size="25" font-weight="700" fill="#9AA3B2">Covered</text><line x1="104" y1="544" x2="1096" y2="544" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="104" y="600" font-size="24" fill="#6B7280">thedesigntools.site</text>
+  </g>
+</svg>

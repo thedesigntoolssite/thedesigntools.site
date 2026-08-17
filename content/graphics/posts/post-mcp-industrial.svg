@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200"
+     font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="1200" fill="#12151C"/>
+  <g transform="translate(0,285)">
+    <rect x="0" y="0" width="1200" height="630" fill="#191D27"/>
+    <rect x="0" y="0" width="8" height="630" fill="#4ADE80"/>
+    <text x="104" y="104" font-size="26" font-weight="700" fill="#4ADE80" letter-spacing="3.4">MCP FOR INDUSTRIAL DESIGN</text>
+    <text x="104" y="186" font-size="58" font-weight="700" fill="#FFFFFF" letter-spacing="-1.6">Rhino, KeyShot</text>
+    <text x="104" y="250" font-size="58" font-weight="700" fill="#FFFFFF" letter-spacing="-1.6">and Shapr3D</text>
+    <text x="104" y="330" font-size="34" font-weight="600" fill="#FFFFFF">Rhino + Grasshopper</text><rect x="926" y="295" width="170" height="44" rx="22" fill="#4ADE80" fill-opacity="0.16"/><text x="1011.0" y="326" text-anchor="middle" font-size="25" font-weight="700" fill="#4ADE80">Parametric</text><line x1="104" y1="362" x2="1096" y2="362" stroke="#FFFFFF" stroke-opacity="0.08"/><text x="104" y="398" font-size="34" font-weight="600" fill="#FFFFFF">KeyShot</text><rect x="939" y="363" width="157" height="44" rx="22" fill="#60A5FA" fill-opacity="0.16"/><text x="1017.5" y="394" text-anchor="middle" font-size="25" font-weight="700" fill="#60A5FA">Rendering</text><line x1="104" y1="430" x2="1096" y2="430" stroke="#FFFFFF" stroke-opacity="0.08"/><text x="104" y="466" font-size="34" font-weight="600" fill="#FFFFFF">Shapr3D</text><rect x="952" y="431" width="144" height="44" rx="22" fill="#A78BFA" fill-opacity="0.16"/><text x="1024.0" y="462" text-anchor="middle" font-size="25" font-weight="700" fill="#A78BFA">iPad CAD</text><line x1="104" y1="498" x2="1096" y2="498" stroke="#FFFFFF" stroke-opacity="0.08"/><text x="104" y="534" font-size="34" font-weight="600" fill="#FFFFFF">Every one</text><rect x="822" y="499" width="274" height="44" rx="22" fill="#FBBF24" fill-opacity="0.16"/><text x="959.0" y="530" text-anchor="middle" font-size="25" font-weight="700" fill="#FBBF24">With its downsides</text><line x1="104" y1="566" x2="1096" y2="566" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="104" y="600" font-size="24" fill="#6B7280">thedesigntools.site</text>
+  </g>
+</svg>

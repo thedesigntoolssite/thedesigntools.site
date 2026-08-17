@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200"
+     font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="1200" fill="#12151C"/>
+  <g transform="translate(0,285)">
+    <rect x="0" y="0" width="1200" height="630" fill="#191D27"/>
+    <rect x="0" y="0" width="8" height="630" fill="#A78BFA"/>
+    <text x="104" y="104" font-size="26" font-weight="700" fill="#A78BFA" letter-spacing="3.4">MCP FOR WEB BUILDERS</text>
+    <text x="104" y="186" font-size="58" font-weight="700" fill="#FFFFFF" letter-spacing="-1.6">Webflow ships one.</text>
+    <text x="104" y="250" font-size="58" font-weight="700" fill="#FFFFFF" letter-spacing="-1.6">Framer does not.</text>
+    <text x="104" y="344" font-size="34" font-weight="600" fill="#FFFFFF">Webflow</text><rect x="770" y="309" width="326" height="44" rx="22" fill="#4ADE80" fill-opacity="0.16"/><text x="933.0" y="340" text-anchor="middle" font-size="25" font-weight="700" fill="#4ADE80">Official · open source</text><line x1="104" y1="376" x2="1096" y2="376" stroke="#FFFFFF" stroke-opacity="0.08"/><text x="104" y="428" font-size="34" font-weight="600" fill="#FFFFFF">Framer</text><rect x="1004" y="393" width="92" height="44" rx="22" fill="#F87171" fill-opacity="0.16"/><text x="1050.0" y="424" text-anchor="middle" font-size="25" font-weight="700" fill="#F87171">None</text><line x1="104" y1="460" x2="1096" y2="460" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <text x="104" y="600" font-size="24" fill="#6B7280">thedesigntools.site</text>
+  </g>
+</svg>

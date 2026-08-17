@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200"
+     font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="1200" fill="#F7F7F7"/>
+  <g transform="translate(0,285)">
+    <rect x="48" y="24" width="1104" height="582" rx="32" fill="#FFFFFF" stroke="#E6E6E6" stroke-width="2"/>
+    <circle cx="880" cy="250" r="34" fill="#2454FF" opacity="0.92"/><circle cx="972" cy="250" r="34" fill="#7C3AED" opacity="0.92"/><circle cx="1064" cy="250" r="34" fill="#0F766E" opacity="0.92"/><circle cx="880" cy="342" r="34" fill="#9A4708" opacity="0.92"/><circle cx="972" cy="342" r="34" fill="#076B43" opacity="0.92"/>
+    <text x="104" y="196" font-size="30" font-weight="700" fill="#2454FF" letter-spacing="2.6">THE DESIGN TOOLS</text>
+    <text x="104" y="292" font-size="60" font-weight="700" fill="#171717" letter-spacing="-1.6">Every tool.</text>
+    <text x="104" y="364" font-size="60" font-weight="700" fill="#171717" letter-spacing="-1.6">Every discipline.</text>
+    <text x="104" y="436" font-size="60" font-weight="700" fill="#171717" letter-spacing="-1.6">One place.</text>
+    <text x="104" y="524" font-size="28" fill="#71717A">473 tools, reviewed by hand — including what each one does badly.</text>
+    <text x="104" y="578" font-size="26" font-weight="700" fill="#171717">thedesigntools.site</text>
+  </g>
+</svg>
