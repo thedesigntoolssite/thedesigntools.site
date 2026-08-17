@@ -112,6 +112,15 @@
   border-radius:var(--r-lg); box-shadow:none; padding:var(--s-5);
   color:var(--ink);
 }
+/* Print and Reset repeated at the top of the preview, so both are reachable
+   without scrolling back up to the form. The generic .btn{display:none} print
+   rule already hides these — no extra print CSS needed here. */
+.tdt-app #invoice-tool .preview-toolbar{
+  display:flex; gap:var(--s-2); margin-bottom:var(--s-4);
+}
+.tdt-app #invoice-tool .preview-toolbar .btn{
+  min-height:40px; padding:0 16px; font-size:var(--fs-xs);
+}
 .tdt-app #invoice-tool .invoice-preview h3{
   font-family:var(--font-display); font-size:var(--fs-lg);
   font-weight:var(--fw-bold); letter-spacing:var(--ls-caps); color:var(--ink);

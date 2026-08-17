@@ -4052,6 +4052,68 @@ TDT_GRADIENT_GENERATOR_JS
 .tdt-app .spec-footer{ border-top:1px solid var(--line); color:var(--sub); }
 .tdt-app .spec-footer .notes{ color:var(--ink-2); }
 
+/* ── Editable spec-sheet cells ───────────────────────────────────────────
+   The generated table renders text columns as inputs so the sheet can be
+   corrected in place. They are styled to read as table text until focused —
+   a grid of visible input boxes would look like a form, not a spec sheet. */
+.tdt-app .spec-edit-hint{
+  font-size:var(--fs-2xs); color:var(--faint); margin:0 0 var(--s-3);
+}
+.tdt-app .cell-input{
+  width:100%; min-width:90px; font:inherit; font-size:var(--fs-xs);
+  color:var(--ink); background:transparent; border:1px solid transparent;
+  border-radius:var(--r-sm); padding:5px 7px;
+  transition:background .12s, border-color .12s;
+}
+.tdt-app .cell-input:hover{ background:var(--wash); border-color:var(--line); }
+.tdt-app .cell-input:focus{
+  outline:none; background:var(--paper); border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(36,84,255,.12);
+}
+.tdt-app .cell-input--part{ font-weight:var(--fw-semi); min-width:120px; }
+.tdt-app .cell-input.hex{ min-width:84px; font-family:var(--font-mono,ui-monospace,monospace); }
+/* A hex the swatch cannot parse gets flagged rather than silently ignored. */
+.tdt-app .cell-input--invalid{ border-color:var(--red,#B42318); }
+.tdt-app .pantone-cell{ min-width:104px; font-size:var(--fs-2xs); color:var(--sub); }
+.tdt-app .pantone-cell--empty:not(:focus){ opacity:.55; }
+
+/* ── Row actions ────────────────────────────────────────────────────────── */
+.tdt-app .spec-table th.actions-head{ text-align:center; }
+.tdt-app .spec-table td.row-actions{ white-space:nowrap; text-align:center; }
+.tdt-app .row-move,
+.tdt-app .row-delete{
+  font:inherit; font-size:var(--fs-xs); line-height:1; cursor:pointer;
+  width:28px; height:28px; margin:0 1px; border-radius:var(--r-sm);
+  background:var(--wash); border:1px solid var(--line); color:var(--ink-2);
+  transition:background .12s, color .12s, border-color .12s;
+}
+.tdt-app .row-move:hover:not(:disabled){ background:var(--paper); color:var(--ink); border-color:var(--ink); }
+.tdt-app .row-move:disabled{ opacity:.35; cursor:not-allowed; }
+.tdt-app .row-delete{ color:var(--red,#B42318); }
+.tdt-app .row-delete:hover{ background:rgba(180,35,24,.12); border-color:var(--red,#B42318); }
+.tdt-app .row-move:focus-visible,
+.tdt-app .row-delete:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ── Pantone match hint in the sidebar ──────────────────────────────────── */
+.tdt-app .pantone-match{
+  display:block; margin-top:4px; font-size:var(--fs-2xs); color:var(--free,#076B43);
+}
+.tdt-app .pantone-match.no-match{ color:var(--faint); }
+
+/* ── Print ────────────────────────────────────────────────────────────────
+   The editable inputs and row controls are working UI, not part of the
+   document. On paper the cells have to read as plain table text. */
+@media print{
+  .tdt-app .spec-edit-hint,
+  .tdt-app .spec-table th.actions-head,
+  .tdt-app .spec-table td.row-actions{ display:none !important; }
+  .tdt-app .cell-input{
+    border-color:transparent !important; background:transparent !important;
+    box-shadow:none !important; padding:0 !important; color:#000 !important;
+  }
+  .tdt-app .pantone-cell--empty{ display:none !important; }
+}
+
 /* ── Toast ──────────────────────────────────────────────────────────────── */
 .tdt-app .toast{ background:var(--solid); color:var(--solid-ink);
   border-radius:var(--r-sm); font-family:var(--font-sans); }
@@ -4122,8 +4184,15 @@ TDT_CMF_SPEC_GENERATOR_CSS
                     </div>
                     <div class="form-group">
                         <label>Material</label>
-                        <input type="text" id="partMaterial" placeholder="e.g. Aluminum, Leather" />
+                        <input type="text" id="partMaterial" list="materialCatalog" placeholder="e.g. Aluminum, Leather" autocomplete="off" />
+                        <datalist id="materialCatalog"></datalist>
                     </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Pantone (optional)</label>
+                    <input type="text" id="partPantone" placeholder="e.g. PANTONE 178 C" autocomplete="off" />
+                    <span class="pantone-match" id="pantoneMatch" hidden></span>
                 </div>
 
                 <div class="form-row">
@@ -4188,6 +4257,12 @@ TDT_CMF_SPEC_GENERATOR_CSS
             <div class="panel-header">
                 <h2>📄 Spec Sheet Preview</h2>
                 <div class="actions">
+                    <button class="btn btn-danger btn-sm" id="clearTopBtn">
+                        Clear All
+                    </button>
+                    <button class="btn btn-secondary" id="excelBtn">
+                        ⬇ Excel
+                    </button>
                     <button class="btn btn-secondary" id="printBtn" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);">
                         🖨️ Print
                     </button>
@@ -4316,6 +4391,9 @@ function tdtDownload(href, filename){
         const partColor = $('#partColor');
         const colorHexDisplay = $('#colorHexDisplay');
         const partMaterial = $('#partMaterial');
+        const materialCatalog = $('#materialCatalog');
+        const partPantone = $('#partPantone');
+        const pantoneMatch = $('#pantoneMatch');
         const partFinish = $('#partFinish');
         const partTexture = $('#partTexture');
         const partNotes = $('#partNotes');
@@ -4336,15 +4414,137 @@ function tdtDownload(href, filename){
         const entriesList = $('#entriesList');
         const entryCount = $('#entryCount');
         const clearAllBtn = $('#clearAllBtn');
+        const clearTopBtn = $('#clearTopBtn');
         const generateBtn = $('#generateBtn');
         const printBtn = $('#printBtn');
+        const excelBtn = $('#excelBtn');
         const specSheet = $('#specSheet');
         const toast = $('#toast');
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  MATERIAL CATALOG — name -> a representative real-world hex.
+        //  Picking one material auto-fills the color swatch to save a trip
+        //  to a swatch book for the common cases; the color picker still
+        //  overrides it for anything more specific.
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const MATERIAL_COLORS = {
+            'aluminum': '#A8A9AD', 'aluminium': '#A8A9AD',
+            'brushed aluminum': '#B7B9BC', 'anodized aluminum': '#8C8F94',
+            'stainless steel': '#C0C0C2', 'brushed steel': '#B9BABC',
+            'steel': '#71797E', 'cold rolled steel': '#71797E',
+            'cast iron': '#4A4A4A', 'brass': '#B5A642', 'bronze': '#8C7853',
+            'copper': '#B87333', 'chrome': '#DCDCDC', 'titanium': '#878681',
+            'gold plating': '#D4AF37', 'silver plating': '#C0C0C0',
+            'zinc': '#A8A9AD', 'die-cast zinc': '#A0A2A6',
+            'abs': '#F2F2F0', 'pc/abs': '#F2F2F0', 'black abs': '#1C1C1E',
+            'white abs': '#F5F5F3', 'polypropylene': '#EDEDEA', 'pp': '#EDEDEA',
+            'polycarbonate': '#EAF2F5', 'pc': '#EAF2F5',
+            'nylon': '#EDE8DC', 'nylon 6': '#EDE8DC', 'pa': '#EDE8DC',
+            'tpu': '#D9D5CE', 'tpe': '#2B2B2B', 'rubber': '#2B2B2B',
+            'black rubber': '#1A1A1A', 'silicone': '#E8E4DC',
+            'clear silicone': '#EAEAE6', 'acrylic': '#EDF3F5',
+            'polyurethane foam': '#E8E1D3', 'eva foam': '#D8D2C4',
+            'oak': '#C19A6B', 'walnut': '#5B3A29', 'maple': '#E3C099',
+            'birch plywood': '#E8C39E', 'bamboo': '#D3B67D', 'cork': '#B08968',
+            'mdf': '#D8C79E', 'leather': '#7B4B2A', 'leather (black)': '#1C1712',
+            'leather (tan)': '#B36A3C', 'leather (white)': '#EDE4D3',
+            'pu leather': '#3A2A20', 'suede': '#8A5A34',
+            'cotton canvas': '#E7E1D2', 'wool felt': '#8C8478',
+            'denim': '#2E4A6B', 'linen': '#EDE6D6',
+            'concrete': '#9B9B93', 'marble (white)': '#EDEBE6',
+            'marble (black)': '#2B2B2C', 'granite': '#5A5A58',
+            'glass': '#DCE8E9', 'clear glass': '#E4EEEE',
+            'ceramic': '#F0EEE7', 'porcelain': '#F2EFE9',
+            'carbon fiber': '#2A2A2C', 'cardboard': '#C1A374', 'kraft paper': '#C1A374',
+            'anodized black': '#1B1B1D', 'anodized blue': '#2C4B7C',
+            'anodized red': '#8C2A2A',
+        };
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  PANTONE LOOKUP — a curated subset of commonly referenced Pantone
+        //  Solid Coated codes mapped to their approximate published hex.
+        //  Approximate on purpose: an exact match needs a licensed physical
+        //  or digital Pantone library, which this tool does not carry. The
+        //  UI is explicit about that ("approx.") so nobody specs a factory
+        //  order off a screen-rendered guess.
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const PANTONE_COLORS = {
+            'pantone 100 c': '#F5E626', 'pantone 108 c': '#FFD100',
+            'pantone 116 c': '#FFCD00', 'pantone 123 c': '#FFC72C',
+            'pantone 130 c': '#EFA500', 'pantone 137 c': '#FFA300',
+            'pantone 144 c': '#ED8B00', 'pantone 151 c': '#FF8200',
+            'pantone 165 c': '#FF6720', 'pantone 172 c': '#FA4616',
+            'pantone 178 c': '#F9423A', 'pantone 185 c': '#E4002B',
+            'pantone 186 c': '#C8102E', 'pantone 199 c': '#D50032',
+            'pantone 200 c': '#BA0C2F', 'pantone 202 c': '#862633',
+            'pantone 206 c': '#9E1B32', 'pantone 213 c': '#D0006F',
+            'pantone 219 c': '#CC0066', 'pantone 226 c': '#D0006A',
+            'pantone 233 c': '#9E0060', 'pantone 242 c': '#7C1158',
+            'pantone 254 c': '#79539B', 'pantone 259 c': '#5F259F',
+            'pantone 266 c': '#5F249F', 'pantone 267 c': '#6338B4',
+            'pantone 274 c': '#332B7C', 'pantone 280 c': '#00205B',
+            'pantone 286 c': '#0033A0', 'pantone 293 c': '#003DA5',
+            'pantone 300 c': '#0072CE', 'pantone 301 c': '#00629B',
+            'pantone 306 c': '#00A9E0', 'pantone 312 c': '#00AEC7',
+            'pantone 320 c': '#009CA6', 'pantone 322 c': '#008C95',
+            'pantone 328 c': '#00594C', 'pantone 335 c': '#00594F',
+            'pantone 340 c': '#00594C', 'pantone 347 c': '#009A44',
+            'pantone 348 c': '#00843D', 'pantone 355 c': '#00A651',
+            'pantone 361 c': '#43B02A', 'pantone 368 c': '#78BE21',
+            'pantone 375 c': '#97D700', 'pantone 382 c': '#C4D600',
+            'pantone 389 c': '#D9E12B', 'pantone 396 c': '#DCE022',
+            'pantone 402 c': '#C7C0AE', 'pantone 415 c': '#8F8B80',
+            'pantone 425 c': '#54585A', 'pantone 430 c': '#8E9089',
+            'pantone 432 c': '#28313B', 'pantone 5395 c': '#93A9AC',
+            'pantone 442 c': '#5B6770', 'pantone black c': '#2D2926',
+            'pantone black 6 c': '#241F20', 'pantone cool gray 1 c': '#D9D9D6',
+            'pantone cool gray 5 c': '#B1B3B3', 'pantone cool gray 9 c': '#75787B',
+            'pantone cool gray 11 c': '#53565A', 'pantone warm gray 1 c': '#D6D2C4',
+            'pantone warm gray 5 c': '#B7B1A4', 'pantone warm gray 9 c': '#8C8279',
+            'pantone warm red c': '#F9423A', 'pantone process blue c': '#0085CA',
+            'pantone reflex blue c': '#001489', 'pantone rhodamine red c': '#E10098',
+            'pantone white': '#FEFEFE',
+        };
+
+        function populateMaterialCatalog() {
+            const names = Object.keys(MATERIAL_COLORS)
+                .sort((a, b) => a.localeCompare(b));
+            materialCatalog.innerHTML = names
+                .map((n) => `<option value="${n.replace(/\b\w/g, c => c.toUpperCase())}">`)
+                .join('');
+        }
+
+        function tryMaterialColorMatch() {
+            const key = partMaterial.value.trim().toLowerCase();
+            const hex = MATERIAL_COLORS[key];
+            if (!hex) { return; }
+            partColor.value = hex;
+            colorHexDisplay.textContent = hex;
+        }
+
+        function tryPantoneMatch() {
+            const key = partPantone.value.trim().toLowerCase();
+            const hex = PANTONE_COLORS[key];
+            if (hex) {
+                partColor.value = hex;
+                colorHexDisplay.textContent = hex;
+                pantoneMatch.textContent = `Matched (approx.) → ${hex}`;
+                pantoneMatch.hidden = false;
+                pantoneMatch.classList.remove('no-match');
+            } else if (key) {
+                pantoneMatch.textContent = 'Not in the built-in list — color picker still applies.';
+                pantoneMatch.hidden = false;
+                pantoneMatch.classList.add('no-match');
+            } else {
+                pantoneMatch.hidden = true;
+            }
+        }
 
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         //  INIT
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         function init() {
+            populateMaterialCatalog();
             const today = new Date().toISOString().split('T')[0];
             projectDate.value = today;
 
@@ -4352,21 +4552,17 @@ function tdtDownload(href, filename){
                 colorHexDisplay.textContent = partColor.value;
             });
 
+            partMaterial.addEventListener('input', tryMaterialColorMatch);
+            partPantone.addEventListener('input', tryPantoneMatch);
+
             addBtn.addEventListener('click', addEntry);
 
             partName.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') addEntry();
             });
 
-            clearAllBtn.addEventListener('click', () => {
-                if (entries.length === 0) return;
-                if (confirm('Delete all CMF entries?')) {
-                    entries = [];
-                    renderEntries();
-                    updateSpecSheet();
-                    showToast('All entries cleared', 'error');
-                }
-            });
+            clearAllBtn.addEventListener('click', clearAllEntries);
+            clearTopBtn.addEventListener('click', clearAllEntries);
 
             generateBtn.addEventListener('click', updateSpecSheet);
 
@@ -4378,7 +4574,20 @@ function tdtDownload(href, filename){
                 window.print();
             });
 
+            excelBtn.addEventListener('click', downloadExcel);
+
+            wireSpecSheetEvents();
             loadDemoData();
+        }
+
+        function clearAllEntries() {
+            if (entries.length === 0) return;
+            if (confirm('Delete all CMF entries?')) {
+                entries = [];
+                renderEntries();
+                updateSpecSheet();
+                showToast('All entries cleared', 'error');
+            }
         }
 
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -4389,6 +4598,7 @@ function tdtDownload(href, filename){
                 id: ++idCounter,
                 part: 'Seat Shell',
                 color: '#2d3748',
+                pantone: 'PANTONE 432 C',
                 material: 'PC/ABS',
                 finish: 'Matte',
                 texture: 'Fine Grain',
@@ -4533,6 +4743,7 @@ function tdtDownload(href, filename){
                 id: ++idCounter,
                 part: 'Lumbar Support',
                 color: '#2f855a',
+                pantone: 'PANTONE 355 C',
                 material: 'PP',
                 finish: 'Ribbed',
                 texture: 'Ribbed',
@@ -4588,6 +4799,7 @@ function tdtDownload(href, filename){
                 id: ++idCounter,
                 part: name,
                 color: partColor.value,
+                pantone: partPantone.value.trim(),
                 material: partMaterial.value.trim() || '—',
                 finish: partFinish.value.trim() || '—',
                 texture: partTexture.value.trim() || '—',
@@ -4611,6 +4823,8 @@ function tdtDownload(href, filename){
             // Clear basic fields (keep advanced and color)
             partName.value = '';
             partMaterial.value = '';
+            partPantone.value = '';
+            pantoneMatch.hidden = true;
             partFinish.value = '';
             partTexture.value = '';
             partNotes.value = '';
@@ -4674,7 +4888,7 @@ function tdtDownload(href, filename){
                                 ${hasAdvanced ? '<span class="badge-advanced">Advanced</span>' : ''}
                             </div>
                             <div class="details">
-                                <span><span class="dot" style="background:${color};"></span> ${escHtml(color)}</span>
+                                <span><span class="dot" style="background:${color};"></span> ${escHtml(color)}${e.pantone ? ' · ' + escHtml(e.pantone) : ''}</span>
                                 <span>${escHtml(e.material)}</span>
                                 <span>${escHtml(e.finish)}</span>
                             </div>
@@ -4716,30 +4930,48 @@ function tdtDownload(href, filename){
             const pDate = escHtml(projectDate.value) || '—';
             const pDesigner = escHtml(designer.value) || '—';
 
+            // Text columns render as inputs, bound to the entry via data-id /
+            // data-field, so the sheet can be edited in place without going
+            // back to the sidebar form. See wireSpecSheetEvents() for how
+            // edits write back to `entries` without losing focus mid-edit.
+            const cell = (e, field, extraClass) =>
+                `<input type="text" class="cell-input${extraClass ? ' ' + extraClass : ''}"
+                    value="${escAttr(e[field])}" data-id="${e.id}" data-field="${field}"
+                    aria-label="${escAttr(field)}">`;
+
             let rows = '';
-            entries.forEach((e) => {
-                const color = e.color || '#888';
+            entries.forEach((e, i) => {
+                const color = e.color || '#888888';
                 rows += `
-                    <tr>
-                        <td><strong>${escHtml(e.part)}</strong></td>
+                    <tr data-row-id="${e.id}">
+                        <td>${cell(e, 'part', 'cell-input--part')}</td>
                         <td>
                             <div class="swatch-cell">
-                                <div class="swatch" style="background:${color};"></div>
-                                <span class="hex">${escHtml(color)}</span>
+                                <div class="swatch" data-swatch-id="${e.id}" style="background:${escAttr(color)};"></div>
+                                <input type="text" class="cell-input hex" value="${escAttr(color)}"
+                                    data-id="${e.id}" data-field="color" aria-label="Color hex">
+                                ${e.pantone
+                                    ? `<input type="text" class="cell-input pantone-cell" value="${escAttr(e.pantone)}" data-id="${e.id}" data-field="pantone" aria-label="Pantone">`
+                                    : `<input type="text" class="cell-input pantone-cell pantone-cell--empty" placeholder="Pantone" value="" data-id="${e.id}" data-field="pantone" aria-label="Pantone">`}
                             </div>
                         </td>
-                        <td><span class="material-badge">${escHtml(e.material)}</span></td>
-                        <td>${escHtml(e.finish)}</td>
-                        <td>${escHtml(e.grain)}</td>
-                        <td>${escHtml(e.draftAngle)}</td>
-                        <td>${escHtml(e.hardness)}</td>
-                        <td>${escHtml(e.roughness)}</td>
-                        <td>${escHtml(e.treatment)}</td>
-                        <td>${escHtml(e.thickness)}</td>
-                        <td>${escHtml(e.gloss)}</td>
-                        <td>${escHtml(e.flammability)}</td>
-                        <td>${escHtml(e.chemRes)}</td>
-                        <td>${escHtml(e.uvStab)}</td>
+                        <td>${cell(e, 'material')}</td>
+                        <td>${cell(e, 'finish')}</td>
+                        <td>${cell(e, 'grain')}</td>
+                        <td>${cell(e, 'draftAngle')}</td>
+                        <td>${cell(e, 'hardness')}</td>
+                        <td>${cell(e, 'roughness')}</td>
+                        <td>${cell(e, 'treatment')}</td>
+                        <td>${cell(e, 'thickness')}</td>
+                        <td>${cell(e, 'gloss')}</td>
+                        <td>${cell(e, 'flammability')}</td>
+                        <td>${cell(e, 'chemRes')}</td>
+                        <td>${cell(e, 'uvStab')}</td>
+                        <td class="row-actions">
+                            <button type="button" class="row-move" data-action="up" data-id="${e.id}" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
+                            <button type="button" class="row-move" data-action="down" data-id="${e.id}" title="Move down" ${i === entries.length - 1 ? 'disabled' : ''}>↓</button>
+                            <button type="button" class="row-delete" data-action="delete" data-id="${e.id}" title="Delete row">✕</button>
+                        </td>
                     </tr>
                 `;
             });
@@ -4756,6 +4988,8 @@ function tdtDownload(href, filename){
                         <div><strong>Designer</strong> ${pDesigner}</div>
                     </div>
                 </div>
+
+                <p class="spec-edit-hint">Click any cell to edit it directly. Use ↑ ↓ to reorder rows, ✕ to delete one.</p>
 
                 <div class="table-scroll">
                     <table class="spec-table">
@@ -4775,6 +5009,7 @@ function tdtDownload(href, filename){
                                 <th>Flammability</th>
                                 <th>Chem Resistance</th>
                                 <th>UV Stability</th>
+                                <th class="actions-head">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -4788,6 +5023,148 @@ function tdtDownload(href, filename){
                     <span class="notes">${entries.length} entries · Rev. 1.0</span>
                 </div>
             `;
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  SPEC SHEET INTERACTIVITY (edit / reorder / delete in place)
+        //  Bound once to the static #specSheet container, not re-bound on
+        //  every render — event delegation means it survives innerHTML
+        //  being replaced, and editing a cell never re-renders the table
+        //  (which would drop focus mid-keystroke). Reordering/deleting are
+        //  discrete clicks, so those re-render safely.
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function wireSpecSheetEvents() {
+            specSheet.addEventListener('input', (ev) => {
+                const input = ev.target;
+                if (!input.classList || !input.classList.contains('cell-input')) return;
+
+                const id = Number(input.dataset.id);
+                const field = input.dataset.field;
+                const entry = entries.find((x) => x.id === id);
+                if (!entry) return;
+
+                entry[field] = input.value;
+
+                if (field === 'color') {
+                    const swatch = specSheet.querySelector(`.swatch[data-swatch-id="${id}"]`);
+                    if (swatch && isValidHex(input.value)) {
+                        swatch.style.background = input.value;
+                        input.classList.remove('cell-input--invalid');
+                    } else if (swatch) {
+                        input.classList.add('cell-input--invalid');
+                    }
+                }
+                if (field === 'pantone') {
+                    input.classList.toggle('pantone-cell--empty', !input.value.trim());
+                }
+
+                // Keep the sidebar list in sync. #entriesList is a different
+                // DOM subtree from #specSheet, so rebuilding it here never
+                // touches the input the user is actively typing in.
+                renderEntries();
+            });
+
+            specSheet.addEventListener('click', (ev) => {
+                const btn = ev.target.closest('[data-action]');
+                if (!btn || !specSheet.contains(btn)) return;
+
+                const id = Number(btn.dataset.id);
+                const action = btn.dataset.action;
+
+                if (action === 'delete') {
+                    deleteEntry(id);
+                } else if (action === 'up') {
+                    moveEntry(id, -1);
+                } else if (action === 'down') {
+                    moveEntry(id, 1);
+                }
+            });
+        }
+
+        function moveEntry(id, direction) {
+            const i = entries.findIndex((x) => x.id === id);
+            const j = i + direction;
+            if (i === -1 || j < 0 || j >= entries.length) return;
+            [entries[i], entries[j]] = [entries[j], entries[i]];
+            renderEntries();
+            updateSpecSheet();
+        }
+
+        function isValidHex(v) {
+            return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test((v || '').trim());
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  EXCEL EXPORT
+        //  No third-party library, no network call — this tool's whole point
+        //  is running entirely client-side. Generates the legacy Excel 2003
+        //  "SpreadsheetML" XML format: pure text (no ZIP), which Excel opens
+        //  natively without the "file format doesn't match extension"
+        //  warning that a renamed-CSV or renamed-HTML trick produces.
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function downloadExcel() {
+            if (entries.length === 0) {
+                showToast('Add at least one CMF entry first', 'error');
+                return;
+            }
+
+            const escXml = (v) => String(v == null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            const cols = [
+                ['Part', 'part'], ['Color', 'color'], ['Pantone', 'pantone'],
+                ['Material', 'material'], ['Finish', 'finish'], ['Grain', 'grain'],
+                ['Draft Angle', 'draftAngle'], ['Hardness', 'hardness'],
+                ['Roughness', 'roughness'], ['Treatment', 'treatment'],
+                ['Thickness', 'thickness'], ['Gloss', 'gloss'],
+                ['Flammability', 'flammability'], ['Chem Resistance', 'chemRes'],
+                ['UV Stability', 'uvStab'], ['Notes', 'notes'],
+            ];
+
+            const headerRow = '<Row>' + cols.map(([label]) =>
+                `<Cell><Data ss:Type="String">${escXml(label)}</Data></Cell>`).join('') + '</Row>';
+
+            const dataRows = entries.map((e) => '<Row>' + cols.map(([, field]) =>
+                `<Cell><Data ss:Type="String">${escXml(e[field] || '')}</Data></Cell>`).join('') + '</Row>').join('');
+
+            const meta = [
+                ['Project', projectName.value], ['Client', client.value],
+                ['Date', projectDate.value], ['Designer', designer.value],
+            ];
+            const metaRows = meta.map(([label, val]) => '<Row>' +
+                `<Cell><Data ss:Type="String">${escXml(label)}</Data></Cell>` +
+                `<Cell><Data ss:Type="String">${escXml(val)}</Data></Cell></Row>`).join('');
+
+            const xml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Worksheet ss:Name="Project">
+  <Table>${metaRows}</Table>
+ </Worksheet>
+ <Worksheet ss:Name="CMF Spec Sheet">
+  <Table>${headerRow}${dataRows}</Table>
+ </Worksheet>
+</Workbook>`;
+
+            const blob = new Blob([xml], { type: 'application/vnd.ms-excel' });
+            const url = URL.createObjectURL(blob);
+            const safeName = (projectName.value.trim() || 'cmf-spec-sheet')
+                .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+            // Appended to the DOM before clicking, then removed: a detached
+            // anchor's .click() is a silent no-op in Firefox.
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${safeName}.xls`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            showToast('Excel file downloaded', 'success');
         }
 
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -4813,6 +5190,16 @@ function tdtDownload(href, filename){
             const div = document.createElement('div');
             div.textContent = str;
             return div.innerHTML;
+        }
+
+        // escHtml() is safe for element content but not for a value="..."
+        // attribute: it doesn't escape double quotes, so a part name typed
+        // with one would close the attribute early and let its own trailing
+        // text run as markup. Needed once the table cells became <input>s.
+        function escAttr(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -5358,6 +5745,15 @@ TDT_CMF_SPEC_GENERATOR_JS
   border-radius:var(--r-lg); box-shadow:none; padding:var(--s-5);
   color:var(--ink);
 }
+/* Print and Reset repeated at the top of the preview, so both are reachable
+   without scrolling back up to the form. The generic .btn{display:none} print
+   rule already hides these — no extra print CSS needed here. */
+.tdt-app #invoice-tool .preview-toolbar{
+  display:flex; gap:var(--s-2); margin-bottom:var(--s-4);
+}
+.tdt-app #invoice-tool .preview-toolbar .btn{
+  min-height:40px; padding:0 16px; font-size:var(--fs-xs);
+}
 .tdt-app #invoice-tool .invoice-preview h3{
   font-family:var(--font-display); font-size:var(--fs-lg);
   font-weight:var(--fw-bold); letter-spacing:var(--ls-caps); color:var(--ink);
@@ -5511,6 +5907,10 @@ TDT_INVOICE_GENERATOR_CSS
 
   <!-- PREVIEW SECTION -->
   <div class="invoice-preview" id="invoice-preview">
+    <div class="preview-toolbar">
+      <button type="button" class="btn" id="previewPrintBtn">🖨 Print / Save PDF</button>
+      <button type="button" class="btn secondary" id="previewResetBtn">Reset</button>
+    </div>
     <h3>INVOICE</h3>
     <div class="preview-header">
       <div>
@@ -5795,17 +6195,17 @@ function tdtDownload(href, filename){
   const form = document.getElementById('invoice-form');
   form.addEventListener('input', updatePreview);
 
-  // Print button
-  document.getElementById('print-btn').addEventListener('click', function() {
-    window.print();
-  });
-
-  // Reset button
-  document.getElementById('reset-btn').addEventListener('click', function() {
-    if (confirm('Reset all fields?')) {
-      location.reload();
-    }
-  });
+  // Print and Reset are duplicated at the top of the preview (task: "print
+  // and clear buttons on top of the generated bill") — both pairs share the
+  // same handlers rather than duplicating logic.
+  function doPrint() { window.print(); }
+  function doReset() {
+    if (confirm('Reset all fields?')) { location.reload(); }
+  }
+  document.getElementById('print-btn').addEventListener('click', doPrint);
+  document.getElementById('reset-btn').addEventListener('click', doReset);
+  document.getElementById('previewPrintBtn').addEventListener('click', doPrint);
+  document.getElementById('previewResetBtn').addEventListener('click', doReset);
 
   // Set default dates
   const today = new Date().toISOString().split('T')[0];

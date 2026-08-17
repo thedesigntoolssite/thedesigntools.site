@@ -183,6 +183,68 @@
 .tdt-app .spec-footer{ border-top:1px solid var(--line); color:var(--sub); }
 .tdt-app .spec-footer .notes{ color:var(--ink-2); }
 
+/* ── Editable spec-sheet cells ───────────────────────────────────────────
+   The generated table renders text columns as inputs so the sheet can be
+   corrected in place. They are styled to read as table text until focused —
+   a grid of visible input boxes would look like a form, not a spec sheet. */
+.tdt-app .spec-edit-hint{
+  font-size:var(--fs-2xs); color:var(--faint); margin:0 0 var(--s-3);
+}
+.tdt-app .cell-input{
+  width:100%; min-width:90px; font:inherit; font-size:var(--fs-xs);
+  color:var(--ink); background:transparent; border:1px solid transparent;
+  border-radius:var(--r-sm); padding:5px 7px;
+  transition:background .12s, border-color .12s;
+}
+.tdt-app .cell-input:hover{ background:var(--wash); border-color:var(--line); }
+.tdt-app .cell-input:focus{
+  outline:none; background:var(--paper); border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(36,84,255,.12);
+}
+.tdt-app .cell-input--part{ font-weight:var(--fw-semi); min-width:120px; }
+.tdt-app .cell-input.hex{ min-width:84px; font-family:var(--font-mono,ui-monospace,monospace); }
+/* A hex the swatch cannot parse gets flagged rather than silently ignored. */
+.tdt-app .cell-input--invalid{ border-color:var(--red,#B42318); }
+.tdt-app .pantone-cell{ min-width:104px; font-size:var(--fs-2xs); color:var(--sub); }
+.tdt-app .pantone-cell--empty:not(:focus){ opacity:.55; }
+
+/* ── Row actions ────────────────────────────────────────────────────────── */
+.tdt-app .spec-table th.actions-head{ text-align:center; }
+.tdt-app .spec-table td.row-actions{ white-space:nowrap; text-align:center; }
+.tdt-app .row-move,
+.tdt-app .row-delete{
+  font:inherit; font-size:var(--fs-xs); line-height:1; cursor:pointer;
+  width:28px; height:28px; margin:0 1px; border-radius:var(--r-sm);
+  background:var(--wash); border:1px solid var(--line); color:var(--ink-2);
+  transition:background .12s, color .12s, border-color .12s;
+}
+.tdt-app .row-move:hover:not(:disabled){ background:var(--paper); color:var(--ink); border-color:var(--ink); }
+.tdt-app .row-move:disabled{ opacity:.35; cursor:not-allowed; }
+.tdt-app .row-delete{ color:var(--red,#B42318); }
+.tdt-app .row-delete:hover{ background:rgba(180,35,24,.12); border-color:var(--red,#B42318); }
+.tdt-app .row-move:focus-visible,
+.tdt-app .row-delete:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ── Pantone match hint in the sidebar ──────────────────────────────────── */
+.tdt-app .pantone-match{
+  display:block; margin-top:4px; font-size:var(--fs-2xs); color:var(--free,#076B43);
+}
+.tdt-app .pantone-match.no-match{ color:var(--faint); }
+
+/* ── Print ────────────────────────────────────────────────────────────────
+   The editable inputs and row controls are working UI, not part of the
+   document. On paper the cells have to read as plain table text. */
+@media print{
+  .tdt-app .spec-edit-hint,
+  .tdt-app .spec-table th.actions-head,
+  .tdt-app .spec-table td.row-actions{ display:none !important; }
+  .tdt-app .cell-input{
+    border-color:transparent !important; background:transparent !important;
+    box-shadow:none !important; padding:0 !important; color:#000 !important;
+  }
+  .tdt-app .pantone-cell--empty{ display:none !important; }
+}
+
 /* ── Toast ──────────────────────────────────────────────────────────────── */
 .tdt-app .toast{ background:var(--solid); color:var(--solid-ink);
   border-radius:var(--r-sm); font-family:var(--font-sans); }

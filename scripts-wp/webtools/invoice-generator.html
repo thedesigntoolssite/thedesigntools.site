@@ -387,6 +387,10 @@
 
   <!-- PREVIEW SECTION -->
   <div class="invoice-preview" id="invoice-preview">
+    <div class="preview-toolbar">
+      <button type="button" class="btn" id="previewPrintBtn">🖨 Print / Save PDF</button>
+      <button type="button" class="btn secondary" id="previewResetBtn">Reset</button>
+    </div>
     <h3>INVOICE</h3>
     <div class="preview-header">
       <div>
@@ -586,17 +590,17 @@
   const form = document.getElementById('invoice-form');
   form.addEventListener('input', updatePreview);
 
-  // Print button
-  document.getElementById('print-btn').addEventListener('click', function() {
-    window.print();
-  });
-
-  // Reset button
-  document.getElementById('reset-btn').addEventListener('click', function() {
-    if (confirm('Reset all fields?')) {
-      location.reload();
-    }
-  });
+  // Print and Reset are duplicated at the top of the preview (task: "print
+  // and clear buttons on top of the generated bill") — both pairs share the
+  // same handlers rather than duplicating logic.
+  function doPrint() { window.print(); }
+  function doReset() {
+    if (confirm('Reset all fields?')) { location.reload(); }
+  }
+  document.getElementById('print-btn').addEventListener('click', doPrint);
+  document.getElementById('reset-btn').addEventListener('click', doReset);
+  document.getElementById('previewPrintBtn').addEventListener('click', doPrint);
+  document.getElementById('previewResetBtn').addEventListener('click', doReset);
 
   // Set default dates
   const today = new Date().toISOString().split('T')[0];

@@ -515,15 +515,36 @@ in the `aio_wp_security_configs` option. It is a checkbox under
 This is the same trap as gotcha 17 (removing `/all-tools/` to deter scrapers):
 measures that inconvenience humans and not scrapers.
 
-### 29. The three interactive tools are built, not hand-edited
-`/color-palette-generator/`, `/color-contrast-checker/` and `/css-gradient-generator/`
-are WordPress pages carrying `[tdt_app slug="…"]`. The markup, CSS and JS live in
-**snippet 29**, which is *generated* — do not hand-edit it.
+### 29. The five interactive tools are built, not hand-edited
+`/color-palette-generator/`, `/color-contrast-checker/`, `/css-gradient-generator/`,
+`/cmf-spec-sheet-generator/` and `/invoice-generator/` are WordPress pages carrying
+`[tdt_app slug="…"]`. The markup, CSS and JS live in **snippet 29**, which is
+*generated* — do not hand-edit it.
 
-Source of truth is `scripts-wp/webtools/`: the three original standalone HTML
-files plus `build.py` (transforms) and `emit_php.py` (emits the snippet). Change
-the HTML, re-run both, redeploy. Hand-edits to snippet 29 are lost on the next
+Source of truth is `scripts-wp/webtools/`: the original standalone HTML files
+plus `build.py` (transforms) and `emit_php.py` (emits the snippet). Change the
+HTML, re-run both, redeploy. Hand-edits to snippet 29 are lost on the next
 build.
+
+**Two classes of tool, and it matters.** The first three were authored against
+this site's tokens, so `build.py` can simply delete their `:root` block and let
+them inherit. The CMF and invoice tools were not — they ship their own
+vocabulary (`--bg-sidebar`, `--text-white`, `--primary`, and an `--accent` that
+would have overwritten the site's). `scope_css()` strips custom properties out
+of `:root`, which stops the leak but leaves every `var()` unresolved. The
+`<tool>_enhance.css` files are what restate them against site tokens. Deleting
+one does not degrade that tool gracefully — it renders it unstyled.
+
+Two bugs from that remap worth not repeating:
+
+- **`--accent: var(--accent)` is a self-reference**, which CSS treats as a
+  cycle: the property becomes guaranteed-invalid *inside that scope*, so every
+  `background:var(--accent)` silently fell back to transparent and the primary
+  buttons rendered as bare text. A token that already inherits never needs
+  restating.
+- **`--accent` is not a fixed colour** — it flips to a lighter blue in dark
+  mode, so `color:#fff` on an accent background drops to ~2.6:1 there. Use
+  `--accent-ink`. See `7-DESIGN-SYSTEM.md`.
 
 What the build does, and why each step exists:
 
@@ -553,6 +574,23 @@ Two traps already hit here, both worth remembering:
    `slug="…"` exactly. A bare substring match also caught ordinary links — the
    palette page links to `/color-contrast-checker/` in its FAQ — so every page
    shipped all three tools' CSS.
+
+**The CMF sheet is editable in place** (added 18 Aug 2026). Its table cells are
+`<input>`s bound by `data-id` / `data-field`. Two things keep that working:
+
+- Edits are handled by **delegation on the static `#specSheet` container**, and
+  an edit deliberately does **not** re-render the table — re-rendering on every
+  keystroke destroys the input the user is typing into and drops focus. It
+  re-renders `#entriesList` instead, which is a separate subtree. Reorder and
+  delete are discrete clicks, so those do re-render.
+- Cell values go through **`escAttr()`, not `escHtml()`**. `escHtml()` doesn't
+  escape double quotes, which is fine for element content but breaks out of a
+  `value="…"` attribute the moment someone types a quote in a part name.
+
+**Excel export writes SpreadsheetML, not CSV or XLSX.** Excel 2003 XML is plain
+text (no ZIP), so it needs no library and no network call — which is the whole
+constraint on these tools. A renamed CSV or HTML table would trip Excel's
+"file format doesn't match extension" warning; this does not.
 
 ### 30. There is now a Terms of Service, and the privacy policy is split
 `/terms/` did not exist before 16 Aug 2026 and is an ordinary editable page.

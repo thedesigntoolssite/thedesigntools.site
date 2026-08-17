@@ -307,10 +307,53 @@ theme files. This means updating the theme never breaks the site.
 | 13 | Google Analytics 4 (consent-gated) | Analytics, only fires after cookie consent |
 | 14 | Security hardening | Rate limiting, XML-RPC off, security headers |
 | 15 | Editable content (FAQ + OSS alternatives) | Defines the FAQ and OSS Alternatives screens |
+| 29 | Interactive tools | The five free browser tools (see §7c) |
+| 30 | Legal: interactive tools privacy | The privacy section covering those tools |
 
 Local copies of all of these live in `scripts-wp/`. **They are copies, not the
 source of truth** — the live site is. If you edit a snippet in WP Admin, the local
 file goes stale until someone re-syncs it.
+
+### 7c. The five free browser tools
+
+These are the tools we host ourselves, listed under **Free Tools** in the main
+menu and on `/free-tools/`:
+
+| Page | Tool |
+|---|---|
+| `/color-palette-generator/` | Colour wheel & palette generator |
+| `/color-contrast-checker/` | Colour contrast checker |
+| `/css-gradient-generator/` | CSS gradient generator |
+| `/cmf-spec-sheet-generator/` | CMF spec sheet generator (industrial design) |
+| `/invoice-generator/` | Invoice generator |
+
+**Do not edit snippet 29 by hand.** It is *generated*. The real sources are:
+
+```
+scripts-wp/webtools/
+  <tool>.html                  ← the tool itself, treated as read-only
+  <tool>_enhance.css           ← our design-system adaptation of it
+  build.py                     ← scopes CSS, strips leaks, patches I/O
+  emit_php.py                  ← writes snippet_apps.php
+```
+
+To change a tool: edit the `.html` or the `_enhance.css`, then
+
+```bash
+cd scripts-wp/webtools && python3 build.py && python3 emit_php.py
+cp snippet_apps.php ../snippet_apps.php
+```
+
+and deploy snippet 29. Editing snippet 29 in WP Admin directly will be
+overwritten the next time anyone runs the build.
+
+**Why the `_enhance.css` files exist.** The first three tools were written
+against this site's design tokens, so the build could simply delete their own
+colour definitions. The CMF and invoice tools were not — they ship their own
+(`--bg-sidebar`, `--primary`, and so on). The build strips those to stop them
+overwriting the site's colours, which leaves their `var()` references pointing
+at nothing. The `_enhance.css` file is what re-points them at our tokens.
+Delete one and that tool renders unstyled — it does not degrade gracefully.
 
 ### Spacing and colours
 
