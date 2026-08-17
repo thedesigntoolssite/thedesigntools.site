@@ -208,21 +208,52 @@
 .tdt-app .pantone-cell{ min-width:104px; font-size:var(--fs-2xs); color:var(--sub); }
 .tdt-app .pantone-cell--empty:not(:focus){ opacity:.55; }
 
+/* ── In-row colour picker ────────────────────────────────────────────────
+   Replaces the old static .swatch div: the swatch IS the control now, so a
+   colour can be changed after the row exists without retyping a hex. */
+.tdt-app .swatch-picker{
+  flex:0 0 auto; width:26px; height:26px; padding:0; cursor:pointer;
+  border:1px solid var(--control-line); border-radius:var(--r-sm);
+  background:transparent;
+}
+.tdt-app .swatch-picker::-webkit-color-swatch-wrapper{ padding:2px; }
+.tdt-app .swatch-picker::-webkit-color-swatch{ border:none; border-radius:3px; }
+.tdt-app .swatch-picker::-moz-color-swatch{ border:none; border-radius:3px; }
+.tdt-app .swatch-picker:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ── Sheet toolbar above the table ──────────────────────────────────────── */
+.tdt-app .spec-toolbar{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:var(--s-4); flex-wrap:wrap; margin:0 0 var(--s-3);
+}
+.tdt-app .spec-toolbar .spec-edit-hint{ margin:0; flex:1 1 260px; }
+.tdt-app .row-add-btn{
+  flex:0 0 auto; font:inherit; font-size:var(--fs-xs); font-weight:var(--fw-semi);
+  min-height:36px; padding:0 14px; border-radius:999px; cursor:pointer;
+  background:var(--wash); border:1px solid var(--control-line); color:var(--ink);
+  transition:background .12s, border-color .12s;
+}
+.tdt-app .row-add-btn:hover{ background:var(--paper); border-color:var(--ink); }
+.tdt-app .row-add-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
 /* ── Row actions ────────────────────────────────────────────────────────── */
 .tdt-app .spec-table th.actions-head{ text-align:center; }
 .tdt-app .spec-table td.row-actions{ white-space:nowrap; text-align:center; }
 .tdt-app .row-move,
+.tdt-app .row-insert,
 .tdt-app .row-delete{
   font:inherit; font-size:var(--fs-xs); line-height:1; cursor:pointer;
   width:28px; height:28px; margin:0 1px; border-radius:var(--r-sm);
   background:var(--wash); border:1px solid var(--line); color:var(--ink-2);
   transition:background .12s, color .12s, border-color .12s;
 }
-.tdt-app .row-move:hover:not(:disabled){ background:var(--paper); color:var(--ink); border-color:var(--ink); }
+.tdt-app .row-move:hover:not(:disabled),
+.tdt-app .row-insert:hover{ background:var(--paper); color:var(--ink); border-color:var(--ink); }
 .tdt-app .row-move:disabled{ opacity:.35; cursor:not-allowed; }
 .tdt-app .row-delete{ color:var(--red,#B42318); }
 .tdt-app .row-delete:hover{ background:rgba(180,35,24,.12); border-color:var(--red,#B42318); }
 .tdt-app .row-move:focus-visible,
+.tdt-app .row-insert:focus-visible,
 .tdt-app .row-delete:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* ── Pantone match hint in the sidebar ──────────────────────────────────── */
@@ -235,7 +266,9 @@
    The editable inputs and row controls are working UI, not part of the
    document. On paper the cells have to read as plain table text. */
 @media print{
+  .tdt-app .spec-toolbar,
   .tdt-app .spec-edit-hint,
+  .tdt-app .row-add-btn,
   .tdt-app .spec-table th.actions-head,
   .tdt-app .spec-table td.row-actions{ display:none !important; }
   .tdt-app .cell-input{
@@ -243,6 +276,12 @@
     box-shadow:none !important; padding:0 !important; color:#000 !important;
   }
   .tdt-app .pantone-cell--empty{ display:none !important; }
+  /* The picker is a control, but the colour it shows is the specification —
+     keep the square, drop the affordance. */
+  .tdt-app .swatch-picker{
+    -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+    cursor:default; border-color:#999 !important;
+  }
 }
 
 /* ── Toast ──────────────────────────────────────────────────────────────── */

@@ -587,6 +587,18 @@ Two traps already hit here, both worth remembering:
   escape double quotes, which is fine for element content but breaks out of a
   `value="…"` attribute the moment someone types a quote in a part name.
 
+**Editing an Elementor page's copy means editing `_elementor_data`, not
+`post_content`.** The three original tool pages are Elementor pages. Updating
+`post_content` over REST succeeds, returns 200, and changes nothing a visitor
+sees — Elementor filters `the_content` at priority 9 and replaces it wholesale
+with what it renders from its own data. The rewritten copy had to go into the
+text-editor widget via `wsp_elementor_update_element`.
+
+Keep `post_content` updated anyway: the FAQPage schema emitter parses
+`post_content` directly, so letting the two drift means the structured data
+describes copy that is no longer on the page. The CMF and invoice pages are
+ordinary WP pages and have neither problem.
+
 **Excel export writes SpreadsheetML, not CSV or XLSX.** Excel 2003 XML is plain
 text (no ZIP), so it needs no library and no network call — which is the whole
 constraint on these tools. A renamed CSV or HTML table would trip Excel's

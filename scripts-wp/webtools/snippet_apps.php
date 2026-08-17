@@ -4077,21 +4077,52 @@ TDT_GRADIENT_GENERATOR_JS
 .tdt-app .pantone-cell{ min-width:104px; font-size:var(--fs-2xs); color:var(--sub); }
 .tdt-app .pantone-cell--empty:not(:focus){ opacity:.55; }
 
+/* ── In-row colour picker ────────────────────────────────────────────────
+   Replaces the old static .swatch div: the swatch IS the control now, so a
+   colour can be changed after the row exists without retyping a hex. */
+.tdt-app .swatch-picker{
+  flex:0 0 auto; width:26px; height:26px; padding:0; cursor:pointer;
+  border:1px solid var(--control-line); border-radius:var(--r-sm);
+  background:transparent;
+}
+.tdt-app .swatch-picker::-webkit-color-swatch-wrapper{ padding:2px; }
+.tdt-app .swatch-picker::-webkit-color-swatch{ border:none; border-radius:3px; }
+.tdt-app .swatch-picker::-moz-color-swatch{ border:none; border-radius:3px; }
+.tdt-app .swatch-picker:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ── Sheet toolbar above the table ──────────────────────────────────────── */
+.tdt-app .spec-toolbar{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:var(--s-4); flex-wrap:wrap; margin:0 0 var(--s-3);
+}
+.tdt-app .spec-toolbar .spec-edit-hint{ margin:0; flex:1 1 260px; }
+.tdt-app .row-add-btn{
+  flex:0 0 auto; font:inherit; font-size:var(--fs-xs); font-weight:var(--fw-semi);
+  min-height:36px; padding:0 14px; border-radius:999px; cursor:pointer;
+  background:var(--wash); border:1px solid var(--control-line); color:var(--ink);
+  transition:background .12s, border-color .12s;
+}
+.tdt-app .row-add-btn:hover{ background:var(--paper); border-color:var(--ink); }
+.tdt-app .row-add-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
 /* ── Row actions ────────────────────────────────────────────────────────── */
 .tdt-app .spec-table th.actions-head{ text-align:center; }
 .tdt-app .spec-table td.row-actions{ white-space:nowrap; text-align:center; }
 .tdt-app .row-move,
+.tdt-app .row-insert,
 .tdt-app .row-delete{
   font:inherit; font-size:var(--fs-xs); line-height:1; cursor:pointer;
   width:28px; height:28px; margin:0 1px; border-radius:var(--r-sm);
   background:var(--wash); border:1px solid var(--line); color:var(--ink-2);
   transition:background .12s, color .12s, border-color .12s;
 }
-.tdt-app .row-move:hover:not(:disabled){ background:var(--paper); color:var(--ink); border-color:var(--ink); }
+.tdt-app .row-move:hover:not(:disabled),
+.tdt-app .row-insert:hover{ background:var(--paper); color:var(--ink); border-color:var(--ink); }
 .tdt-app .row-move:disabled{ opacity:.35; cursor:not-allowed; }
 .tdt-app .row-delete{ color:var(--red,#B42318); }
 .tdt-app .row-delete:hover{ background:rgba(180,35,24,.12); border-color:var(--red,#B42318); }
 .tdt-app .row-move:focus-visible,
+.tdt-app .row-insert:focus-visible,
 .tdt-app .row-delete:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* ── Pantone match hint in the sidebar ──────────────────────────────────── */
@@ -4104,7 +4135,9 @@ TDT_GRADIENT_GENERATOR_JS
    The editable inputs and row controls are working UI, not part of the
    document. On paper the cells have to read as plain table text. */
 @media print{
+  .tdt-app .spec-toolbar,
   .tdt-app .spec-edit-hint,
+  .tdt-app .row-add-btn,
   .tdt-app .spec-table th.actions-head,
   .tdt-app .spec-table td.row-actions{ display:none !important; }
   .tdt-app .cell-input{
@@ -4112,6 +4145,12 @@ TDT_GRADIENT_GENERATOR_JS
     box-shadow:none !important; padding:0 !important; color:#000 !important;
   }
   .tdt-app .pantone-cell--empty{ display:none !important; }
+  /* The picker is a control, but the colour it shows is the specification —
+     keep the square, drop the affordance. */
+  .tdt-app .swatch-picker{
+    -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+    cursor:default; border-color:#999 !important;
+  }
 }
 
 /* ── Toast ──────────────────────────────────────────────────────────────── */
@@ -4198,7 +4237,8 @@ TDT_CMF_SPEC_GENERATOR_CSS
                 <div class="form-row">
                     <div class="form-group">
                         <label>Finish</label>
-                        <input type="text" id="partFinish" placeholder="e.g. Matte, Glossy" />
+                        <input type="text" id="partFinish" list="finishCatalog" placeholder="e.g. Matte, Glossy" autocomplete="off" />
+                        <datalist id="finishCatalog"></datalist>
                     </div>
                     <div class="form-group">
                         <label>Texture</label>
@@ -4506,12 +4546,27 @@ function tdtDownload(href, filename){
             'pantone white': '#FEFEFE',
         };
 
+        const FINISHES = [
+            'Matte', 'Satin', 'Semi-gloss', 'Gloss', 'High-gloss', 'Soft-touch',
+            'Textured', 'Fine Grain', 'Coarse Grain', 'Leather Grain', 'Ribbed',
+            'Brushed', 'Polished', 'Bead-blasted', 'Shot-blasted', 'Sandblasted',
+            'Anodized', 'Powder Coated', 'Chrome Plated', 'Nickel Plated',
+            'Electroplated', 'Painted', 'Lacquered', 'Varnished', 'Oiled',
+            'Waxed', 'Etched', 'Embossed', 'Debossed', 'Knurled',
+            'As-cast', 'As-machined', 'Tumbled', 'Honed', 'Antimicrobial',
+        ];
+
         function populateMaterialCatalog() {
             const names = Object.keys(MATERIAL_COLORS)
                 .sort((a, b) => a.localeCompare(b));
             materialCatalog.innerHTML = names
-                .map((n) => `<option value="${n.replace(/\b\w/g, c => c.toUpperCase())}">`)
+                .map((n) => `<option value="${escAttr(n.replace(/\b\w/g, c => c.toUpperCase()))}">`)
                 .join('');
+            const finishCatalog = $('#finishCatalog');
+            if (finishCatalog) {
+                finishCatalog.innerHTML = FINISHES
+                    .map((f) => `<option value="${escAttr(f)}">`).join('');
+            }
         }
 
         function tryMaterialColorMatch() {
@@ -4915,10 +4970,15 @@ function tdtDownload(href, filename){
         function updateSpecSheet() {
             if (entries.length === 0) {
                 specSheet.className = 'spec-sheet empty';
+                // The empty state offers its own way in. Once rows can be
+                // created from the sheet, sending the user back to the
+                // sidebar is the only route out of an empty table — which is
+                // a dead end the rest of the tool no longer has.
                 specSheet.innerHTML = `
                     <div class="big-icon">📐</div>
                     <h3>No CMF Data</h3>
-                    <p>Add entries in the sidebar and click <strong>Generate</strong> to create a professional spec sheet.</p>
+                    <p>Add a part in the sidebar, or start a row here and fill it in directly.</p>
+                    <button type="button" class="row-add-btn" data-action="append">＋ Add the first row</button>
                 `;
                 return;
             }
@@ -4934,42 +4994,56 @@ function tdtDownload(href, filename){
             // data-field, so the sheet can be edited in place without going
             // back to the sidebar form. See wireSpecSheetEvents() for how
             // edits write back to `entries` without losing focus mid-edit.
-            const cell = (e, field, extraClass) =>
+            // `listId` attaches a datalist so autocomplete works on the
+            // generated sheet too, not only in the sidebar form — the
+            // suggestions were previously unreachable once a row existed.
+            const cell = (e, field, extraClass, listId) =>
                 `<input type="text" class="cell-input${extraClass ? ' ' + extraClass : ''}"
                     value="${escAttr(e[field])}" data-id="${e.id}" data-field="${field}"
+                    ${listId ? `list="${listId}"` : ''} autocomplete="off"
                     aria-label="${escAttr(field)}">`;
+
+            // Part, Colour, Material and Finish are the core of a CMF sheet
+            // and always show. The advanced manufacturing properties only
+            // earn a column if at least one part actually specifies one —
+            // fourteen columns of "—" is not a spec, it is noise, and it
+            // pushes the real content off the side of the page.
+            const OPTIONAL_COLS = [
+                ['grain', 'Grain'], ['draftAngle', 'Draft Angle'],
+                ['hardness', 'Hardness'], ['roughness', 'Roughness'],
+                ['treatment', 'Treatment'], ['thickness', 'Thickness'],
+                ['gloss', 'Gloss'], ['flammability', 'Flammability'],
+                ['chemRes', 'Chem Resistance'], ['uvStab', 'UV Stability'],
+            ];
+            const visibleCols = OPTIONAL_COLS.filter(([field]) =>
+                entries.some((e) => hasValue(e[field])));
+            const hiddenCount = OPTIONAL_COLS.length - visibleCols.length;
 
             let rows = '';
             entries.forEach((e, i) => {
-                const color = e.color || '#888888';
+                const color = normaliseHex(e.color);
                 rows += `
                     <tr data-row-id="${e.id}">
                         <td>${cell(e, 'part', 'cell-input--part')}</td>
                         <td>
                             <div class="swatch-cell">
-                                <div class="swatch" data-swatch-id="${e.id}" style="background:${escAttr(color)};"></div>
-                                <input type="text" class="cell-input hex" value="${escAttr(color)}"
-                                    data-id="${e.id}" data-field="color" aria-label="Color hex">
-                                ${e.pantone
-                                    ? `<input type="text" class="cell-input pantone-cell" value="${escAttr(e.pantone)}" data-id="${e.id}" data-field="pantone" aria-label="Pantone">`
-                                    : `<input type="text" class="cell-input pantone-cell pantone-cell--empty" placeholder="Pantone" value="" data-id="${e.id}" data-field="pantone" aria-label="Pantone">`}
+                                <input type="color" class="swatch-picker" value="${escAttr(color)}"
+                                    data-id="${e.id}" data-field="color" aria-label="Pick colour"
+                                    title="Pick a colour">
+                                <input type="text" class="cell-input hex" value="${escAttr(e.color)}"
+                                    data-id="${e.id}" data-field="color" aria-label="Colour hex">
+                                <input type="text" class="cell-input pantone-cell${e.pantone ? '' : ' pantone-cell--empty'}"
+                                    placeholder="Pantone" value="${escAttr(e.pantone || '')}"
+                                    data-id="${e.id}" data-field="pantone" aria-label="Pantone">
                             </div>
                         </td>
-                        <td>${cell(e, 'material')}</td>
-                        <td>${cell(e, 'finish')}</td>
-                        <td>${cell(e, 'grain')}</td>
-                        <td>${cell(e, 'draftAngle')}</td>
-                        <td>${cell(e, 'hardness')}</td>
-                        <td>${cell(e, 'roughness')}</td>
-                        <td>${cell(e, 'treatment')}</td>
-                        <td>${cell(e, 'thickness')}</td>
-                        <td>${cell(e, 'gloss')}</td>
-                        <td>${cell(e, 'flammability')}</td>
-                        <td>${cell(e, 'chemRes')}</td>
-                        <td>${cell(e, 'uvStab')}</td>
+                        <td>${cell(e, 'material', null, 'materialCatalog')}</td>
+                        <td>${cell(e, 'finish', null, 'finishCatalog')}</td>
+                        ${visibleCols.map(([field]) => `<td>${cell(e, field)}</td>`).join('')}
                         <td class="row-actions">
                             <button type="button" class="row-move" data-action="up" data-id="${e.id}" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
                             <button type="button" class="row-move" data-action="down" data-id="${e.id}" title="Move down" ${i === entries.length - 1 ? 'disabled' : ''}>↓</button>
+                            <button type="button" class="row-insert" data-action="insert" data-id="${e.id}" title="Insert a row below">＋</button>
                             <button type="button" class="row-delete" data-action="delete" data-id="${e.id}" title="Delete row">✕</button>
                         </td>
                     </tr>
@@ -4989,7 +5063,14 @@ function tdtDownload(href, filename){
                     </div>
                 </div>
 
-                <p class="spec-edit-hint">Click any cell to edit it directly. Use ↑ ↓ to reorder rows, ✕ to delete one.</p>
+                <div class="spec-toolbar">
+                    <p class="spec-edit-hint">Click any cell to edit. <strong>↑ ↓</strong> reorder, <strong>＋</strong> inserts a row below, <strong>✕</strong> deletes.${
+                        hiddenCount
+                            ? ` ${hiddenCount} advanced ${hiddenCount === 1 ? 'column is' : 'columns are'} hidden because no part uses ${hiddenCount === 1 ? 'it' : 'them'}.`
+                            : ''
+                    }</p>
+                    <button type="button" class="row-add-btn" data-action="append">＋ Add row</button>
+                </div>
 
                 <div class="table-scroll">
                     <table class="spec-table">
@@ -4999,16 +5080,7 @@ function tdtDownload(href, filename){
                                 <th>Color</th>
                                 <th>Material</th>
                                 <th>Finish</th>
-                                <th>Grain</th>
-                                <th>Draft Angle</th>
-                                <th>Hardness</th>
-                                <th>Roughness</th>
-                                <th>Treatment</th>
-                                <th>Thickness</th>
-                                <th>Gloss</th>
-                                <th>Flammability</th>
-                                <th>Chem Resistance</th>
-                                <th>UV Stability</th>
+                                ${visibleCols.map(([, label]) => `<th>${label}</th>`).join('')}
                                 <th class="actions-head">Actions</th>
                             </tr>
                         </thead>
@@ -5025,6 +5097,50 @@ function tdtDownload(href, filename){
             `;
         }
 
+        // A field counts as filled only if it holds something a supplier could
+        // act on. The form writes an em dash for "not specified", so that and
+        // the usual blanks are all treated as empty.
+        function hasValue(v) {
+            const s = String(v == null ? '' : v).trim();
+            return s !== '' && s !== '—' && s !== '-' && s.toLowerCase() !== 'n/a';
+        }
+
+        // <input type="color"> silently falls back to #000000 for anything it
+        // cannot parse, which would turn a half-typed hex into black. Only
+        // hand it a value it will accept, and leave the text field alone.
+        function normaliseHex(v) {
+            const s = String(v == null ? '' : v).trim();
+            if (/^#[0-9a-f]{6}$/i.test(s)) return s;
+            if (/^#[0-9a-f]{3}$/i.test(s)) {
+                return '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+            }
+            return '#888888';
+        }
+
+        function blankEntry() {
+            return {
+                id: ++idCounter, part: 'New part', color: '#cccccc', pantone: '',
+                material: '', finish: '', texture: '', notes: '',
+                grain: '', draftAngle: '', hardness: '', roughness: '',
+                treatment: '', thickness: '', gloss: '', flammability: '',
+                chemRes: '', uvStab: '',
+            };
+        }
+
+        function insertEntryAfter(id) {
+            const i = entries.findIndex((x) => x.id === id);
+            const entry = blankEntry();
+            entries.splice(i === -1 ? entries.length : i + 1, 0, entry);
+            renderEntries();
+            updateSpecSheet();
+            // Put the caret straight in the new row's Part cell — the row is
+            // useless until it is named, so don't make the user hunt for it.
+            const input = specSheet.querySelector(
+                `tr[data-row-id="${entry.id}"] .cell-input--part`);
+            if (input) { input.focus(); input.select(); }
+            showToast('Row inserted', 'success');
+        }
+
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         //  SPEC SHEET INTERACTIVITY (edit / reorder / delete in place)
         //  Bound once to the static #specSheet container, not re-bound on
@@ -5036,7 +5152,11 @@ function tdtDownload(href, filename){
         function wireSpecSheetEvents() {
             specSheet.addEventListener('input', (ev) => {
                 const input = ev.target;
-                if (!input.classList || !input.classList.contains('cell-input')) return;
+                if (!input.classList) return;
+
+                const isCell = input.classList.contains('cell-input');
+                const isPicker = input.classList.contains('swatch-picker');
+                if (!isCell && !isPicker) return;
 
                 const id = Number(input.dataset.id);
                 const field = input.dataset.field;
@@ -5045,17 +5165,43 @@ function tdtDownload(href, filename){
 
                 entry[field] = input.value;
 
+                const row = specSheet.querySelector(`tr[data-row-id="${id}"]`);
+
                 if (field === 'color') {
-                    const swatch = specSheet.querySelector(`.swatch[data-swatch-id="${id}"]`);
-                    if (swatch && isValidHex(input.value)) {
-                        swatch.style.background = input.value;
-                        input.classList.remove('cell-input--invalid');
-                    } else if (swatch) {
-                        input.classList.add('cell-input--invalid');
+                    // The picker and the hex field are two views of one value.
+                    // Whichever the user touched updates the other, but never
+                    // itself — writing back to the focused field would fight
+                    // the caret while typing.
+                    const picker = row && row.querySelector('.swatch-picker');
+                    const hex = row && row.querySelector('.cell-input.hex');
+                    const valid = isValidHex(input.value);
+
+                    if (isPicker && hex) {
+                        hex.value = input.value;
+                        hex.classList.remove('cell-input--invalid');
+                    } else if (isCell) {
+                        if (valid && picker) { picker.value = normaliseHex(input.value); }
+                        input.classList.toggle('cell-input--invalid', !valid);
                     }
                 }
+
                 if (field === 'pantone') {
                     input.classList.toggle('pantone-cell--empty', !input.value.trim());
+                }
+
+                // Choosing a known material from the datalist fills the colour,
+                // the same as it does in the sidebar form — but only when the
+                // row is still on its default grey, so it never overwrites a
+                // colour someone deliberately set.
+                if (field === 'material') {
+                    const hexFor = MATERIAL_COLORS[input.value.trim().toLowerCase()];
+                    if (hexFor && normaliseHex(entry.color) === '#cccccc') {
+                        entry.color = hexFor;
+                        const picker = row && row.querySelector('.swatch-picker');
+                        const hex = row && row.querySelector('.cell-input.hex');
+                        if (picker) picker.value = hexFor;
+                        if (hex) hex.value = hexFor;
+                    }
                 }
 
                 // Keep the sidebar list in sync. #entriesList is a different
@@ -5077,6 +5223,10 @@ function tdtDownload(href, filename){
                     moveEntry(id, -1);
                 } else if (action === 'down') {
                     moveEntry(id, 1);
+                } else if (action === 'insert') {
+                    insertEntryAfter(id);
+                } else if (action === 'append') {
+                    insertEntryAfter(entries.length ? entries[entries.length - 1].id : -1);
                 }
             });
         }
@@ -5111,15 +5261,23 @@ function tdtDownload(href, filename){
             const escXml = (v) => String(v == null ? '' : v)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-            const cols = [
+            // Mirrors the on-screen sheet: the core columns always, plus any
+            // optional property at least one part specifies. Exporting ten
+            // empty columns would just move the tidying-up into Excel.
+            const CORE = [
                 ['Part', 'part'], ['Color', 'color'], ['Pantone', 'pantone'],
-                ['Material', 'material'], ['Finish', 'finish'], ['Grain', 'grain'],
-                ['Draft Angle', 'draftAngle'], ['Hardness', 'hardness'],
-                ['Roughness', 'roughness'], ['Treatment', 'treatment'],
-                ['Thickness', 'thickness'], ['Gloss', 'gloss'],
-                ['Flammability', 'flammability'], ['Chem Resistance', 'chemRes'],
-                ['UV Stability', 'uvStab'], ['Notes', 'notes'],
+                ['Material', 'material'], ['Finish', 'finish'],
             ];
+            const OPTIONAL = [
+                ['Grain', 'grain'], ['Draft Angle', 'draftAngle'],
+                ['Hardness', 'hardness'], ['Roughness', 'roughness'],
+                ['Treatment', 'treatment'], ['Thickness', 'thickness'],
+                ['Gloss', 'gloss'], ['Flammability', 'flammability'],
+                ['Chem Resistance', 'chemRes'], ['UV Stability', 'uvStab'],
+                ['Notes', 'notes'],
+            ];
+            const cols = CORE.concat(
+                OPTIONAL.filter(([, field]) => entries.some((e) => hasValue(e[field]))));
 
             const headerRow = '<Row>' + cols.map(([label]) =>
                 `<Cell><Data ss:Type="String">${escXml(label)}</Data></Cell>`).join('') + '</Row>';

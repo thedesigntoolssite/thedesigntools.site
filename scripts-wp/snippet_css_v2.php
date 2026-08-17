@@ -459,6 +459,25 @@ body[class]{
   background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
   box-shadow:var(--shadow-lg); }
 .tdt-nav-dropdown.is-open .tdt-nav-dropdown__menu{ display:flex; }
+
+/* The utilities menu lists the five apps we host. Without a label it reads as
+   "the free tools in the directory", which is the opposite of what it is —
+   the directory holds 473 mostly-external tools. The label states ownership
+   and the footnote gives the directory its own route out, so neither is
+   mistaken for the other. */
+.tdt-nav-dropdown__menu--utilities{ min-width:268px; }
+.tdt-nav-dropdown__label{
+  margin:2px 9px 6px; font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); text-transform:uppercase; color:var(--faint);
+}
+.tdt-nav-dropdown__note{
+  margin:8px 9px 2px; padding-top:9px; border-top:1px solid var(--line);
+  font-size:var(--fs-2xs); color:var(--sub); line-height:1.5;
+}
+.tdt-nav-dropdown__note a{
+  color:var(--accent)!important; text-decoration:underline;
+  text-underline-offset:2px; padding:0!important; display:inline!important;
+}
 .tdt-nav-dropdown__menu a{
   font-size:13.5px!important; font-weight:550!important; padding:9px 12px!important;
   border-radius:var(--r-sm)!important; color:var(--ink-2)!important; }
@@ -1139,10 +1158,131 @@ body.blog .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,
 body.archive .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,
 body.search .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{ margin-top:22px; }
 
+/* The header is a floating pill that overlaps the top of the content, so a
+   title with no top margin sits almost against it. Centred, because these
+   pages are a single tool rather than an article — there is no column of
+   body text for a left-aligned title to align to. */
 .tdt-tool-h1{ font-family:var(--font-display); font-size:var(--fs-2xl);
   font-weight:var(--fw-bold); letter-spacing:var(--ls-display);
-  line-height:var(--lh-heading); color:var(--ink);
-  max-width:var(--max); margin:0 auto var(--s-4); padding:0 var(--gutter); }
+  line-height:var(--lh-heading); color:var(--ink); text-align:center;
+  max-width:var(--max); margin:0 auto var(--s-5);
+  /* padding, not margin: this h1 is the first child of its container, so a
+     top margin collapses out through the parent and the measured gap below
+     the floating header stayed at 0. */
+  padding:var(--s-7) var(--gutter) 0; }
+@media(max-width:640px){
+  .tdt-tool-h1{ padding-top:var(--s-5); font-size:var(--fs-xl); }
+}
+
+/* The CMF and invoice pages are ordinary WP pages, so their title comes from
+   the theme's post-title block rather than the injected .tdt-tool-h1 the
+   Elementor tool pages use. It was rendering flush against the floating
+   header — a measured 0px gap. :has() identifies a tool page by the presence
+   of the app wrapper; where it is unsupported the page simply keeps today's
+   spacing, so there is nothing to break. */
+body:has(.tdt-app) .wp-block-post-title{ margin-top:var(--s-7); }
+@media(max-width:640px){
+  body:has(.tdt-app) .wp-block-post-title{ margin-top:var(--s-5); }
+}
+
+/* ---------- tool page copy ----------
+   The explanatory text under each tool was a wall of paragraphs. It has to
+   stay — it is what these pages rank on, and it is where the honest caveats
+   live — but a spec sheet of prose is not why anyone opened a colour picker.
+   Cut shorter and laid out as cards, so it scans in a glance and still reads
+   as content to a crawler. */
+.tdt-toolcopy{ max-width:var(--max); margin:var(--s-6) auto 0; padding:0 var(--gutter); }
+.tdt-toolcopy__lede{ font-size:var(--fs-md); line-height:var(--lh-body);
+  color:var(--ink-2); max-width:68ch; margin:0 0 var(--s-5); }
+.tdt-toolcopy__lede strong{ color:var(--ink); font-weight:var(--fw-semi); }
+
+.tdt-toolgrid{ display:grid; gap:16px; margin:0 0 var(--s-6);
+  grid-template-columns:repeat(auto-fit,minmax(232px,1fr)); }
+.tdt-toolcard{ background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--r-lg); padding:18px 20px; }
+.tdt-toolcard h3{ font-family:var(--font-display); font-size:var(--fs-sm);
+  font-weight:var(--fw-semi); letter-spacing:var(--ls-heading);
+  color:var(--ink); margin:0 0 6px; }
+.tdt-toolcard p{ font-size:var(--fs-xs); line-height:var(--lh-body);
+  color:var(--sub); margin:0; }
+.tdt-toolcard__k{ display:block; font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); text-transform:uppercase;
+  color:var(--accent); margin:0 0 8px; }
+
+/* The honest-limits block. Deliberately not styled as a warning — these are
+   trade-offs, not errors, and dressing them in red would overstate them. */
+.tdt-toolnote{ background:var(--wash); border:1px solid var(--line);
+  border-left:3px solid var(--control-line);
+  border-radius:var(--r-sm); padding:14px 18px; margin:0 0 var(--s-6); }
+.tdt-toolnote p{ font-size:var(--fs-xs); line-height:var(--lh-body);
+  color:var(--ink-2); margin:0 0 6px; }
+.tdt-toolnote p:last-child{ margin-bottom:0; }
+.tdt-toolnote strong{ color:var(--ink); }
+
+.tdt-toolcopy h2{ font-family:var(--font-display); font-size:var(--fs-lg);
+  font-weight:var(--fw-semi); letter-spacing:var(--ls-heading);
+  color:var(--ink); margin:0 0 var(--s-4); }
+.tdt-toolcopy h3{ font-family:var(--font-display); }
+/* FAQ answers stay plain prose — they are the schema source. */
+.tdt-toolfaq h3{ font-size:var(--fs-sm); font-weight:var(--fw-semi);
+  color:var(--ink); margin:var(--s-4) 0 4px; }
+.tdt-toolfaq p{ font-size:var(--fs-sm); line-height:var(--lh-body);
+  color:var(--ink-2); margin:0; max-width:72ch; }
+
+/* ---------- link affordance ----------
+   Body links were accent-coloured but the underline was inconsistent, so on
+   a page of dark text a link read as emphasis rather than as something you
+   could click. Colour alone is also not a sufficient signal — it fails for
+   anyone who cannot distinguish it, which is why WCAG 1.4.1 asks for a
+   second cue. These rules give every in-content link a persistent underline
+   and a hover state that changes, rather than one that only appears.
+
+   Deliberately scoped to prose: navigation, cards, footers and buttons are
+   already unambiguous from their position and shape, and underlining those
+   would be noise. */
+.tdt-prose a,
+.tdt-page-intro a,
+.single-post .wp-block-post-content p a,
+.single-post .wp-block-post-content li a,
+.page .wp-block-post-content p a,
+.page .wp-block-post-content li a{
+  color:var(--accent);
+  text-decoration:underline;
+  text-decoration-thickness:1.5px;
+  text-underline-offset:2px;
+  text-decoration-color:rgba(36,84,255,.42);
+  border-radius:2px;
+  transition:text-decoration-color .15s, color .15s, background .15s;
+}
+.tdt-prose a:hover,
+.tdt-page-intro a:hover,
+.single-post .wp-block-post-content p a:hover,
+.single-post .wp-block-post-content li a:hover,
+.page .wp-block-post-content p a:hover,
+.page .wp-block-post-content li a:hover{
+  text-decoration-color:currentColor;
+  background:rgba(36,84,255,.07);
+}
+:root[data-theme="dark"] .tdt-prose a,
+:root[data-theme="dark"] .tdt-page-intro a,
+:root[data-theme="dark"] .single-post .wp-block-post-content p a,
+:root[data-theme="dark"] .single-post .wp-block-post-content li a,
+:root[data-theme="dark"] .page .wp-block-post-content p a,
+:root[data-theme="dark"] .page .wp-block-post-content li a{
+  text-decoration-color:rgba(125,155,255,.50);
+}
+:root[data-theme="dark"] .tdt-prose a:hover,
+:root[data-theme="dark"] .tdt-page-intro a:hover,
+:root[data-theme="dark"] .single-post .wp-block-post-content p a:hover,
+:root[data-theme="dark"] .page .wp-block-post-content p a:hover{
+  background:rgba(125,155,255,.12);
+}
+/* Keyboard users get the same treatment everywhere, not just in prose. */
+.tdt-prose a:focus-visible,
+.tdt-page-intro a:focus-visible,
+.wp-block-post-content a:focus-visible{
+  outline:2px solid var(--accent); outline-offset:2px;
+}
 
 /* ---------- global search ---------- */
 .tdt-vh{ position:absolute!important; width:1px; height:1px; padding:0; margin:-1px;
