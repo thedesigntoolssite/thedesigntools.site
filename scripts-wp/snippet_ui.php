@@ -1880,3 +1880,178 @@ add_action( 'wp_footer', function () {
 </script>
 	<?php
 }, 99 );
+
+/* ==================== INTERNAL LINK ARCHITECTURE ====================
+   Tool pages already cross-link to related tools. Posts did not link to the
+   directory at all — a comparison of Penpot and Figma mentioned both by name
+   and linked to neither listing. That is the whole content library failing to
+   pass authority to the pages meant to rank, and readers hitting a dead end
+   where the obvious next step was a tool page.
+
+   Two additions: tool names in post bodies become links to their listings, and
+   every post ends with related reading. */
+
+/* Title -> permalink for every published tool, longest name first so
+   "Adobe Illustrator" is matched before "Illustrator". Cached for a day
+   because it is one query for ~473 posts and the result only changes when a
+   tool is added or renamed. */
+function tdt_tool_link_map() {
+	$map = get_transient( 'tdt_tool_link_map' );
+	if ( false !== $map ) { return $map; }
+
+	$q = new WP_Query( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+	) );
+
+	$map = array();
+	foreach ( $q->posts as $id ) {
+		$name = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
+		// Very short names ("Zed", "Rive") collide with ordinary words far too
+		// often to be worth matching automatically.
+		if ( mb_strlen( $name ) < 5 ) { continue; }
+		$map[ $name ] = get_permalink( $id );
+	}
+	wp_reset_postdata();
+
+	uksort( $map, function ( $a, $b ) { return mb_strlen( $b ) - mb_strlen( $a ); } );
+	set_transient( 'tdt_tool_link_map', $map, DAY_IN_SECONDS );
+	return $map;
+}
+
+// Adding or editing a tool invalidates the map rather than waiting a day.
+add_action( 'save_post_tool', function () { delete_transient( 'tdt_tool_link_map' ); } );
+
+/* Priority 12: after wpautop (10) so paragraph markup already exists, and
+   before the related-posts block (18) and share strip (19) so it never rewrites
+   their markup. */
+add_filter( 'the_content', function ( $content ) {
+	if ( is_admin() || is_feed() || wp_doing_ajax() ) { return $content; }
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
+
+	$map = tdt_tool_link_map();
+	if ( ! $map ) { return $content; }
+
+	/* A cap matters. Linking every mention of every tool reads as keyword
+	   stuffing to a search engine and as noise to a reader, and it dilutes the
+	   value of each link. First mention only, ten per post. */
+	$max   = 10;
+	$used  = array();
+	$slots = array();
+
+	$skip  = 0;
+	$parts = preg_split( '/(<[^>]+>)/', $content, -1, PREG_SPLIT_DELIM_CAPTURE );
+
+	foreach ( $parts as $i => $part ) {
+		if ( '' === $part ) { continue; }
+
+		if ( '<' === $part[0] ) {
+			// Never link inside an existing anchor, a heading, or code.
+			if ( preg_match( '#^<\s*(a|h1|h2|h3|h4|h5|h6|code|pre|script|style)\b#i', $part ) ) {
+				$skip++;
+			} elseif ( preg_match( '#^<\s*/\s*(a|h1|h2|h3|h4|h5|h6|code|pre|script|style)\b#i', $part ) && $skip > 0 ) {
+				$skip--;
+			}
+			continue;
+		}
+
+		if ( $skip > 0 || count( $used ) >= $max ) { continue; }
+
+		foreach ( $map as $name => $url ) {
+			if ( count( $used ) >= $max ) { break; }
+			if ( isset( $used[ $name ] ) ) { continue; }
+
+			// Case-sensitive: tool names are proper nouns, and matching
+			// case-insensitively turns "sketch" the verb into a product link.
+			$pattern = '/(?<![\w-])' . preg_quote( $name, '/' ) . '(?![\w-])/u';
+			if ( ! preg_match( $pattern, $part ) ) { continue; }
+
+			/* Substitute a placeholder rather than the anchor itself. Writing
+			   the <a> in immediately would let a later, shorter tool name match
+			   the text inside the anchor we just inserted. */
+			$token           = "\x00tdt" . count( $slots ) . "\x00";
+			$slots[ $token ] = '<a href="' . esc_url( $url ) . '" class="tdt-autolink">'
+				. esc_html( $name ) . '</a>';
+			$part            = preg_replace( $pattern, $token, $part, 1 );
+			$used[ $name ]   = true;
+		}
+
+		$parts[ $i ] = $part;
+	}
+
+	$out = implode( '', $parts );
+	return $slots ? str_replace( array_keys( $slots ), array_values( $slots ), $out ) : $out;
+}, 12 );
+
+/* Related reading, so no post is a dead end. Same category first, then any
+   recent post, so a lone post in a category still gets links out. */
+add_filter( 'the_content', function ( $content ) {
+	if ( is_admin() || is_feed() || wp_doing_ajax() ) { return $content; }
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
+
+	$id  = get_the_ID();
+	$cat = wp_get_post_categories( $id );
+
+	$args = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => 3,
+		'post__not_in'        => array( $id ),
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	);
+	/* Same category first. Most categories here hold only one or two published
+	   posts, so a category-only query returned a single card and the block
+	   looked broken; top up with recent posts until there are three. */
+	$ids = array();
+	if ( $cat ) {
+		$in = new WP_Query( $args + array( 'category__in' => $cat ) );
+		$ids = wp_list_pluck( $in->posts, 'ID' );
+		wp_reset_postdata();
+	}
+	if ( count( $ids ) < 3 ) {
+		$fill = new WP_Query( $args + array(
+			'posts_per_page' => 3 - count( $ids ),
+			'post__not_in'   => array_merge( array( $id ), $ids ),
+		) );
+		$ids = array_merge( $ids, wp_list_pluck( $fill->posts, 'ID' ) );
+		wp_reset_postdata();
+	}
+	if ( ! $ids ) { return $content; }
+
+	$q = new WP_Query( array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'post__in'            => $ids,
+		'orderby'             => 'post__in',
+		'posts_per_page'      => 3,
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	) );
+	if ( ! $q->have_posts() ) { return $content; }
+
+	$out = '<aside class="tdt-related-posts" aria-labelledby="tdt-related-h">'
+		. '<h2 class="tdt-related-posts__h" id="tdt-related-h">Keep reading</h2>'
+		. '<div class="tdt-related-posts__grid">';
+
+	while ( $q->have_posts() ) {
+		$q->the_post();
+		$thumb = get_the_post_thumbnail_url( get_the_ID(), 'medium' );
+		$out  .= '<a class="tdt-related-post" href="' . esc_url( get_permalink() ) . '">';
+		if ( $thumb ) {
+			$out .= '<span class="tdt-related-post__img"><img src="' . esc_url( $thumb )
+				. '" alt="" loading="lazy" width="300" height="158"></span>';
+		}
+		$out .= '<span class="tdt-related-post__body">'
+			. '<span class="tdt-related-post__title">' . esc_html( get_the_title() ) . '</span>'
+			. '<span class="tdt-related-post__date">' . esc_html( get_the_date() ) . '</span>'
+			. '</span></a>';
+	}
+	wp_reset_postdata();
+
+	$out .= '</div></aside>';
+	return $content . $out;
+}, 18 );

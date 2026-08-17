@@ -24,7 +24,16 @@ function tdt_seo_description() {
 	if ( is_tax( 'tool_category' ) || is_tax( 'tool_persona' ) ) {
 		$term = get_queried_object();
 		if ( $term && ! empty( $term->description ) ) { return wp_strip_all_tags( $term->description ); }
-		if ( $term ) { return 'Curated ' . $term->name . ' design tools — hand-picked, kept current, no fluff.'; }
+		if ( $term ) {
+			/* The old fallback ran to 63 characters, wasting roughly half the
+			   space Google renders and saying nothing a searcher could act on.
+			   The tool count is the useful, differentiating fact, and it comes
+			   free from the term object. */
+			$n = (int) $term->count;
+			return ( $n ? $n . ' ' : '' ) . $term->name
+				. ' tools, each reviewed by hand with its real drawbacks — not just the '
+				. 'strengths. Free and paid options compared, kept current.';
+		}
 	}
 	if ( is_front_page() ) {
 		$counts = wp_count_posts( 'tool' );
@@ -348,7 +357,11 @@ add_action( 'wp_head', function () {
    this only fills in when there is no featured image, and never competes
    with a tag Rank Math is already emitting. */
 add_action( 'wp_head', function () {
-	if ( ! is_singular() || has_post_thumbnail() ) { return; }
+	if ( is_404() || is_feed() ) { return; }
+	// Rank Math derives og:image from the featured image, so stand back when
+	// there is one. Everything else — archives, the posts page, singulars with
+	// no thumbnail — was shipping no og:image at all.
+	if ( is_singular() && has_post_thumbnail() ) { return; }
 
 	$img = 'https://thedesigntools.site/wp-content/uploads/2026/08/og-default.png';
 	echo '<meta property="og:image" content="' . esc_url( $img ) . '" />' . "\n";
@@ -626,6 +639,13 @@ add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
 add_action( 'wp_head', function () {
 	if ( is_singular() || is_404() || is_search() || is_feed() ) { return; }
 
+	/* The note above reasoned that core's rel_canonical() only fires on
+	   singular views, so nothing else could double up. That was true of core
+	   and false of Rank Math, which emits archive canonicals of its own — so
+	   every taxonomy archive shipped two. Rank Math wins when present; this
+	   stays as the fallback for a site without it. */
+	if ( function_exists( 'tdt_rank_math_active' ) && tdt_rank_math_active() ) { return; }
+
 	$url = '';
 	if ( is_home() && ! is_front_page() ) {
 		$pid = (int) get_option( 'page_for_posts' );
@@ -644,3 +664,34 @@ add_action( 'wp_head', function () {
 	echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
 }, 9 );
 
+
+
+/* ------------------------------------------------------- heading hierarchy */
+/* The three browser-tool pages render their app through a shortcode and start
+   their prose at h2, so they shipped with no h1 at all — the strongest single
+   on-page signal, absent from the three pages built to rank for high-intent
+   queries. The text is the page title, so it stays editable in the admin. */
+/* Priority 20, not 8. The three tool pages are Elementor pages: Elementor
+   filters the_content at priority 9 and REPLACES it wholesale with what it
+   renders from _elementor_data. Anything prepended before that is discarded,
+   which is exactly what happened on the first attempt — the h1 was added and
+   the page still shipped with none. Running last means prepending to the
+   finished markup. */
+add_filter( 'the_content', function ( $content ) {
+	if ( is_admin() || is_feed() || ! in_the_loop() || ! is_main_query() ) { return $content; }
+
+	$tools = array( 'color-palette-generator', 'color-contrast-checker', 'css-gradient-generator' );
+	if ( ! is_page( $tools ) ) { return $content; }
+
+	return '<h1 class="tdt-tool-h1">' . esc_html( get_the_title() ) . '</h1>' . $content;
+}, 20 );
+
+/* /alternatives/ carries an h1 in its content and gets a second from the
+   theme's title block. Two h1s means neither is unambiguously the page
+   subject; the content one becomes an h2 so the theme title stands alone.
+   This one is not Elementor-built, so priority 8 is fine. */
+add_filter( 'the_content', function ( $content ) {
+	if ( is_admin() || is_feed() || ! in_the_loop() || ! is_main_query() ) { return $content; }
+	if ( ! is_page( 'alternatives' ) ) { return $content; }
+	return preg_replace( '#<h1(\s[^>]*)?>(.*?)</h1>#is', '<h2$1>$2</h2>', $content, 1 );
+}, 8 );

@@ -746,10 +746,13 @@ body[class]{
   font-weight:var(--fw-bold); letter-spacing:var(--ls-heading); margin:0 0 12px; }
 .tdt-newsletter p{ color:var(--sub); font-size:14px; line-height:1.6; margin:0 0 20px; }
 .tdt-newsletter__form{ display:flex; gap:8px; }
-.tdt-newsletter__form input{ flex:1 1 auto; padding:10px 14px; font-size:13px; border:1px solid var(--line);
+/* 44px is the accessibility floor for a tap target. The field was 38 and the
+   submit 36, which on a phone is the difference between subscribing and
+   mis-tapping — on the primary conversion of the whole site. */
+.tdt-newsletter__form input{ flex:1 1 auto; min-height:44px; padding:10px 14px; font-size:13px; border:1px solid var(--line);
   border-radius:var(--r); background:var(--canvas); color:var(--ink); outline:none; transition:border .15s; }
 .tdt-newsletter__form input:focus{ border-color:var(--accent); }
-.tdt-newsletter__form button{ padding:10px 20px; background:var(--accent); color:#fff; border:none;
+.tdt-newsletter__form button{ min-height:44px; padding:10px 20px; background:var(--accent); color:#fff; border:none;
   border-radius:var(--r); font-weight:600; font-size:13px; cursor:pointer; transition:background .15s; }
 .tdt-newsletter__form button:hover{ background:#1843CC; }
 .tdt-hp{ position:absolute; left:-9999px; opacity:0; pointer-events:none; }
@@ -1111,6 +1114,12 @@ body.search .wp-block-post-excerpt__more-link{
   font-size:var(--fs-sm); font-weight:var(--fw-medium);
   color:var(--accent)!important; text-decoration:none!important;
 }
+/* Was 20px high. Padding rather than a height keeps it reading as a text
+   link while giving the finger something to land on. */
+body.blog .wp-block-post-excerpt__more-link,
+body.archive .wp-block-post-excerpt__more-link,
+body.search .wp-block-post-excerpt__more-link{
+  display:inline-flex; align-items:center; min-height:44px; }
 body.blog .wp-block-post-excerpt__more-link:hover{ text-decoration:underline!important; }
 body.blog .wp-block-post-excerpt__more-link::after{ content:" \2192"; }
 
@@ -1124,6 +1133,11 @@ body.search .wp-block-post .wp-block-spacer{ display:none; }
 body.blog .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,
 body.archive .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,
 body.search .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{ margin-top:22px; }
+
+.tdt-tool-h1{ font-family:var(--font-display); font-size:var(--fs-2xl);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-display);
+  line-height:var(--lh-heading); color:var(--ink);
+  max-width:var(--max); margin:0 auto var(--s-4); padding:0 var(--gutter); }
 
 /* ---------- global search ---------- */
 .tdt-vh{ position:absolute!important; width:1px; height:1px; padding:0; margin:-1px;
@@ -1168,6 +1182,36 @@ body.search .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{ margin
 .tdt-mobile-nav__search{ margin-bottom:14px; }
 .tdt-mobile-nav__search .tdt-search-form{ box-shadow:none; }
 .tdt-mobile-nav__search .tdt-search-form__go{ padding:0 14px; }
+
+/* ---------- in-body tool links + related reading ---------- */
+/* Distinguishable from ordinary prose links without shouting: a reader should
+   be able to tell that this one goes to a directory listing. */
+.tdt-autolink{ color:var(--accent)!important; text-decoration:none!important;
+  border-bottom:1px solid rgba(36,84,255,.28); transition:border-color .15s; }
+.tdt-autolink:hover{ border-bottom-color:var(--accent); }
+
+.tdt-related-posts{ margin:var(--s-7) 0 var(--s-5); padding-top:var(--s-5);
+  border-top:1px solid var(--line); }
+.tdt-related-posts__h{ font-family:var(--font-display); font-size:var(--fs-lg);
+  font-weight:var(--fw-semi); letter-spacing:var(--ls-heading);
+  line-height:var(--lh-heading); color:var(--ink); margin:0 0 var(--s-4); }
+.tdt-related-posts__grid{ display:grid; gap:16px;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+.tdt-related-post{ display:flex; flex-direction:column; text-decoration:none!important;
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
+  overflow:hidden; transition:border-color .18s, transform .18s, box-shadow .18s; }
+.tdt-related-post:hover{ border-color:var(--line-hover); transform:translateY(-2px);
+  box-shadow:0 10px 30px rgba(23,23,23,.08); }
+.tdt-related-post__img{ display:block; aspect-ratio:1200/630; background:var(--wash);
+  border-bottom:1px solid var(--line); overflow:hidden; }
+.tdt-related-post__img img{ width:100%; height:100%; object-fit:cover; display:block; }
+.tdt-related-post__body{ display:block; padding:14px 16px 16px; }
+.tdt-related-post__title{ display:block; font-family:var(--font-display);
+  font-size:var(--fs-sm); font-weight:var(--fw-semi); line-height:var(--lh-heading);
+  letter-spacing:var(--ls-heading); color:var(--ink); }
+.tdt-related-post__date{ display:block; margin-top:8px; font-size:var(--fs-2xs);
+  font-weight:var(--fw-medium); letter-spacing:var(--ls-caps); text-transform:uppercase;
+  color:var(--faint); }
 
 /* ---------- share strip (foot of every post) ---------- */
 .tdt-share{ margin:var(--s-7) 0 var(--s-5); padding-top:var(--s-5);
