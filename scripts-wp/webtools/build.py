@@ -460,6 +460,28 @@ def patch_io(js: str) -> str:
 
 
 
+def _shared_css() -> str:
+    """Layout shared by all five tools, appended after their own CSS.
+
+    Sits between the tool's own rules and its _enhance.css so it can override
+    the original author's layout while a tool that genuinely needs to differ
+    still gets the last word.
+    """
+    p = pathlib.Path('shared_tool_layout.css')
+    return "\n" + p.read_text(encoding='utf-8') if p.exists() else ""
+
+
+def _responsive_css() -> str:
+    """Responsive floors, appended after the per-tool enhance files.
+
+    Must load last. The enhance files set field heights and borders with no
+    media query, so an equally specific breakpoint rule placed before them
+    loses on source order.
+    """
+    p = pathlib.Path('shared_tool_responsive.css')
+    return "\n" + p.read_text(encoding='utf-8') if p.exists() else ""
+
+
 def _extra_css(slug: str) -> str:
     """Optional per-tool CSS override file, appended last so it wins."""
     p = pathlib.Path(slug.replace('-', '_') + '_enhance.css')
@@ -485,7 +507,7 @@ def build(slug, filename):
     js = patch_io(js)
     assert 'themeToggle' not in js, 'theme toggle JS survived'
 
-    return {'slug': slug, 'css': (scope_css(css) + EXTRA_TOKENS + _extra_css(slug)).strip(),
+    return {'slug': slug, 'css': (scope_css(css) + EXTRA_TOKENS + _shared_css() + _extra_css(slug) + _responsive_css()).strip(),
             'js': js.strip(), 'html': body.strip()}
 
 

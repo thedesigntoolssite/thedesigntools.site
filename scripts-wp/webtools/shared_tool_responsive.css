@@ -1,0 +1,73 @@
+/* ==========================================================================
+   SHARED TOOL RESPONSIVE — appended LAST, after every tool's _enhance.css.
+
+   Why last, and not merged into shared_tool_layout.css: the enhance files
+   set things like `.form-group input{ min-height:40px; font-size:13px }`
+   with no media query. A breakpoint rule of equal specificity placed before
+   them loses on source order, so the phone sizing silently did nothing —
+   measured 20 fields under 44px and a 13px font on a 390px viewport even
+   though the rules existed.
+
+   Everything here is a floor, not a redesign: a tool may set whatever it
+   likes for desktop, but below these widths the ergonomics win.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- tablet -- */
+@media(max-width:920px){
+  /* The collapse itself. One breakpoint for all five, so nothing is stacked
+     on a screen where its neighbour is still side by side. !important
+     because the base rule it overrides is itself !important — it has to be,
+     to beat the tools' own inline-authored layouts. */
+  .tdt-app .app,
+  .tdt-app .gg-container{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .tdt-app #invoice-tool{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+
+  /* Stacked: the rail is now a full-width band, so its right edge would be a
+     stray vertical line down the middle of nothing. */
+  .tdt-app .app > .sidebar,
+  .tdt-app .sidebar{
+    border-right:none !important;
+    border-bottom:1px solid var(--line) !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  .tdt-app .app > .main-panel{ min-height:0 !important; }
+}
+
+/* ---------------------------------------------------------------- phone -- */
+@media(max-width:640px){
+  /* 44px is the tap-target floor; 16px is the point below which iOS Safari
+     zooms the whole page when a field is focused, which then leaves the user
+     scrolled sideways on a layout that was fine. */
+  .tdt-app input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  .tdt-app select,
+  .tdt-app textarea{
+    min-height:44px !important;
+    font-size:16px !important;
+  }
+
+  /* Dense in-table inputs are the exception: forcing 16px there would blow
+     the column widths apart. They stay compact but keep the tap height. */
+  .tdt-app table input{
+    font-size:14px !important;
+    min-height:40px !important;
+  }
+
+  /* Wide content scrolls inside its own box. The page itself must never
+     scroll sideways. */
+  .tdt-app .table-scroll,
+  .tdt-app #items-table{
+    max-width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* Panels get their padding back down to something proportional to a
+     360-400px screen rather than a desktop rail. */
+  .tdt-app .sidebar,
+  .tdt-app .main-panel{ padding:var(--s-4) !important; }
+}

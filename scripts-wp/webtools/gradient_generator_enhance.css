@@ -208,7 +208,8 @@
    --------------------------------------------------------------------- */
 .tdt-app .gg-container{
   display:grid !important;
-  grid-template-columns:clamp(320px, 30%, 420px) 1fr !important;
+  /* Rail width comes from the shared layer so all five match. */
+  grid-template-columns:var(--tool-rail) minmax(0,1fr) !important;
   gap:var(--s-5) !important;
   /* The colour wheel's two columns end level because its rail content happens
      to be long. The gradient's Basic tab has three controls, so stretching the
@@ -297,8 +298,10 @@
    squares off at the box edge and looks clipped. */
 .tdt-app .gg-preview-box > *{ border-radius:inherit !important; }
 
-/* Below the shared breakpoint all three stack, and the preview leads. */
-@media(max-width:900px){
+/* Below the shared breakpoint all three stack, and the preview leads.
+   920px, matching shared_tool_layout.css — every tool collapses at the same
+   width rather than each at its own. */
+@media(max-width:920px){
   .tdt-app .gg-container{
     grid-template-columns:1fr !important;
     gap:var(--s-4) !important;
@@ -421,8 +424,8 @@
 }
 .tdt-app .gg-preview-box{ border-radius:var(--r-lg); }
 
-/* Touch targets on small screens. */
-@media(max-width:900px){
+/* Touch targets on small screens. Aligned to the shared 920px breakpoint. */
+@media(max-width:920px){
   .tdt-app .gg-container{ gap:var(--s-4); }
   .tdt-app .gg-btn-row button,
   .tdt-app .gg-tab{ min-height:44px; }

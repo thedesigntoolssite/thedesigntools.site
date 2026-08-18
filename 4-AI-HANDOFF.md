@@ -587,6 +587,27 @@ Two traps already hit here, both worth remembering:
   escape double quotes, which is fine for element content but breaks out of a
   `value="…"` attribute the moment someone types a quote in a part name.
 
+**The tool CSS is four layers, and the order is load-bearing.** `build.py`
+concatenates them in this order, which is the only order that works:
+
+1. the tool's own CSS, scoped under `.tdt-app`
+2. `EXTRA_TOKENS` — tokens the site does not define
+3. `shared_tool_layout.css` — one container width, one rail width, one shell
+4. `<tool>_enhance.css` — that tool's own overrides
+5. `shared_tool_responsive.css` — the tablet/phone floors
+
+Layer 5 exists because of a real failure: the enhance files set things like
+`.form-group input{ min-height:40px; font-size:13px }` with no media query.
+A breakpoint rule of equal specificity sitting in layer 3 loses on source
+order, so the phone sizing silently did nothing — measured 20 fields under
+44px and a 13px font on a 390px viewport while the rules were right there in
+the stylesheet. Anything that must hold on small screens goes in layer 5.
+
+Corollary worth remembering: when moving rules between these files, move the
+whole block. Splitting the tablet section once left the border fixes in the
+new file and the actual `grid-template-columns` collapse behind in the old
+one, so the tools stopped stacking at all until it was measured.
+
 **Editing an Elementor page's copy means editing `_elementor_data`, not
 `post_content`.** The three original tool pages are Elementor pages. Updating
 `post_content` over REST succeeds, returns 200, and changes nothing a visitor

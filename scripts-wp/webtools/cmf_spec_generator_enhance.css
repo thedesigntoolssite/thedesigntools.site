@@ -44,13 +44,10 @@
    that cannot grow and clips its own content — the exact failure the first
    three tools hit. */
 .tdt-app{ display:block; padding:0; background:transparent; min-height:0; height:auto; }
-.tdt-app .app{
-  display:grid; grid-template-columns:360px 1fr;
-  min-height:0; max-height:none; height:auto;
-  max-width:100%; border-radius:var(--r-lg);
-  border:1px solid var(--line); box-shadow:none;
-  background:var(--paper); overflow:hidden;
-}
+/* Shell geometry now comes from shared_tool_layout.css so all five tools
+   share one rail width and one breakpoint. Only the CMF-specific bit stays:
+   this rail is a long form, so it gets the wider end of the shared range. */
+.tdt-app{ --tool-rail:clamp(300px, 27%, 372px); }
 
 /* ── Sidebar: light panel, matching the other tools ─────────────────────── */
 .tdt-app .sidebar{
@@ -289,12 +286,22 @@
   border-radius:var(--r-sm); font-family:var(--font-sans); }
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
-@media(max-width:1024px){
-  .tdt-app .app{ grid-template-columns:1fr; }
-  .tdt-app .sidebar{ border-right:none; border-bottom:1px solid var(--line);
-    max-height:none; }
+/* The 1024px collapse that used to live here is gone — the shared layer
+   collapses every tool at 920px, so the CMF sheet is no longer stacked on a
+   screen where the wheel and the contrast checker are still side by side.
+
+   The divider still needs restating: this file loads after the shared layer,
+   and the unconditional `border-right` on .sidebar above was overriding the
+   shared stacked-state rule, leaving a stray vertical line down a
+   full-width panel. */
+@media(max-width:920px){
+  .tdt-app .sidebar{ border-right:none; border-bottom:1px solid var(--line); }
 }
-@media(max-width:600px){
+@media(max-width:640px){
   .tdt-app .sidebar{ padding:var(--s-4); }
   .tdt-app .main-panel{ padding:var(--s-4); }
+  /* The spec table is genuinely wide. It scrolls inside its own box; what
+     matters is that it never widens the page. */
+  .tdt-app .table-scroll{ max-width:100%; overflow-x:auto;
+    -webkit-overflow-scrolling:touch; }
 }

@@ -159,6 +159,20 @@
 }
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
-@media(max-width:900px){
-  .tdt-app #invoice-tool{ grid-template-columns:1fr; }
+/* Kept as a 50/50 split, not a rail: the left pane is a full form and the
+   right is a document. Aligned to the shared 920px collapse so it stacks at
+   the same width as every other tool. */
+.tdt-app #invoice-tool{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:start;
+}
+@media(max-width:920px){
+  .tdt-app #invoice-tool{ grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:640px){
+  /* The line-item table has six columns and cannot usefully shrink further;
+     let it scroll in its own box rather than crushing the inputs. */
+  .tdt-app #invoice-tool #items-table{ display:block; overflow-x:auto;
+    -webkit-overflow-scrolling:touch; }
+  .tdt-app #invoice-tool #items-table input{ min-width:72px; }
 }

@@ -253,6 +253,190 @@ function tdt_apps() {
   .tdt-app button,
   .tdt-app .tab{ min-height:44px; }
 }
+
+/* ==========================================================================
+   SHARED TOOL LAYOUT
+   Appended to every tool by build.py, after the tool's own scoped CSS and
+   before its per-tool _enhance.css — so it overrides the original authors'
+   layout decisions, and a tool that genuinely needs to differ can still say
+   so last.
+
+   The five tools were written by different people to different assumptions.
+   Measured at 1440px before this file existed:
+
+     tool                shell   rail        canvas   container
+     colour wheel        flex    365          827      1216
+     contrast checker    flex    365          827      1216
+     gradient            grid    341          771      1216
+     CMF spec sheet      grid    320 (!)     1006      1392
+     invoice             grid    684          684      1392
+
+   Three different container widths, four different rail widths, two shell
+   mechanisms, and collapse breakpoints at 900px and 1024px — so at ~1000px
+   the CMF sheet was stacked while the others were still side by side. This
+   normalises all of it.
+
+   What is deliberately NOT normalised: the invoice tool stays a 50/50 split.
+   Its left pane is a full form and its right pane is a document, not a
+   control rail and a canvas. Forcing it into a 300px rail would be
+   consistency at the cost of usability. It shares every other token.
+   ========================================================================== */
+
+.tdt-app{
+  /* One rail width, fluid between a comfortable minimum and a sensible cap.
+     The percentage keeps it proportional on very wide screens without ever
+     letting controls dominate the canvas. */
+  --tool-rail:clamp(284px, 26%, 368px);
+  --tool-gap:0px;
+  --tool-pad:var(--s-5);
+
+  /* One container width, matching the site's own content column (--max) so
+     the tool's edges line up with the header pill, the cross-tool nav and
+     the copy below it. Two of the five were running 176px wider than
+     everything else on the page. */
+  width:100%;
+  /* 1216px, not --max (1280). The three Elementor-built tool pages sit inside
+     a container that already subtracts the desktop gutter pair, so they
+     render at 1216 no matter what is set here. Matching that number makes
+     this a no-op on those pages and clamps the two ordinary WP pages (which
+     were running 1392) down to the same edge. Measured: all five now start
+     at the same x and share one width. */
+  max-width:1216px;
+  margin-inline:auto;
+}
+
+/* --------------------------------------------------------------- shells --
+   .app covers the wheel, the contrast checker and the CMF sheet.
+   minmax(0,1fr) on the canvas is load-bearing: a grid track defaults to
+   min-content, so a wide table or a long unbroken string inside the canvas
+   would otherwise push the whole shell past its container instead of
+   scrolling inside its own box. */
+.tdt-app .app{
+  display:grid !important;
+  grid-template-columns:var(--tool-rail) minmax(0,1fr) !important;
+  flex-direction:row;
+  width:100%; max-width:100%;
+  height:auto; min-height:0; max-height:none;
+  align-items:stretch;
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  background:var(--paper);
+  overflow:hidden;
+}
+
+/* The rail: same surface and same divider in every tool. */
+.tdt-app .app > .sidebar{
+  width:auto; min-width:0; max-width:none;
+  height:auto; max-height:none;
+  background:var(--paper);
+  border-right:1px solid var(--line);
+  overflow:visible;
+}
+
+/* The canvas. min-height stops it collapsing shorter than the rail and
+   leaving a ragged empty panel beside a tall column of controls. */
+.tdt-app .app > .main-panel{
+  min-width:0; width:auto;
+  height:auto; max-height:none;
+  min-height:520px;
+  overflow:visible;
+}
+
+/* ------------------------------------------------------------- controls --
+   Fields and controls inherit the site's form language rather than each
+   tool's own, so a slider in the gradient tool and a slider in the wheel
+   look like the same control. */
+.tdt-app input[type="text"],
+.tdt-app input[type="email"],
+.tdt-app input[type="number"],
+.tdt-app input[type="tel"],
+.tdt-app input[type="date"],
+.tdt-app input[type="search"],
+.tdt-app select,
+.tdt-app textarea{
+  font-family:var(--font-sans);
+  border-radius:var(--r-sm);
+}
+
+/* Responsive behaviour lives in shared_tool_responsive.css, which build.py
+   appends AFTER each tool's _enhance.css. It has to load last: the enhance
+   files set field heights and borders unconditionally, so a media query
+   placed before them loses on source order even though it is more specific
+   about when it applies. */
+
+/* ==========================================================================
+   SHARED TOOL RESPONSIVE — appended LAST, after every tool's _enhance.css.
+
+   Why last, and not merged into shared_tool_layout.css: the enhance files
+   set things like `.form-group input{ min-height:40px; font-size:13px }`
+   with no media query. A breakpoint rule of equal specificity placed before
+   them loses on source order, so the phone sizing silently did nothing —
+   measured 20 fields under 44px and a 13px font on a 390px viewport even
+   though the rules existed.
+
+   Everything here is a floor, not a redesign: a tool may set whatever it
+   likes for desktop, but below these widths the ergonomics win.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- tablet -- */
+@media(max-width:920px){
+  /* The collapse itself. One breakpoint for all five, so nothing is stacked
+     on a screen where its neighbour is still side by side. !important
+     because the base rule it overrides is itself !important — it has to be,
+     to beat the tools' own inline-authored layouts. */
+  .tdt-app .app,
+  .tdt-app .gg-container{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .tdt-app #invoice-tool{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+
+  /* Stacked: the rail is now a full-width band, so its right edge would be a
+     stray vertical line down the middle of nothing. */
+  .tdt-app .app > .sidebar,
+  .tdt-app .sidebar{
+    border-right:none !important;
+    border-bottom:1px solid var(--line) !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  .tdt-app .app > .main-panel{ min-height:0 !important; }
+}
+
+/* ---------------------------------------------------------------- phone -- */
+@media(max-width:640px){
+  /* 44px is the tap-target floor; 16px is the point below which iOS Safari
+     zooms the whole page when a field is focused, which then leaves the user
+     scrolled sideways on a layout that was fine. */
+  .tdt-app input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  .tdt-app select,
+  .tdt-app textarea{
+    min-height:44px !important;
+    font-size:16px !important;
+  }
+
+  /* Dense in-table inputs are the exception: forcing 16px there would blow
+     the column widths apart. They stay compact but keep the tap height. */
+  .tdt-app table input{
+    font-size:14px !important;
+    min-height:40px !important;
+  }
+
+  /* Wide content scrolls inside its own box. The page itself must never
+     scroll sideways. */
+  .tdt-app .table-scroll,
+  .tdt-app #items-table{
+    max-width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* Panels get their padding back down to something proportional to a
+     360-400px screen rather than a desktop rail. */
+  .tdt-app .sidebar,
+  .tdt-app .main-panel{ padding:var(--s-4) !important; }
+}
 TDT_COLOR_WHEEL_CSS
 ,
 			'html' => <<<'TDT_COLOR_WHEEL_HTML'
@@ -973,6 +1157,190 @@ TDT_COLOR_WHEEL_JS
   /* 44px is the accessibility floor for touch targets. */
   .tdt-app button,
   .tdt-app .tab{ min-height:44px; }
+}
+
+/* ==========================================================================
+   SHARED TOOL LAYOUT
+   Appended to every tool by build.py, after the tool's own scoped CSS and
+   before its per-tool _enhance.css — so it overrides the original authors'
+   layout decisions, and a tool that genuinely needs to differ can still say
+   so last.
+
+   The five tools were written by different people to different assumptions.
+   Measured at 1440px before this file existed:
+
+     tool                shell   rail        canvas   container
+     colour wheel        flex    365          827      1216
+     contrast checker    flex    365          827      1216
+     gradient            grid    341          771      1216
+     CMF spec sheet      grid    320 (!)     1006      1392
+     invoice             grid    684          684      1392
+
+   Three different container widths, four different rail widths, two shell
+   mechanisms, and collapse breakpoints at 900px and 1024px — so at ~1000px
+   the CMF sheet was stacked while the others were still side by side. This
+   normalises all of it.
+
+   What is deliberately NOT normalised: the invoice tool stays a 50/50 split.
+   Its left pane is a full form and its right pane is a document, not a
+   control rail and a canvas. Forcing it into a 300px rail would be
+   consistency at the cost of usability. It shares every other token.
+   ========================================================================== */
+
+.tdt-app{
+  /* One rail width, fluid between a comfortable minimum and a sensible cap.
+     The percentage keeps it proportional on very wide screens without ever
+     letting controls dominate the canvas. */
+  --tool-rail:clamp(284px, 26%, 368px);
+  --tool-gap:0px;
+  --tool-pad:var(--s-5);
+
+  /* One container width, matching the site's own content column (--max) so
+     the tool's edges line up with the header pill, the cross-tool nav and
+     the copy below it. Two of the five were running 176px wider than
+     everything else on the page. */
+  width:100%;
+  /* 1216px, not --max (1280). The three Elementor-built tool pages sit inside
+     a container that already subtracts the desktop gutter pair, so they
+     render at 1216 no matter what is set here. Matching that number makes
+     this a no-op on those pages and clamps the two ordinary WP pages (which
+     were running 1392) down to the same edge. Measured: all five now start
+     at the same x and share one width. */
+  max-width:1216px;
+  margin-inline:auto;
+}
+
+/* --------------------------------------------------------------- shells --
+   .app covers the wheel, the contrast checker and the CMF sheet.
+   minmax(0,1fr) on the canvas is load-bearing: a grid track defaults to
+   min-content, so a wide table or a long unbroken string inside the canvas
+   would otherwise push the whole shell past its container instead of
+   scrolling inside its own box. */
+.tdt-app .app{
+  display:grid !important;
+  grid-template-columns:var(--tool-rail) minmax(0,1fr) !important;
+  flex-direction:row;
+  width:100%; max-width:100%;
+  height:auto; min-height:0; max-height:none;
+  align-items:stretch;
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  background:var(--paper);
+  overflow:hidden;
+}
+
+/* The rail: same surface and same divider in every tool. */
+.tdt-app .app > .sidebar{
+  width:auto; min-width:0; max-width:none;
+  height:auto; max-height:none;
+  background:var(--paper);
+  border-right:1px solid var(--line);
+  overflow:visible;
+}
+
+/* The canvas. min-height stops it collapsing shorter than the rail and
+   leaving a ragged empty panel beside a tall column of controls. */
+.tdt-app .app > .main-panel{
+  min-width:0; width:auto;
+  height:auto; max-height:none;
+  min-height:520px;
+  overflow:visible;
+}
+
+/* ------------------------------------------------------------- controls --
+   Fields and controls inherit the site's form language rather than each
+   tool's own, so a slider in the gradient tool and a slider in the wheel
+   look like the same control. */
+.tdt-app input[type="text"],
+.tdt-app input[type="email"],
+.tdt-app input[type="number"],
+.tdt-app input[type="tel"],
+.tdt-app input[type="date"],
+.tdt-app input[type="search"],
+.tdt-app select,
+.tdt-app textarea{
+  font-family:var(--font-sans);
+  border-radius:var(--r-sm);
+}
+
+/* Responsive behaviour lives in shared_tool_responsive.css, which build.py
+   appends AFTER each tool's _enhance.css. It has to load last: the enhance
+   files set field heights and borders unconditionally, so a media query
+   placed before them loses on source order even though it is more specific
+   about when it applies. */
+
+/* ==========================================================================
+   SHARED TOOL RESPONSIVE — appended LAST, after every tool's _enhance.css.
+
+   Why last, and not merged into shared_tool_layout.css: the enhance files
+   set things like `.form-group input{ min-height:40px; font-size:13px }`
+   with no media query. A breakpoint rule of equal specificity placed before
+   them loses on source order, so the phone sizing silently did nothing —
+   measured 20 fields under 44px and a 13px font on a 390px viewport even
+   though the rules existed.
+
+   Everything here is a floor, not a redesign: a tool may set whatever it
+   likes for desktop, but below these widths the ergonomics win.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- tablet -- */
+@media(max-width:920px){
+  /* The collapse itself. One breakpoint for all five, so nothing is stacked
+     on a screen where its neighbour is still side by side. !important
+     because the base rule it overrides is itself !important — it has to be,
+     to beat the tools' own inline-authored layouts. */
+  .tdt-app .app,
+  .tdt-app .gg-container{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .tdt-app #invoice-tool{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+
+  /* Stacked: the rail is now a full-width band, so its right edge would be a
+     stray vertical line down the middle of nothing. */
+  .tdt-app .app > .sidebar,
+  .tdt-app .sidebar{
+    border-right:none !important;
+    border-bottom:1px solid var(--line) !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  .tdt-app .app > .main-panel{ min-height:0 !important; }
+}
+
+/* ---------------------------------------------------------------- phone -- */
+@media(max-width:640px){
+  /* 44px is the tap-target floor; 16px is the point below which iOS Safari
+     zooms the whole page when a field is focused, which then leaves the user
+     scrolled sideways on a layout that was fine. */
+  .tdt-app input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  .tdt-app select,
+  .tdt-app textarea{
+    min-height:44px !important;
+    font-size:16px !important;
+  }
+
+  /* Dense in-table inputs are the exception: forcing 16px there would blow
+     the column widths apart. They stay compact but keep the tap height. */
+  .tdt-app table input{
+    font-size:14px !important;
+    min-height:40px !important;
+  }
+
+  /* Wide content scrolls inside its own box. The page itself must never
+     scroll sideways. */
+  .tdt-app .table-scroll,
+  .tdt-app #items-table{
+    max-width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* Panels get their padding back down to something proportional to a
+     360-400px screen rather than a desktop rail. */
+  .tdt-app .sidebar,
+  .tdt-app .main-panel{ padding:var(--s-4) !important; }
 }
 TDT_CONTRAST_CHECKER_CSS
 ,
@@ -1979,6 +2347,116 @@ TDT_CONTRAST_CHECKER_JS
   .tdt-app .tab{ min-height:44px; }
 }
 
+/* ==========================================================================
+   SHARED TOOL LAYOUT
+   Appended to every tool by build.py, after the tool's own scoped CSS and
+   before its per-tool _enhance.css — so it overrides the original authors'
+   layout decisions, and a tool that genuinely needs to differ can still say
+   so last.
+
+   The five tools were written by different people to different assumptions.
+   Measured at 1440px before this file existed:
+
+     tool                shell   rail        canvas   container
+     colour wheel        flex    365          827      1216
+     contrast checker    flex    365          827      1216
+     gradient            grid    341          771      1216
+     CMF spec sheet      grid    320 (!)     1006      1392
+     invoice             grid    684          684      1392
+
+   Three different container widths, four different rail widths, two shell
+   mechanisms, and collapse breakpoints at 900px and 1024px — so at ~1000px
+   the CMF sheet was stacked while the others were still side by side. This
+   normalises all of it.
+
+   What is deliberately NOT normalised: the invoice tool stays a 50/50 split.
+   Its left pane is a full form and its right pane is a document, not a
+   control rail and a canvas. Forcing it into a 300px rail would be
+   consistency at the cost of usability. It shares every other token.
+   ========================================================================== */
+
+.tdt-app{
+  /* One rail width, fluid between a comfortable minimum and a sensible cap.
+     The percentage keeps it proportional on very wide screens without ever
+     letting controls dominate the canvas. */
+  --tool-rail:clamp(284px, 26%, 368px);
+  --tool-gap:0px;
+  --tool-pad:var(--s-5);
+
+  /* One container width, matching the site's own content column (--max) so
+     the tool's edges line up with the header pill, the cross-tool nav and
+     the copy below it. Two of the five were running 176px wider than
+     everything else on the page. */
+  width:100%;
+  /* 1216px, not --max (1280). The three Elementor-built tool pages sit inside
+     a container that already subtracts the desktop gutter pair, so they
+     render at 1216 no matter what is set here. Matching that number makes
+     this a no-op on those pages and clamps the two ordinary WP pages (which
+     were running 1392) down to the same edge. Measured: all five now start
+     at the same x and share one width. */
+  max-width:1216px;
+  margin-inline:auto;
+}
+
+/* --------------------------------------------------------------- shells --
+   .app covers the wheel, the contrast checker and the CMF sheet.
+   minmax(0,1fr) on the canvas is load-bearing: a grid track defaults to
+   min-content, so a wide table or a long unbroken string inside the canvas
+   would otherwise push the whole shell past its container instead of
+   scrolling inside its own box. */
+.tdt-app .app{
+  display:grid !important;
+  grid-template-columns:var(--tool-rail) minmax(0,1fr) !important;
+  flex-direction:row;
+  width:100%; max-width:100%;
+  height:auto; min-height:0; max-height:none;
+  align-items:stretch;
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  background:var(--paper);
+  overflow:hidden;
+}
+
+/* The rail: same surface and same divider in every tool. */
+.tdt-app .app > .sidebar{
+  width:auto; min-width:0; max-width:none;
+  height:auto; max-height:none;
+  background:var(--paper);
+  border-right:1px solid var(--line);
+  overflow:visible;
+}
+
+/* The canvas. min-height stops it collapsing shorter than the rail and
+   leaving a ragged empty panel beside a tall column of controls. */
+.tdt-app .app > .main-panel{
+  min-width:0; width:auto;
+  height:auto; max-height:none;
+  min-height:520px;
+  overflow:visible;
+}
+
+/* ------------------------------------------------------------- controls --
+   Fields and controls inherit the site's form language rather than each
+   tool's own, so a slider in the gradient tool and a slider in the wheel
+   look like the same control. */
+.tdt-app input[type="text"],
+.tdt-app input[type="email"],
+.tdt-app input[type="number"],
+.tdt-app input[type="tel"],
+.tdt-app input[type="date"],
+.tdt-app input[type="search"],
+.tdt-app select,
+.tdt-app textarea{
+  font-family:var(--font-sans);
+  border-radius:var(--r-sm);
+}
+
+/* Responsive behaviour lives in shared_tool_responsive.css, which build.py
+   appends AFTER each tool's _enhance.css. It has to load last: the enhance
+   files set field heights and borders unconditionally, so a media query
+   placed before them loses on source order even though it is more specific
+   about when it applies. */
+
 /* ---------------------------------------------------------------------
    Gradient generator: adopt the site's design system.
 
@@ -2189,7 +2667,8 @@ TDT_CONTRAST_CHECKER_JS
    --------------------------------------------------------------------- */
 .tdt-app .gg-container{
   display:grid !important;
-  grid-template-columns:clamp(320px, 30%, 420px) 1fr !important;
+  /* Rail width comes from the shared layer so all five match. */
+  grid-template-columns:var(--tool-rail) minmax(0,1fr) !important;
   gap:var(--s-5) !important;
   /* The colour wheel's two columns end level because its rail content happens
      to be long. The gradient's Basic tab has three controls, so stretching the
@@ -2278,8 +2757,10 @@ TDT_CONTRAST_CHECKER_JS
    squares off at the box edge and looks clipped. */
 .tdt-app .gg-preview-box > *{ border-radius:inherit !important; }
 
-/* Below the shared breakpoint all three stack, and the preview leads. */
-@media(max-width:900px){
+/* Below the shared breakpoint all three stack, and the preview leads.
+   920px, matching shared_tool_layout.css — every tool collapses at the same
+   width rather than each at its own. */
+@media(max-width:920px){
   .tdt-app .gg-container{
     grid-template-columns:1fr !important;
     gap:var(--s-4) !important;
@@ -2402,8 +2883,8 @@ TDT_CONTRAST_CHECKER_JS
 }
 .tdt-app .gg-preview-box{ border-radius:var(--r-lg); }
 
-/* Touch targets on small screens. */
-@media(max-width:900px){
+/* Touch targets on small screens. Aligned to the shared 920px breakpoint. */
+@media(max-width:920px){
   .tdt-app .gg-container{ gap:var(--s-4); }
   .tdt-app .gg-btn-row button,
   .tdt-app .gg-tab{ min-height:44px; }
@@ -2418,6 +2899,80 @@ TDT_CONTRAST_CHECKER_JS
 .tdt-app .gg-tabs{
   margin:calc(var(--s-5) * -1) calc(var(--s-5) * -1) var(--s-4) !important;
   padding:0 var(--s-4) !important;
+}
+
+/* ==========================================================================
+   SHARED TOOL RESPONSIVE — appended LAST, after every tool's _enhance.css.
+
+   Why last, and not merged into shared_tool_layout.css: the enhance files
+   set things like `.form-group input{ min-height:40px; font-size:13px }`
+   with no media query. A breakpoint rule of equal specificity placed before
+   them loses on source order, so the phone sizing silently did nothing —
+   measured 20 fields under 44px and a 13px font on a 390px viewport even
+   though the rules existed.
+
+   Everything here is a floor, not a redesign: a tool may set whatever it
+   likes for desktop, but below these widths the ergonomics win.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- tablet -- */
+@media(max-width:920px){
+  /* The collapse itself. One breakpoint for all five, so nothing is stacked
+     on a screen where its neighbour is still side by side. !important
+     because the base rule it overrides is itself !important — it has to be,
+     to beat the tools' own inline-authored layouts. */
+  .tdt-app .app,
+  .tdt-app .gg-container{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .tdt-app #invoice-tool{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+
+  /* Stacked: the rail is now a full-width band, so its right edge would be a
+     stray vertical line down the middle of nothing. */
+  .tdt-app .app > .sidebar,
+  .tdt-app .sidebar{
+    border-right:none !important;
+    border-bottom:1px solid var(--line) !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  .tdt-app .app > .main-panel{ min-height:0 !important; }
+}
+
+/* ---------------------------------------------------------------- phone -- */
+@media(max-width:640px){
+  /* 44px is the tap-target floor; 16px is the point below which iOS Safari
+     zooms the whole page when a field is focused, which then leaves the user
+     scrolled sideways on a layout that was fine. */
+  .tdt-app input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  .tdt-app select,
+  .tdt-app textarea{
+    min-height:44px !important;
+    font-size:16px !important;
+  }
+
+  /* Dense in-table inputs are the exception: forcing 16px there would blow
+     the column widths apart. They stay compact but keep the tap height. */
+  .tdt-app table input{
+    font-size:14px !important;
+    min-height:40px !important;
+  }
+
+  /* Wide content scrolls inside its own box. The page itself must never
+     scroll sideways. */
+  .tdt-app .table-scroll,
+  .tdt-app #items-table{
+    max-width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* Panels get their padding back down to something proportional to a
+     360-400px screen rather than a desktop rail. */
+  .tdt-app .sidebar,
+  .tdt-app .main-panel{ padding:var(--s-4) !important; }
 }
 TDT_GRADIENT_GENERATOR_CSS
 ,
@@ -3867,6 +4422,116 @@ TDT_GRADIENT_GENERATOR_JS
   .tdt-app .tab{ min-height:44px; }
 }
 
+/* ==========================================================================
+   SHARED TOOL LAYOUT
+   Appended to every tool by build.py, after the tool's own scoped CSS and
+   before its per-tool _enhance.css — so it overrides the original authors'
+   layout decisions, and a tool that genuinely needs to differ can still say
+   so last.
+
+   The five tools were written by different people to different assumptions.
+   Measured at 1440px before this file existed:
+
+     tool                shell   rail        canvas   container
+     colour wheel        flex    365          827      1216
+     contrast checker    flex    365          827      1216
+     gradient            grid    341          771      1216
+     CMF spec sheet      grid    320 (!)     1006      1392
+     invoice             grid    684          684      1392
+
+   Three different container widths, four different rail widths, two shell
+   mechanisms, and collapse breakpoints at 900px and 1024px — so at ~1000px
+   the CMF sheet was stacked while the others were still side by side. This
+   normalises all of it.
+
+   What is deliberately NOT normalised: the invoice tool stays a 50/50 split.
+   Its left pane is a full form and its right pane is a document, not a
+   control rail and a canvas. Forcing it into a 300px rail would be
+   consistency at the cost of usability. It shares every other token.
+   ========================================================================== */
+
+.tdt-app{
+  /* One rail width, fluid between a comfortable minimum and a sensible cap.
+     The percentage keeps it proportional on very wide screens without ever
+     letting controls dominate the canvas. */
+  --tool-rail:clamp(284px, 26%, 368px);
+  --tool-gap:0px;
+  --tool-pad:var(--s-5);
+
+  /* One container width, matching the site's own content column (--max) so
+     the tool's edges line up with the header pill, the cross-tool nav and
+     the copy below it. Two of the five were running 176px wider than
+     everything else on the page. */
+  width:100%;
+  /* 1216px, not --max (1280). The three Elementor-built tool pages sit inside
+     a container that already subtracts the desktop gutter pair, so they
+     render at 1216 no matter what is set here. Matching that number makes
+     this a no-op on those pages and clamps the two ordinary WP pages (which
+     were running 1392) down to the same edge. Measured: all five now start
+     at the same x and share one width. */
+  max-width:1216px;
+  margin-inline:auto;
+}
+
+/* --------------------------------------------------------------- shells --
+   .app covers the wheel, the contrast checker and the CMF sheet.
+   minmax(0,1fr) on the canvas is load-bearing: a grid track defaults to
+   min-content, so a wide table or a long unbroken string inside the canvas
+   would otherwise push the whole shell past its container instead of
+   scrolling inside its own box. */
+.tdt-app .app{
+  display:grid !important;
+  grid-template-columns:var(--tool-rail) minmax(0,1fr) !important;
+  flex-direction:row;
+  width:100%; max-width:100%;
+  height:auto; min-height:0; max-height:none;
+  align-items:stretch;
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  background:var(--paper);
+  overflow:hidden;
+}
+
+/* The rail: same surface and same divider in every tool. */
+.tdt-app .app > .sidebar{
+  width:auto; min-width:0; max-width:none;
+  height:auto; max-height:none;
+  background:var(--paper);
+  border-right:1px solid var(--line);
+  overflow:visible;
+}
+
+/* The canvas. min-height stops it collapsing shorter than the rail and
+   leaving a ragged empty panel beside a tall column of controls. */
+.tdt-app .app > .main-panel{
+  min-width:0; width:auto;
+  height:auto; max-height:none;
+  min-height:520px;
+  overflow:visible;
+}
+
+/* ------------------------------------------------------------- controls --
+   Fields and controls inherit the site's form language rather than each
+   tool's own, so a slider in the gradient tool and a slider in the wheel
+   look like the same control. */
+.tdt-app input[type="text"],
+.tdt-app input[type="email"],
+.tdt-app input[type="number"],
+.tdt-app input[type="tel"],
+.tdt-app input[type="date"],
+.tdt-app input[type="search"],
+.tdt-app select,
+.tdt-app textarea{
+  font-family:var(--font-sans);
+  border-radius:var(--r-sm);
+}
+
+/* Responsive behaviour lives in shared_tool_responsive.css, which build.py
+   appends AFTER each tool's _enhance.css. It has to load last: the enhance
+   files set field heights and borders unconditionally, so a media query
+   placed before them loses on source order even though it is more specific
+   about when it applies. */
+
 /* CMF Spec Generator — design-language adaptation.
  *
  * This tool differs from the first three: they were authored against this
@@ -3913,13 +4578,10 @@ TDT_GRADIENT_GENERATOR_JS
    that cannot grow and clips its own content — the exact failure the first
    three tools hit. */
 .tdt-app{ display:block; padding:0; background:transparent; min-height:0; height:auto; }
-.tdt-app .app{
-  display:grid; grid-template-columns:360px 1fr;
-  min-height:0; max-height:none; height:auto;
-  max-width:100%; border-radius:var(--r-lg);
-  border:1px solid var(--line); box-shadow:none;
-  background:var(--paper); overflow:hidden;
-}
+/* Shell geometry now comes from shared_tool_layout.css so all five tools
+   share one rail width and one breakpoint. Only the CMF-specific bit stays:
+   this rail is a long form, so it gets the wider end of the shared range. */
+.tdt-app{ --tool-rail:clamp(300px, 27%, 372px); }
 
 /* ── Sidebar: light panel, matching the other tools ─────────────────────── */
 .tdt-app .sidebar{
@@ -4158,14 +4820,98 @@ TDT_GRADIENT_GENERATOR_JS
   border-radius:var(--r-sm); font-family:var(--font-sans); }
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
-@media(max-width:1024px){
-  .tdt-app .app{ grid-template-columns:1fr; }
-  .tdt-app .sidebar{ border-right:none; border-bottom:1px solid var(--line);
-    max-height:none; }
+/* The 1024px collapse that used to live here is gone — the shared layer
+   collapses every tool at 920px, so the CMF sheet is no longer stacked on a
+   screen where the wheel and the contrast checker are still side by side.
+
+   The divider still needs restating: this file loads after the shared layer,
+   and the unconditional `border-right` on .sidebar above was overriding the
+   shared stacked-state rule, leaving a stray vertical line down a
+   full-width panel. */
+@media(max-width:920px){
+  .tdt-app .sidebar{ border-right:none; border-bottom:1px solid var(--line); }
 }
-@media(max-width:600px){
+@media(max-width:640px){
   .tdt-app .sidebar{ padding:var(--s-4); }
   .tdt-app .main-panel{ padding:var(--s-4); }
+  /* The spec table is genuinely wide. It scrolls inside its own box; what
+     matters is that it never widens the page. */
+  .tdt-app .table-scroll{ max-width:100%; overflow-x:auto;
+    -webkit-overflow-scrolling:touch; }
+}
+
+/* ==========================================================================
+   SHARED TOOL RESPONSIVE — appended LAST, after every tool's _enhance.css.
+
+   Why last, and not merged into shared_tool_layout.css: the enhance files
+   set things like `.form-group input{ min-height:40px; font-size:13px }`
+   with no media query. A breakpoint rule of equal specificity placed before
+   them loses on source order, so the phone sizing silently did nothing —
+   measured 20 fields under 44px and a 13px font on a 390px viewport even
+   though the rules existed.
+
+   Everything here is a floor, not a redesign: a tool may set whatever it
+   likes for desktop, but below these widths the ergonomics win.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- tablet -- */
+@media(max-width:920px){
+  /* The collapse itself. One breakpoint for all five, so nothing is stacked
+     on a screen where its neighbour is still side by side. !important
+     because the base rule it overrides is itself !important — it has to be,
+     to beat the tools' own inline-authored layouts. */
+  .tdt-app .app,
+  .tdt-app .gg-container{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .tdt-app #invoice-tool{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+
+  /* Stacked: the rail is now a full-width band, so its right edge would be a
+     stray vertical line down the middle of nothing. */
+  .tdt-app .app > .sidebar,
+  .tdt-app .sidebar{
+    border-right:none !important;
+    border-bottom:1px solid var(--line) !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  .tdt-app .app > .main-panel{ min-height:0 !important; }
+}
+
+/* ---------------------------------------------------------------- phone -- */
+@media(max-width:640px){
+  /* 44px is the tap-target floor; 16px is the point below which iOS Safari
+     zooms the whole page when a field is focused, which then leaves the user
+     scrolled sideways on a layout that was fine. */
+  .tdt-app input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  .tdt-app select,
+  .tdt-app textarea{
+    min-height:44px !important;
+    font-size:16px !important;
+  }
+
+  /* Dense in-table inputs are the exception: forcing 16px there would blow
+     the column widths apart. They stay compact but keep the tap height. */
+  .tdt-app table input{
+    font-size:14px !important;
+    min-height:40px !important;
+  }
+
+  /* Wide content scrolls inside its own box. The page itself must never
+     scroll sideways. */
+  .tdt-app .table-scroll,
+  .tdt-app #items-table{
+    max-width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* Panels get their padding back down to something proportional to a
+     360-400px screen rather than a desktop rail. */
+  .tdt-app .sidebar,
+  .tdt-app .main-panel{ padding:var(--s-4) !important; }
 }
 TDT_CMF_SPEC_GENERATOR_CSS
 ,
@@ -5789,6 +6535,116 @@ TDT_CMF_SPEC_GENERATOR_JS
   .tdt-app .tab{ min-height:44px; }
 }
 
+/* ==========================================================================
+   SHARED TOOL LAYOUT
+   Appended to every tool by build.py, after the tool's own scoped CSS and
+   before its per-tool _enhance.css — so it overrides the original authors'
+   layout decisions, and a tool that genuinely needs to differ can still say
+   so last.
+
+   The five tools were written by different people to different assumptions.
+   Measured at 1440px before this file existed:
+
+     tool                shell   rail        canvas   container
+     colour wheel        flex    365          827      1216
+     contrast checker    flex    365          827      1216
+     gradient            grid    341          771      1216
+     CMF spec sheet      grid    320 (!)     1006      1392
+     invoice             grid    684          684      1392
+
+   Three different container widths, four different rail widths, two shell
+   mechanisms, and collapse breakpoints at 900px and 1024px — so at ~1000px
+   the CMF sheet was stacked while the others were still side by side. This
+   normalises all of it.
+
+   What is deliberately NOT normalised: the invoice tool stays a 50/50 split.
+   Its left pane is a full form and its right pane is a document, not a
+   control rail and a canvas. Forcing it into a 300px rail would be
+   consistency at the cost of usability. It shares every other token.
+   ========================================================================== */
+
+.tdt-app{
+  /* One rail width, fluid between a comfortable minimum and a sensible cap.
+     The percentage keeps it proportional on very wide screens without ever
+     letting controls dominate the canvas. */
+  --tool-rail:clamp(284px, 26%, 368px);
+  --tool-gap:0px;
+  --tool-pad:var(--s-5);
+
+  /* One container width, matching the site's own content column (--max) so
+     the tool's edges line up with the header pill, the cross-tool nav and
+     the copy below it. Two of the five were running 176px wider than
+     everything else on the page. */
+  width:100%;
+  /* 1216px, not --max (1280). The three Elementor-built tool pages sit inside
+     a container that already subtracts the desktop gutter pair, so they
+     render at 1216 no matter what is set here. Matching that number makes
+     this a no-op on those pages and clamps the two ordinary WP pages (which
+     were running 1392) down to the same edge. Measured: all five now start
+     at the same x and share one width. */
+  max-width:1216px;
+  margin-inline:auto;
+}
+
+/* --------------------------------------------------------------- shells --
+   .app covers the wheel, the contrast checker and the CMF sheet.
+   minmax(0,1fr) on the canvas is load-bearing: a grid track defaults to
+   min-content, so a wide table or a long unbroken string inside the canvas
+   would otherwise push the whole shell past its container instead of
+   scrolling inside its own box. */
+.tdt-app .app{
+  display:grid !important;
+  grid-template-columns:var(--tool-rail) minmax(0,1fr) !important;
+  flex-direction:row;
+  width:100%; max-width:100%;
+  height:auto; min-height:0; max-height:none;
+  align-items:stretch;
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  background:var(--paper);
+  overflow:hidden;
+}
+
+/* The rail: same surface and same divider in every tool. */
+.tdt-app .app > .sidebar{
+  width:auto; min-width:0; max-width:none;
+  height:auto; max-height:none;
+  background:var(--paper);
+  border-right:1px solid var(--line);
+  overflow:visible;
+}
+
+/* The canvas. min-height stops it collapsing shorter than the rail and
+   leaving a ragged empty panel beside a tall column of controls. */
+.tdt-app .app > .main-panel{
+  min-width:0; width:auto;
+  height:auto; max-height:none;
+  min-height:520px;
+  overflow:visible;
+}
+
+/* ------------------------------------------------------------- controls --
+   Fields and controls inherit the site's form language rather than each
+   tool's own, so a slider in the gradient tool and a slider in the wheel
+   look like the same control. */
+.tdt-app input[type="text"],
+.tdt-app input[type="email"],
+.tdt-app input[type="number"],
+.tdt-app input[type="tel"],
+.tdt-app input[type="date"],
+.tdt-app input[type="search"],
+.tdt-app select,
+.tdt-app textarea{
+  font-family:var(--font-sans);
+  border-radius:var(--r-sm);
+}
+
+/* Responsive behaviour lives in shared_tool_responsive.css, which build.py
+   appends AFTER each tool's _enhance.css. It has to load last: the enhance
+   files set field heights and borders unconditionally, so a media query
+   placed before them loses on source order even though it is more specific
+   about when it applies. */
+
 /* Invoice Generator — design-language adaptation.
  *
  * The tool's :root declared --accent and --border among others. Left alone
@@ -5950,8 +6806,96 @@ TDT_CMF_SPEC_GENERATOR_JS
 }
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
-@media(max-width:900px){
-  .tdt-app #invoice-tool{ grid-template-columns:1fr; }
+/* Kept as a 50/50 split, not a rail: the left pane is a full form and the
+   right is a document. Aligned to the shared 920px collapse so it stacks at
+   the same width as every other tool. */
+.tdt-app #invoice-tool{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:start;
+}
+@media(max-width:920px){
+  .tdt-app #invoice-tool{ grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:640px){
+  /* The line-item table has six columns and cannot usefully shrink further;
+     let it scroll in its own box rather than crushing the inputs. */
+  .tdt-app #invoice-tool #items-table{ display:block; overflow-x:auto;
+    -webkit-overflow-scrolling:touch; }
+  .tdt-app #invoice-tool #items-table input{ min-width:72px; }
+}
+
+/* ==========================================================================
+   SHARED TOOL RESPONSIVE — appended LAST, after every tool's _enhance.css.
+
+   Why last, and not merged into shared_tool_layout.css: the enhance files
+   set things like `.form-group input{ min-height:40px; font-size:13px }`
+   with no media query. A breakpoint rule of equal specificity placed before
+   them loses on source order, so the phone sizing silently did nothing —
+   measured 20 fields under 44px and a 13px font on a 390px viewport even
+   though the rules existed.
+
+   Everything here is a floor, not a redesign: a tool may set whatever it
+   likes for desktop, but below these widths the ergonomics win.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- tablet -- */
+@media(max-width:920px){
+  /* The collapse itself. One breakpoint for all five, so nothing is stacked
+     on a screen where its neighbour is still side by side. !important
+     because the base rule it overrides is itself !important — it has to be,
+     to beat the tools' own inline-authored layouts. */
+  .tdt-app .app,
+  .tdt-app .gg-container{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .tdt-app #invoice-tool{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+
+  /* Stacked: the rail is now a full-width band, so its right edge would be a
+     stray vertical line down the middle of nothing. */
+  .tdt-app .app > .sidebar,
+  .tdt-app .sidebar{
+    border-right:none !important;
+    border-bottom:1px solid var(--line) !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  .tdt-app .app > .main-panel{ min-height:0 !important; }
+}
+
+/* ---------------------------------------------------------------- phone -- */
+@media(max-width:640px){
+  /* 44px is the tap-target floor; 16px is the point below which iOS Safari
+     zooms the whole page when a field is focused, which then leaves the user
+     scrolled sideways on a layout that was fine. */
+  .tdt-app input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  .tdt-app select,
+  .tdt-app textarea{
+    min-height:44px !important;
+    font-size:16px !important;
+  }
+
+  /* Dense in-table inputs are the exception: forcing 16px there would blow
+     the column widths apart. They stay compact but keep the tap height. */
+  .tdt-app table input{
+    font-size:14px !important;
+    min-height:40px !important;
+  }
+
+  /* Wide content scrolls inside its own box. The page itself must never
+     scroll sideways. */
+  .tdt-app .table-scroll,
+  .tdt-app #items-table{
+    max-width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* Panels get their padding back down to something proportional to a
+     360-400px screen rather than a desktop rail. */
+  .tdt-app .sidebar,
+  .tdt-app .main-panel{ padding:var(--s-4) !important; }
 }
 TDT_INVOICE_GENERATOR_CSS
 ,
