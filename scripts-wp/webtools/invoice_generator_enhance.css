@@ -141,20 +141,84 @@
 }
 
 /* ── Print ──────────────────────────────────────────────────────────────
-   The original hid the whole document with `body * { visibility:hidden }` and
-   revealed only the preview. Scoped under .tdt-app that rule cannot reach the
-   site's header and footer, so printing would have produced the invoice with
-   site chrome around it. This hides the chrome explicitly instead. */
+   History: the tool's own original CSS hid the page with
+   `body * { visibility:hidden }`, revealing only the preview — but build.py
+   scopes a tool's own CSS under .tdt-app, so `body` became `.tdt-app`, and
+   that rule could never reach the site header/footer outside it. The next
+   version named the site chrome explicitly instead: .site-header,
+   .tdt-footer, .tdt-consent, and so on.
+
+   That named list is exactly the problem being fixed now. Two blocks were
+   added to this page after that list was written — the cross-tool switcher
+   (.tdt-app-switch) and the copy/FAQ block below the tool (.tdt-toolcopy) —
+   and neither was in the list, so printing included both: the tab row and a
+   few hundred words of marketing copy above and below the actual invoice.
+   Enumerating page sections is guaranteed to fall out of date again the next
+   time a block is added anywhere on this template.
+
+   Inverted instead: hide everything, then reveal only the chain of ancestors
+   that actually leads to the invoice, using :has() so it does not matter how
+   many wrapper divs the theme puts in between or what gets added later
+   elsewhere on the page. Anything that is not on that chain — chrome, the
+   switcher, the copy block, the form, the buttons — is display:none, which
+   removes it from layout entirely (not merely invisible), so there is no
+   leftover blank space or stray page. */
 @media print{
-  .site-header, .tdt-footer, .tdt-share, .tdt-related-posts,
-  .tdt-newsletter, .tdt-consent, .tdt-tool-h1,
-  .tdt-app #invoice-tool .invoice-form{ display:none !important; }
-  .tdt-app #invoice-tool{ display:block; }
-  .tdt-app #invoice-tool .invoice-preview{
-    border:none; border-radius:0; padding:0; box-shadow:none;
+  body *{ display:none !important; }
+  /* :has() only matches STRICT descendants. #invoice-tool .invoice-preview as
+     the argument requires a descendant matching #invoice-tool, and an
+     element can never be a descendant of itself — so #invoice-tool, tested
+     against its own rule, came back false and stayed display:none, taking
+     .invoice-preview down with it despite the rule below explicitly
+     reverting it (a display:none parent removes the child's box regardless
+     of the child's own display value). Verified live via .matches() before
+     and after this fix. .invoice-preview alone has no such self-reference
+     and is unambiguous on this page. */
+  body :has(.invoice-preview){ display:block !important; }
+  #invoice-tool .invoice-preview,
+  #invoice-tool .invoice-preview *{ display:revert !important; }
+  /* The Print/Reset buttons live INSIDE .invoice-preview (added later, at the
+     top of the preview, so both are reachable without scrolling back to the
+     form) — so the blanket revert above reveals them too. They currently end
+     up display:none anyway, but only because the tool's own original CSS
+     happens to hide .btn at higher specificity than the revert rule. That is
+     an accident of two unrelated stylesheets, not a guarantee; if that
+     original rule is ever touched, these silently start printing. Hidden
+     explicitly here so correctness does not depend on winning a specificity
+     race against code this file does not own. */
+  #invoice-tool .preview-toolbar{ display:none !important; }
+
+  #invoice-tool .invoice-preview{
+    /* The tool's own CSS positions this absolutely for its own visibility-
+       hack technique. Not wanted here: an absolutely positioned box does not
+       participate in normal print pagination, so an invoice with enough line
+       items to run to a second page would not paginate correctly. !important
+       beats it outright regardless of which rule is more specific. */
+    position:static !important; left:auto !important; top:auto !important;
+    border:none !important; border-radius:0 !important; padding:0 !important;
+    box-shadow:none !important;
   }
-  .tdt-app #invoice-tool .preview-table th{
+  #invoice-tool .preview-table th{
     -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+  }
+  /* A line item splitting across a page break is the classic printed-invoice
+     defect this is worth guarding against directly. */
+  #invoice-tool .preview-table tr{ break-inside:avoid; }
+}
+
+/* :has() has shipped in every evergreen browser since late 2023, which is
+   effectively all real-world print traffic — but the rule above degrades to
+   "prints the whole page" rather than failing closed if a browser somehow
+   lacks it, so the previous named-list approach stays as a fallback. Kept in
+   sync with the two blocks that were missing: .tdt-app-switch and
+   .tdt-toolcopy. */
+@supports not selector(:has(a)){
+  @media print{
+    .site-header, .tdt-footer, .tdt-share, .tdt-related-posts,
+    .tdt-newsletter, .tdt-consent, .tdt-app-switch, .tdt-toolcopy,
+    .tdt-app #invoice-tool .invoice-form,
+    .tdt-app #invoice-tool .preview-toolbar{ display:none !important; }
+    .tdt-app #invoice-tool{ display:block; }
   }
 }
 
