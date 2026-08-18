@@ -37,8 +37,15 @@ add_action( 'wp_head', function () {
 :root{
   --ink:#171717;
   --ink-2:#3F3F42;
-  --sub:#71717A;
-  --faint:#6B7280;
+  /* Was #71717A, which measured 4.83:1 on white — exactly the same step as
+     --faint (#6B7280, also 4.83:1). Two tokens, two different palette
+     families (zinc and gray), one visible weight: the three-tier grey
+     hierarchy existed in the token names but not on screen. Darkened so the
+     tiers are actually distinguishable, and all three still clear AA:
+     --ink-2 10.49 -> --sub 6.82 -> --faint 4.83. Dark mode already had a
+     real step (6.81 -> 5.09) and is unchanged. */
+  --sub:#5A5A63;
+  --faint:#71717A;   /* zinc, matching --sub's family */
   --paper:#FFFFFF;
   --canvas:#F7F7F7;
   --line:#E6E6E6;
@@ -124,7 +131,10 @@ add_action( 'wp_head', function () {
      a ~1.25 scale, rounded to whole pixels. */
   --fs-2xs:11px;   /* tags, chips, uppercase micro-labels */
   --fs-xs:12px;    /* dense meta */
-  --fs-sm:13px;    /* secondary text, form labels */
+  --fs-sm:13px;
+  /* 14px is used in ~14 places but had no token, which is how the scale
+     drifted in the first place — an unnamed size gets copied as a literal. */
+  --fs-sm-plus:14px;    /* secondary text, form labels */
   --fs-base:15px;  /* card body, default UI text */
   --fs-md:16px;    /* prose, lede */
   --fs-lg:19px;    /* card and block headings */
@@ -479,7 +489,7 @@ body[class]{
   text-underline-offset:2px; padding:0!important; display:inline!important;
 }
 .tdt-nav-dropdown__menu a{
-  font-size:13.5px!important; font-weight:550!important; padding:9px 12px!important;
+  font-size:13px!important; font-weight:550!important; padding:9px 12px!important;
   border-radius:var(--r-sm)!important; color:var(--ink-2)!important; }
 .tdt-nav-dropdown__menu a:hover{ background:var(--oss-bg)!important; color:var(--ink)!important; }
 
@@ -512,7 +522,7 @@ body[class]{
   padding:72px var(--gutter) 4px; text-align:center; }
 .tdt-pill{ display:inline-flex; align-items:center; gap:7px; padding:7px 16px 7px 12px;
   border-radius:999px; background:var(--paper); border:1px solid var(--line);
-  font-size:12.5px; font-weight:650; color:var(--ink-2); margin-bottom:22px;
+  font-size:12px; font-weight:650; color:var(--ink-2); margin-bottom:22px;
   box-shadow:0 1px 2px rgba(0,0,0,.03); }
 .tdt-pill--live .tdt-pill__dot{ width:7px; height:7px; border-radius:50%;
   background:var(--free); box-shadow:0 0 0 3px color-mix(in srgb, var(--free) 18%, transparent);
@@ -535,7 +545,7 @@ body[class]{
 
 /* ---------- editorial trust statement ---------- */
 .tdt-quality-note{ max-width:640px; margin:20px auto 0; text-align:center;
-  font-size:13.5px; line-height:1.65; color:var(--sub); }
+  font-size:13px; line-height:1.65; color:var(--sub); }
 .tdt-quality-note strong{ color:var(--ink-2); font-weight:600; }
 .tdt-quality-note em{ font-style:normal; color:var(--sponsored); font-weight:600; }
 
@@ -544,7 +554,7 @@ body[class]{
   gap:16px; flex-wrap:wrap; margin-bottom:24px; }
 .tdt-section-head h2{ font-family:var(--font-display); font-size:var(--fs-xl);
   font-weight:var(--fw-bold); letter-spacing:var(--ls-heading); line-height:var(--lh-heading); margin:0 0 6px; }
-.tdt-section-head p{ color:var(--sub); font-size:13.5px; margin:0; max-width:60ch; line-height:1.5; }
+.tdt-section-head p{ color:var(--sub); font-size:13px; margin:0; max-width:60ch; line-height:1.5; }
 .tdt-section-note{ color:var(--sub); font-size:13px; margin:0 0 12px; font-style:italic; }
 .tdt-see-all{ font-size:12px; font-weight:650; color:var(--accent)!important; white-space:nowrap;
   padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--paper);
@@ -614,7 +624,7 @@ body[class]{
   overflow:hidden; min-height:calc(3 * 1.5em); }
 .tdt-card__foot{ display:flex; align-items:center; justify-content:space-between; gap:8px;
   padding-top:10px; margin-top:10px; border-top:1px solid var(--line-2); }
-.tdt-card__price{ font-size:11.5px; font-weight:600; color:var(--faint); }
+.tdt-card__price{ font-size:11px; font-weight:600; color:var(--faint); }
 .tdt-card__arrow{ font-size:13px; color:var(--faint); transition:transform .18s,color .18s; }
 .tdt-card:hover .tdt-card__arrow{ transform:translateX(3px); color:var(--accent); }
 /* The cover lifts very slightly on hover — enough to feel responsive without
@@ -624,7 +634,7 @@ body[class]{
 @media (prefers-reduced-motion: reduce){ .tdt-card:hover .tdt-card__cover{ transform:none; } }
 
 /* ---------- tags: priced, typed ---------- */
-.tdt-tag{ display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.06em;
+.tdt-tag{ display:inline-block; font-size:10px; font-weight:700; letter-spacing:.06em;
   text-transform:uppercase; padding:4px 9px; border-radius:999px; white-space:nowrap; }
 .tdt-tag--free{ background:var(--free-bg); color:var(--free); }
 .tdt-tag--freemium{ background:#EFF3FF; color:var(--accent); }
@@ -639,7 +649,7 @@ body[class]{
    at-a-glance fact, so it is allowed slightly more presence than a cover tag. */
 .tdt-card__foot .tdt-tag{ font-size:10px; padding:5px 10px; }
 .tdt-tag--tax{ background:#F1F1F3; color:var(--ink-2)!important; text-transform:none;
-  letter-spacing:0; font-weight:600; font-size:11.5px; padding:6px 10px; }
+  letter-spacing:0; font-weight:600; font-size:11px; padding:6px 10px; }
 .tdt-tag--tax:hover{ background:var(--solid); color:var(--solid-ink)!important; }
 
 /* ---------- deal card: image-forward, trust-building ---------- */
@@ -654,7 +664,7 @@ body[class]{
 .tdt-deal-card__banner img{ width:100%; height:100%; object-fit:cover; }
 .tdt-deal-card__body{ padding:16px; flex:1 1 auto; display:flex; flex-direction:column; }
 .tdt-deal-card__body h3{ font-size:var(--fs-sm); font-weight:var(--fw-semi); margin:0 0 6px; line-height:var(--lh-heading); }
-.tdt-deal-card__body p{ font-size:12.5px; color:var(--sub); margin:0 0 auto; line-height:1.4; }
+.tdt-deal-card__body p{ font-size:12px; color:var(--sub); margin:0 0 auto; line-height:1.4; }
 .tdt-code-chip{ display:inline-block; background:var(--deal-bg); color:var(--deal); font-size:11px;
   font-weight:700; padding:6px 10px; border-radius:6px; margin-top:10px; letter-spacing:.04em; }
 .tdt-code-chip--link{ background:var(--accent); color:#fff; }
@@ -665,7 +675,7 @@ body[class]{
 
 /* ---------- partner offer cards: deal-card layout + disclosure ---------- */
 .tdt-partner-card__badge{ position:absolute; top:10px; right:10px; z-index:2; }
-.tdt-partner-disclosure{ grid-column:1/-1; font-size:11.5px; line-height:1.5;
+.tdt-partner-disclosure{ grid-column:1/-1; font-size:11px; line-height:1.5;
   color:var(--faint); margin:12px 0 0; }
 /* Partner banners usually hold a favicon, not a wide banner image. The generic
    .tdt-deal-card__banner img rule stretches images edge-to-edge with
@@ -710,7 +720,7 @@ body[class]{
 .tdt-chip.is-active{ background:var(--solid); border-color:var(--solid); color:var(--solid-ink); font-weight:600; }
 .tdt-count{ font-size:12px; color:var(--faint); margin:16px 0 12px; font-weight:550; }
 .tdt-load-more{
-  display:block; margin:28px auto 0; padding:12px 32px; font:inherit; font-size:13.5px;
+  display:block; margin:28px auto 0; padding:12px 32px; font:inherit; font-size:13px;
   font-weight:650; color:var(--ink); background:var(--paper); border:1px solid var(--line);
   border-radius:999px; cursor:pointer; transition:all .15s; }
 .tdt-load-more:hover{ border-color:var(--ink); }
@@ -736,7 +746,7 @@ body[class]{
 .tdt-deal{ display:flex; align-items:center; gap:12px; background:var(--deal-bg);
   border:1px solid #F2DCC2; border-radius:var(--r); padding:14px 18px; margin-bottom:24px; }
 .tdt-deal strong{ font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--deal); }
-.tdt-deal span{ font-size:13.5px; color:var(--ink); font-weight:550; }
+.tdt-deal span{ font-size:13px; color:var(--ink); font-weight:550; }
 .tdt-tool__lede{ font-size:16px; line-height:1.65; color:var(--ink-2); margin:0 0 28px; }
 .tdt-tool__facts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1px;
   background:var(--line); border:1px solid var(--line); border-radius:var(--r);
@@ -744,7 +754,7 @@ body[class]{
 .tdt-tool__facts > div{ background:var(--paper); padding:14px 16px; }
 .tdt-tool__facts span{ display:block; font-size:10px; text-transform:uppercase;
   letter-spacing:.07em; color:var(--faint); font-weight:650; margin-bottom:5px; }
-.tdt-tool__facts b{ font-size:13.5px; font-weight:600; color:var(--ink); }
+.tdt-tool__facts b{ font-size:13px; font-weight:600; color:var(--ink); }
 .tdt-tool h2{ font-family:var(--font-display); font-size:var(--fs-lg)!important;
   font-weight:var(--fw-bold)!important; letter-spacing:var(--ls-heading);
   margin:36px 0 12px!important; }
@@ -758,7 +768,7 @@ body[class]{
 .tdt-pros h3{ color:var(--free); }
 .tdt-cons h3{ color:var(--deal); }
 .tdt-pros ul,.tdt-cons ul{ margin:0; padding-left:18px; }
-.tdt-pros li,.tdt-cons li{ font-size:13.5px; line-height:1.55; color:var(--ink-2); margin-bottom:7px; }
+.tdt-pros li,.tdt-cons li{ font-size:13px; line-height:1.55; color:var(--ink-2); margin-bottom:7px; }
 .tdt-related-title{ margin-top:48px!important; padding-top:28px; border-top:1px solid var(--line); }
 .tdt-tool__cta{ text-align:center; margin-top:40px; }
 
@@ -785,7 +795,7 @@ body[class]{
    Naming the exit ("unsubscribe in one click") at the point of commitment
    lowers the perceived cost of typing an address, and the privacy link is
    expected for an EU audience. */
-.tdt-newsletter__fine{ font-size:11.5px!important; color:var(--faint)!important;
+.tdt-newsletter__fine{ font-size:11px!important; color:var(--faint)!important;
   margin:10px 0 0!important; line-height:1.5; }
 .tdt-newsletter__fine a{ color:var(--sub); text-decoration:underline; text-underline-offset:2px; }
 
@@ -932,7 +942,7 @@ body[class]{
    otherwise "About" reads as another link rather than a new group. */
 .tdt-footer-h3--spaced{ margin-top:22px !important; }
 .tdt-footer-logo{ font-weight:var(--fw-bold); font-size:15px; color:var(--footer-ink); margin-bottom:10px; letter-spacing:-.02em; }
-.tdt-footer-col p{ color:var(--footer-muted); font-size:12.5px; line-height:1.65; margin:0; }
+.tdt-footer-col p{ color:var(--footer-muted); font-size:12px; line-height:1.65; margin:0; }
 .tdt-footer-col h3{ font-size:10px; text-transform:uppercase; letter-spacing:.08em;
   color:var(--footer-head); font-weight:700; margin:0 0 13px; }
 .tdt-footer-col a{ display:block; color:var(--footer-link)!important; font-size:13px; margin-bottom:9px; transition:color .15s; }
@@ -944,7 +954,7 @@ body[class]{
 .tdt-prose{ max-width:760px; margin:0 auto; padding-top:8px; }
 .tdt-prose h2{ font-size:22px; font-weight:700; letter-spacing:-.025em; margin:38px 0 12px; }
 .tdt-prose h3{ font-size:17px; font-weight:650; margin:28px 0 10px; }
-.tdt-prose p{ font-size:15.5px; line-height:1.72; color:var(--ink-2); margin:0 0 16px; }
+.tdt-prose p{ font-size:15px; line-height:1.72; color:var(--ink-2); margin:0 0 16px; }
 .tdt-prose ul,.tdt-prose ol{ margin:0 0 20px; padding-left:22px; }
 .tdt-prose li{ font-size:15px; line-height:1.7; color:var(--ink-2); margin-bottom:8px; }
 .tdt-prose a{ color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
@@ -971,14 +981,14 @@ body[class]{
 .single-post .wp-block-post-content ul, .single-post .wp-block-post-content ol{ margin:0 0 20px; padding-left:22px; }
 .single-post .wp-block-post-content li{ font-size:16px; line-height:1.7; color:var(--ink-2); margin-bottom:8px; }
 .single-post .wp-block-post-content a{ color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
-.single-post .wp-block-post-content table{ width:100%; border-collapse:collapse; margin:8px 0 24px; font-size:14.5px; }
+.single-post .wp-block-post-content table{ width:100%; border-collapse:collapse; margin:8px 0 24px; font-size:14px; }
 .single-post .wp-block-post-content th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em;
   color:var(--sub); font-weight:650; padding:9px 12px; border-bottom:2px solid var(--line); }
 .single-post .wp-block-post-content td{ padding:11px 12px; border-bottom:1px solid var(--line-2); color:var(--ink-2); }
 .single-post .wp-block-post-content strong{ color:var(--ink); font-weight:650; }
 .single-post .wp-block-post-content blockquote{ border-left:3px solid var(--accent); padding:4px 0 4px 18px;
   margin:0 0 20px; color:var(--sub); font-style:italic; }
-.wp-block-post-date time{ font-size:12.5px; color:var(--faint); font-weight:550; }
+.wp-block-post-date time{ font-size:12px; color:var(--faint); font-weight:550; }
 
 /* Archive/index listing (also used for /blog/) */
 .blog main .wp-block-query, .archive main .wp-block-query{ max-width:var(--max); margin:0 auto; padding:0 var(--gutter); }
@@ -1229,6 +1239,39 @@ body:has(.tdt-app) .wp-block-post-title{ margin-top:var(--s-7); }
 .tdt-toolfaq p{ font-size:var(--fs-sm); line-height:var(--lh-body);
   color:var(--ink-2); margin:0; max-width:72ch; }
 
+/* ---------- focus system ----------
+   Audited 2026-08-18: of 72 focusable elements on the home page, 34 had a
+   designed focus ring and 38 had nothing, falling through to the browser's
+   default — a 1px auto outline in orange (rgb(229,151,0) in Chrome). So
+   keyboard users were not locked out, but tabbing through the site alternated
+   between a deliberate 2px blue ring and an off-brand browser hairline. That
+   reads as unfinished, and on the dark theme the browser default sits at low
+   contrast against the page.
+
+   :where() gives this zero specificity, so it is a floor rather than an
+   override: every component that already defines its own ring keeps it, and
+   everything else stops falling back to the UA default. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+  border-radius:3px;
+}
+/* Focus must stay visible over a dark card or a colour swatch, where a blue
+   ring alone can disappear. The second ring is drawn in the page background
+   colour so there is always an edge against whatever sits underneath. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible{
+  box-shadow:0 0 0 4px var(--canvas);
+}
+/* The skip link is the first thing a keyboard user meets. It must be
+   unmissable when focused, not a 1px hairline on a 1px target. */
+.skip-link:focus,
+.skip-link:focus-visible{
+  outline:2px solid var(--accent); outline-offset:2px;
+  background:var(--paper); color:var(--ink)!important;
+  padding:12px 20px; border-radius:var(--r-sm);
+  box-shadow:0 10px 30px rgba(23,23,23,.18);
+}
+
 /* ---------- link affordance ----------
    Body links were accent-coloured but the underline was inconsistent, so on
    a page of dark text a link read as emphasis rather than as something you
@@ -1434,7 +1477,7 @@ body.nav-open{ overflow:hidden; }
 .tdt-llm-ranking{ max-width:var(--max); margin:0 auto var(--rhythm); padding:0 var(--gutter); }
 .tdt-llm-ranking__head{ margin-bottom:20px; }
 .tdt-llm-ranking__head h2{ font-size:20px; font-weight:750; letter-spacing:-.02em; margin:0 0 6px; }
-.tdt-llm-ranking__head p{ color:var(--sub); font-size:13.5px; line-height:1.6; max-width:64ch; margin:0 0 14px; }
+.tdt-llm-ranking__head p{ color:var(--sub); font-size:13px; line-height:1.6; max-width:64ch; margin:0 0 14px; }
 .tdt-llm-sort{ display:flex; gap:6px; }
 .tdt-llm-sort-btn{ font:inherit; font-size:12px; font-weight:600; padding:6px 12px;
   border-radius:999px; border:1px solid var(--line); background:var(--paper);
@@ -1469,10 +1512,10 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-legal-callout p:last-child{ margin-bottom:0; }
 
 /* ---------- trademark attribution ---------- */
-.tdt-tm-notice{ font-size:12.5px; line-height:1.6; color:var(--sub);
+.tdt-tm-notice{ font-size:12px; line-height:1.6; color:var(--sub);
   max-width:70ch; margin:0; }
 .tdt-footer-bottom p{ margin:0; }
-.tdt-footer-tm{ margin-top:8px!important; font-size:11.5px; line-height:1.55;
+.tdt-footer-tm{ margin-top:8px!important; font-size:11px; line-height:1.55;
   opacity:.75; max-width:80ch; margin-inline:auto!important; }
 .tdt-tool .tdt-tm-notice{ margin:28px auto 0; padding-top:18px;
   border-top:1px solid var(--line-2); text-align:center; }
@@ -1487,7 +1530,7 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 }
 @media(min-width:700px){ .tdt-consent{ margin-inline:auto; left:20px; right:auto; } }
 @keyframes tdt-consent-in{ from{ transform:translateY(16px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
-.tdt-consent p{ margin:0 0 14px; font-size:13.5px; line-height:1.55; color:rgba(255,255,255,.85); }
+.tdt-consent p{ margin:0 0 14px; font-size:13px; line-height:1.55; color:rgba(255,255,255,.85); }
 .tdt-consent__actions{ display:flex; gap:10px; }
 .tdt-consent__accept, .tdt-consent__decline{
   font:inherit; font-size:13px; font-weight:650; padding:9px 18px;
@@ -1498,7 +1541,7 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-consent__decline{ background:transparent; color:rgba(255,255,255,.75); border-color:rgba(255,255,255,.25); }
 .tdt-consent__decline:hover{ border-color:#fff; color:#fff; }
 .tdt-consent__link{ margin:12px 0 0!important; }
-.tdt-consent__link a{ font-size:11.5px; color:rgba(255,255,255,.5); text-decoration:underline; }
+.tdt-consent__link a{ font-size:11px; color:rgba(255,255,255,.5); text-decoration:underline; }
 
 /* ---------- open-source toggle & clear filters ----------
    A binary filter reads better as one switch than as an All/Open chip pair,
@@ -1506,7 +1549,7 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-filter-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:16px; }
 .tdt-toggle{
   display:inline-flex; align-items:center; gap:8px;
-  font:inherit; font-size:12.5px; font-weight:600; padding:7px 14px 7px 11px;
+  font:inherit; font-size:12px; font-weight:600; padding:7px 14px 7px 11px;
   border-radius:999px; border:1px solid var(--line); background:var(--paper);
   color:var(--ink-2); cursor:pointer; transition:all .15s; }
 .tdt-toggle__dot{
@@ -1518,7 +1561,7 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-toggle.is-active .tdt-toggle__dot{ background:var(--oss); border-color:var(--oss); }
 .tdt-toggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .tdt-clear{
-  font:inherit; font-size:12.5px; font-weight:550; padding:7px 12px;
+  font:inherit; font-size:12px; font-weight:550; padding:7px 12px;
   border:none; background:none; color:var(--sub); cursor:pointer;
   text-decoration:underline; text-underline-offset:2px; border-radius:6px; }
 .tdt-clear:hover{ color:var(--ink); }
@@ -1533,9 +1576,9 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-oss-panel__label{ font-size:12px; font-weight:700; letter-spacing:.02em;
   text-transform:uppercase; color:var(--oss); }
 .tdt-oss-panel__body{ display:flex; align-items:center; gap:14px; flex-wrap:wrap;
-  font-size:13.5px; color:var(--ink-2); }
+  font-size:13px; color:var(--ink-2); }
 .tdt-oss-panel__lic{ font-family:ui-monospace,"SF Mono",Menlo,monospace;
-  font-size:12.5px; background:rgba(255,255,255,.7); padding:3px 8px;
+  font-size:12px; background:rgba(255,255,255,.7); padding:3px 8px;
   border-radius:5px; color:var(--oss); font-weight:600; }
 .tdt-oss-panel__body a{ color:var(--oss); font-weight:650; text-decoration:underline;
   text-underline-offset:2px; }
@@ -1591,7 +1634,7 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
   border:1px solid rgba(15,118,110,.16); border-radius:var(--r-lg); }
 .tdt-oss-stat{ text-align:center; }
 .tdt-oss-stat__n{ display:block; font-size:30px; font-weight:750; letter-spacing:-.03em; color:var(--oss); }
-.tdt-oss-stat__l{ display:block; font-size:12.5px; color:var(--ink-2); margin-top:2px; }
+.tdt-oss-stat__l{ display:block; font-size:12px; color:var(--ink-2); margin-top:2px; }
 
 /* Swap rows: a three-column "instead of X → try Y" reads faster than a table
    and degrades to stacked blocks on mobile without a horizontal scroll. */
@@ -1602,7 +1645,7 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
   border:1px solid var(--line); border-radius:var(--r);
   background:var(--paper); transition:border-color .15s; }
 .tdt-swap__row:hover{ border-color:#D4D4D8; }
-.tdt-swap__label{ display:block; font-size:10.5px; font-weight:650; letter-spacing:.06em;
+.tdt-swap__label{ display:block; font-size:11px; font-weight:650; letter-spacing:.06em;
   text-transform:uppercase; color:var(--faint); margin-bottom:4px; }
 .tdt-swap__from a, .tdt-swap__plain{ font-size:15px; font-weight:650; color:var(--ink); }
 .tdt-swap__from a{ text-decoration:none; }
@@ -1638,7 +1681,7 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-faq-trigger{
   width:100%; padding:20px 0; background:none; border:none; cursor:pointer;
   display:flex; justify-content:space-between; align-items:center; gap:16px;
-  font-family:inherit; font-size:15.5px; font-weight:650; color:var(--ink);
+  font-family:inherit; font-size:15px; font-weight:650; color:var(--ink);
   text-align:left; letter-spacing:-.01em; transition:color .18s; }
 .tdt-faq-trigger:hover{ color:var(--accent); }
 .tdt-faq-trigger:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:4px; }
@@ -1651,11 +1694,11 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-faq-answer{ overflow:hidden; max-height:0; transition:max-height .26s ease; }
 .tdt-faq-item.is-open .tdt-faq-answer{ max-height:420px; }
 .tdt-faq-answer p{ margin:0; padding:0 0 20px; color:var(--sub);
-  font-size:14.5px; line-height:1.7; max-width:65ch; }
+  font-size:14px; line-height:1.7; max-width:65ch; }
 
 /* ==================== SUBMIT-A-TOOL FORM ==================== */
 .tdt-form-section{ max-width:620px; margin:0 auto; }
-.tdt-form-intro{ color:var(--sub); font-size:14.5px; line-height:1.7; margin:0 0 28px; }
+.tdt-form-intro{ color:var(--sub); font-size:14px; line-height:1.7; margin:0 0 28px; }
 .tdt-form-group{ margin-bottom:20px; }
 .tdt-form-group label{ display:block; font-size:13px; font-weight:650;
   color:var(--ink-2); margin-bottom:7px; letter-spacing:-.005em; }
@@ -1672,14 +1715,14 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-form-group select:focus,
 .tdt-form-group textarea:focus{
   outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(36,84,255,.12); }
-.tdt-form-hint{ font-size:12.5px; color:var(--sub); margin:6px 0 0; }
+.tdt-form-hint{ font-size:12px; color:var(--sub); margin:6px 0 0; }
 .tdt-form-submit{
   background:var(--solid); color:var(--solid-ink); border:none; border-radius:999px;
   padding:13px 28px; font-family:inherit; font-size:14px; font-weight:650;
   cursor:pointer; transition:background .16s, transform .16s; }
 .tdt-form-submit:hover{ background:var(--accent); transform:translateY(-1px); }
 .tdt-form-submit:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
-.tdt-form-note{ font-size:12.5px; color:var(--sub); margin:14px 0 0; line-height:1.6; }
+.tdt-form-note{ font-size:12px; color:var(--sub); margin:14px 0 0; line-height:1.6; }
 .tdt-form-msg{ margin-top:18px; padding:14px 16px; border-radius:var(--r);
   font-size:14px; line-height:1.6; }
 .tdt-form-msg--ok{ background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; }
@@ -1779,11 +1822,16 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   }
 
-  function closeNav(){
+  function closeNav(opts){
+    var wasOpen = nav.classList.contains('is-open');
     toggle.classList.remove('is-open');
     nav.classList.remove('is-open');
     document.body.classList.remove('nav-open');
     toggle.setAttribute('aria-expanded', 'false');
+    /* Return focus to the control that opened it, but only when the user
+       dismissed the menu — not when they followed a link out of it, where
+       stealing focus back would fight the page they just asked for. */
+    if (wasOpen && opts && opts.restoreFocus) { toggle.focus(); }
   }
   function openNav(){
     syncHeaderH();
@@ -1791,10 +1839,17 @@ document.addEventListener('DOMContentLoaded', function(){
     nav.classList.add('is-open');
     document.body.classList.add('nav-open');
     toggle.setAttribute('aria-expanded', 'true');
+    /* Move focus into the panel. Without this the menu opens visually but the
+       keyboard is still on the toggle, so the next Tab walks the page behind
+       the overlay — the user is navigating something they cannot see. The nav
+       carries tabindex="-1" so it can receive focus without joining the tab
+       order itself. */
+    nav.focus({ preventScroll: true });
   }
 
   toggle.addEventListener('click', function(){
-    (nav.classList.contains('is-open') ? closeNav : openNav)();
+    if (nav.classList.contains('is-open')) { closeNav({ restoreFocus: true }); }
+    else { openNav(); }
   });
   nav.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', closeNav); });
   // Any click that is neither the panel nor the toggle closes the menu. The
@@ -1805,7 +1860,19 @@ document.addEventListener('DOMContentLoaded', function(){
     closeNav();
   });
   document.addEventListener('keydown', function(e){
-    if ('Escape' === e.key) { closeNav(); }
+    if ('Escape' === e.key) { closeNav({ restoreFocus: true }); }
+
+    /* Trap Tab inside the open panel. The menu covers the whole screen, so
+       without this the tab order continues into the page underneath it. */
+    if ('Tab' !== e.key || ! nav.classList.contains('is-open')) { return; }
+    var items = nav.querySelectorAll('a[href], button');
+    if (! items.length) { return; }
+    var first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === nav)) {
+      e.preventDefault(); last.focus();
+    } else if (! e.shiftKey && document.activeElement === last) {
+      e.preventDefault(); first.focus();
+    }
   });
   window.addEventListener('resize', function(){
     if (document.body.classList.contains('nav-open')) { syncHeaderH(); }
@@ -1832,7 +1899,7 @@ add_action( 'wp_head', function () { ?>
 .tdt-index__list{ list-style:none!important; margin:0!important; padding:0!important;
   columns:4; column-gap:28px; }
 .tdt-index__list li{ margin:0 0 7px; break-inside:avoid; }
-.tdt-index__list a{ font-size:13.5px; color:var(--ink-2)!important; text-decoration:none!important;
+.tdt-index__list a{ font-size:13px; color:var(--ink-2)!important; text-decoration:none!important;
   line-height:1.45; }
 .tdt-index__list a:hover{ color:var(--accent)!important; text-decoration:underline!important; }
 @media(max-width:980px){ .tdt-index__list{ columns:3; } }
