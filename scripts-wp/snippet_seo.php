@@ -23,7 +23,16 @@ function tdt_seo_description() {
 	}
 	if ( is_tax( 'tool_category' ) || is_tax( 'tool_persona' ) ) {
 		$term = get_queried_object();
-		if ( $term && ! empty( $term->description ) ) { return wp_strip_all_tags( $term->description ); }
+		if ( $term && ! empty( $term->description ) ) {
+			/* The term description does double duty: it is the on-page intro
+			   AND the meta description. Those want different lengths — the
+			   intro needs ~200 words to not read as a thin category page,
+			   the meta tag gets cut by Google at ~160 characters. Returning
+			   it whole meant a 200-word meta tag, most of it discarded and
+			   the useful part buried. Truncated here at a word boundary so
+			   the intro can be as long as it needs to be. */
+			return tdt_truncate_at_word( wp_strip_all_tags( $term->description ), 158 );
+		}
 		if ( $term ) {
 			/* The old fallback ran to 63 characters, wasting roughly half the
 			   space Google renders and saying nothing a searcher could act on.

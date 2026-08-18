@@ -691,7 +691,13 @@ add_filter( 'the_content', function ( $content ) {
 				) ),
 			) );
 			if ( $rel->have_posts() ) : ?>
-				<h2 class="tdt-related-title">Related tools</h2>
+				<?php /* "Figma alternatives" is a real, high-intent query with far
+				   more volume than "Figma related tools" — nobody searches the
+				   latter. Naming the tool in the heading also makes the section
+				   self-describing when Google lifts it as a jump-to link. */ ?>
+				<h2 class="tdt-related-title"><?php
+					/* translators: %s: tool name */
+					echo esc_html( get_the_title( $id ) ); ?> alternatives and related tools</h2>
 				<div class="tdt-grid">
 					<?php while ( $rel->have_posts() ) { $rel->the_post(); echo tdt_tool_card( get_the_ID() ); } wp_reset_postdata(); ?>
 				</div>
