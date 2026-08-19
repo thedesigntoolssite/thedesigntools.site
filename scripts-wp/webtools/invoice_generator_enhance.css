@@ -262,3 +262,15 @@
     -webkit-overflow-scrolling:touch; }
   .tdt-app #invoice-tool #items-table input{ min-width:72px; }
 }
+
+/* ── Width, deliberately narrower than the other tools ────────────────────
+   The other four tools use the full shell (shared_tool_layout.css,
+   1376px) because a canvas benefits from the room. Invoice is a form next
+   to a portrait document, not a canvas — at the full width its inputs and
+   the page preview were reported as reading too wide/spread out. Capped
+   at the theme's own --wp--style--global--wide-size (1100px), the same
+   token WordPress itself uses for "wider than body text, not edge to
+   edge" elsewhere on the site, rather than an arbitrary number. */
+.tdt-app--invoice-generator{
+  max-width:min(100%, var(--wp--style--global--wide-size, 1100px)) !important;
+}

@@ -248,7 +248,19 @@ function tdt_app_chrome_css() {
    what "everything else on the page" currently is. :fullscreen only
    matches while active; the rest is just giving the tool room to breathe
    once it owns the whole screen instead of a content column. */
-.tdt-fullscreen-root{ position:relative; }
+/* This div is now the direct child of WordPress's own .entry-content on
+   the two plain-page tools (CMF, invoice) — and WordPress's core block
+   layout caps any direct child of .is-layout-constrained that isn't
+   .alignwide/.alignfull at its theme's configured content width (700px
+   here), via `.is-layout-constrained > :where(...){ max-width:... }`.
+   :where() gives that rule zero specificity, so any ordinary class
+   selector overrides its max-width outright — confirmed live: without
+   this, .tdt-app's own max-width:1376px (shared_tool_layout.css) never
+   got a chance to bind, because ITS parent was already capped at 700px
+   regardless of what .tdt-app itself allowed. Elementor pages never had
+   this wrapper in a .is-layout-constrained context to begin with, so
+   this is a no-op there. */
+.tdt-fullscreen-root{ position:relative; max-width:100%; }
 .tdt-fullscreen-root:fullscreen{
   background:var(--paper); padding:var(--s-6); overflow:auto;
   display:flex; flex-direction:column;
@@ -273,6 +285,15 @@ function tdt_app_chrome_css() {
    put in the corner regardless of scroll position within the fullscreened
    content. */
 .tdt-fullscreen-root:fullscreen .tdt-fullscreen-toggle{ position:fixed; top:var(--s-4); right:var(--s-4); z-index:5; }
+/* Removed on phones by request: the Fullscreen API is inconsistently
+   supported there (older iOS Safari lacks it for arbitrary elements
+   entirely — the JS feature-detect already hides it on those), and on
+   the ones where it does work, the tool is already using the full
+   width of the screen, so the control adds a target without adding
+   room. */
+@media(max-width:640px){
+  .tdt-fullscreen-bar{ display:none; }
+}
 
 /* Tool switcher — same glass treatment as the site header, so it reads as
    site chrome rather than something bolted on. */
