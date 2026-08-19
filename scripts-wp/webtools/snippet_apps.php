@@ -7686,6 +7686,28 @@ TDT_CMF_SPEC_GENERATOR_JS
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   align-items:start;
 }
+/* minmax(0,1fr) above sizes the grid TRACKS correctly, but a grid ITEM's
+   own min-width still defaults to auto (its content's min-content size)
+   regardless of how its track is sized — the track can be narrow while
+   the item placed in it still overflows that track. .invoice-form and
+   .invoice-preview are those items; without this they were the reason
+   the whole page grew a horizontal scrollbar on narrow screens instead
+   of the six-column line-item table scrolling in its own box the way
+   the rule below intends. Same root cause the other four tools already
+   had a fix for (build.py's .app > * rule) that invoice's own #invoice-
+   tool grid was never covered by, since it doesn't use the shared .app
+   shell class. */
+.tdt-app #invoice-tool .invoice-form,
+.tdt-app #invoice-tool .invoice-preview{ min-width:0; }
+/* fieldset is a second, independent source of the same failure: browsers
+   give it an intrinsic minimum width based on its content regardless of
+   any ancestor's min-width:0, a long-standing cross-browser quirk (not a
+   flex/grid-specific one). Confirmed live: with only the fix above,
+   #invoice-tool's own children correctly stopped forcing the layout
+   viewport wider, but each individual fieldset (Your Company, Bill To,
+   Totals & Notes) still did — the six-input line-item table lives inside
+   one of them. */
+.tdt-app #invoice-tool fieldset{ min-width:0; }
 @media(max-width:920px){
   .tdt-app #invoice-tool{ grid-template-columns:minmax(0,1fr); }
 }
@@ -7693,8 +7715,16 @@ TDT_CMF_SPEC_GENERATOR_JS
   /* The line-item table has six columns and cannot usefully shrink further;
      let it scroll in its own box rather than crushing the inputs. */
   .tdt-app #invoice-tool #items-table{ display:block; overflow-x:auto;
-    -webkit-overflow-scrolling:touch; }
+    -webkit-overflow-scrolling:touch; max-width:100%; }
   .tdt-app #invoice-tool #items-table input{ min-width:72px; }
+  /* The document preview's own line-item table had no mobile handling at
+     all — no min-width floor on its cells (so it never looked "broken"
+     the way a bare unstyled table would), but no overflow-x:auto either,
+     so it silently pushed the page wide the same way #items-table did
+     before the rule above. Wrapped the same way, on the table itself
+     since .preview-table has no dedicated container element to target. */
+  .tdt-app #invoice-tool .preview-table{ display:block; overflow-x:auto;
+    -webkit-overflow-scrolling:touch; max-width:100%; }
 }
 
 /* ── Width, deliberately narrower than the other tools ────────────────────

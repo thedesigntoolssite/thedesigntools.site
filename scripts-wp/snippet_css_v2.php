@@ -1246,9 +1246,20 @@ body.search .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{ margin
    own font-size with !important. Without matching it, this rule loses
    despite the higher specificity from :has() — confirmed live after the
    first deploy shipped with no !important and the title measured 38px,
-   unchanged. */
+   unchanged.
+
+   margin-bottom: .tdt-tool-h1 (the other three tools) carries 0 top /
+   var(--s-5) bottom. This title needs the opposite top value — 48px, not
+   0, because it clears the floating header from a different ancestor
+   chain than Elementor's own section padding provides — but had no
+   bottom margin of its own, so it sat flush against the tool switcher
+   below it while the other three tools kept a 24px gap there. Matched to
+   the same var(--s-5) now so the rhythm below the title reads the same
+   everywhere even though the rhythm above it, for template reasons,
+   still doesn't. */
 body:has(.tdt-app) .wp-block-post-title{
-  margin-top:var(--s-7); font-size:var(--fs-2xl) !important; font-weight:var(--fw-bold) !important;
+  margin-top:var(--s-7); margin-bottom:var(--s-5) !important;
+  font-size:var(--fs-2xl) !important; font-weight:var(--fw-bold) !important;
 }
 @media(max-width:640px){
   body:has(.tdt-app) .wp-block-post-title{ margin-top:var(--s-5); font-size:var(--fs-xl) !important; }
