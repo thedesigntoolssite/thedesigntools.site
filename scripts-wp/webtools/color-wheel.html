@@ -70,6 +70,8 @@ button{font-family:var(--font-sans)}
 .color-row .label{font-weight:var(--fw-semi);color:var(--faint);width:32px;flex-shrink:0;text-transform:uppercase;font-size:10px;letter-spacing:var(--ls-caps)}
 .color-row .value{flex:1;font-family:var(--font-mono);color:var(--ink);cursor:pointer;word-break:break-all}
 .color-row .value:hover{color:var(--accent)}
+.color-row .hex-edit-input{flex:1;font-family:var(--font-mono);font-size:inherit;color:var(--ink);background:transparent;border:none;padding:0;outline:none;cursor:text;min-width:0}
+.color-row .hex-edit-input:focus{color:var(--accent)}
 .color-row .copy-btn{width:28px;height:28px;border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--faint);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0;font-size:12px}
 .color-row .copy-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 
@@ -150,7 +152,7 @@ button{font-family:var(--font-sans)}
     <div class="panel-section">
       <div class="panel-label">Base Color</div>
       <div class="color-values">
-        <div class="color-row"><span class="label">HEX</span><span class="value" id="hexVal" onclick="copyText(this.textContent)">#6c5ce7</span><button class="copy-btn" onclick="copyText(document.getElementById('hexVal').textContent)" title="Copy HEX">&#x2398;</button></div>
+        <div class="color-row"><span class="label">HEX</span><input class="value hex-edit-input" id="hexVal" type="text" value="#6c5ce7" spellcheck="false" autocomplete="off" maxlength="7" title="Type a hex code and press Enter"><button class="copy-btn" onclick="copyText(document.getElementById('hexVal').value)" title="Copy HEX">&#x2398;</button></div>
         <div class="color-row"><span class="label">RGB</span><span class="value" id="rgbVal" onclick="copyText(this.textContent)">108, 92, 231</span><button class="copy-btn" onclick="copyText(document.getElementById('rgbVal').textContent)" title="Copy RGB">&#x2398;</button></div>
         <div class="color-row"><span class="label">HSL</span><span class="value" id="hslVal" onclick="copyText(this.textContent)">262, 75%, 64%</span><button class="copy-btn" onclick="copyText(document.getElementById('hslVal').textContent)" title="Copy HSL">&#x2398;</button></div>
       </div>
@@ -186,6 +188,12 @@ button{font-family:var(--font-sans)}
   </div>
 </aside>
 <main class="main-panel">
+  <div class="tdt-canvas-header">
+    <span class="tdt-canvas-header__title">Wheel</span>
+    <div class="tdt-canvas-header__actions">
+      <button class="tdt-export-btn" id="tdtWheelExportBtn" type="button">Export</button>
+    </div>
+  </div>
   <div class="wheel-panel">
     <div class="wheel-container">
       <svg id="colorWheel" viewBox="0 0 320 320"></svg>
@@ -297,7 +305,7 @@ function updateSliders(){
 function updateColorValues(){
   const hex=CM.hslToHex(state.baseHue,state.baseSat,state.baseLight);
   const{r,g,b}=CM.hexToRgb(hex);
-  document.getElementById('hexVal').textContent=hex.toUpperCase();
+  document.getElementById('hexVal').value=hex.toUpperCase();
   document.getElementById('rgbVal').textContent=`${r}, ${g}, ${b}`;
   document.getElementById('hslVal').textContent=`${state.baseHue}, ${state.baseSat}%, ${state.baseLight}%`;
   document.getElementById('wheelCenter').textContent=hex.toUpperCase();
@@ -584,8 +592,27 @@ generatePalette();renderHistory();
   document.querySelectorAll('.harmony-btn').forEach(function(btn){
     btn.addEventListener('click', tdtPushBase);
   });
+  /* The hex field used to be a read-only span you could click to copy — the
+     wheel and the sliders were the only way to actually pick a colour, with
+     no precise entry point at all. Now editable: type a hex code, commit on
+     blur/Enter, same as typing one anywhere else in the suite. Invalid text
+     reverts to the current colour rather than breaking state. */
   var hexVal = document.getElementById('hexVal');
-  if (hexVal) { hexVal.addEventListener('click', tdtPushBase); }
+  if (hexVal) {
+    hexVal.addEventListener('change', function(){
+      var v = hexVal.value.trim();
+      if (!/^#?[0-9a-f]{6}$/i.test(v) && !/^#?[0-9a-f]{3}$/i.test(v)) {
+        hexVal.value = CM.hslToHex(state.baseHue, state.baseSat, state.baseLight).toUpperCase();
+        return;
+      }
+      if (v[0] !== '#') { v = '#' + v; }
+      if (v.length === 4) {
+        v = '#' + v[1]+v[1] + v[2]+v[2] + v[3]+v[3];
+      }
+      window.tdtApplySwatch(v);
+      tdtPushBase();
+    });
+  }
 
   /* 2. Accept an incoming colour from the tray. Converts hex to HSL and
      drives it through the tool's own committed-update path (set state, save
@@ -620,6 +647,14 @@ generatePalette();renderHistory();
     }
     generatePalette();
   })();
+
+  var tdtWheelExportBtn = document.getElementById('tdtWheelExportBtn');
+  if (tdtWheelExportBtn) {
+    tdtWheelExportBtn.addEventListener('click', function(){
+      var exportTab = document.querySelector('.tab[data-tab="export"]');
+      if (exportTab) { exportTab.click(); }
+    });
+  }
 </script>
 </body>
 </html>

@@ -527,7 +527,13 @@
     <div class="gg-container">
         <!-- LEFT: PREVIEW AREA -->
         <div class="gg-preview-section">
-            
+            <div class="tdt-canvas-header">
+                <span class="tdt-canvas-header__title">Preview</span>
+                <div class="tdt-canvas-header__actions">
+                    <button class="tdt-export-btn" id="tdtGradientExportBtn" type="button">Export</button>
+                </div>
+            </div>
+
             <!-- Presets Tray -->
             <div class="gg-control-group" style="margin-bottom: -0.5rem;">
                 <label>Quick Presets</label>
@@ -745,6 +751,37 @@
                 render();
             });
 
+            /* The native picker alone means the only way to get an exact
+               shade is dragging inside its saturation square — imprecise
+               with a mouse. A hex field next to it makes exact entry
+               possible, same as typing a hex code anywhere else in the
+               suite. Committed on change (blur/Enter), not input, so it
+               does not fight the user mid-keystroke; render() re-derives
+               this same field from state afterwards regardless. */
+            const hexInput = document.createElement('input');
+            hexInput.type = 'text';
+            hexInput.className = 'gg-stop-hex';
+            hexInput.value = stop.color;
+            hexInput.spellcheck = false;
+            hexInput.autocomplete = 'off';
+            hexInput.maxLength = 7;
+            hexInput.title = 'Type a hex code and press Enter';
+            hexInput.dataset.index = index;
+            hexInput.addEventListener('change', (e) => {
+                var v = e.target.value.trim();
+                if (v[0] !== '#') { v = '#' + v; }
+                if (/^#[0-9a-f]{3}$/i.test(v)) {
+                    v = '#' + v[1]+v[1] + v[2]+v[2] + v[3]+v[3];
+                }
+                if (!/^#[0-9a-f]{6}$/i.test(v)) {
+                    e.target.value = state.stops[index].color;
+                    return;
+                }
+                state.stops[index].color = v;
+                clearActivePreset();
+                render();
+            });
+
             const posInput = document.createElement('input');
             posInput.type = 'range';
             posInput.min = 0; posInput.max = 100; posInput.value = stop.position;
@@ -770,6 +807,7 @@
             });
 
             group.appendChild(colorInput);
+            group.appendChild(hexInput);
             group.appendChild(posInput);
             group.appendChild(removeBtn);
             stopsContainer.appendChild(group);
@@ -1066,14 +1104,14 @@ module.exports = {
     if (stopsContainer) {
       var tdtActiveStopIndex = 0;
       stopsContainer.addEventListener('focusin', function(e){
-        if (e.target.matches('input[type="color"]')) {
+        if (e.target.matches('input[type="color"], .gg-stop-hex')) {
           tdtActiveStopIndex = parseInt(e.target.dataset.index, 10) || 0;
         }
       });
       stopsContainer.addEventListener('change', function(e){
         tdtSaveGradientState();
         if (typeof window.tdtAddSwatch !== 'function') { return; }
-        if (e.target.matches('input[type="color"]')) {
+        if (e.target.matches('input[type="color"], .gg-stop-hex')) {
           window.tdtAddSwatch(e.target.value);
         }
       });
@@ -1131,6 +1169,14 @@ module.exports = {
       clearActivePreset();
       render();
     })();
+
+    var tdtGradientExportBtn = wrapper.querySelector('#tdtGradientExportBtn');
+    if (tdtGradientExportBtn) {
+      tdtGradientExportBtn.addEventListener('click', function(){
+        var exportTab = wrapper.querySelector('.gg-tab-btn[data-tab="export"]');
+        if (exportTab) { exportTab.click(); }
+      });
+    }
 })();
 </script>
 

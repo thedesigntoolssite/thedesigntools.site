@@ -24,10 +24,22 @@
   --text-muted:var(--faint);
 
   /* Interactive. The tool shipped indigo #6366f1; the site's blue is the
-     one that has been contrast-checked against every surface here. */
-  --accent:var(--accent);
-  --accent-hover:var(--accent);
-  --accent-glow:color-mix(in srgb, var(--accent) 28%, transparent);
+     one that has been contrast-checked against every surface here.
+
+     Via --tdt-site-accent (shared_tool_layout.css), not var(--accent)
+     directly: this selector is the SAME one the tool's own earlier <style>
+     block used to define --accent in the first place, so `--accent:
+     var(--accent)` here was a self-reference. A custom property that
+     depends on itself — even indirectly, even across two separate rules
+     for the same selector — computes as guaranteed-invalid, which for an
+     inherited property means empty for this element and everything below
+     it. Confirmed live: every var(--accent) use in this tool's own CSS
+     (tab underline, stop-handle focus ring, preset selection border, and
+     the new .tdt-export-btn) was silently falling through to no accent at
+     all, not the intended site blue. */
+  --accent:var(--tdt-site-accent);
+  --accent-hover:var(--tdt-site-accent);
+  --accent-glow:color-mix(in srgb, var(--tdt-site-accent) 28%, transparent);
 
   --border:var(--line);
 
@@ -441,3 +453,16 @@
   margin:calc(var(--s-5) * -1) calc(var(--s-5) * -1) var(--s-4) !important;
   padding:0 var(--s-4) !important;
 }
+
+/* Hex field next to each stop's native picker — the picker alone means the
+   only way to land on an exact shade is dragging inside its saturation
+   square, which the wildcard reset above also strips bare (0 padding, no
+   border) without this. */
+.tdt-app .gg-stop-hex{
+  flex:1 1 90px; min-width:80px;
+  font-family:var(--font-mono) !important; font-size:var(--fs-xs) !important;
+  color:var(--ink) !important; background:var(--paper) !important;
+  border:1px solid var(--line) !important; border-radius:var(--r-sm) !important;
+  padding:var(--s-2) var(--s-3) !important; min-height:44px;
+}
+.tdt-app .gg-stop-hex:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent) !important; }

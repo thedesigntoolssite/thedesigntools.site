@@ -218,6 +218,12 @@ button{font-family:var(--font-sans)}
   </div>
 </aside>
 <main class="main-panel">
+  <div class="tdt-canvas-header">
+    <span class="tdt-canvas-header__title">Result</span>
+    <div class="tdt-canvas-header__actions">
+      <button class="tdt-export-btn" id="tdtContrastExportBtn" type="button">Copy Summary</button>
+    </div>
+  </div>
   <div class="ratio-display" id="ratioDisplay">
     <div>
       <div class="ratio-number" id="ratioNumber">12.51</div>
@@ -544,6 +550,25 @@ addToHistory();renderPaletteInput();renderPalettePairs();updateAll();
     }
     updateAll();
   })();
+
+  var tdtContrastExportBtn = document.getElementById('tdtContrastExportBtn');
+  if (tdtContrastExportBtn) {
+    tdtContrastExportBtn.addEventListener('click', function(){
+      var lines = [
+        'Contrast check: ' + state.fg.toUpperCase() + ' on ' + state.bg.toUpperCase(),
+        'Ratio: ' + document.getElementById('ratioNumber').textContent + ':1',
+        'Large text: ' + document.getElementById('badgeAALarge').textContent + ' / ' + document.getElementById('badgeAAALarge').textContent,
+        'Small text: ' + document.getElementById('badgeAASmall').textContent + ' / ' + document.getElementById('badgeAAASmall').textContent,
+        'UI elements: ' + document.getElementById('badgeAAUI').textContent
+      ];
+      var text = lines.join('\n');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function(){ showToast('Summary copied'); });
+      } else {
+        showToast('Copy not available');
+      }
+    });
+  }
 </script>
 </body>
 </html>

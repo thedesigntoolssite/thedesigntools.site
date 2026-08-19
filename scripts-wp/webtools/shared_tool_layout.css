@@ -49,6 +49,16 @@
      has to move with it — nothing derives it automatically. */
   max-width:1376px;
   margin-inline:auto;
+
+  /* An alias, not a duplicate. gradient_generator_enhance.css needs to point
+     its own --accent at the site's --accent, but writing that directly as
+     `--accent:var(--accent)` on the same selector that already redefines
+     --accent is a self-reference — CSS treats it as a cycle and the whole
+     chain resolves to nothing, which is exactly what was happening (see
+     that file's comment). Captured here, one level up, where --accent is
+     still unambiguously the site's own inherited value, so anything below
+     can reach it under a name nothing else redefines. */
+  --tdt-site-accent:var(--accent);
 }
 
 /* --------------------------------------------------------------- shells --
@@ -103,6 +113,41 @@
   font-family:var(--font-sans);
   border-radius:var(--r-sm);
 }
+
+/* --------------------------------------------------------- canvas header --
+   The primary export action lived in a different place in every tool: a
+   sidebar tab (wheel, gradient), a row above the document (invoice), a row
+   above the generated table (CMF) — and nowhere at all on the contrast
+   checker, which only had per-value Copy buttons. One slot now: a header
+   strip at the top of the canvas, title on the left, the export action on
+   the right, same button in every tool regardless of what it triggers
+   underneath. CMF and invoice already had a row roughly this shape, so
+   they get this class added to their own markup rather than a new one.
+
+   !important throughout: the gradient tool resets every descendant of its
+   wrapper with `#wp-gradient-tool-wrapper * { margin:0; padding:0; }` — an
+   ID selector, which outranks any number of classes regardless of source
+   order. Without !important this class rendered as an unpadded, colourless
+   sliver of text on that one tool while looking correct on the other four. */
+.tdt-app .tdt-canvas-header{
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  flex-wrap:wrap; gap:var(--s-3) !important;
+  padding-bottom:var(--s-4) !important; margin-bottom:var(--s-4) !important;
+  border-bottom:1px solid var(--line) !important;
+}
+.tdt-app .tdt-canvas-header__title{
+  font-weight:var(--fw-semi); font-size:var(--fs-sm) !important; color:var(--ink) !important;
+}
+.tdt-app .tdt-canvas-header__actions{ display:flex !important; gap:var(--s-2) !important; flex-wrap:wrap; }
+.tdt-app .tdt-export-btn{
+  display:inline-flex !important; align-items:center !important; gap:6px !important;
+  padding:var(--s-2) var(--s-4) !important; border-radius:var(--r-sm) !important;
+  background:var(--accent) !important; color:var(--accent-ink) !important; border:1px solid transparent !important;
+  font-weight:var(--fw-medium) !important; font-size:var(--fs-sm) !important; font-family:var(--font-sans);
+  cursor:pointer; line-height:1.2; text-decoration:none;
+}
+.tdt-app .tdt-export-btn:hover{ filter:brightness(1.08); }
+.tdt-app .tdt-export-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* Responsive behaviour lives in shared_tool_responsive.css, which build.py
    appends AFTER each tool's _enhance.css. It has to load last: the enhance

@@ -164,8 +164,9 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 	   hook — this shortcode does not know or care how any given tool applies
 	   one. */
 	$out .= '<div class="tdt-swatch-tray" id="tdt-swatch-tray" hidden>'
-		. '<span class="tdt-swatch-tray__label">Recent colours</span>'
+		. '<span class="tdt-swatch-tray__label" title="Colours are added automatically when you pick one in any tool">Recent colours</span>'
 		. '<div class="tdt-swatch-tray__list" id="tdt-swatch-tray-list" role="list"></div>'
+		. '<button type="button" class="tdt-swatch-tray__clear" id="tdt-swatch-tray-clear">Clear all</button>'
 		. '</div>';
 
 	$out .= '<div class="tdt-app tdt-app--' . esc_attr( $slug ) . '"';
@@ -270,7 +271,8 @@ function tdt_app_chrome_css() {
   letter-spacing:var(--ls-caps); text-transform:uppercase;
   color:var(--faint); flex:0 0 auto;
 }
-.tdt-swatch-tray__list{ display:flex; flex-wrap:wrap; gap:6px; }
+.tdt-swatch-tray__list{ display:flex; flex-wrap:wrap; gap:8px; }
+.tdt-swatch-tray__item{ position:relative; display:inline-flex; }
 .tdt-swatch-tray__swatch{
   width:28px; height:28px; border-radius:999px; padding:0;
   border:1px solid var(--control-line); cursor:pointer;
@@ -279,6 +281,26 @@ function tdt_app_chrome_css() {
 }
 .tdt-swatch-tray__swatch:hover{ transform:scale(1.12); border-color:var(--ink); }
 .tdt-swatch-tray__swatch:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+/* Always visible, not hover-only — a hover-only delete control is invisible
+   on touch, which is exactly the "not clear or simple" complaint this is
+   fixing. Small enough to stay out of the way of the swatch itself. */
+.tdt-swatch-tray__remove{
+  position:absolute; top:-5px; right:-5px; z-index:1;
+  width:15px; height:15px; padding:0; border-radius:999px;
+  background:var(--paper); border:1px solid var(--control-line);
+  color:var(--faint); font-size:10px; line-height:1;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+}
+.tdt-swatch-tray__remove:hover{ background:var(--red,#B42318); border-color:var(--red,#B42318); color:#fff; }
+.tdt-swatch-tray__remove:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+.tdt-swatch-tray__clear{
+  margin-left:auto; flex:0 0 auto;
+  font-size:var(--fs-2xs); color:var(--faint);
+  background:none; border:none; cursor:pointer;
+  text-decoration:underline; text-underline-offset:2px; padding:4px;
+}
+.tdt-swatch-tray__clear:hover{ color:var(--ink); }
 
 @media(max-width:900px){
   .tdt-app-switch{ margin-top:var(--s-5); }
@@ -316,6 +338,9 @@ function tdt_swatch_tray_js() {
     var swatches = read();
     list.innerHTML = '';
     swatches.forEach(function(hex){
+      var item = document.createElement('span');
+      item.className = 'tdt-swatch-tray__item';
+
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'tdt-swatch-tray__swatch';
@@ -323,7 +348,18 @@ function tdt_swatch_tray_js() {
       b.title = hex + ' — click to use';
       b.setAttribute('aria-label', 'Use colour ' + hex);
       b.dataset.hex = hex;
-      list.appendChild(b);
+      item.appendChild(b);
+
+      var rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'tdt-swatch-tray__remove';
+      rm.title = 'Remove ' + hex;
+      rm.setAttribute('aria-label', 'Remove ' + hex + ' from recent colours');
+      rm.dataset.hex = hex;
+      rm.textContent = '×';
+      item.appendChild(rm);
+
+      list.appendChild(item);
     });
     tray.hidden = swatches.length === 0;
   }
@@ -343,6 +379,12 @@ function tdt_swatch_tray_js() {
   };
 
   list.addEventListener('click', function(e){
+    var rm = e.target.closest('.tdt-swatch-tray__remove');
+    if (rm) {
+      write(read().filter(function(h){ return h !== rm.dataset.hex; }));
+      render();
+      return;
+    }
     var btn = e.target.closest('.tdt-swatch-tray__swatch');
     if (!btn) { return; }
     var hex = btn.dataset.hex;
@@ -352,6 +394,14 @@ function tdt_swatch_tray_js() {
       navigator.clipboard.writeText(hex).catch(function(){});
     }
   });
+
+  var clearBtn = document.getElementById('tdt-swatch-tray-clear');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function(){
+      write([]);
+      render();
+    });
+  }
 
   // A swatch added on another tool's tab shows up here without a reload.
   window.addEventListener('storage', function(e){

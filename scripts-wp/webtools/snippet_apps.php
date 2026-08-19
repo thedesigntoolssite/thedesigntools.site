@@ -40,7 +40,7 @@ function tdt_apps() {
 			'desc'  => 'Build harmonious palettes on an interactive colour wheel. Harmony rules, contrast data and copy-ready CSS. Free, browser-based, no signup.',
 			'lede'  => 'Pick a base colour, choose a harmony rule, and get a balanced palette with contrast data and copy-ready CSS. Everything runs in your browser.',
 			'css' => <<<'TDT_COLOR_WHEEL_CSS'
-.tdt-app *, .tdt-app *::before, .tdt-app *::after{box-sizing:border-box;margin:0;padding:0}.tdt-app, .tdt-app{height:100%;font-family:var(--font-sans);background:var(--canvas);color:var(--ink);overflow:hidden}.tdt-app{display:flex}.tdt-app ::-webkit-scrollbar{width:6px}.tdt-app ::-webkit-scrollbar-track{background:transparent}.tdt-app ::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}.tdt-app button{font-family:var(--font-sans)}.tdt-app .theme-toggle{position:fixed;top:var(--s-4);right:var(--s-4);z-index:50;width:36px;height:36px;border-radius:var(--r-sm);background:var(--paper);border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease-spring);font-size:16px}.tdt-app .theme-toggle:hover{background:var(--wash);color:var(--ink)}.tdt-app .app{display:flex;width:100%;height:100vh}.tdt-app .sidebar{width:380px;min-width:380px;height:100vh;background:var(--paper);display:flex;flex-direction:column;border-right:1px solid var(--line);overflow-y:auto;z-index:10}.tdt-app .sidebar-header{padding:var(--s-6) var(--s-5) var(--s-4)}.tdt-app .sidebar-header h1{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);margin-bottom:var(--s-1)}.tdt-app .sidebar-header p{font-size:var(--fs-sm);color:var(--sub);line-height:var(--lh-body)}.tdt-app .main-panel{flex:1;height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden}.tdt-app .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 var(--s-5);overflow-x:auto;flex-shrink:0}.tdt-app .tab{padding:var(--s-3) var(--s-3);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s var(--ease-spring);display:flex;align-items:center;gap:6px;white-space:nowrap;user-select:none}.tdt-app .tab:hover{color:var(--ink-2)}.tdt-app .tab.active{color:var(--ink);border-bottom-color:var(--accent)}.tdt-app .tab svg{width:16px;height:16px}.tdt-app .wheel-panel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--s-5);position:relative}.tdt-app .wheel-container{position:relative;width:320px;height:320px}.tdt-app .wheel-container svg{width:100%;height:100%;cursor:crosshair}.tdt-app .wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:var(--paper);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);font-weight:var(--fw-bold);font-family:var(--font-mono);color:var(--ink);z-index:5;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.15)}.tdt-app .wheel-node{cursor:grab;transition:filter .15s}.tdt-app .wheel-node:hover{filter:brightness(1.15)}.tdt-app .wheel-node:active{cursor:grabbing}.tdt-app .harmony-bar{display:flex;gap:var(--s-2);padding:var(--s-4) var(--s-5);border-top:1px solid var(--line);flex-wrap:wrap;flex-shrink:0}.tdt-app .harmony-btn{padding:6px var(--s-3);border-radius:var(--r);font-size:var(--fs-xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2);user-select:none}.tdt-app .harmony-btn:hover{border-color:var(--faint);color:var(--ink)}.tdt-app .harmony-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .palette-strip{display:flex;height:80px;border-top:1px solid var(--line);flex-shrink:0}.tdt-app .palette-strip .strip-color{flex:1;cursor:pointer;position:relative;transition:flex .2s var(--ease-spring);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}.tdt-app .palette-strip .strip-color:hover{flex:1.3}.tdt-app .palette-strip .strip-label{font-size:10px;font-weight:var(--fw-bold);font-family:var(--font-mono);text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}.tdt-app .panel-section{padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--line)}.tdt-app .panel-label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)}.tdt-app .color-values{display:flex;flex-direction:column;gap:var(--s-2)}.tdt-app .color-row{display:flex;align-items:center;gap:var(--s-2);background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-2) var(--s-3);font-size:var(--fs-xs)}.tdt-app .color-row .label{font-weight:var(--fw-semi);color:var(--faint);width:32px;flex-shrink:0;text-transform:uppercase;font-size:10px;letter-spacing:var(--ls-caps)}.tdt-app .color-row .value{flex:1;font-family:var(--font-mono);color:var(--ink);cursor:pointer;word-break:break-all}.tdt-app .color-row .value:hover{color:var(--accent)}.tdt-app .color-row .copy-btn{width:28px;height:28px;border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--faint);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0;font-size:12px}.tdt-app .color-row .copy-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .slider-group{margin-bottom:var(--s-3)}.tdt-app .slider-group label{display:flex;justify-content:space-between;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:6px;font-weight:var(--fw-semi)}.tdt-app .slider-group input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--line);outline:none}.tdt-app .slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.2)}.tdt-app .contrast-grid{display:grid;gap:2px;margin-top:var(--s-2)}.tdt-app .contrast-cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:var(--fw-bold);font-family:var(--font-mono)}.tdt-app .cb-row{display:flex;gap:var(--s-2);flex-wrap:wrap}.tdt-app .cb-chip{padding:4px 10px;border-radius:var(--r);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2)}.tdt-app .cb-chip:hover{border-color:var(--faint)}.tdt-app .cb-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .preview-section{padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--line)}.tdt-app .preview-card{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin-top:var(--s-2)}.tdt-app .preview-hero{padding:var(--s-6) var(--s-5);text-align:center}.tdt-app .preview-hero h3{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-2)}.tdt-app .preview-hero p{font-size:var(--fs-sm);opacity:.8}.tdt-app .preview-btn{display:inline-block;padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-semi);margin-top:var(--s-3);border:none;cursor:pointer}.tdt-app .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}.tdt-app .modal-overlay.show{display:flex}.tdt-app .modal{background:var(--paper);border-radius:var(--r-lg);padding:var(--s-7);max-width:560px;width:90%;max-height:85vh;overflow-y:auto;position:relative}.tdt-app .modal h2{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-5);letter-spacing:var(--ls-heading)}.tdt-app .modal-close{position:absolute;top:var(--s-4);right:var(--s-4);width:32px;height:32px;border-radius:var(--r-sm);background:var(--wash);border:none;color:var(--ink-2);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring)}.tdt-app .modal-close:hover{background:var(--line)}.tdt-app .history-row{display:flex;gap:2px;height:28px;border-radius:var(--r-sm);overflow:hidden;cursor:pointer;margin-bottom:var(--s-2);border:1px solid transparent;transition:.15s var(--ease-spring)}.tdt-app .history-row:hover{border-color:var(--accent)}.tdt-app .history-row div{flex:1}.tdt-app .toast{position:fixed;bottom:var(--s-6);left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:var(--paper);padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-sm);z-index:200;transition:all .3s var(--ease-spring);pointer-events:none}.tdt-app .toast.show{transform:translateX(-50%) translateY(0)}.tdt-app .btn-primary{padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);background:var(--accent);color:#fff;border:none;font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}.tdt-app .btn-primary:hover{background:var(--accent2)}.tdt-app .btn-outline{padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}.tdt-app .btn-outline:hover{background:var(--wash);color:var(--ink)}.tdt-app .tool-btn{height:32px;padding:0 var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s var(--ease-spring);gap:4px;font-size:var(--fs-xs);font-weight:var(--fw-medium);font-family:var(--font-sans)}.tdt-app .tool-btn:hover{background:var(--wash);color:var(--ink)}
+.tdt-app *, .tdt-app *::before, .tdt-app *::after{box-sizing:border-box;margin:0;padding:0}.tdt-app, .tdt-app{height:100%;font-family:var(--font-sans);background:var(--canvas);color:var(--ink);overflow:hidden}.tdt-app{display:flex}.tdt-app ::-webkit-scrollbar{width:6px}.tdt-app ::-webkit-scrollbar-track{background:transparent}.tdt-app ::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}.tdt-app button{font-family:var(--font-sans)}.tdt-app .theme-toggle{position:fixed;top:var(--s-4);right:var(--s-4);z-index:50;width:36px;height:36px;border-radius:var(--r-sm);background:var(--paper);border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease-spring);font-size:16px}.tdt-app .theme-toggle:hover{background:var(--wash);color:var(--ink)}.tdt-app .app{display:flex;width:100%;height:100vh}.tdt-app .sidebar{width:380px;min-width:380px;height:100vh;background:var(--paper);display:flex;flex-direction:column;border-right:1px solid var(--line);overflow-y:auto;z-index:10}.tdt-app .sidebar-header{padding:var(--s-6) var(--s-5) var(--s-4)}.tdt-app .sidebar-header h1{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);margin-bottom:var(--s-1)}.tdt-app .sidebar-header p{font-size:var(--fs-sm);color:var(--sub);line-height:var(--lh-body)}.tdt-app .main-panel{flex:1;height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden}.tdt-app .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 var(--s-5);overflow-x:auto;flex-shrink:0}.tdt-app .tab{padding:var(--s-3) var(--s-3);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s var(--ease-spring);display:flex;align-items:center;gap:6px;white-space:nowrap;user-select:none}.tdt-app .tab:hover{color:var(--ink-2)}.tdt-app .tab.active{color:var(--ink);border-bottom-color:var(--accent)}.tdt-app .tab svg{width:16px;height:16px}.tdt-app .wheel-panel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--s-5);position:relative}.tdt-app .wheel-container{position:relative;width:320px;height:320px}.tdt-app .wheel-container svg{width:100%;height:100%;cursor:crosshair}.tdt-app .wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:var(--paper);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);font-weight:var(--fw-bold);font-family:var(--font-mono);color:var(--ink);z-index:5;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.15)}.tdt-app .wheel-node{cursor:grab;transition:filter .15s}.tdt-app .wheel-node:hover{filter:brightness(1.15)}.tdt-app .wheel-node:active{cursor:grabbing}.tdt-app .harmony-bar{display:flex;gap:var(--s-2);padding:var(--s-4) var(--s-5);border-top:1px solid var(--line);flex-wrap:wrap;flex-shrink:0}.tdt-app .harmony-btn{padding:6px var(--s-3);border-radius:var(--r);font-size:var(--fs-xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2);user-select:none}.tdt-app .harmony-btn:hover{border-color:var(--faint);color:var(--ink)}.tdt-app .harmony-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .palette-strip{display:flex;height:80px;border-top:1px solid var(--line);flex-shrink:0}.tdt-app .palette-strip .strip-color{flex:1;cursor:pointer;position:relative;transition:flex .2s var(--ease-spring);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}.tdt-app .palette-strip .strip-color:hover{flex:1.3}.tdt-app .palette-strip .strip-label{font-size:10px;font-weight:var(--fw-bold);font-family:var(--font-mono);text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}.tdt-app .panel-section{padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--line)}.tdt-app .panel-label{font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:var(--s-2);font-weight:var(--fw-semi)}.tdt-app .color-values{display:flex;flex-direction:column;gap:var(--s-2)}.tdt-app .color-row{display:flex;align-items:center;gap:var(--s-2);background:var(--wash);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-2) var(--s-3);font-size:var(--fs-xs)}.tdt-app .color-row .label{font-weight:var(--fw-semi);color:var(--faint);width:32px;flex-shrink:0;text-transform:uppercase;font-size:10px;letter-spacing:var(--ls-caps)}.tdt-app .color-row .value{flex:1;font-family:var(--font-mono);color:var(--ink);cursor:pointer;word-break:break-all}.tdt-app .color-row .value:hover{color:var(--accent)}.tdt-app .color-row .hex-edit-input{flex:1;font-family:var(--font-mono);font-size:inherit;color:var(--ink);background:transparent;border:none;padding:0;outline:none;cursor:text;min-width:0}.tdt-app .color-row .hex-edit-input:focus{color:var(--accent)}.tdt-app .color-row .copy-btn{width:28px;height:28px;border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--faint);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0;font-size:12px}.tdt-app .color-row .copy-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}.tdt-app .slider-group{margin-bottom:var(--s-3)}.tdt-app .slider-group label{display:flex;justify-content:space-between;font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;letter-spacing:var(--ls-caps);margin-bottom:6px;font-weight:var(--fw-semi)}.tdt-app .slider-group input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--line);outline:none}.tdt-app .slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.2)}.tdt-app .contrast-grid{display:grid;gap:2px;margin-top:var(--s-2)}.tdt-app .contrast-cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:var(--fw-bold);font-family:var(--font-mono)}.tdt-app .cb-row{display:flex;gap:var(--s-2);flex-wrap:wrap}.tdt-app .cb-chip{padding:4px 10px;border-radius:var(--r);font-size:var(--fs-2xs);font-weight:var(--fw-semi);border:1.5px solid var(--line);background:var(--paper);cursor:pointer;transition:.15s var(--ease-spring);color:var(--ink-2)}.tdt-app .cb-chip:hover{border-color:var(--faint)}.tdt-app .cb-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}.tdt-app .preview-section{padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--line)}.tdt-app .preview-card{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin-top:var(--s-2)}.tdt-app .preview-hero{padding:var(--s-6) var(--s-5);text-align:center}.tdt-app .preview-hero h3{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-2)}.tdt-app .preview-hero p{font-size:var(--fs-sm);opacity:.8}.tdt-app .preview-btn{display:inline-block;padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-semi);margin-top:var(--s-3);border:none;cursor:pointer}.tdt-app .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}.tdt-app .modal-overlay.show{display:flex}.tdt-app .modal{background:var(--paper);border-radius:var(--r-lg);padding:var(--s-7);max-width:560px;width:90%;max-height:85vh;overflow-y:auto;position:relative}.tdt-app .modal h2{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:var(--fw-bold);margin-bottom:var(--s-5);letter-spacing:var(--ls-heading)}.tdt-app .modal-close{position:absolute;top:var(--s-4);right:var(--s-4);width:32px;height:32px;border-radius:var(--r-sm);background:var(--wash);border:none;color:var(--ink-2);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring)}.tdt-app .modal-close:hover{background:var(--line)}.tdt-app .history-row{display:flex;gap:2px;height:28px;border-radius:var(--r-sm);overflow:hidden;cursor:pointer;margin-bottom:var(--s-2);border:1px solid transparent;transition:.15s var(--ease-spring)}.tdt-app .history-row:hover{border-color:var(--accent)}.tdt-app .history-row div{flex:1}.tdt-app .toast{position:fixed;bottom:var(--s-6);left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:var(--paper);padding:var(--s-3) var(--s-5);border-radius:var(--r-sm);font-size:var(--fs-sm);z-index:200;transition:all .3s var(--ease-spring);pointer-events:none}.tdt-app .toast.show{transform:translateX(-50%) translateY(0)}.tdt-app .btn-primary{padding:var(--s-2) var(--s-4);border-radius:var(--r-sm);background:var(--accent);color:#fff;border:none;font-size:var(--fs-sm);font-weight:var(--fw-semi);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}.tdt-app .btn-primary:hover{background:var(--accent2)}.tdt-app .btn-outline{padding:var(--s-2) var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer;transition:all .15s var(--ease-spring);display:flex;align-items:center;gap:6px;font-family:var(--font-sans)}.tdt-app .btn-outline:hover{background:var(--wash);color:var(--ink)}.tdt-app .tool-btn{height:32px;padding:0 var(--s-3);border-radius:var(--r-sm);background:transparent;border:1px solid var(--line);color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s var(--ease-spring);gap:4px;font-size:var(--fs-xs);font-weight:var(--fw-medium);font-family:var(--font-sans)}.tdt-app .tool-btn:hover{background:var(--wash);color:var(--ink)}
 
 
 @media(max-width:900px){.tdt-app .app{flex-direction:column;overflow:auto}.tdt-app .sidebar{width:100%;min-width:auto;height:auto;border-right:none;border-bottom:1px solid var(--line)}.tdt-app .main-panel{height:auto;min-height:70vh}.tdt-app .wheel-container{width:260px;height:260px}.tdt-app .palette-strip{height:60px}
@@ -312,6 +312,16 @@ function tdt_apps() {
      has to move with it — nothing derives it automatically. */
   max-width:1376px;
   margin-inline:auto;
+
+  /* An alias, not a duplicate. gradient_generator_enhance.css needs to point
+     its own --accent at the site's --accent, but writing that directly as
+     `--accent:var(--accent)` on the same selector that already redefines
+     --accent is a self-reference — CSS treats it as a cycle and the whole
+     chain resolves to nothing, which is exactly what was happening (see
+     that file's comment). Captured here, one level up, where --accent is
+     still unambiguously the site's own inherited value, so anything below
+     can reach it under a name nothing else redefines. */
+  --tdt-site-accent:var(--accent);
 }
 
 /* --------------------------------------------------------------- shells --
@@ -366,6 +376,41 @@ function tdt_apps() {
   font-family:var(--font-sans);
   border-radius:var(--r-sm);
 }
+
+/* --------------------------------------------------------- canvas header --
+   The primary export action lived in a different place in every tool: a
+   sidebar tab (wheel, gradient), a row above the document (invoice), a row
+   above the generated table (CMF) — and nowhere at all on the contrast
+   checker, which only had per-value Copy buttons. One slot now: a header
+   strip at the top of the canvas, title on the left, the export action on
+   the right, same button in every tool regardless of what it triggers
+   underneath. CMF and invoice already had a row roughly this shape, so
+   they get this class added to their own markup rather than a new one.
+
+   !important throughout: the gradient tool resets every descendant of its
+   wrapper with `#wp-gradient-tool-wrapper * { margin:0; padding:0; }` — an
+   ID selector, which outranks any number of classes regardless of source
+   order. Without !important this class rendered as an unpadded, colourless
+   sliver of text on that one tool while looking correct on the other four. */
+.tdt-app .tdt-canvas-header{
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  flex-wrap:wrap; gap:var(--s-3) !important;
+  padding-bottom:var(--s-4) !important; margin-bottom:var(--s-4) !important;
+  border-bottom:1px solid var(--line) !important;
+}
+.tdt-app .tdt-canvas-header__title{
+  font-weight:var(--fw-semi); font-size:var(--fs-sm) !important; color:var(--ink) !important;
+}
+.tdt-app .tdt-canvas-header__actions{ display:flex !important; gap:var(--s-2) !important; flex-wrap:wrap; }
+.tdt-app .tdt-export-btn{
+  display:inline-flex !important; align-items:center !important; gap:6px !important;
+  padding:var(--s-2) var(--s-4) !important; border-radius:var(--r-sm) !important;
+  background:var(--accent) !important; color:var(--accent-ink) !important; border:1px solid transparent !important;
+  font-weight:var(--fw-medium) !important; font-size:var(--fs-sm) !important; font-family:var(--font-sans);
+  cursor:pointer; line-height:1.2; text-decoration:none;
+}
+.tdt-app .tdt-export-btn:hover{ filter:brightness(1.08); }
+.tdt-app .tdt-export-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* Responsive behaviour lives in shared_tool_responsive.css, which build.py
    appends AFTER each tool's _enhance.css. It has to load last: the enhance
@@ -464,7 +509,7 @@ TDT_COLOR_WHEEL_CSS
     <div class="panel-section">
       <div class="panel-label">Base Color</div>
       <div class="color-values">
-        <div class="color-row"><span class="label">HEX</span><span class="value" id="hexVal" onclick="copyText(this.textContent)">#6c5ce7</span><button class="copy-btn" onclick="copyText(document.getElementById('hexVal').textContent)" title="Copy HEX">&#x2398;</button></div>
+        <div class="color-row"><span class="label">HEX</span><input class="value hex-edit-input" id="hexVal" type="text" value="#6c5ce7" spellcheck="false" autocomplete="off" maxlength="7" title="Type a hex code and press Enter"><button class="copy-btn" onclick="copyText(document.getElementById('hexVal').value)" title="Copy HEX">&#x2398;</button></div>
         <div class="color-row"><span class="label">RGB</span><span class="value" id="rgbVal" onclick="copyText(this.textContent)">108, 92, 231</span><button class="copy-btn" onclick="copyText(document.getElementById('rgbVal').textContent)" title="Copy RGB">&#x2398;</button></div>
         <div class="color-row"><span class="label">HSL</span><span class="value" id="hslVal" onclick="copyText(this.textContent)">262, 75%, 64%</span><button class="copy-btn" onclick="copyText(document.getElementById('hslVal').textContent)" title="Copy HSL">&#x2398;</button></div>
       </div>
@@ -500,6 +545,12 @@ TDT_COLOR_WHEEL_CSS
   </div>
 </aside>
 <main class="main-panel">
+  <div class="tdt-canvas-header">
+    <span class="tdt-canvas-header__title">Wheel</span>
+    <div class="tdt-canvas-header__actions">
+      <button class="tdt-export-btn" id="tdtWheelExportBtn" type="button">Export</button>
+    </div>
+  </div>
   <div class="wheel-panel">
     <div class="wheel-container">
       <svg id="colorWheel" viewBox="0 0 320 320"></svg>
@@ -694,7 +745,7 @@ function updateSliders(){
 function updateColorValues(){
   const hex=CM.hslToHex(state.baseHue,state.baseSat,state.baseLight);
   const{r,g,b}=CM.hexToRgb(hex);
-  document.getElementById('hexVal').textContent=hex.toUpperCase();
+  document.getElementById('hexVal').value=hex.toUpperCase();
   document.getElementById('rgbVal').textContent=`${r}, ${g}, ${b}`;
   document.getElementById('hslVal').textContent=`${state.baseHue}, ${state.baseSat}%, ${state.baseLight}%`;
   document.getElementById('wheelCenter').textContent=hex.toUpperCase();
@@ -981,8 +1032,27 @@ generatePalette();renderHistory();
   document.querySelectorAll('.harmony-btn').forEach(function(btn){
     btn.addEventListener('click', tdtPushBase);
   });
+  /* The hex field used to be a read-only span you could click to copy — the
+     wheel and the sliders were the only way to actually pick a colour, with
+     no precise entry point at all. Now editable: type a hex code, commit on
+     blur/Enter, same as typing one anywhere else in the suite. Invalid text
+     reverts to the current colour rather than breaking state. */
   var hexVal = document.getElementById('hexVal');
-  if (hexVal) { hexVal.addEventListener('click', tdtPushBase); }
+  if (hexVal) {
+    hexVal.addEventListener('change', function(){
+      var v = hexVal.value.trim();
+      if (!/^#?[0-9a-f]{6}$/i.test(v) && !/^#?[0-9a-f]{3}$/i.test(v)) {
+        hexVal.value = CM.hslToHex(state.baseHue, state.baseSat, state.baseLight).toUpperCase();
+        return;
+      }
+      if (v[0] !== '#') { v = '#' + v; }
+      if (v.length === 4) {
+        v = '#' + v[1]+v[1] + v[2]+v[2] + v[3]+v[3];
+      }
+      window.tdtApplySwatch(v);
+      tdtPushBase();
+    });
+  }
 
   /* 2. Accept an incoming colour from the tray. Converts hex to HSL and
      drives it through the tool's own committed-update path (set state, save
@@ -1017,6 +1087,14 @@ generatePalette();renderHistory();
     }
     generatePalette();
   })();
+
+  var tdtWheelExportBtn = document.getElementById('tdtWheelExportBtn');
+  if (tdtWheelExportBtn) {
+    tdtWheelExportBtn.addEventListener('click', function(){
+      var exportTab = document.querySelector('.tab[data-tab="export"]');
+      if (exportTab) { exportTab.click(); }
+    });
+  }
 TDT_COLOR_WHEEL_JS
 ,
 		),
@@ -1298,6 +1376,16 @@ TDT_COLOR_WHEEL_JS
      has to move with it — nothing derives it automatically. */
   max-width:1376px;
   margin-inline:auto;
+
+  /* An alias, not a duplicate. gradient_generator_enhance.css needs to point
+     its own --accent at the site's --accent, but writing that directly as
+     `--accent:var(--accent)` on the same selector that already redefines
+     --accent is a self-reference — CSS treats it as a cycle and the whole
+     chain resolves to nothing, which is exactly what was happening (see
+     that file's comment). Captured here, one level up, where --accent is
+     still unambiguously the site's own inherited value, so anything below
+     can reach it under a name nothing else redefines. */
+  --tdt-site-accent:var(--accent);
 }
 
 /* --------------------------------------------------------------- shells --
@@ -1352,6 +1440,41 @@ TDT_COLOR_WHEEL_JS
   font-family:var(--font-sans);
   border-radius:var(--r-sm);
 }
+
+/* --------------------------------------------------------- canvas header --
+   The primary export action lived in a different place in every tool: a
+   sidebar tab (wheel, gradient), a row above the document (invoice), a row
+   above the generated table (CMF) — and nowhere at all on the contrast
+   checker, which only had per-value Copy buttons. One slot now: a header
+   strip at the top of the canvas, title on the left, the export action on
+   the right, same button in every tool regardless of what it triggers
+   underneath. CMF and invoice already had a row roughly this shape, so
+   they get this class added to their own markup rather than a new one.
+
+   !important throughout: the gradient tool resets every descendant of its
+   wrapper with `#wp-gradient-tool-wrapper * { margin:0; padding:0; }` — an
+   ID selector, which outranks any number of classes regardless of source
+   order. Without !important this class rendered as an unpadded, colourless
+   sliver of text on that one tool while looking correct on the other four. */
+.tdt-app .tdt-canvas-header{
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  flex-wrap:wrap; gap:var(--s-3) !important;
+  padding-bottom:var(--s-4) !important; margin-bottom:var(--s-4) !important;
+  border-bottom:1px solid var(--line) !important;
+}
+.tdt-app .tdt-canvas-header__title{
+  font-weight:var(--fw-semi); font-size:var(--fs-sm) !important; color:var(--ink) !important;
+}
+.tdt-app .tdt-canvas-header__actions{ display:flex !important; gap:var(--s-2) !important; flex-wrap:wrap; }
+.tdt-app .tdt-export-btn{
+  display:inline-flex !important; align-items:center !important; gap:6px !important;
+  padding:var(--s-2) var(--s-4) !important; border-radius:var(--r-sm) !important;
+  background:var(--accent) !important; color:var(--accent-ink) !important; border:1px solid transparent !important;
+  font-weight:var(--fw-medium) !important; font-size:var(--fs-sm) !important; font-family:var(--font-sans);
+  cursor:pointer; line-height:1.2; text-decoration:none;
+}
+.tdt-app .tdt-export-btn:hover{ filter:brightness(1.08); }
+.tdt-app .tdt-export-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* Responsive behaviour lives in shared_tool_responsive.css, which build.py
    appends AFTER each tool's _enhance.css. It has to load last: the enhance
@@ -1504,6 +1627,12 @@ TDT_CONTRAST_CHECKER_CSS
   </div>
 </aside>
 <main class="main-panel">
+  <div class="tdt-canvas-header">
+    <span class="tdt-canvas-header__title">Result</span>
+    <div class="tdt-canvas-header__actions">
+      <button class="tdt-export-btn" id="tdtContrastExportBtn" type="button">Copy Summary</button>
+    </div>
+  </div>
   <div class="ratio-display" id="ratioDisplay">
     <div>
       <div class="ratio-number" id="ratioNumber">12.51</div>
@@ -1913,6 +2042,25 @@ addToHistory();renderPaletteInput();renderPalettePairs();updateAll();
     }
     updateAll();
   })();
+
+  var tdtContrastExportBtn = document.getElementById('tdtContrastExportBtn');
+  if (tdtContrastExportBtn) {
+    tdtContrastExportBtn.addEventListener('click', function(){
+      var lines = [
+        'Contrast check: ' + state.fg.toUpperCase() + ' on ' + state.bg.toUpperCase(),
+        'Ratio: ' + document.getElementById('ratioNumber').textContent + ':1',
+        'Large text: ' + document.getElementById('badgeAALarge').textContent + ' / ' + document.getElementById('badgeAAALarge').textContent,
+        'Small text: ' + document.getElementById('badgeAASmall').textContent + ' / ' + document.getElementById('badgeAAASmall').textContent,
+        'UI elements: ' + document.getElementById('badgeAAUI').textContent
+      ];
+      var text = lines.join('\n');
+      if (navigator.clipboard && window.isSecureContext) {
+        tdtCopy(text).then(function(){ showToast('Summary copied'); });
+      } else {
+        showToast('Copy not available');
+      }
+    });
+  }
 TDT_CONTRAST_CHECKER_JS
 ,
 		),
@@ -2584,6 +2732,16 @@ TDT_CONTRAST_CHECKER_JS
      has to move with it — nothing derives it automatically. */
   max-width:1376px;
   margin-inline:auto;
+
+  /* An alias, not a duplicate. gradient_generator_enhance.css needs to point
+     its own --accent at the site's --accent, but writing that directly as
+     `--accent:var(--accent)` on the same selector that already redefines
+     --accent is a self-reference — CSS treats it as a cycle and the whole
+     chain resolves to nothing, which is exactly what was happening (see
+     that file's comment). Captured here, one level up, where --accent is
+     still unambiguously the site's own inherited value, so anything below
+     can reach it under a name nothing else redefines. */
+  --tdt-site-accent:var(--accent);
 }
 
 /* --------------------------------------------------------------- shells --
@@ -2639,6 +2797,41 @@ TDT_CONTRAST_CHECKER_JS
   border-radius:var(--r-sm);
 }
 
+/* --------------------------------------------------------- canvas header --
+   The primary export action lived in a different place in every tool: a
+   sidebar tab (wheel, gradient), a row above the document (invoice), a row
+   above the generated table (CMF) — and nowhere at all on the contrast
+   checker, which only had per-value Copy buttons. One slot now: a header
+   strip at the top of the canvas, title on the left, the export action on
+   the right, same button in every tool regardless of what it triggers
+   underneath. CMF and invoice already had a row roughly this shape, so
+   they get this class added to their own markup rather than a new one.
+
+   !important throughout: the gradient tool resets every descendant of its
+   wrapper with `#wp-gradient-tool-wrapper * { margin:0; padding:0; }` — an
+   ID selector, which outranks any number of classes regardless of source
+   order. Without !important this class rendered as an unpadded, colourless
+   sliver of text on that one tool while looking correct on the other four. */
+.tdt-app .tdt-canvas-header{
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  flex-wrap:wrap; gap:var(--s-3) !important;
+  padding-bottom:var(--s-4) !important; margin-bottom:var(--s-4) !important;
+  border-bottom:1px solid var(--line) !important;
+}
+.tdt-app .tdt-canvas-header__title{
+  font-weight:var(--fw-semi); font-size:var(--fs-sm) !important; color:var(--ink) !important;
+}
+.tdt-app .tdt-canvas-header__actions{ display:flex !important; gap:var(--s-2) !important; flex-wrap:wrap; }
+.tdt-app .tdt-export-btn{
+  display:inline-flex !important; align-items:center !important; gap:6px !important;
+  padding:var(--s-2) var(--s-4) !important; border-radius:var(--r-sm) !important;
+  background:var(--accent) !important; color:var(--accent-ink) !important; border:1px solid transparent !important;
+  font-weight:var(--fw-medium) !important; font-size:var(--fs-sm) !important; font-family:var(--font-sans);
+  cursor:pointer; line-height:1.2; text-decoration:none;
+}
+.tdt-app .tdt-export-btn:hover{ filter:brightness(1.08); }
+.tdt-app .tdt-export-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
 /* Responsive behaviour lives in shared_tool_responsive.css, which build.py
    appends AFTER each tool's _enhance.css. It has to load last: the enhance
    files set field heights and borders unconditionally, so a media query
@@ -2671,10 +2864,22 @@ TDT_CONTRAST_CHECKER_JS
   --text-muted:var(--faint);
 
   /* Interactive. The tool shipped indigo #6366f1; the site's blue is the
-     one that has been contrast-checked against every surface here. */
-  --accent:var(--accent);
-  --accent-hover:var(--accent);
-  --accent-glow:color-mix(in srgb, var(--accent) 28%, transparent);
+     one that has been contrast-checked against every surface here.
+
+     Via --tdt-site-accent (shared_tool_layout.css), not var(--accent)
+     directly: this selector is the SAME one the tool's own earlier <style>
+     block used to define --accent in the first place, so `--accent:
+     var(--accent)` here was a self-reference. A custom property that
+     depends on itself — even indirectly, even across two separate rules
+     for the same selector — computes as guaranteed-invalid, which for an
+     inherited property means empty for this element and everything below
+     it. Confirmed live: every var(--accent) use in this tool's own CSS
+     (tab underline, stop-handle focus ring, preset selection border, and
+     the new .tdt-export-btn) was silently falling through to no accent at
+     all, not the intended site blue. */
+  --accent:var(--tdt-site-accent);
+  --accent-hover:var(--tdt-site-accent);
+  --accent-glow:color-mix(in srgb, var(--tdt-site-accent) 28%, transparent);
 
   --border:var(--line);
 
@@ -3089,6 +3294,19 @@ TDT_CONTRAST_CHECKER_JS
   padding:0 var(--s-4) !important;
 }
 
+/* Hex field next to each stop's native picker — the picker alone means the
+   only way to land on an exact shade is dragging inside its saturation
+   square, which the wildcard reset above also strips bare (0 padding, no
+   border) without this. */
+.tdt-app .gg-stop-hex{
+  flex:1 1 90px; min-width:80px;
+  font-family:var(--font-mono) !important; font-size:var(--fs-xs) !important;
+  color:var(--ink) !important; background:var(--paper) !important;
+  border:1px solid var(--line) !important; border-radius:var(--r-sm) !important;
+  padding:var(--s-2) var(--s-3) !important; min-height:44px;
+}
+.tdt-app .gg-stop-hex:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent) !important; }
+
 /* ==========================================================================
    SHARED TOOL RESPONSIVE — appended LAST, after every tool's _enhance.css.
 
@@ -3169,7 +3387,13 @@ TDT_GRADIENT_GENERATOR_CSS
     <div class="gg-container">
         <!-- LEFT: PREVIEW AREA -->
         <div class="gg-preview-section">
-            
+            <div class="tdt-canvas-header">
+                <span class="tdt-canvas-header__title">Preview</span>
+                <div class="tdt-canvas-header__actions">
+                    <button class="tdt-export-btn" id="tdtGradientExportBtn" type="button">Export</button>
+                </div>
+            </div>
+
             <!-- Presets Tray -->
             <div class="gg-control-group" style="margin-bottom: -0.5rem;">
                 <label>Quick Presets</label>
@@ -3472,6 +3696,37 @@ function tdtDownload(href, filename){
                 render();
             });
 
+            /* The native picker alone means the only way to get an exact
+               shade is dragging inside its saturation square — imprecise
+               with a mouse. A hex field next to it makes exact entry
+               possible, same as typing a hex code anywhere else in the
+               suite. Committed on change (blur/Enter), not input, so it
+               does not fight the user mid-keystroke; render() re-derives
+               this same field from state afterwards regardless. */
+            const hexInput = document.createElement('input');
+            hexInput.type = 'text';
+            hexInput.className = 'gg-stop-hex';
+            hexInput.value = stop.color;
+            hexInput.spellcheck = false;
+            hexInput.autocomplete = 'off';
+            hexInput.maxLength = 7;
+            hexInput.title = 'Type a hex code and press Enter';
+            hexInput.dataset.index = index;
+            hexInput.addEventListener('change', (e) => {
+                var v = e.target.value.trim();
+                if (v[0] !== '#') { v = '#' + v; }
+                if (/^#[0-9a-f]{3}$/i.test(v)) {
+                    v = '#' + v[1]+v[1] + v[2]+v[2] + v[3]+v[3];
+                }
+                if (!/^#[0-9a-f]{6}$/i.test(v)) {
+                    e.target.value = state.stops[index].color;
+                    return;
+                }
+                state.stops[index].color = v;
+                clearActivePreset();
+                render();
+            });
+
             const posInput = document.createElement('input');
             posInput.type = 'range';
             posInput.min = 0; posInput.max = 100; posInput.value = stop.position;
@@ -3497,6 +3752,7 @@ function tdtDownload(href, filename){
             });
 
             group.appendChild(colorInput);
+            group.appendChild(hexInput);
             group.appendChild(posInput);
             group.appendChild(removeBtn);
             stopsContainer.appendChild(group);
@@ -3793,14 +4049,14 @@ module.exports = {
     if (stopsContainer) {
       var tdtActiveStopIndex = 0;
       stopsContainer.addEventListener('focusin', function(e){
-        if (e.target.matches('input[type="color"]')) {
+        if (e.target.matches('input[type="color"], .gg-stop-hex')) {
           tdtActiveStopIndex = parseInt(e.target.dataset.index, 10) || 0;
         }
       });
       stopsContainer.addEventListener('change', function(e){
         tdtSaveGradientState();
         if (typeof window.tdtAddSwatch !== 'function') { return; }
-        if (e.target.matches('input[type="color"]')) {
+        if (e.target.matches('input[type="color"], .gg-stop-hex')) {
           window.tdtAddSwatch(e.target.value);
         }
       });
@@ -3858,6 +4114,14 @@ module.exports = {
       clearActivePreset();
       render();
     })();
+
+    var tdtGradientExportBtn = wrapper.querySelector('#tdtGradientExportBtn');
+    if (tdtGradientExportBtn) {
+      tdtGradientExportBtn.addEventListener('click', function(){
+        var exportTab = wrapper.querySelector('.gg-tab-btn[data-tab="export"]');
+        if (exportTab) { exportTab.click(); }
+      });
+    }
 })();
 TDT_GRADIENT_GENERATOR_JS
 ,
@@ -4748,6 +5012,16 @@ TDT_GRADIENT_GENERATOR_JS
      has to move with it — nothing derives it automatically. */
   max-width:1376px;
   margin-inline:auto;
+
+  /* An alias, not a duplicate. gradient_generator_enhance.css needs to point
+     its own --accent at the site's --accent, but writing that directly as
+     `--accent:var(--accent)` on the same selector that already redefines
+     --accent is a self-reference — CSS treats it as a cycle and the whole
+     chain resolves to nothing, which is exactly what was happening (see
+     that file's comment). Captured here, one level up, where --accent is
+     still unambiguously the site's own inherited value, so anything below
+     can reach it under a name nothing else redefines. */
+  --tdt-site-accent:var(--accent);
 }
 
 /* --------------------------------------------------------------- shells --
@@ -4802,6 +5076,41 @@ TDT_GRADIENT_GENERATOR_JS
   font-family:var(--font-sans);
   border-radius:var(--r-sm);
 }
+
+/* --------------------------------------------------------- canvas header --
+   The primary export action lived in a different place in every tool: a
+   sidebar tab (wheel, gradient), a row above the document (invoice), a row
+   above the generated table (CMF) — and nowhere at all on the contrast
+   checker, which only had per-value Copy buttons. One slot now: a header
+   strip at the top of the canvas, title on the left, the export action on
+   the right, same button in every tool regardless of what it triggers
+   underneath. CMF and invoice already had a row roughly this shape, so
+   they get this class added to their own markup rather than a new one.
+
+   !important throughout: the gradient tool resets every descendant of its
+   wrapper with `#wp-gradient-tool-wrapper * { margin:0; padding:0; }` — an
+   ID selector, which outranks any number of classes regardless of source
+   order. Without !important this class rendered as an unpadded, colourless
+   sliver of text on that one tool while looking correct on the other four. */
+.tdt-app .tdt-canvas-header{
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  flex-wrap:wrap; gap:var(--s-3) !important;
+  padding-bottom:var(--s-4) !important; margin-bottom:var(--s-4) !important;
+  border-bottom:1px solid var(--line) !important;
+}
+.tdt-app .tdt-canvas-header__title{
+  font-weight:var(--fw-semi); font-size:var(--fs-sm) !important; color:var(--ink) !important;
+}
+.tdt-app .tdt-canvas-header__actions{ display:flex !important; gap:var(--s-2) !important; flex-wrap:wrap; }
+.tdt-app .tdt-export-btn{
+  display:inline-flex !important; align-items:center !important; gap:6px !important;
+  padding:var(--s-2) var(--s-4) !important; border-radius:var(--r-sm) !important;
+  background:var(--accent) !important; color:var(--accent-ink) !important; border:1px solid transparent !important;
+  font-weight:var(--fw-medium) !important; font-size:var(--fs-sm) !important; font-family:var(--font-sans);
+  cursor:pointer; line-height:1.2; text-decoration:none;
+}
+.tdt-app .tdt-export-btn:hover{ filter:brightness(1.08); }
+.tdt-app .tdt-export-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* Responsive behaviour lives in shared_tool_responsive.css, which build.py
    appends AFTER each tool's _enhance.css. It has to load last: the enhance
@@ -5341,9 +5650,9 @@ TDT_CMF_SPEC_GENERATOR_CSS
 
         <!-- ===== MAIN PANEL ===== -->
         <main class="main-panel">
-            <div class="panel-header">
+            <div class="panel-header tdt-canvas-header">
                 <h2>📄 Spec Sheet Preview</h2>
-                <div class="actions">
+                <div class="actions tdt-canvas-header__actions">
                     <button class="btn btn-danger btn-sm" id="clearTopBtn">
                         Clear All
                     </button>
@@ -6981,6 +7290,16 @@ TDT_CMF_SPEC_GENERATOR_JS
      has to move with it — nothing derives it automatically. */
   max-width:1376px;
   margin-inline:auto;
+
+  /* An alias, not a duplicate. gradient_generator_enhance.css needs to point
+     its own --accent at the site's --accent, but writing that directly as
+     `--accent:var(--accent)` on the same selector that already redefines
+     --accent is a self-reference — CSS treats it as a cycle and the whole
+     chain resolves to nothing, which is exactly what was happening (see
+     that file's comment). Captured here, one level up, where --accent is
+     still unambiguously the site's own inherited value, so anything below
+     can reach it under a name nothing else redefines. */
+  --tdt-site-accent:var(--accent);
 }
 
 /* --------------------------------------------------------------- shells --
@@ -7035,6 +7354,41 @@ TDT_CMF_SPEC_GENERATOR_JS
   font-family:var(--font-sans);
   border-radius:var(--r-sm);
 }
+
+/* --------------------------------------------------------- canvas header --
+   The primary export action lived in a different place in every tool: a
+   sidebar tab (wheel, gradient), a row above the document (invoice), a row
+   above the generated table (CMF) — and nowhere at all on the contrast
+   checker, which only had per-value Copy buttons. One slot now: a header
+   strip at the top of the canvas, title on the left, the export action on
+   the right, same button in every tool regardless of what it triggers
+   underneath. CMF and invoice already had a row roughly this shape, so
+   they get this class added to their own markup rather than a new one.
+
+   !important throughout: the gradient tool resets every descendant of its
+   wrapper with `#wp-gradient-tool-wrapper * { margin:0; padding:0; }` — an
+   ID selector, which outranks any number of classes regardless of source
+   order. Without !important this class rendered as an unpadded, colourless
+   sliver of text on that one tool while looking correct on the other four. */
+.tdt-app .tdt-canvas-header{
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  flex-wrap:wrap; gap:var(--s-3) !important;
+  padding-bottom:var(--s-4) !important; margin-bottom:var(--s-4) !important;
+  border-bottom:1px solid var(--line) !important;
+}
+.tdt-app .tdt-canvas-header__title{
+  font-weight:var(--fw-semi); font-size:var(--fs-sm) !important; color:var(--ink) !important;
+}
+.tdt-app .tdt-canvas-header__actions{ display:flex !important; gap:var(--s-2) !important; flex-wrap:wrap; }
+.tdt-app .tdt-export-btn{
+  display:inline-flex !important; align-items:center !important; gap:6px !important;
+  padding:var(--s-2) var(--s-4) !important; border-radius:var(--r-sm) !important;
+  background:var(--accent) !important; color:var(--accent-ink) !important; border:1px solid transparent !important;
+  font-weight:var(--fw-medium) !important; font-size:var(--fs-sm) !important; font-family:var(--font-sans);
+  cursor:pointer; line-height:1.2; text-decoration:none;
+}
+.tdt-app .tdt-export-btn:hover{ filter:brightness(1.08); }
+.tdt-app .tdt-export-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* Responsive behaviour lives in shared_tool_responsive.css, which build.py
    appends AFTER each tool's _enhance.css. It has to load last: the enhance
@@ -7462,7 +7816,7 @@ TDT_INVOICE_GENERATOR_CSS
       </fieldset>
 
       <div>
-        <button type="button" class="btn" id="print-btn">🖨 Print / Save PDF</button>
+        <button type="button" class="btn tdt-export-btn" id="print-btn">🖨 Print / Save PDF</button>
         <button type="button" class="btn secondary" id="reset-btn">Reset</button>
       </div>
     </form>
@@ -7471,7 +7825,7 @@ TDT_INVOICE_GENERATOR_CSS
   <!-- PREVIEW SECTION -->
   <div class="invoice-preview" id="invoice-preview">
     <div class="preview-toolbar">
-      <button type="button" class="btn" id="previewPrintBtn">🖨 Print / Save PDF</button>
+      <button type="button" class="btn tdt-export-btn" id="previewPrintBtn">🖨 Print / Save PDF</button>
       <button type="button" class="btn secondary" id="previewResetBtn">Reset</button>
     </div>
     <h3>INVOICE</h3>
@@ -7909,8 +8263,9 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 	   hook — this shortcode does not know or care how any given tool applies
 	   one. */
 	$out .= '<div class="tdt-swatch-tray" id="tdt-swatch-tray" hidden>'
-		. '<span class="tdt-swatch-tray__label">Recent colours</span>'
+		. '<span class="tdt-swatch-tray__label" title="Colours are added automatically when you pick one in any tool">Recent colours</span>'
 		. '<div class="tdt-swatch-tray__list" id="tdt-swatch-tray-list" role="list"></div>'
+		. '<button type="button" class="tdt-swatch-tray__clear" id="tdt-swatch-tray-clear">Clear all</button>'
 		. '</div>';
 
 	$out .= '<div class="tdt-app tdt-app--' . esc_attr( $slug ) . '"';
@@ -8015,7 +8370,8 @@ function tdt_app_chrome_css() {
   letter-spacing:var(--ls-caps); text-transform:uppercase;
   color:var(--faint); flex:0 0 auto;
 }
-.tdt-swatch-tray__list{ display:flex; flex-wrap:wrap; gap:6px; }
+.tdt-swatch-tray__list{ display:flex; flex-wrap:wrap; gap:8px; }
+.tdt-swatch-tray__item{ position:relative; display:inline-flex; }
 .tdt-swatch-tray__swatch{
   width:28px; height:28px; border-radius:999px; padding:0;
   border:1px solid var(--control-line); cursor:pointer;
@@ -8024,6 +8380,26 @@ function tdt_app_chrome_css() {
 }
 .tdt-swatch-tray__swatch:hover{ transform:scale(1.12); border-color:var(--ink); }
 .tdt-swatch-tray__swatch:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+/* Always visible, not hover-only — a hover-only delete control is invisible
+   on touch, which is exactly the "not clear or simple" complaint this is
+   fixing. Small enough to stay out of the way of the swatch itself. */
+.tdt-swatch-tray__remove{
+  position:absolute; top:-5px; right:-5px; z-index:1;
+  width:15px; height:15px; padding:0; border-radius:999px;
+  background:var(--paper); border:1px solid var(--control-line);
+  color:var(--faint); font-size:10px; line-height:1;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+}
+.tdt-swatch-tray__remove:hover{ background:var(--red,#B42318); border-color:var(--red,#B42318); color:#fff; }
+.tdt-swatch-tray__remove:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+.tdt-swatch-tray__clear{
+  margin-left:auto; flex:0 0 auto;
+  font-size:var(--fs-2xs); color:var(--faint);
+  background:none; border:none; cursor:pointer;
+  text-decoration:underline; text-underline-offset:2px; padding:4px;
+}
+.tdt-swatch-tray__clear:hover{ color:var(--ink); }
 
 @media(max-width:900px){
   .tdt-app-switch{ margin-top:var(--s-5); }
@@ -8061,6 +8437,9 @@ function tdt_swatch_tray_js() {
     var swatches = read();
     list.innerHTML = '';
     swatches.forEach(function(hex){
+      var item = document.createElement('span');
+      item.className = 'tdt-swatch-tray__item';
+
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'tdt-swatch-tray__swatch';
@@ -8068,7 +8447,18 @@ function tdt_swatch_tray_js() {
       b.title = hex + ' — click to use';
       b.setAttribute('aria-label', 'Use colour ' + hex);
       b.dataset.hex = hex;
-      list.appendChild(b);
+      item.appendChild(b);
+
+      var rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'tdt-swatch-tray__remove';
+      rm.title = 'Remove ' + hex;
+      rm.setAttribute('aria-label', 'Remove ' + hex + ' from recent colours');
+      rm.dataset.hex = hex;
+      rm.textContent = '×';
+      item.appendChild(rm);
+
+      list.appendChild(item);
     });
     tray.hidden = swatches.length === 0;
   }
@@ -8088,6 +8478,12 @@ function tdt_swatch_tray_js() {
   };
 
   list.addEventListener('click', function(e){
+    var rm = e.target.closest('.tdt-swatch-tray__remove');
+    if (rm) {
+      write(read().filter(function(h){ return h !== rm.dataset.hex; }));
+      render();
+      return;
+    }
     var btn = e.target.closest('.tdt-swatch-tray__swatch');
     if (!btn) { return; }
     var hex = btn.dataset.hex;
@@ -8097,6 +8493,14 @@ function tdt_swatch_tray_js() {
       navigator.clipboard.writeText(hex).catch(function(){});
     }
   });
+
+  var clearBtn = document.getElementById('tdt-swatch-tray-clear');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function(){
+      write([]);
+      render();
+    });
+  }
 
   // A swatch added on another tool's tab shows up here without a reload.
   window.addEventListener('storage', function(e){
