@@ -548,6 +548,48 @@ function closeModal(){document.querySelectorAll('.modal-overlay').forEach(m=>m.c
 
 /* Init */
 generatePalette();renderHistory();
+
+/* ---- Shared swatch tray integration (thedesigntools.site) ----
+   Added alongside the tool's own logic, not inside it — every existing
+   listener above is untouched. Two halves:
+
+   1. Push to the tray on a COMMITTED choice, not every drag frame. Sliders
+      already fire 'input' continuously for live preview; 'change' fires once
+      when the pointer is released, which is the right moment to remember a
+      colour. A harmony-button click and an explicit hex copy are both
+      equally deliberate signals, so those push too. Registered after the
+      tool's own listeners, so by the time these run, state already reflects
+      the change. */
+  /* Guard lives INSIDE the callback, not around the addEventListener calls.
+     The shared tray script that defines window.tdtAddSwatch is emitted
+     AFTER every tool's own script in the same wp_footer action, so checking
+     typeof at registration time always sees it as undefined and silently
+     skips wiring the listeners forever. Checking at call time, once the
+     user actually interacts, is correct regardless of script order. */
+  function tdtPushBase(){
+    if (typeof window.tdtAddSwatch !== 'function') { return; }
+    var hex = CM.hslToHex(state.baseHue, state.baseSat, state.baseLight);
+    window.tdtAddSwatch(hex);
+  }
+  ['hue','sat','light'].forEach(function(key){
+    var el = document.getElementById(key + 'Slider');
+    if (el) { el.addEventListener('change', tdtPushBase); }
+  });
+  document.querySelectorAll('.harmony-btn').forEach(function(btn){
+    btn.addEventListener('click', tdtPushBase);
+  });
+  var hexVal = document.getElementById('hexVal');
+  if (hexVal) { hexVal.addEventListener('click', tdtPushBase); }
+
+  /* 2. Accept an incoming colour from the tray. Converts hex to HSL and
+     drives it through the tool's own committed-update path (set state, save
+     history, regenerate) rather than reimplementing palette generation. */
+  window.tdtApplySwatch = function(hex){
+    var hsl = CM.hexToHsl(hex);
+    state.baseHue = hsl.h; state.baseSat = hsl.s; state.baseLight = hsl.l;
+    saveState();
+    generatePalette();
+  };
 </script>
 </body>
 </html>

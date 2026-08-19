@@ -154,6 +154,20 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 	}
 	$out .= '</nav>';
 
+	/* Shared swatch tray. Empty and hidden until JS populates it — a designer
+	   who picks a blue in the wheel should be able to reach for that same
+	   blue in the contrast checker or the CMF sheet without retyping a hex
+	   every time they cross a tool boundary. Markup lives here so it renders
+	   once per page regardless of which tool is embedded; the storage,
+	   rendering and click handling live in tdt_swatch_tray_js() below, and
+	   each tool supplies its own small "how do I accept an incoming colour"
+	   hook — this shortcode does not know or care how any given tool applies
+	   one. */
+	$out .= '<div class="tdt-swatch-tray" id="tdt-swatch-tray" hidden>'
+		. '<span class="tdt-swatch-tray__label">Recent colours</span>'
+		. '<div class="tdt-swatch-tray__list" id="tdt-swatch-tray-list" role="list"></div>'
+		. '</div>';
+
 	$out .= '<div class="tdt-app tdt-app--' . esc_attr( $slug ) . '"';
 	$out .= ' data-app="' . esc_attr( $slug ) . '">';
 	$out .= $app['html'];
@@ -239,11 +253,114 @@ function tdt_app_chrome_css() {
 }
 .tdt-app-noscript p{ padding:var(--s-5); text-align:center; color:var(--sub); }
 
+/* Shared swatch tray — see the shortcode comment for what this is for.
+   [hidden] until JS has at least one swatch to show, so a first-time visitor
+   never sees an empty bar between the switcher and the tool. */
+.tdt-swatch-tray{
+  display:flex; align-items:center; flex-wrap:wrap; gap:var(--s-3);
+  margin:0 0 var(--s-4);
+  padding:var(--s-2) var(--s-3);
+  border-radius:var(--r-lg);
+  background:var(--wash);
+  border:1px solid var(--line);
+}
+.tdt-swatch-tray[hidden]{ display:none; }
+.tdt-swatch-tray__label{
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); text-transform:uppercase;
+  color:var(--faint); flex:0 0 auto;
+}
+.tdt-swatch-tray__list{ display:flex; flex-wrap:wrap; gap:6px; }
+.tdt-swatch-tray__swatch{
+  width:28px; height:28px; border-radius:999px; padding:0;
+  border:1px solid var(--control-line); cursor:pointer;
+  box-shadow:0 1px 2px rgba(23,23,23,.06);
+  transition:transform .15s var(--ease-spring), border-color .15s;
+}
+.tdt-swatch-tray__swatch:hover{ transform:scale(1.12); border-color:var(--ink); }
+.tdt-swatch-tray__swatch:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
 @media(max-width:900px){
   .tdt-app-switch{ margin-top:var(--s-5); }
   .tdt-app-switch__item{ flex:1 1 100%; }
+  .tdt-swatch-tray{ padding:var(--s-2); }
 }
 CSS;
+}
+
+/**
+ * Shared swatch tray behaviour: storage, rendering, click handling.
+ * Deliberately tool-agnostic — it does not know how to apply a colour to any
+ * given tool. Each tool defines its own window.tdtApplySwatch(hex); this
+ * script only calls it if present, and falls back to copying the hex to the
+ * clipboard for tools that have no colour concept (the invoice generator).
+ */
+function tdt_swatch_tray_js() {
+	return <<<'JS'
+(function(){
+  var KEY = 'tdt-suite-swatches';
+  var MAX = 10;
+  var tray = document.getElementById('tdt-swatch-tray');
+  var list = document.getElementById('tdt-swatch-tray-list');
+  if (!tray || !list) { return; }
+
+  function read(){
+    try {
+      var arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(function(h){ return /^#[0-9a-f]{6}$/i.test(h); }) : [];
+    } catch(e){ return []; }
+  }
+  function write(arr){ try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch(e){} }
+
+  function render(){
+    var swatches = read();
+    list.innerHTML = '';
+    swatches.forEach(function(hex){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tdt-swatch-tray__swatch';
+      b.style.background = hex;
+      b.title = hex + ' — click to use';
+      b.setAttribute('aria-label', 'Use colour ' + hex);
+      b.dataset.hex = hex;
+      list.appendChild(b);
+    });
+    tray.hidden = swatches.length === 0;
+  }
+
+  /* Public entry point every tool calls after a colour is deliberately
+     committed — a slider release, a confirmed hex, a stop finalised. Never
+     on every drag frame/keystroke, or the tray fills with noise instead of
+     favourites. */
+  window.tdtAddSwatch = function(hex){
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) { return; }
+    hex = hex.toLowerCase();
+    var swatches = read().filter(function(h){ return h !== hex; });
+    swatches.unshift(hex);
+    if (swatches.length > MAX) { swatches.length = MAX; }
+    write(swatches);
+    render();
+  };
+
+  list.addEventListener('click', function(e){
+    var btn = e.target.closest('.tdt-swatch-tray__swatch');
+    if (!btn) { return; }
+    var hex = btn.dataset.hex;
+    if (typeof window.tdtApplySwatch === 'function') {
+      window.tdtApplySwatch(hex);
+    } else if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(hex).catch(function(){});
+    }
+  });
+
+  // A swatch added on another tool's tab shows up here without a reload.
+  window.addEventListener('storage', function(e){
+    if (e.key === KEY) { render(); }
+  });
+
+  render();
+})();
+JS;
 }
 
 /* JS in wp_footer. Never in shortcode output — see the header comment. */
@@ -257,6 +374,7 @@ add_action( 'wp_footer', function () {
 		echo $apps[ $slug ]['js'];
 		echo "\n</script>\n";
 	}
+	echo "<script id=\"tdt-swatch-tray-js\">\n" . tdt_swatch_tray_js() . "\n</script>\n";
 }, 20 );
 ''')
 

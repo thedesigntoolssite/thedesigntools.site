@@ -2002,6 +2002,42 @@
         //  BOOT
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         document.addEventListener('DOMContentLoaded', init);
+
+        /* ---- Shared swatch tray integration (thedesigntools.site) ----
+           CMF has no single "current colour" the way the wheel or contrast
+           checker do — it has a whole table of part colours. The sidebar's
+           "add new entry" colour field is the one unambiguous target: it is
+           the colour about to be used, same role as the wheel's base or the
+           invoice's... well, invoice has none, which is why this pattern
+           does not extend there. 'change' only, both here and on the
+           generated table's swatches — the existing delegated 'input'
+           listener in wireSpecSheetEvents() fires on every keystroke and
+           drag frame, which would spam the tray with noise instead of
+           settled choices. */
+        /* Guard lives inside each callback, not around registration — see
+           the matching comment in color-wheel.html for why. */
+        if (partColor) {
+            partColor.addEventListener('change', function(){
+                if (typeof window.tdtAddSwatch !== 'function') { return; }
+                window.tdtAddSwatch(partColor.value);
+            });
+        }
+        if (specSheet) {
+            specSheet.addEventListener('change', function(e){
+                if (typeof window.tdtAddSwatch !== 'function') { return; }
+                var t = e.target;
+                var isSwatch = t.classList && t.classList.contains('swatch-picker');
+                var isHexCell = t.classList && t.classList.contains('cell-input') && t.dataset.field === 'color';
+                if (!isSwatch && !isHexCell) { return; }
+                if (/^#[0-9a-f]{6}$/i.test(t.value)) { window.tdtAddSwatch(t.value); }
+            });
+        }
+
+        window.tdtApplySwatch = function(hex){
+            if (!partColor) { return; }
+            partColor.value = hex;
+            if (colorHexDisplay) { colorHexDisplay.textContent = hex; }
+        };
     </script>
 
 </body>

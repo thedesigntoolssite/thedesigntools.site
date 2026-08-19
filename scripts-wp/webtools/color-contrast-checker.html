@@ -455,6 +455,49 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(
 
 /* Init */
 addToHistory();renderPaletteInput();renderPalettePairs();updateAll();
+
+/* ---- Shared swatch tray integration (thedesigntools.site) ----
+   This tool has TWO colour fields, so "which one does an incoming swatch
+   apply to" needs a decision — tracked as whichever field the user focused
+   last, defaulting to foreground since that is the field with initial focus
+   in most reading order. Pushes to the tray on 'change' (fires once, on
+   blur or on releasing the native picker), separate from the tool's own
+   'input' listeners above, which fire continuously and would otherwise spam
+   the tray with every keystroke and every drag frame. */
+  /* Guard lives inside each callback, not around registration — see the
+     matching comment in color-wheel.html for why: the shared tray script
+     loads after every tool's own script in the same wp_footer action, so a
+     typeof check at registration time always sees it as undefined. */
+  var tdtLastSide = 'fg';
+  ['fgHex','fgPicker'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('focus', function(){ tdtLastSide = 'fg'; }); }
+  });
+  ['bgHex','bgPicker'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('focus', function(){ tdtLastSide = 'bg'; }); }
+  });
+  ['fgHex','fgPicker','bgHex','bgPicker'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    el.addEventListener('change', function(){
+      if (typeof window.tdtAddSwatch !== 'function') { return; }
+      var hex = id.indexOf('fg') === 0 ? state.fg : state.bg;
+      if (/^#[0-9a-f]{6}$/i.test(hex)) { window.tdtAddSwatch(hex); }
+    });
+  });
+
+  window.tdtApplySwatch = function(hex){
+    var target = (typeof tdtLastSide !== 'undefined' && tdtLastSide === 'bg') ? 'bg' : 'fg';
+    var hsl = CM.hexToHsl(hex);
+    if (target === 'bg') {
+      state.bg = hex; state.bgH = hsl.h; state.bgS = hsl.s; state.bgL = hsl.l;
+    } else {
+      state.fg = hex; state.fgH = hsl.h; state.fgS = hsl.s; state.fgL = hsl.l;
+    }
+    addToHistory();
+    updateAll();
+  };
 </script>
 </body>
 </html>

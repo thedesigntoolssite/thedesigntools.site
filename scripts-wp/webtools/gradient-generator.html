@@ -1051,6 +1051,41 @@ module.exports = {
     // INIT
     renderPresets();
     render();
+
+    /* ---- Shared swatch tray integration (thedesigntools.site) ----
+       Stop colour inputs are torn down and rebuilt on every render() call
+       (stopsContainer.innerHTML is reset each time), so a listener attached
+       directly to one would not survive the next edit — delegated on the
+       stable container instead. 'focusin' bubbles (plain 'focus' does not),
+       tracking which stop was last touched; 'change' fires once per commit
+       on a native colour picker, separate from the tool's own 'input'
+       listener above, which fires continuously while dragging inside the
+       picker and would otherwise spam the tray. */
+    /* Guard lives inside each callback, not around registration — see the
+       matching comment in color-wheel.html for why. */
+    if (stopsContainer) {
+      var tdtActiveStopIndex = 0;
+      stopsContainer.addEventListener('focusin', function(e){
+        if (e.target.matches('input[type="color"]')) {
+          tdtActiveStopIndex = parseInt(e.target.dataset.index, 10) || 0;
+        }
+      });
+      stopsContainer.addEventListener('change', function(e){
+        if (typeof window.tdtAddSwatch !== 'function') { return; }
+        if (e.target.matches('input[type="color"]')) {
+          window.tdtAddSwatch(e.target.value);
+        }
+      });
+    }
+
+    window.tdtApplySwatch = function(hex){
+      var idx = (typeof tdtActiveStopIndex !== 'undefined') ? tdtActiveStopIndex : 0;
+      if (!state.stops[idx]) { idx = 0; }
+      if (!state.stops[idx]) { return; }
+      state.stops[idx].color = hex;
+      clearActivePreset();
+      render();
+    };
 })();
 </script>
 

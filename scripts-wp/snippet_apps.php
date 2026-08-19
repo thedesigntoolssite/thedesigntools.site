@@ -936,6 +936,48 @@ function closeModal(){document.querySelectorAll('.modal-overlay').forEach(m=>m.c
 
 /* Init */
 generatePalette();renderHistory();
+
+/* ---- Shared swatch tray integration (thedesigntools.site) ----
+   Added alongside the tool's own logic, not inside it — every existing
+   listener above is untouched. Two halves:
+
+   1. Push to the tray on a COMMITTED choice, not every drag frame. Sliders
+      already fire 'input' continuously for live preview; 'change' fires once
+      when the pointer is released, which is the right moment to remember a
+      colour. A harmony-button click and an explicit hex copy are both
+      equally deliberate signals, so those push too. Registered after the
+      tool's own listeners, so by the time these run, state already reflects
+      the change. */
+  /* Guard lives INSIDE the callback, not around the addEventListener calls.
+     The shared tray script that defines window.tdtAddSwatch is emitted
+     AFTER every tool's own script in the same wp_footer action, so checking
+     typeof at registration time always sees it as undefined and silently
+     skips wiring the listeners forever. Checking at call time, once the
+     user actually interacts, is correct regardless of script order. */
+  function tdtPushBase(){
+    if (typeof window.tdtAddSwatch !== 'function') { return; }
+    var hex = CM.hslToHex(state.baseHue, state.baseSat, state.baseLight);
+    window.tdtAddSwatch(hex);
+  }
+  ['hue','sat','light'].forEach(function(key){
+    var el = document.getElementById(key + 'Slider');
+    if (el) { el.addEventListener('change', tdtPushBase); }
+  });
+  document.querySelectorAll('.harmony-btn').forEach(function(btn){
+    btn.addEventListener('click', tdtPushBase);
+  });
+  var hexVal = document.getElementById('hexVal');
+  if (hexVal) { hexVal.addEventListener('click', tdtPushBase); }
+
+  /* 2. Accept an incoming colour from the tray. Converts hex to HSL and
+     drives it through the tool's own committed-update path (set state, save
+     history, regenerate) rather than reimplementing palette generation. */
+  window.tdtApplySwatch = function(hex){
+    var hsl = CM.hexToHsl(hex);
+    state.baseHue = hsl.h; state.baseSat = hsl.s; state.baseLight = hsl.l;
+    saveState();
+    generatePalette();
+  };
 TDT_COLOR_WHEEL_JS
 ,
 		),
@@ -1734,6 +1776,49 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(
 
 /* Init */
 addToHistory();renderPaletteInput();renderPalettePairs();updateAll();
+
+/* ---- Shared swatch tray integration (thedesigntools.site) ----
+   This tool has TWO colour fields, so "which one does an incoming swatch
+   apply to" needs a decision — tracked as whichever field the user focused
+   last, defaulting to foreground since that is the field with initial focus
+   in most reading order. Pushes to the tray on 'change' (fires once, on
+   blur or on releasing the native picker), separate from the tool's own
+   'input' listeners above, which fire continuously and would otherwise spam
+   the tray with every keystroke and every drag frame. */
+  /* Guard lives inside each callback, not around registration — see the
+     matching comment in color-wheel.html for why: the shared tray script
+     loads after every tool's own script in the same wp_footer action, so a
+     typeof check at registration time always sees it as undefined. */
+  var tdtLastSide = 'fg';
+  ['fgHex','fgPicker'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('focus', function(){ tdtLastSide = 'fg'; }); }
+  });
+  ['bgHex','bgPicker'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('focus', function(){ tdtLastSide = 'bg'; }); }
+  });
+  ['fgHex','fgPicker','bgHex','bgPicker'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    el.addEventListener('change', function(){
+      if (typeof window.tdtAddSwatch !== 'function') { return; }
+      var hex = id.indexOf('fg') === 0 ? state.fg : state.bg;
+      if (/^#[0-9a-f]{6}$/i.test(hex)) { window.tdtAddSwatch(hex); }
+    });
+  });
+
+  window.tdtApplySwatch = function(hex){
+    var target = (typeof tdtLastSide !== 'undefined' && tdtLastSide === 'bg') ? 'bg' : 'fg';
+    var hsl = CM.hexToHsl(hex);
+    if (target === 'bg') {
+      state.bg = hex; state.bgH = hsl.h; state.bgS = hsl.s; state.bgL = hsl.l;
+    } else {
+      state.fg = hex; state.fgH = hsl.h; state.fgS = hsl.s; state.fgL = hsl.l;
+    }
+    addToHistory();
+    updateAll();
+  };
 TDT_CONTRAST_CHECKER_JS
 ,
 		),
@@ -3590,6 +3675,41 @@ module.exports = {
     // INIT
     renderPresets();
     render();
+
+    /* ---- Shared swatch tray integration (thedesigntools.site) ----
+       Stop colour inputs are torn down and rebuilt on every render() call
+       (stopsContainer.innerHTML is reset each time), so a listener attached
+       directly to one would not survive the next edit — delegated on the
+       stable container instead. 'focusin' bubbles (plain 'focus' does not),
+       tracking which stop was last touched; 'change' fires once per commit
+       on a native colour picker, separate from the tool's own 'input'
+       listener above, which fires continuously while dragging inside the
+       picker and would otherwise spam the tray. */
+    /* Guard lives inside each callback, not around registration — see the
+       matching comment in color-wheel.html for why. */
+    if (stopsContainer) {
+      var tdtActiveStopIndex = 0;
+      stopsContainer.addEventListener('focusin', function(e){
+        if (e.target.matches('input[type="color"]')) {
+          tdtActiveStopIndex = parseInt(e.target.dataset.index, 10) || 0;
+        }
+      });
+      stopsContainer.addEventListener('change', function(e){
+        if (typeof window.tdtAddSwatch !== 'function') { return; }
+        if (e.target.matches('input[type="color"]')) {
+          window.tdtAddSwatch(e.target.value);
+        }
+      });
+    }
+
+    window.tdtApplySwatch = function(hex){
+      var idx = (typeof tdtActiveStopIndex !== 'undefined') ? tdtActiveStopIndex : 0;
+      if (!state.stops[idx]) { idx = 0; }
+      if (!state.stops[idx]) { return; }
+      state.stops[idx].color = hex;
+      clearActivePreset();
+      render();
+    };
 })();
 TDT_GRADIENT_GENERATOR_JS
 ,
@@ -6110,6 +6230,42 @@ function tdtDownload(href, filename){
         //  BOOT
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         document.addEventListener('DOMContentLoaded', init);
+
+        /* ---- Shared swatch tray integration (thedesigntools.site) ----
+           CMF has no single "current colour" the way the wheel or contrast
+           checker do — it has a whole table of part colours. The sidebar's
+           "add new entry" colour field is the one unambiguous target: it is
+           the colour about to be used, same role as the wheel's base or the
+           invoice's... well, invoice has none, which is why this pattern
+           does not extend there. 'change' only, both here and on the
+           generated table's swatches — the existing delegated 'input'
+           listener in wireSpecSheetEvents() fires on every keystroke and
+           drag frame, which would spam the tray with noise instead of
+           settled choices. */
+        /* Guard lives inside each callback, not around registration — see
+           the matching comment in color-wheel.html for why. */
+        if (partColor) {
+            partColor.addEventListener('change', function(){
+                if (typeof window.tdtAddSwatch !== 'function') { return; }
+                window.tdtAddSwatch(partColor.value);
+            });
+        }
+        if (specSheet) {
+            specSheet.addEventListener('change', function(e){
+                if (typeof window.tdtAddSwatch !== 'function') { return; }
+                var t = e.target;
+                var isSwatch = t.classList && t.classList.contains('swatch-picker');
+                var isHexCell = t.classList && t.classList.contains('cell-input') && t.dataset.field === 'color';
+                if (!isSwatch && !isHexCell) { return; }
+                if (/^#[0-9a-f]{6}$/i.test(t.value)) { window.tdtAddSwatch(t.value); }
+            });
+        }
+
+        window.tdtApplySwatch = function(hex){
+            if (!partColor) { return; }
+            partColor.value = hex;
+            if (colorHexDisplay) { colorHexDisplay.textContent = hex; }
+        };
 TDT_CMF_SPEC_GENERATOR_JS
 ,
 		),
@@ -7430,6 +7586,20 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 	}
 	$out .= '</nav>';
 
+	/* Shared swatch tray. Empty and hidden until JS populates it — a designer
+	   who picks a blue in the wheel should be able to reach for that same
+	   blue in the contrast checker or the CMF sheet without retyping a hex
+	   every time they cross a tool boundary. Markup lives here so it renders
+	   once per page regardless of which tool is embedded; the storage,
+	   rendering and click handling live in tdt_swatch_tray_js() below, and
+	   each tool supplies its own small "how do I accept an incoming colour"
+	   hook — this shortcode does not know or care how any given tool applies
+	   one. */
+	$out .= '<div class="tdt-swatch-tray" id="tdt-swatch-tray" hidden>'
+		. '<span class="tdt-swatch-tray__label">Recent colours</span>'
+		. '<div class="tdt-swatch-tray__list" id="tdt-swatch-tray-list" role="list"></div>'
+		. '</div>';
+
 	$out .= '<div class="tdt-app tdt-app--' . esc_attr( $slug ) . '"';
 	$out .= ' data-app="' . esc_attr( $slug ) . '">';
 	$out .= $app['html'];
@@ -7515,11 +7685,114 @@ function tdt_app_chrome_css() {
 }
 .tdt-app-noscript p{ padding:var(--s-5); text-align:center; color:var(--sub); }
 
+/* Shared swatch tray — see the shortcode comment for what this is for.
+   [hidden] until JS has at least one swatch to show, so a first-time visitor
+   never sees an empty bar between the switcher and the tool. */
+.tdt-swatch-tray{
+  display:flex; align-items:center; flex-wrap:wrap; gap:var(--s-3);
+  margin:0 0 var(--s-4);
+  padding:var(--s-2) var(--s-3);
+  border-radius:var(--r-lg);
+  background:var(--wash);
+  border:1px solid var(--line);
+}
+.tdt-swatch-tray[hidden]{ display:none; }
+.tdt-swatch-tray__label{
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi);
+  letter-spacing:var(--ls-caps); text-transform:uppercase;
+  color:var(--faint); flex:0 0 auto;
+}
+.tdt-swatch-tray__list{ display:flex; flex-wrap:wrap; gap:6px; }
+.tdt-swatch-tray__swatch{
+  width:28px; height:28px; border-radius:999px; padding:0;
+  border:1px solid var(--control-line); cursor:pointer;
+  box-shadow:0 1px 2px rgba(23,23,23,.06);
+  transition:transform .15s var(--ease-spring), border-color .15s;
+}
+.tdt-swatch-tray__swatch:hover{ transform:scale(1.12); border-color:var(--ink); }
+.tdt-swatch-tray__swatch:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
 @media(max-width:900px){
   .tdt-app-switch{ margin-top:var(--s-5); }
   .tdt-app-switch__item{ flex:1 1 100%; }
+  .tdt-swatch-tray{ padding:var(--s-2); }
 }
 CSS;
+}
+
+/**
+ * Shared swatch tray behaviour: storage, rendering, click handling.
+ * Deliberately tool-agnostic — it does not know how to apply a colour to any
+ * given tool. Each tool defines its own window.tdtApplySwatch(hex); this
+ * script only calls it if present, and falls back to copying the hex to the
+ * clipboard for tools that have no colour concept (the invoice generator).
+ */
+function tdt_swatch_tray_js() {
+	return <<<'JS'
+(function(){
+  var KEY = 'tdt-suite-swatches';
+  var MAX = 10;
+  var tray = document.getElementById('tdt-swatch-tray');
+  var list = document.getElementById('tdt-swatch-tray-list');
+  if (!tray || !list) { return; }
+
+  function read(){
+    try {
+      var arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(function(h){ return /^#[0-9a-f]{6}$/i.test(h); }) : [];
+    } catch(e){ return []; }
+  }
+  function write(arr){ try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch(e){} }
+
+  function render(){
+    var swatches = read();
+    list.innerHTML = '';
+    swatches.forEach(function(hex){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tdt-swatch-tray__swatch';
+      b.style.background = hex;
+      b.title = hex + ' — click to use';
+      b.setAttribute('aria-label', 'Use colour ' + hex);
+      b.dataset.hex = hex;
+      list.appendChild(b);
+    });
+    tray.hidden = swatches.length === 0;
+  }
+
+  /* Public entry point every tool calls after a colour is deliberately
+     committed — a slider release, a confirmed hex, a stop finalised. Never
+     on every drag frame/keystroke, or the tray fills with noise instead of
+     favourites. */
+  window.tdtAddSwatch = function(hex){
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) { return; }
+    hex = hex.toLowerCase();
+    var swatches = read().filter(function(h){ return h !== hex; });
+    swatches.unshift(hex);
+    if (swatches.length > MAX) { swatches.length = MAX; }
+    write(swatches);
+    render();
+  };
+
+  list.addEventListener('click', function(e){
+    var btn = e.target.closest('.tdt-swatch-tray__swatch');
+    if (!btn) { return; }
+    var hex = btn.dataset.hex;
+    if (typeof window.tdtApplySwatch === 'function') {
+      window.tdtApplySwatch(hex);
+    } else if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(hex).catch(function(){});
+    }
+  });
+
+  // A swatch added on another tool's tab shows up here without a reload.
+  window.addEventListener('storage', function(e){
+    if (e.key === KEY) { render(); }
+  });
+
+  render();
+})();
+JS;
 }
 
 /* JS in wp_footer. Never in shortcode output — see the header comment. */
@@ -7533,4 +7806,5 @@ add_action( 'wp_footer', function () {
 		echo $apps[ $slug ]['js'];
 		echo "\n</script>\n";
 	}
+	echo "<script id=\"tdt-swatch-tray-js\">\n" . tdt_swatch_tray_js() . "\n</script>\n";
 }, 20 );
