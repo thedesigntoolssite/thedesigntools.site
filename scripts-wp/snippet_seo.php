@@ -488,6 +488,15 @@ add_action( 'wp_footer', function () {
     ol.appendChild(li);
   });
   nav.appendChild(ol);
+  /* Matched to the H1's own alignment rather than hardcoded: most of the
+     tool titles this sits above are centred (.tdt-tool-h1 and the theme's
+     default page title both are), but the tool custom-post-type pages
+     (e.g. /tools/figma/) are left-aligned. A left-aligned breadcrumb
+     stacked above a centred headline read as two unrelated pieces of
+     content rather than one unit — reported directly as looking wrong. */
+  if (getComputedStyle(h1).textAlign === 'center') {
+    nav.classList.add('tdt-breadcrumb--center');
+  }
   h1.parentNode.insertBefore(nav, h1);
 })();
 </script>

@@ -8297,6 +8297,27 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 	tdt_app_queue( $slug );
 	$app = $apps[ $slug ];
 
+	/* Fullscreen. Requesting fullscreen on this wrapper rather than <html>
+	   means the browser's own Fullscreen API does the isolation for free —
+	   everything outside this element (header, footer, the copy below the
+	   tool) simply isn't part of what's shown, no CSS hide-list to maintain
+	   in step with the page like the print fix needed. Behaviour lives in
+	   tdt_fullscreen_js() below. */
+	$out = '<div class="tdt-fullscreen-root" id="tdt-fullscreen-root">';
+	/* Its own row, in normal flow, above the switcher — not absolutely
+	   positioned over it. The switcher wraps to a second line on some pages
+	   and fits on one on others depending on viewport and how many pills it
+	   holds; an absolutely-positioned corner button overlapped the last
+	   pill ("Invoice generator") whenever the switcher fit on one row.
+	   Confirmed live across all five tools before landing on this instead
+	   of trying to special-case the overlap away. */
+	$out .= '<div class="tdt-fullscreen-bar">';
+	$out .= '<button type="button" class="tdt-fullscreen-toggle" id="tdt-fullscreen-toggle" aria-label="Enter fullscreen" title="Fullscreen">'
+		. '<svg class="tdt-fullscreen-icon--enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3M16 3h3a2 2 0 012 2v3M8 21H5a2 2 0 01-2-2v-3M16 21h3a2 2 0 002-2v-3"/></svg>'
+		. '<svg class="tdt-fullscreen-icon--exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9 3v3a2 2 0 01-2 2H4M15 3v3a2 2 0 002 2h3M9 21v-3a2 2 0 00-2-2H4M15 21v-3a2 2 0 012-2h3"/></svg>'
+		. '</button>';
+	$out .= '</div>';
+
 	/* Tool switcher. Someone who came for the contrast checker very often wants
 	   the palette generator next, and vice versa — leaving them to find the
 	   footer for that is a wasted hop. Rendered here rather than in page
@@ -8309,7 +8330,7 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 		'invoice-generator'  => array( 'Invoice generator',  '/invoice-generator/' ),
 	);
 
-	$out = '<nav class="tdt-app-switch" aria-label="Free browser tools">';
+	$out .= '<nav class="tdt-app-switch" aria-label="Free browser tools">';
 	foreach ( $nav as $s => $item ) {
 		$is_current = ( $s === $slug );
 		$out .= sprintf(
@@ -8355,6 +8376,8 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 		. 'and needs JavaScript enabled. Nothing is uploaded or stored on our '
 		. 'servers either way.</p></noscript>';
 
+	$out .= '</div>'; // closes .tdt-fullscreen-root
+
 	return $out;
 } );
 
@@ -8387,6 +8410,38 @@ add_action( 'wp_head', function () {
  */
 function tdt_app_chrome_css() {
 	return <<<'CSS'
+/* Fullscreen. requestFullscreen() targets this wrapper (switcher + swatch
+   tray + the tool itself), so the browser's own fullscreen isolation does
+   the work of hiding site header/footer/copy — nothing here has to track
+   what "everything else on the page" currently is. :fullscreen only
+   matches while active; the rest is just giving the tool room to breathe
+   once it owns the whole screen instead of a content column. */
+.tdt-fullscreen-root{ position:relative; }
+.tdt-fullscreen-root:fullscreen{
+  background:var(--paper); padding:var(--s-6); overflow:auto;
+  display:flex; flex-direction:column;
+}
+.tdt-fullscreen-root:fullscreen .tdt-app{ max-width:1600px; margin-inline:auto; }
+/* Normal flow, right-aligned, its own row above the switcher — not
+   absolutely positioned over it. The switcher wraps to two lines on some
+   pages and fits on one on others, and an absolutely-positioned corner
+   button overlapped the last pill whenever it fit on one row. */
+.tdt-fullscreen-bar{ display:flex; justify-content:flex-end; margin-bottom:var(--s-2); }
+.tdt-fullscreen-toggle{
+  width:36px; height:36px; padding:0; flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--r-sm);
+  color:var(--ink-2); cursor:pointer;
+  transition:background .15s, color .15s;
+}
+.tdt-fullscreen-toggle:hover{ background:var(--wash); color:var(--ink); }
+.tdt-fullscreen-toggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.tdt-fullscreen-toggle svg{ width:16px; height:16px; }
+/* Only while actually fullscreen does it float free of the flow, staying
+   put in the corner regardless of scroll position within the fullscreened
+   content. */
+.tdt-fullscreen-root:fullscreen .tdt-fullscreen-toggle{ position:fixed; top:var(--s-4); right:var(--s-4); z-index:5; }
+
 /* Tool switcher — same glass treatment as the site header, so it reads as
    site chrome rather than something bolted on. */
 .tdt-app-switch{
@@ -8589,6 +8644,59 @@ JS;
 }
 
 /**
+ * Fullscreen toggle for #tdt-fullscreen-root. Feature-detected: iOS Safari
+ * (and any other browser without Fullscreen API support for arbitrary
+ * elements, as opposed to just <video>) hides the button entirely rather
+ * than show a control that does nothing when pressed.
+ */
+function tdt_fullscreen_js() {
+	return <<<'JS'
+(function(){
+  var root = document.getElementById('tdt-fullscreen-root');
+  var btn = document.getElementById('tdt-fullscreen-toggle');
+  if (!root || !btn) { return; }
+
+  var supported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!supported) { btn.hidden = true; return; }
+
+  var enterIcon = btn.querySelector('.tdt-fullscreen-icon--enter');
+  var exitIcon = btn.querySelector('.tdt-fullscreen-icon--exit');
+
+  function isFullscreen(){
+    return (document.fullscreenElement || document.webkitFullscreenElement) === root;
+  }
+
+  function updateUI(){
+    var active = isFullscreen();
+    enterIcon.hidden = active;
+    exitIcon.hidden = !active;
+    btn.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+    btn.title = active ? 'Exit fullscreen' : 'Fullscreen';
+  }
+
+  btn.addEventListener('click', function(){
+    if (isFullscreen()) {
+      if (document.exitFullscreen) { document.exitFullscreen(); }
+      else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
+      return;
+    }
+    /* Older Safari's webkitRequestFullscreen() returns undefined rather
+       than a promise — calling .catch() unconditionally throws on it. */
+    if (root.requestFullscreen) {
+      var p = root.requestFullscreen();
+      if (p && p.catch) { p.catch(function(){}); }
+    } else if (root.webkitRequestFullscreen) {
+      root.webkitRequestFullscreen();
+    }
+  });
+
+  document.addEventListener('fullscreenchange', updateUI);
+  document.addEventListener('webkitfullscreenchange', updateUI);
+})();
+JS;
+}
+
+/**
  * Per-tool working-state persistence: window.tdtSaveState/tdtLoadState/
  * tdtClearState, namespaced under one localStorage key per tool slug.
  * Deliberately minimal — no debouncing, since every call site already saves
@@ -8635,6 +8743,7 @@ add_action( 'wp_footer', function () {
 	$apps = tdt_apps();
 	echo "<script id=\"tdt-persist-js\">\n" . tdt_persist_js() . "\n</script>\n";
 	echo "<script id=\"tdt-swatch-tray-js\">\n" . tdt_swatch_tray_js() . "\n</script>\n";
+	echo "<script id=\"tdt-fullscreen-js\">\n" . tdt_fullscreen_js() . "\n</script>\n";
 	foreach ( $queued as $slug ) {
 		if ( ! isset( $apps[ $slug ] ) ) { continue; }
 		echo "<script id=\"tdt-app-js-" . esc_attr( $slug ) . "\">\n";

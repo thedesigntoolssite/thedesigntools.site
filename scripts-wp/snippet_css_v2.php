@@ -742,19 +742,32 @@ body[class]{
 /* Breadcrumb trail — inserted client-side directly before the page's H1
    (see tdt_get_breadcrumbs()/wp_footer in snippet_seo.php). A BreadcrumbList
    schema described this same hierarchy to search results for a while with
-   no on-page equivalent for an actual visitor to click through. */
-.tdt-breadcrumb{ margin:0 0 var(--s-3); }
+   no on-page equivalent for an actual visitor to click through.
+
+   --center is added by the same script when the H1 it sits above is
+   centred (most tool titles), so the trail reads as part of the same
+   block instead of a stray left-aligned line over a centred headline. */
+.tdt-breadcrumb{ margin:0 0 var(--s-4); }
 .tdt-breadcrumb ol{
-  display:flex; flex-wrap:wrap; align-items:center; gap:6px;
-  list-style:none; margin:0; padding:0; font-size:13px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:7px;
+  list-style:none; margin:0; padding:0;
+  font-size:13px; font-weight:var(--fw-medium,550);
+  letter-spacing:var(--ls-body);
 }
-.tdt-breadcrumb li{ display:flex; align-items:center; gap:6px; }
+.tdt-breadcrumb--center ol{ justify-content:center; }
+.tdt-breadcrumb li{ display:flex; align-items:center; gap:7px; }
 .tdt-breadcrumb li:not(:last-child)::after{
-  content:"›"; color:var(--faint); font-size:12px;
+  content:"/"; color:var(--line-2, var(--line));
+  font-size:13px; line-height:1; transform:translateY(-1px);
 }
-.tdt-breadcrumb a{ color:var(--faint); text-decoration:none; }
-.tdt-breadcrumb a:hover{ color:var(--accent); text-decoration:underline; }
-.tdt-breadcrumb span[aria-current]{ color:var(--sub); font-weight:var(--fw-medium,550); }
+.tdt-breadcrumb a{
+  color:var(--faint); text-decoration:none;
+  padding:2px 1px; border-radius:2px;
+  transition:color .15s var(--ease-spring, ease);
+}
+.tdt-breadcrumb a:hover{ color:var(--accent); }
+.tdt-breadcrumb a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.tdt-breadcrumb span[aria-current]{ color:var(--sub); }
 .tdt-empty{ text-align:center; color:var(--sub); padding:48px 24px; font-size:14px; }
 
 /* ---------- single tool: refined, focused ---------- */
@@ -1220,9 +1233,25 @@ body.search .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{ margin
    header — a measured 0px gap. :has() identifies a tool page by the presence
    of the app wrapper; where it is unsupported the page simply keeps today's
    spacing, so there is nothing to break. */
-body:has(.tdt-app) .wp-block-post-title{ margin-top:var(--s-7); }
+/* Same idea, one property further: the theme's title block also renders at
+   its own x-large preset (38px/750), a full size step above .tdt-tool-h1
+   (--fs-2xl, ~28px/700) on the other three tools — reported directly: the
+   invoice generator's title read visibly bigger than its siblings'. Pinned
+   to the same values here rather than changed at the source, since that
+   source is the theme's global title styling, shared with every ordinary
+   page on the site that isn't a tool.
+
+   !important required: .has-x-large-font-size (the theme's own utility
+   class, present alongside wp-block-post-title on these titles) sets its
+   own font-size with !important. Without matching it, this rule loses
+   despite the higher specificity from :has() — confirmed live after the
+   first deploy shipped with no !important and the title measured 38px,
+   unchanged. */
+body:has(.tdt-app) .wp-block-post-title{
+  margin-top:var(--s-7); font-size:var(--fs-2xl) !important; font-weight:var(--fw-bold) !important;
+}
 @media(max-width:640px){
-  body:has(.tdt-app) .wp-block-post-title{ margin-top:var(--s-5); }
+  body:has(.tdt-app) .wp-block-post-title{ margin-top:var(--s-5); font-size:var(--fs-xl) !important; }
 }
 
 /* ---------- tool page copy ----------
