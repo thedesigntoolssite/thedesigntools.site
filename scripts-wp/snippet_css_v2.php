@@ -730,6 +730,14 @@ body[class]{
   border-radius:999px; cursor:pointer; transition:all .15s; }
 .tdt-load-more:hover{ border-color:var(--ink); }
 .tdt-load-more:disabled{ opacity:.55; cursor:wait; }
+/* Author-origin display:block above outranks the browser's own [hidden]
+   rule regardless of specificity ties, since UA-stylesheet rules always
+   lose to author styles. The browse filter JS correctly sets the hidden
+   attribute when a filtered query has no further pages, but the button
+   stayed visibly display:block anyway — confirmed live filtering to a
+   zero-result combination. Same fix as the swatch tray's [hidden] rule
+   elsewhere in this file. */
+.tdt-load-more[hidden]{ display:none; }
 .tdt-empty{ text-align:center; color:var(--sub); padding:48px 24px; font-size:14px; }
 
 /* ---------- single tool: refined, focused ---------- */
