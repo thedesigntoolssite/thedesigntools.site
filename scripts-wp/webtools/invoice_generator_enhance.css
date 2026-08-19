@@ -187,6 +187,15 @@
      explicitly here so correctness does not depend on winning a specificity
      race against code this file does not own. */
   #invoice-tool .preview-toolbar{ display:none !important; }
+  /* Same accident, different element: with no logo URL entered, the tool's
+     own JS sets style="display:none" on #preview-logo (src stays "", which
+     an <img> resolves to the current page's own URL) — an inline style, no
+     !important. The blanket revert above outranks it (stylesheet
+     !important beats a non-important inline style regardless of origin),
+     so an empty logo slot came back as a broken-image icon on the printed
+     invoice. Re-hidden here, specifically only when src is actually empty,
+     so a real logo still prints. */
+  #invoice-tool .invoice-preview img.preview-logo[src=""]{ display:none !important; }
 
   #invoice-tool .invoice-preview{
     /* The tool's own CSS positions this absolutely for its own visibility-

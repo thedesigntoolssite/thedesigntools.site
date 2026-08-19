@@ -162,12 +162,19 @@ add_shortcode( 'tdt_app', function ( $atts ) {
 	   rendering and click handling live in tdt_swatch_tray_js() below, and
 	   each tool supplies its own small "how do I accept an incoming colour"
 	   hook — this shortcode does not know or care how any given tool applies
-	   one. */
-	$out .= '<div class="tdt-swatch-tray" id="tdt-swatch-tray" hidden>'
-		. '<span class="tdt-swatch-tray__label" title="Colours are added automatically when you pick one in any tool">Recent colours</span>'
-		. '<div class="tdt-swatch-tray__list" id="tdt-swatch-tray-list" role="list"></div>'
-		. '<button type="button" class="tdt-swatch-tray__clear" id="tdt-swatch-tray-clear">Clear all</button>'
-		. '</div>';
+	   one.
+
+	   Invoice is the one tool with no colour concept at all — nothing on
+	   that page reads or writes a hex value, so the tray would only ever
+	   fall back to "copy to clipboard", which isn't what it's for. Skipped
+	   entirely there rather than rendered empty. */
+	if ( 'invoice-generator' !== $slug ) {
+		$out .= '<div class="tdt-swatch-tray" id="tdt-swatch-tray" hidden>'
+			. '<span class="tdt-swatch-tray__label" title="Colours are added automatically when you pick one in any tool">Recent colours</span>'
+			. '<div class="tdt-swatch-tray__list" id="tdt-swatch-tray-list" role="list"></div>'
+			. '<button type="button" class="tdt-swatch-tray__clear" id="tdt-swatch-tray-clear">Clear all</button>'
+			. '</div>';
+	}
 
 	$out .= '<div class="tdt-app tdt-app--' . esc_attr( $slug ) . '"';
 	$out .= ' data-app="' . esc_attr( $slug ) . '">';
