@@ -195,6 +195,16 @@ EXTRA_TOKENS = """
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
 
+/* The 560px cap above assumes the 1216px shell from shared_tool_layout.css.
+   Past 1600px that shell is allowed to widen (see that file) but a flat
+   px cap does not scale with it, so the wheel would fill a shrinking
+   fraction of a growing panel — dead space creeping back in from the one
+   spot this was written to fix. Raised in step with that same 1600px
+   breakpoint. */
+@media(min-width:1600px){
+  .tdt-app .wheel-container{ width:min(92%, 660px) !important; }
+}
+
 /* The wheel panel gets the leftover height, so centre the wheel in it and
    stop the padding eating the space the wheel could be using. */
 .tdt-app .wheel-panel{

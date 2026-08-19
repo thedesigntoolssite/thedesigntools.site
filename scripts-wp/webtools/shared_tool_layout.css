@@ -107,3 +107,18 @@
    files set field heights and borders unconditionally, so a media query
    placed before them loses on source order even though it is more specific
    about when it applies. */
+
+/* ---------------------------------------------------- wide desktop cap --
+   .tdt-app fills width:100% of its parent (the Elementor / WordPress
+   content column), which is itself capped at ~1216-1280px site-wide. A
+   max-width larger than 1216px here would be a no-op: width:100% of a
+   1216px parent is already narrower than any bigger cap, so max-width
+   never gets a chance to bind. Confirmed live before writing this note —
+   a min(84vw,1560px) cap rendered at 1216px on a 1920px viewport.
+
+   Going wider than that column requires either breaking .tdt-app out of
+   it (viewport-relative centring math that has to be re-derived per page
+   template, since the Elementor tool pages and the two plain WP pages
+   nest it differently — see the note above) or widening the column
+   itself site-wide, which touches every page, not just tools. Neither is
+   a tool-scoped CSS change, so it stays out of this file. */

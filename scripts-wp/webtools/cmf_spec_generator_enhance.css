@@ -261,8 +261,23 @@
 
 /* ── Print ────────────────────────────────────────────────────────────────
    The editable inputs and row controls are working UI, not part of the
-   document. On paper the cells have to read as plain table text. */
+   document. On paper the cells have to read as plain table text.
+
+   The tool's own @media print (above, in cmf-spec-generator.html) only
+   hides ITS sidebar and toolbar — it never touches the site chrome around
+   it, so printing showed the whole page with the sheet embedded partway
+   down. Same bug and same fix as the invoice tool: hide everything, then
+   reveal only the ancestors of .spec-sheet via :has(). */
 @media print{
+  body *{ display:none !important; }
+  body :has(.spec-sheet){ display:block !important; }
+  .tdt-app--cmf-spec-generator .spec-sheet,
+  .tdt-app--cmf-spec-generator .spec-sheet *{ display:revert !important; }
+  .tdt-app--cmf-spec-generator .panel-header{ display:none !important; }
+  .tdt-app--cmf-spec-generator .spec-sheet{
+    position:static !important; left:auto !important; top:auto !important;
+  }
+
   .tdt-app .spec-toolbar,
   .tdt-app .spec-edit-hint,
   .tdt-app .row-add-btn,
@@ -278,6 +293,15 @@
   .tdt-app .swatch-picker{
     -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
     cursor:default; border-color:#999 !important;
+  }
+}
+@supports not selector(:has(a)){
+  @media print{
+    .site-header, .tdt-footer, .tdt-share, .tdt-related-posts,
+    .tdt-newsletter, .tdt-consent, .tdt-app-switch, .tdt-toolcopy,
+    .tdt-app--cmf-spec-generator .sidebar,
+    .tdt-app--cmf-spec-generator .panel-header{ display:none !important; }
+    .tdt-app--cmf-spec-generator{ display:block; }
   }
 }
 
