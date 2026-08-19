@@ -185,25 +185,22 @@ EXTRA_TOKENS = """
 
    Sized against the panel instead: 92% of the available width, capped so it
    stays sensible on a very wide screen. aspect-ratio keeps it circular
-   without needing a matching height. */
+   without needing a matching height.
+
+   The 760px width cap doubles as a height cap (aspect-ratio 1/1), which on
+   a short-but-wide viewport — 1440x900 is a common laptop size — pushed
+   the bottom of the wheel ~380px below the fold. 74vh holds it to roughly
+   three quarters of the visible window on screens that short, while doing
+   nothing on anything taller: at 1080px height 74vh is already past 760,
+   so the width-driven cap keeps winning there. */
 .tdt-app .wheel-container{
-  width:min(92%, 560px) !important;
+  width:min(92%, 760px, 74vh) !important;
   height:auto !important;
   aspect-ratio:1 / 1;
   max-width:100%;
 }
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
-
-/* The 560px cap above assumes the 1216px shell from shared_tool_layout.css.
-   Past 1600px that shell is allowed to widen (see that file) but a flat
-   px cap does not scale with it, so the wheel would fill a shrinking
-   fraction of a growing panel — dead space creeping back in from the one
-   spot this was written to fix. Raised in step with that same 1600px
-   breakpoint. */
-@media(min-width:1600px){
-  .tdt-app .wheel-container{ width:min(92%, 660px) !important; }
-}
 
 /* The wheel panel gets the leftover height, so centre the wheel in it and
    stop the padding eating the space the wheel could be using. */

@@ -190,25 +190,22 @@ function tdt_apps() {
 
    Sized against the panel instead: 92% of the available width, capped so it
    stays sensible on a very wide screen. aspect-ratio keeps it circular
-   without needing a matching height. */
+   without needing a matching height.
+
+   The 760px width cap doubles as a height cap (aspect-ratio 1/1), which on
+   a short-but-wide viewport — 1440x900 is a common laptop size — pushed
+   the bottom of the wheel ~380px below the fold. 74vh holds it to roughly
+   three quarters of the visible window on screens that short, while doing
+   nothing on anything taller: at 1080px height 74vh is already past 760,
+   so the width-driven cap keeps winning there. */
 .tdt-app .wheel-container{
-  width:min(92%, 560px) !important;
+  width:min(92%, 760px, 74vh) !important;
   height:auto !important;
   aspect-ratio:1 / 1;
   max-width:100%;
 }
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
-
-/* The 560px cap above assumes the 1216px shell from shared_tool_layout.css.
-   Past 1600px that shell is allowed to widen (see that file) but a flat
-   px cap does not scale with it, so the wheel would fill a shrinking
-   fraction of a growing panel — dead space creeping back in from the one
-   spot this was written to fix. Raised in step with that same 1600px
-   breakpoint. */
-@media(min-width:1600px){
-  .tdt-app .wheel-container{ width:min(92%, 660px) !important; }
-}
 
 /* The wheel panel gets the leftover height, so centre the wheel in it and
    stop the padding eating the space the wheel could be using. */
@@ -305,13 +302,15 @@ function tdt_apps() {
      the copy below it. Two of the five were running 176px wider than
      everything else on the page. */
   width:100%;
-  /* 1216px, not --max (1280). The three Elementor-built tool pages sit inside
-     a container that already subtracts the desktop gutter pair, so they
-     render at 1216 no matter what is set here. Matching that number makes
-     this a no-op on those pages and clamps the two ordinary WP pages (which
-     were running 1392) down to the same edge. Measured: all five now start
-     at the same x and share one width. */
-  max-width:1216px;
+  /* 1376px, not --max (1440) — the net width after --max's own 64px desktop
+     gutter pair, same relationship as before at the old 1280/1216 pair.
+     The three Elementor-built tool pages sit inside a container that
+     already subtracts that gutter, so they render at 1376 no matter what
+     is set here; matching the number makes this a no-op on those pages and
+     keeps the two ordinary WP pages on the same edge instead of running
+     wider. If --max (snippet_css_v2.php) ever changes again, this number
+     has to move with it — nothing derives it automatically. */
+  max-width:1376px;
   margin-inline:auto;
 }
 
@@ -373,21 +372,6 @@ function tdt_apps() {
    files set field heights and borders unconditionally, so a media query
    placed before them loses on source order even though it is more specific
    about when it applies. */
-
-/* ---------------------------------------------------- wide desktop cap --
-   .tdt-app fills width:100% of its parent (the Elementor / WordPress
-   content column), which is itself capped at ~1216-1280px site-wide. A
-   max-width larger than 1216px here would be a no-op: width:100% of a
-   1216px parent is already narrower than any bigger cap, so max-width
-   never gets a chance to bind. Confirmed live before writing this note —
-   a min(84vw,1560px) cap rendered at 1216px on a 1920px viewport.
-
-   Going wider than that column requires either breaking .tdt-app out of
-   it (viewport-relative centring math that has to be re-derived per page
-   template, since the Elementor tool pages and the two plain WP pages
-   nest it differently — see the note above) or widening the column
-   itself site-wide, which touches every page, not just tools. Neither is
-   a tool-scoped CSS change, so it stays out of this file. */
 
 /* ==========================================================================
    SHARED TOOL RESPONSIVE — appended LAST, after every tool's _enhance.css.
@@ -1192,25 +1176,22 @@ TDT_COLOR_WHEEL_JS
 
    Sized against the panel instead: 92% of the available width, capped so it
    stays sensible on a very wide screen. aspect-ratio keeps it circular
-   without needing a matching height. */
+   without needing a matching height.
+
+   The 760px width cap doubles as a height cap (aspect-ratio 1/1), which on
+   a short-but-wide viewport — 1440x900 is a common laptop size — pushed
+   the bottom of the wheel ~380px below the fold. 74vh holds it to roughly
+   three quarters of the visible window on screens that short, while doing
+   nothing on anything taller: at 1080px height 74vh is already past 760,
+   so the width-driven cap keeps winning there. */
 .tdt-app .wheel-container{
-  width:min(92%, 560px) !important;
+  width:min(92%, 760px, 74vh) !important;
   height:auto !important;
   aspect-ratio:1 / 1;
   max-width:100%;
 }
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
-
-/* The 560px cap above assumes the 1216px shell from shared_tool_layout.css.
-   Past 1600px that shell is allowed to widen (see that file) but a flat
-   px cap does not scale with it, so the wheel would fill a shrinking
-   fraction of a growing panel — dead space creeping back in from the one
-   spot this was written to fix. Raised in step with that same 1600px
-   breakpoint. */
-@media(min-width:1600px){
-  .tdt-app .wheel-container{ width:min(92%, 660px) !important; }
-}
 
 /* The wheel panel gets the leftover height, so centre the wheel in it and
    stop the padding eating the space the wheel could be using. */
@@ -1307,13 +1288,15 @@ TDT_COLOR_WHEEL_JS
      the copy below it. Two of the five were running 176px wider than
      everything else on the page. */
   width:100%;
-  /* 1216px, not --max (1280). The three Elementor-built tool pages sit inside
-     a container that already subtracts the desktop gutter pair, so they
-     render at 1216 no matter what is set here. Matching that number makes
-     this a no-op on those pages and clamps the two ordinary WP pages (which
-     were running 1392) down to the same edge. Measured: all five now start
-     at the same x and share one width. */
-  max-width:1216px;
+  /* 1376px, not --max (1440) — the net width after --max's own 64px desktop
+     gutter pair, same relationship as before at the old 1280/1216 pair.
+     The three Elementor-built tool pages sit inside a container that
+     already subtracts that gutter, so they render at 1376 no matter what
+     is set here; matching the number makes this a no-op on those pages and
+     keeps the two ordinary WP pages on the same edge instead of running
+     wider. If --max (snippet_css_v2.php) ever changes again, this number
+     has to move with it — nothing derives it automatically. */
+  max-width:1376px;
   margin-inline:auto;
 }
 
@@ -1375,21 +1358,6 @@ TDT_COLOR_WHEEL_JS
    files set field heights and borders unconditionally, so a media query
    placed before them loses on source order even though it is more specific
    about when it applies. */
-
-/* ---------------------------------------------------- wide desktop cap --
-   .tdt-app fills width:100% of its parent (the Elementor / WordPress
-   content column), which is itself capped at ~1216-1280px site-wide. A
-   max-width larger than 1216px here would be a no-op: width:100% of a
-   1216px parent is already narrower than any bigger cap, so max-width
-   never gets a chance to bind. Confirmed live before writing this note —
-   a min(84vw,1560px) cap rendered at 1216px on a 1920px viewport.
-
-   Going wider than that column requires either breaking .tdt-app out of
-   it (viewport-relative centring math that has to be re-derived per page
-   template, since the Elementor tool pages and the two plain WP pages
-   nest it differently — see the note above) or widening the column
-   itself site-wide, which touches every page, not just tools. Neither is
-   a tool-scoped CSS change, so it stays out of this file. */
 
 /* ==========================================================================
    SHARED TOOL RESPONSIVE — appended LAST, after every tool's _enhance.css.
@@ -2494,25 +2462,22 @@ TDT_CONTRAST_CHECKER_JS
 
    Sized against the panel instead: 92% of the available width, capped so it
    stays sensible on a very wide screen. aspect-ratio keeps it circular
-   without needing a matching height. */
+   without needing a matching height.
+
+   The 760px width cap doubles as a height cap (aspect-ratio 1/1), which on
+   a short-but-wide viewport — 1440x900 is a common laptop size — pushed
+   the bottom of the wheel ~380px below the fold. 74vh holds it to roughly
+   three quarters of the visible window on screens that short, while doing
+   nothing on anything taller: at 1080px height 74vh is already past 760,
+   so the width-driven cap keeps winning there. */
 .tdt-app .wheel-container{
-  width:min(92%, 560px) !important;
+  width:min(92%, 760px, 74vh) !important;
   height:auto !important;
   aspect-ratio:1 / 1;
   max-width:100%;
 }
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
-
-/* The 560px cap above assumes the 1216px shell from shared_tool_layout.css.
-   Past 1600px that shell is allowed to widen (see that file) but a flat
-   px cap does not scale with it, so the wheel would fill a shrinking
-   fraction of a growing panel — dead space creeping back in from the one
-   spot this was written to fix. Raised in step with that same 1600px
-   breakpoint. */
-@media(min-width:1600px){
-  .tdt-app .wheel-container{ width:min(92%, 660px) !important; }
-}
 
 /* The wheel panel gets the leftover height, so centre the wheel in it and
    stop the padding eating the space the wheel could be using. */
@@ -2609,13 +2574,15 @@ TDT_CONTRAST_CHECKER_JS
      the copy below it. Two of the five were running 176px wider than
      everything else on the page. */
   width:100%;
-  /* 1216px, not --max (1280). The three Elementor-built tool pages sit inside
-     a container that already subtracts the desktop gutter pair, so they
-     render at 1216 no matter what is set here. Matching that number makes
-     this a no-op on those pages and clamps the two ordinary WP pages (which
-     were running 1392) down to the same edge. Measured: all five now start
-     at the same x and share one width. */
-  max-width:1216px;
+  /* 1376px, not --max (1440) — the net width after --max's own 64px desktop
+     gutter pair, same relationship as before at the old 1280/1216 pair.
+     The three Elementor-built tool pages sit inside a container that
+     already subtracts that gutter, so they render at 1376 no matter what
+     is set here; matching the number makes this a no-op on those pages and
+     keeps the two ordinary WP pages on the same edge instead of running
+     wider. If --max (snippet_css_v2.php) ever changes again, this number
+     has to move with it — nothing derives it automatically. */
+  max-width:1376px;
   margin-inline:auto;
 }
 
@@ -2677,21 +2644,6 @@ TDT_CONTRAST_CHECKER_JS
    files set field heights and borders unconditionally, so a media query
    placed before them loses on source order even though it is more specific
    about when it applies. */
-
-/* ---------------------------------------------------- wide desktop cap --
-   .tdt-app fills width:100% of its parent (the Elementor / WordPress
-   content column), which is itself capped at ~1216-1280px site-wide. A
-   max-width larger than 1216px here would be a no-op: width:100% of a
-   1216px parent is already narrower than any bigger cap, so max-width
-   never gets a chance to bind. Confirmed live before writing this note —
-   a min(84vw,1560px) cap rendered at 1216px on a 1920px viewport.
-
-   Going wider than that column requires either breaking .tdt-app out of
-   it (viewport-relative centring math that has to be re-derived per page
-   template, since the Elementor tool pages and the two plain WP pages
-   nest it differently — see the note above) or widening the column
-   itself site-wide, which touches every page, not just tools. Neither is
-   a tool-scoped CSS change, so it stays out of this file. */
 
 /* ---------------------------------------------------------------------
    Gradient generator: adopt the site's design system.
@@ -4674,25 +4626,22 @@ TDT_GRADIENT_GENERATOR_JS
 
    Sized against the panel instead: 92% of the available width, capped so it
    stays sensible on a very wide screen. aspect-ratio keeps it circular
-   without needing a matching height. */
+   without needing a matching height.
+
+   The 760px width cap doubles as a height cap (aspect-ratio 1/1), which on
+   a short-but-wide viewport — 1440x900 is a common laptop size — pushed
+   the bottom of the wheel ~380px below the fold. 74vh holds it to roughly
+   three quarters of the visible window on screens that short, while doing
+   nothing on anything taller: at 1080px height 74vh is already past 760,
+   so the width-driven cap keeps winning there. */
 .tdt-app .wheel-container{
-  width:min(92%, 560px) !important;
+  width:min(92%, 760px, 74vh) !important;
   height:auto !important;
   aspect-ratio:1 / 1;
   max-width:100%;
 }
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
-
-/* The 560px cap above assumes the 1216px shell from shared_tool_layout.css.
-   Past 1600px that shell is allowed to widen (see that file) but a flat
-   px cap does not scale with it, so the wheel would fill a shrinking
-   fraction of a growing panel — dead space creeping back in from the one
-   spot this was written to fix. Raised in step with that same 1600px
-   breakpoint. */
-@media(min-width:1600px){
-  .tdt-app .wheel-container{ width:min(92%, 660px) !important; }
-}
 
 /* The wheel panel gets the leftover height, so centre the wheel in it and
    stop the padding eating the space the wheel could be using. */
@@ -4789,13 +4738,15 @@ TDT_GRADIENT_GENERATOR_JS
      the copy below it. Two of the five were running 176px wider than
      everything else on the page. */
   width:100%;
-  /* 1216px, not --max (1280). The three Elementor-built tool pages sit inside
-     a container that already subtracts the desktop gutter pair, so they
-     render at 1216 no matter what is set here. Matching that number makes
-     this a no-op on those pages and clamps the two ordinary WP pages (which
-     were running 1392) down to the same edge. Measured: all five now start
-     at the same x and share one width. */
-  max-width:1216px;
+  /* 1376px, not --max (1440) — the net width after --max's own 64px desktop
+     gutter pair, same relationship as before at the old 1280/1216 pair.
+     The three Elementor-built tool pages sit inside a container that
+     already subtracts that gutter, so they render at 1376 no matter what
+     is set here; matching the number makes this a no-op on those pages and
+     keeps the two ordinary WP pages on the same edge instead of running
+     wider. If --max (snippet_css_v2.php) ever changes again, this number
+     has to move with it — nothing derives it automatically. */
+  max-width:1376px;
   margin-inline:auto;
 }
 
@@ -4857,21 +4808,6 @@ TDT_GRADIENT_GENERATOR_JS
    files set field heights and borders unconditionally, so a media query
    placed before them loses on source order even though it is more specific
    about when it applies. */
-
-/* ---------------------------------------------------- wide desktop cap --
-   .tdt-app fills width:100% of its parent (the Elementor / WordPress
-   content column), which is itself capped at ~1216-1280px site-wide. A
-   max-width larger than 1216px here would be a no-op: width:100% of a
-   1216px parent is already narrower than any bigger cap, so max-width
-   never gets a chance to bind. Confirmed live before writing this note —
-   a min(84vw,1560px) cap rendered at 1216px on a 1920px viewport.
-
-   Going wider than that column requires either breaking .tdt-app out of
-   it (viewport-relative centring math that has to be re-derived per page
-   template, since the Elementor tool pages and the two plain WP pages
-   nest it differently — see the note above) or widening the column
-   itself site-wide, which touches every page, not just tools. Neither is
-   a tool-scoped CSS change, so it stays out of this file. */
 
 /* CMF Spec Generator — design-language adaptation.
  *
@@ -6923,25 +6859,22 @@ TDT_CMF_SPEC_GENERATOR_JS
 
    Sized against the panel instead: 92% of the available width, capped so it
    stays sensible on a very wide screen. aspect-ratio keeps it circular
-   without needing a matching height. */
+   without needing a matching height.
+
+   The 760px width cap doubles as a height cap (aspect-ratio 1/1), which on
+   a short-but-wide viewport — 1440x900 is a common laptop size — pushed
+   the bottom of the wheel ~380px below the fold. 74vh holds it to roughly
+   three quarters of the visible window on screens that short, while doing
+   nothing on anything taller: at 1080px height 74vh is already past 760,
+   so the width-driven cap keeps winning there. */
 .tdt-app .wheel-container{
-  width:min(92%, 560px) !important;
+  width:min(92%, 760px, 74vh) !important;
   height:auto !important;
   aspect-ratio:1 / 1;
   max-width:100%;
 }
 .tdt-app .wheel-container > svg,
 .tdt-app .wheel-container > canvas{ width:100%; height:100%; display:block; }
-
-/* The 560px cap above assumes the 1216px shell from shared_tool_layout.css.
-   Past 1600px that shell is allowed to widen (see that file) but a flat
-   px cap does not scale with it, so the wheel would fill a shrinking
-   fraction of a growing panel — dead space creeping back in from the one
-   spot this was written to fix. Raised in step with that same 1600px
-   breakpoint. */
-@media(min-width:1600px){
-  .tdt-app .wheel-container{ width:min(92%, 660px) !important; }
-}
 
 /* The wheel panel gets the leftover height, so centre the wheel in it and
    stop the padding eating the space the wheel could be using. */
@@ -7038,13 +6971,15 @@ TDT_CMF_SPEC_GENERATOR_JS
      the copy below it. Two of the five were running 176px wider than
      everything else on the page. */
   width:100%;
-  /* 1216px, not --max (1280). The three Elementor-built tool pages sit inside
-     a container that already subtracts the desktop gutter pair, so they
-     render at 1216 no matter what is set here. Matching that number makes
-     this a no-op on those pages and clamps the two ordinary WP pages (which
-     were running 1392) down to the same edge. Measured: all five now start
-     at the same x and share one width. */
-  max-width:1216px;
+  /* 1376px, not --max (1440) — the net width after --max's own 64px desktop
+     gutter pair, same relationship as before at the old 1280/1216 pair.
+     The three Elementor-built tool pages sit inside a container that
+     already subtracts that gutter, so they render at 1376 no matter what
+     is set here; matching the number makes this a no-op on those pages and
+     keeps the two ordinary WP pages on the same edge instead of running
+     wider. If --max (snippet_css_v2.php) ever changes again, this number
+     has to move with it — nothing derives it automatically. */
+  max-width:1376px;
   margin-inline:auto;
 }
 
@@ -7106,21 +7041,6 @@ TDT_CMF_SPEC_GENERATOR_JS
    files set field heights and borders unconditionally, so a media query
    placed before them loses on source order even though it is more specific
    about when it applies. */
-
-/* ---------------------------------------------------- wide desktop cap --
-   .tdt-app fills width:100% of its parent (the Elementor / WordPress
-   content column), which is itself capped at ~1216-1280px site-wide. A
-   max-width larger than 1216px here would be a no-op: width:100% of a
-   1216px parent is already narrower than any bigger cap, so max-width
-   never gets a chance to bind. Confirmed live before writing this note —
-   a min(84vw,1560px) cap rendered at 1216px on a 1920px viewport.
-
-   Going wider than that column requires either breaking .tdt-app out of
-   it (viewport-relative centring math that has to be re-derived per page
-   template, since the Elementor tool pages and the two plain WP pages
-   nest it differently — see the note above) or widening the column
-   itself site-wide, which touches every page, not just tools. Neither is
-   a tool-scoped CSS change, so it stays out of this file. */
 
 /* Invoice Generator — design-language adaptation.
  *

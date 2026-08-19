@@ -159,7 +159,12 @@ add_action( 'wp_head', function () {
   --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px;
   --shadow:0 1px 2px rgba(23,23,23,.04), 0 8px 24px rgba(23,23,23,.06);
   --shadow-lg:0 2px 4px rgba(23,23,23,.04), 0 16px 40px rgba(23,23,23,.10);
-  --max:1280px;
+  /* Widened from 1280 on 19 Aug 2026 — at 1920px the site content column
+     was leaving ~37% of the screen as idle side margins. 1440 is used by
+     both the plain WP pages (line ~973) and, via the .e-con override
+     below, every Elementor-built page — one number governs both template
+     types, so they stay in step with each other. */
+  --max:1440px;
 }
 
 /* ---------------------------------------------------------- dark theme
