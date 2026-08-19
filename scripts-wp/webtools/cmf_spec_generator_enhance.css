@@ -268,6 +268,17 @@
    it, so printing showed the whole page with the sheet embedded partway
    down. Same bug and same fix as the invoice tool: hide everything, then
    reveal only the ancestors of .spec-sheet via :has(). */
+
+/* Chrome prints a date/title header and page-number footer by default, in
+   the page's own margin area — the "watermark" a user reported on the
+   invoice tool's exported PDF, and the same browser behaviour applies
+   here. No CSS targets that text directly since it isn't part of the
+   document, but with the page margin removed Chrome has nowhere to draw
+   it. Firefox/Safari may still show their own regardless — that toggle is
+   in the browser's print dialog, not something the page controls. Real
+   margin restored as padding on .spec-sheet below. */
+@page{ margin:0; }
+
 @media print{
   body *{ display:none !important; }
   body :has(.spec-sheet){ display:block !important; }
@@ -276,6 +287,10 @@
   .tdt-app--cmf-spec-generator .panel-header{ display:none !important; }
   .tdt-app--cmf-spec-generator .spec-sheet{
     position:static !important; left:auto !important; top:auto !important;
+    /* Stands in for the page margin @page{margin:0} above removes. The
+       tool's own print CSS zeroes this (cmf-spec-generator.html) on the
+       assumption the browser's page margin would provide the border. */
+    padding:12mm !important;
   }
 
   .tdt-app .spec-toolbar,

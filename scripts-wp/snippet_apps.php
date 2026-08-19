@@ -5388,6 +5388,17 @@ TDT_GRADIENT_GENERATOR_JS
    it, so printing showed the whole page with the sheet embedded partway
    down. Same bug and same fix as the invoice tool: hide everything, then
    reveal only the ancestors of .spec-sheet via :has(). */
+
+/* Chrome prints a date/title header and page-number footer by default, in
+   the page's own margin area — the "watermark" a user reported on the
+   invoice tool's exported PDF, and the same browser behaviour applies
+   here. No CSS targets that text directly since it isn't part of the
+   document, but with the page margin removed Chrome has nowhere to draw
+   it. Firefox/Safari may still show their own regardless — that toggle is
+   in the browser's print dialog, not something the page controls. Real
+   margin restored as padding on .spec-sheet below. */
+@page{ margin:0; }
+
 @media print{
   body *{ display:none !important; }
   body :has(.spec-sheet){ display:block !important; }
@@ -5396,6 +5407,10 @@ TDT_GRADIENT_GENERATOR_JS
   .tdt-app--cmf-spec-generator .panel-header{ display:none !important; }
   .tdt-app--cmf-spec-generator .spec-sheet{
     position:static !important; left:auto !important; top:auto !important;
+    /* Stands in for the page margin @page{margin:0} above removes. The
+       tool's own print CSS zeroes this (cmf-spec-generator.html) on the
+       assumption the browser's page margin would provide the border. */
+    padding:12mm !important;
   }
 
   .tdt-app .spec-toolbar,
@@ -7561,6 +7576,18 @@ TDT_CMF_SPEC_GENERATOR_JS
    switcher, the copy block, the form, the buttons — is display:none, which
    removes it from layout entirely (not merely invisible), so there is no
    leftover blank space or stray page. */
+/* Chrome (and most Chromium browsers) prints a date/title header and a
+   page-number footer by default, in the page's own margin area — that is
+   the "watermark" a user reported seeing on the exported PDF. There is no
+   CSS to target that text directly; it is not part of the document. But
+   with the page margin removed entirely, Chrome has nowhere left to draw
+   it and stops rendering it. Firefox and Safari handle this differently
+   and may still show their own header/footer regardless of what the page
+   does — that toggle lives in the browser's own print dialog, outside the
+   page's control. Real page margin restored below as padding on the
+   invoice itself, so content still sits clear of the physical paper edge. */
+@page{ margin:0; }
+
 @media print{
   body *{ display:none !important; }
   /* :has() only matches STRICT descendants. #invoice-tool .invoice-preview as
@@ -7602,8 +7629,9 @@ TDT_CMF_SPEC_GENERATOR_JS
        items to run to a second page would not paginate correctly. !important
        beats it outright regardless of which rule is more specific. */
     position:static !important; left:auto !important; top:auto !important;
-    border:none !important; border-radius:0 !important; padding:0 !important;
-    box-shadow:none !important;
+    border:none !important; border-radius:0 !important; box-shadow:none !important;
+    /* Stands in for the page margin @page{margin:0} above removes. */
+    padding:12mm !important;
   }
   #invoice-tool .preview-table th{
     -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
