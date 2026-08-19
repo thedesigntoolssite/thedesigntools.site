@@ -955,6 +955,12 @@ generatePalette();renderHistory();
      skips wiring the listeners forever. Checking at call time, once the
      user actually interacts, is correct regardless of script order. */
   function tdtPushBase(){
+    if (typeof window.tdtSaveState === 'function') {
+      window.tdtSaveState('color-wheel', {
+        baseHue: state.baseHue, baseSat: state.baseSat,
+        baseLight: state.baseLight, harmony: state.harmony,
+      });
+    }
     if (typeof window.tdtAddSwatch !== 'function') { return; }
     var hex = CM.hslToHex(state.baseHue, state.baseSat, state.baseLight);
     window.tdtAddSwatch(hex);
@@ -978,6 +984,30 @@ generatePalette();renderHistory();
     saveState();
     generatePalette();
   };
+
+  /* Restore a returning visitor's base colour and harmony. The tool's own
+     init already ran generatePalette() with the hardcoded HTML defaults, a
+     few lines above this script block — restoring here and regenerating
+     again happens synchronously, in the same tick, before the browser gets
+     a chance to paint, so there is no visible flash of the default state.
+     Only the base + harmony are kept; the generated palette, history and
+     undo/redo stacks are already derived or separately persisted by the
+     tool's own cwHistory key, so duplicating them here would be redundant. */
+  (function(){
+    if (typeof window.tdtLoadState !== 'function') { return; }
+    var saved = window.tdtLoadState('color-wheel');
+    if (!saved) { return; }
+    if (typeof saved.baseHue === 'number')   { state.baseHue = saved.baseHue; }
+    if (typeof saved.baseSat === 'number')   { state.baseSat = saved.baseSat; }
+    if (typeof saved.baseLight === 'number') { state.baseLight = saved.baseLight; }
+    if (saved.harmony) {
+      state.harmony = saved.harmony;
+      document.querySelectorAll('.harmony-btn').forEach(function(b){
+        b.classList.toggle('active', b.dataset.harmony === saved.harmony);
+      });
+    }
+    generatePalette();
+  })();
 TDT_COLOR_WHEEL_JS
 ,
 		),
@@ -1798,14 +1828,28 @@ addToHistory();renderPaletteInput();renderPalettePairs();updateAll();
     var el = document.getElementById(id);
     if (el) { el.addEventListener('focus', function(){ tdtLastSide = 'bg'; }); }
   });
+  function tdtSaveContrastState(){
+    if (typeof window.tdtSaveState !== 'function') { return; }
+    window.tdtSaveState('contrast-checker', {
+      fg: state.fg, bg: state.bg,
+      targetRatio: state.targetRatio, cbMode: state.cbMode,
+    });
+  }
   ['fgHex','fgPicker','bgHex','bgPicker'].forEach(function(id){
     var el = document.getElementById(id);
     if (!el) { return; }
     el.addEventListener('change', function(){
+      tdtSaveContrastState();
       if (typeof window.tdtAddSwatch !== 'function') { return; }
       var hex = id.indexOf('fg') === 0 ? state.fg : state.bg;
       if (/^#[0-9a-f]{6}$/i.test(hex)) { window.tdtAddSwatch(hex); }
     });
+  });
+  // Additional save-only listeners for the two chip groups — these already
+  // have their own click handlers doing the real work; this only adds the
+  // persistence signal alongside, on the same click, without touching them.
+  document.querySelectorAll('.target-chip, .cb-chip').forEach(function(chip){
+    chip.addEventListener('click', tdtSaveContrastState);
   });
 
   window.tdtApplySwatch = function(hex){
@@ -1819,6 +1863,38 @@ addToHistory();renderPaletteInput();renderPalettePairs();updateAll();
     addToHistory();
     updateAll();
   };
+
+  /* Restore a returning visitor's comparison. Runs synchronously right after
+     the tool's own init (addToHistory();renderPaletteInput();updateAll();
+     a few lines above), in the same tick, before the browser paints — so
+     there is no visible flash of the HTML's hardcoded default colours. */
+  (function(){
+    if (typeof window.tdtLoadState !== 'function') { return; }
+    var saved = window.tdtLoadState('contrast-checker');
+    if (!saved) { return; }
+    if (saved.fg && /^#[0-9a-f]{6}$/i.test(saved.fg)) {
+      var fgHsl = CM.hexToHsl(saved.fg);
+      state.fg = saved.fg; state.fgH = fgHsl.h; state.fgS = fgHsl.s; state.fgL = fgHsl.l;
+    }
+    if (saved.bg && /^#[0-9a-f]{6}$/i.test(saved.bg)) {
+      var bgHsl = CM.hexToHsl(saved.bg);
+      state.bg = saved.bg; state.bgH = bgHsl.h; state.bgS = bgHsl.s; state.bgL = bgHsl.l;
+    }
+    if (typeof saved.targetRatio === 'number') {
+      state.targetRatio = saved.targetRatio;
+      document.getElementById('customRatio').value = saved.targetRatio;
+      document.querySelectorAll('.target-chip').forEach(function(c){
+        c.classList.toggle('active', parseFloat(c.dataset.ratio) === saved.targetRatio);
+      });
+    }
+    if (saved.cbMode) {
+      state.cbMode = saved.cbMode;
+      document.querySelectorAll('.cb-chip').forEach(function(c){
+        c.classList.toggle('active', c.dataset.cb === saved.cbMode);
+      });
+    }
+    updateAll();
+  })();
 TDT_CONTRAST_CHECKER_JS
 ,
 		),
@@ -3695,10 +3771,18 @@ module.exports = {
         }
       });
       stopsContainer.addEventListener('change', function(e){
+        tdtSaveGradientState();
         if (typeof window.tdtAddSwatch !== 'function') { return; }
         if (e.target.matches('input[type="color"]')) {
           window.tdtAddSwatch(e.target.value);
         }
+      });
+      // Remove-stop buttons are recreated on every render(), same as the
+      // colour/position inputs, so this is delegated too — checked broadly
+      // for the stop rows' own ghost-button class rather than by id, since
+      // none is assigned to them individually.
+      stopsContainer.addEventListener('click', function(e){
+        if (e.target.matches('.gg-btn-ghost')) { tdtSaveGradientState(); }
       });
     }
 
@@ -3710,6 +3794,43 @@ module.exports = {
       clearActivePreset();
       render();
     };
+
+    /* ---- Persist working state across navigation (thedesigntools.site) ----
+       render() itself is called on every single 'input' event too (every
+       drag frame while a colour picker is open), so hooking a save inside it
+       directly — the same single-universal-point trick used for CMF — would
+       write to localStorage dozens of times per gesture. Saving only stays
+       tied to 'change'-tier events (release/commit), matching the swatch
+       tray's own frequency discipline, plus the Add Stop button and the
+       angle slider's own 'change'. */
+    function tdtSaveGradientState(){
+      if (typeof window.tdtSaveState !== 'function') { return; }
+      window.tdtSaveState('gradient-generator', {
+        stops: state.stops, angle: state.angle,
+        grain: state.grain, animation: state.animation,
+      });
+    }
+    var ggAddStopBtn = wrapper.querySelector('#ggAddStop');
+    if (ggAddStopBtn) { ggAddStopBtn.addEventListener('click', tdtSaveGradientState); }
+    var ggAngleSlider = wrapper.querySelector('#ggAngleSlider');
+    if (ggAngleSlider) { ggAngleSlider.addEventListener('change', tdtSaveGradientState); }
+
+    /* Restore. Runs synchronously right after the tool's own render() call
+       at the bottom of its own init, in the same tick, before paint — no
+       visible flash of the default two-stop indigo-to-purple gradient. */
+    (function(){
+      if (typeof window.tdtLoadState !== 'function') { return; }
+      var saved = window.tdtLoadState('gradient-generator');
+      if (!saved) { return; }
+      if (Array.isArray(saved.stops) && saved.stops.length >= 2) {
+        state.stops = saved.stops;
+      }
+      if (typeof saved.angle === 'number') { state.angle = saved.angle; }
+      if (saved.grain) { state.grain = saved.grain; }
+      if (saved.animation) { state.animation = saved.animation; }
+      clearActivePreset();
+      render();
+    })();
 })();
 TDT_GRADIENT_GENERATOR_JS
 ,
@@ -5464,6 +5585,23 @@ function tdtDownload(href, filename){
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         //  INIT
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        /* ---- Persist working state across navigation (thedesigntools.site) ----
+           Saved state includes idCounter, not just entries: without it, a
+           fresh page load restarts id generation at 1, which can collide
+           with a restored entry's own old id and break the row-action
+           delegation that matches on data-id. */
+        function tdtSaveCMFState(){
+            if (typeof window.tdtSaveState !== 'function') { return; }
+            window.tdtSaveState('cmf-spec-generator', {
+                entries: entries,
+                idCounter: idCounter,
+                project: {
+                    name: projectName.value, client: client.value,
+                    designer: designer.value, date: projectDate.value,
+                },
+            });
+        }
+
         function init() {
             populateMaterialCatalog();
             const today = new Date().toISOString().split('T')[0];
@@ -5471,6 +5609,10 @@ function tdtDownload(href, filename){
 
             partColor.addEventListener('input', () => {
                 colorHexDisplay.textContent = partColor.value;
+            });
+
+            [projectName, client, designer, projectDate].forEach((el) => {
+                el.addEventListener('change', tdtSaveCMFState);
             });
 
             partMaterial.addEventListener('input', tryMaterialColorMatch);
@@ -5498,7 +5640,29 @@ function tdtDownload(href, filename){
             excelBtn.addEventListener('click', downloadExcel);
 
             wireSpecSheetEvents();
-            loadDemoData();
+
+            /* A first-ever visit still sees the demo set, exactly as before.
+               A returning visit restores what was actually there — including
+               a deliberately emptied sheet, which is a real prior action and
+               not a reason to fall back to the demo data. tdtLoadState()
+               returns null only when nothing was ever saved; an empty array
+               from a cleared sheet is a valid, distinct saved state. */
+            const saved = (typeof window.tdtLoadState === 'function')
+                ? window.tdtLoadState('cmf-spec-generator') : null;
+            if (saved && Array.isArray(saved.entries)) {
+                entries = saved.entries;
+                idCounter = Math.max(idCounter, Number(saved.idCounter) || 0);
+                if (saved.project) {
+                    if (saved.project.name)     { projectName.value = saved.project.name; }
+                    if (saved.project.client)   { client.value = saved.project.client; }
+                    if (saved.project.designer) { designer.value = saved.project.designer; }
+                    if (saved.project.date)     { projectDate.value = saved.project.date; }
+                }
+                renderEntries();
+                updateSpecSheet();
+            } else {
+                loadDemoData();
+            }
         }
 
         function clearAllEntries() {
@@ -5783,6 +5947,14 @@ function tdtDownload(href, filename){
         //  RENDER ENTRIES
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         function renderEntries() {
+            /* Persisted here because every mutator in this file — add,
+               delete, move, insert, clear, and the delegated cell-edit
+               handler — already calls renderEntries() as its final step, so
+               this one line covers all of them without seven separate hooks.
+               Losing a spec sheet by following a link to another tool, with
+               no warning that it would happen, was the worst failure this
+               suite had; the fix is to just not lose it. */
+            tdtSaveCMFState();
             entryCount.textContent = entries.length;
 
             if (entries.length === 0) {
@@ -7487,6 +7659,8 @@ function tdtDownload(href, filename){
     `;
     itemsBody.appendChild(tr);
     updatePreview();
+    tdtSaveInvoiceState();
+    return tr;
   }
 
   // Remove a line item row
@@ -7495,6 +7669,7 @@ function tdtDownload(href, filename){
     if (itemsBody.children.length > 1) {
       tr.remove();
       updatePreview();
+      tdtSaveInvoiceState();
     } else {
       alert('At least one item is required.');
     }
@@ -7510,32 +7685,101 @@ function tdtDownload(href, filename){
 
   document.getElementById('add-row').addEventListener('click', addRow);
 
-  // Add initial row
-  addRow();
-
   // Attach input listeners to all form fields
   const form = document.getElementById('invoice-form');
   form.addEventListener('input', updatePreview);
+  // Separate 'change' listener for persistence, deliberately not folded into
+  // the 'input' listener above: 'input' fires on every keystroke, which
+  // would write to localStorage on every character typed. 'change' fires
+  // once, when a field is committed (blur after edit, or a date/number
+  // picker closing) — the same commit-not-keystroke convention used for the
+  // swatch tray elsewhere in this suite.
+  form.addEventListener('change', tdtSaveInvoiceState);
 
   // Print and Reset are duplicated at the top of the preview (task: "print
   // and clear buttons on top of the generated bill") — both pairs share the
   // same handlers rather than duplicating logic.
   function doPrint() { window.print(); }
   function doReset() {
-    if (confirm('Reset all fields?')) { location.reload(); }
+    if (confirm('Reset all fields?')) {
+      if (typeof window.tdtClearState === 'function') { window.tdtClearState('invoice-generator'); }
+      location.reload();
+    }
   }
   document.getElementById('print-btn').addEventListener('click', doPrint);
   document.getElementById('reset-btn').addEventListener('click', doReset);
   document.getElementById('previewPrintBtn').addEventListener('click', doPrint);
   document.getElementById('previewResetBtn').addEventListener('click', doReset);
 
-  // Set default dates
-  const today = new Date().toISOString().split('T')[0];
-  document.getElementById('invoice-date').value = today;
-  document.getElementById('due-date').value = today;
+  /* ---- Persist working state across navigation (thedesigntools.site) ----
+     A filled-in invoice — company details, client, several line items — is
+     real work, same as a CMF sheet full of parts. Losing it to a followed
+     link with no warning is the same failure in a different tool. Line
+     items are DOM rows, not a JS array the way the other tools keep state,
+     so they are read from and written back to the DOM directly rather than
+     through a separate model. */
+  var TDT_INVOICE_FIELD_IDS = ['logo-url','company-name','company-email','company-address',
+    'company-phone','client-name','client-email','client-address','invoice-number',
+    'invoice-date','due-date','currency','discount','notes'];
 
-  // Initial update
-  updatePreview();
+  function tdtSaveInvoiceState(){
+    if (typeof window.tdtSaveState !== 'function') { return; }
+    var fields = {};
+    TDT_INVOICE_FIELD_IDS.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { fields[id] = el.value; }
+    });
+    var items = getLineItems().map(function(item){
+      // Only the raw inputs — amount/taxAmount are always derived, never
+      // stored, same as the tool's own model already treats them.
+      return { desc: item.desc, qty: item.qty, price: item.price, taxRate: item.taxRate };
+    });
+    window.tdtSaveState('invoice-generator', { fields: fields, items: items });
+  }
+
+  function tdtRestoreInvoiceState(saved){
+    TDT_INVOICE_FIELD_IDS.forEach(function(id){
+      if (saved.fields && Object.prototype.hasOwnProperty.call(saved.fields, id)) {
+        var el = document.getElementById(id);
+        if (el) { el.value = saved.fields[id]; }
+      }
+    });
+    itemsBody.innerHTML = '';
+    var items = Array.isArray(saved.items) && saved.items.length ? saved.items : [{}];
+    items.forEach(function(item){
+      var tr = addRow();
+      if (!tr) { return; }
+      if (item.desc  !== undefined) { tr.querySelector('.item-desc').value  = item.desc; }
+      if (item.qty   !== undefined) { tr.querySelector('.item-qty').value   = item.qty; }
+      if (item.price !== undefined) { tr.querySelector('.item-price').value = item.price; }
+      if (item.taxRate !== undefined) { tr.querySelector('.item-tax').value = item.taxRate; }
+    });
+    updatePreview();
+    /* addRow() auto-saves internally as each row is created, but that save
+       fires BEFORE this loop overwrites the row's default values with the
+       restored ones — programmatic .value assignment fires no event, so
+       nothing re-saves afterward on its own. Without this, the persisted
+       snapshot would end the restore one row behind the screen (each save
+       during the loop reflects the row just BEFORE it was filled in), until
+       the user's next edit happened to resync it. Explicit final save
+       closes that gap immediately rather than leaving it to chance. */
+    tdtSaveInvoiceState();
+  }
+
+  var tdtSavedInvoice = (typeof window.tdtLoadState === 'function')
+    ? window.tdtLoadState('invoice-generator') : null;
+
+  if (tdtSavedInvoice) {
+    tdtRestoreInvoiceState(tdtSavedInvoice);
+  } else {
+    // Fresh visitor: exactly the original behaviour — one empty starter row
+    // and today's date in both date fields.
+    addRow();
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('invoice-date').value = today;
+    document.getElementById('due-date').value = today;
+    updatePreview();
+  }
 })();
 TDT_INVOICE_GENERATOR_JS
 ,
@@ -7795,16 +8039,57 @@ function tdt_swatch_tray_js() {
 JS;
 }
 
-/* JS in wp_footer. Never in shortcode output — see the header comment. */
+/**
+ * Per-tool working-state persistence: window.tdtSaveState/tdtLoadState/
+ * tdtClearState, namespaced under one localStorage key per tool slug.
+ * Deliberately minimal — no debouncing, since every call site already saves
+ * on a settled 'change' event rather than per keystroke, so writes are
+ * already infrequent and cheap.
+ */
+function tdt_persist_js() {
+	return <<<'JS'
+(function(){
+  var PREFIX = 'tdt-state-';
+  window.tdtSaveState = function(slug, obj){
+    try { localStorage.setItem(PREFIX + slug, JSON.stringify(obj)); } catch(e){}
+  };
+  window.tdtLoadState = function(slug){
+    try {
+      var raw = localStorage.getItem(PREFIX + slug);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e){ return null; }
+  };
+  window.tdtClearState = function(slug){
+    try { localStorage.removeItem(PREFIX + slug); } catch(e){}
+  };
+})();
+JS;
+}
+
+/* JS in wp_footer. Never in shortcode output — see the header comment.
+
+   Order matters here and is easy to get backwards: the shared helpers
+   (persistence, then the swatch tray) are echoed BEFORE the per-tool loop,
+   not after. The swatch tray's own "push a colour" hooks guard themselves
+   at call time — checked when the user actually acts, by which point
+   everything has loaded regardless of order — so they would have tolerated
+   either order. Persistence cannot: a tool's restore check has to run
+   synchronously during its own init, at page load, with no later user
+   action to defer to. Emitting the helper after the tool that needs it
+   would mean window.tdtLoadState is undefined at the exact moment a tool
+   asks whether saved state exists, and every restore would silently no-op
+   — the feature would appear completely broken despite every other part of
+   it being correct. */
 add_action( 'wp_footer', function () {
 	$queued = tdt_app_queue();
 	if ( ! $queued ) { return; }
 	$apps = tdt_apps();
+	echo "<script id=\"tdt-persist-js\">\n" . tdt_persist_js() . "\n</script>\n";
+	echo "<script id=\"tdt-swatch-tray-js\">\n" . tdt_swatch_tray_js() . "\n</script>\n";
 	foreach ( $queued as $slug ) {
 		if ( ! isset( $apps[ $slug ] ) ) { continue; }
 		echo "<script id=\"tdt-app-js-" . esc_attr( $slug ) . "\">\n";
 		echo $apps[ $slug ]['js'];
 		echo "\n</script>\n";
 	}
-	echo "<script id=\"tdt-swatch-tray-js\">\n" . tdt_swatch_tray_js() . "\n</script>\n";
 }, 20 );

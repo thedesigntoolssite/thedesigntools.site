@@ -1236,6 +1236,23 @@
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         //  INIT
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        /* ---- Persist working state across navigation (thedesigntools.site) ----
+           Saved state includes idCounter, not just entries: without it, a
+           fresh page load restarts id generation at 1, which can collide
+           with a restored entry's own old id and break the row-action
+           delegation that matches on data-id. */
+        function tdtSaveCMFState(){
+            if (typeof window.tdtSaveState !== 'function') { return; }
+            window.tdtSaveState('cmf-spec-generator', {
+                entries: entries,
+                idCounter: idCounter,
+                project: {
+                    name: projectName.value, client: client.value,
+                    designer: designer.value, date: projectDate.value,
+                },
+            });
+        }
+
         function init() {
             populateMaterialCatalog();
             const today = new Date().toISOString().split('T')[0];
@@ -1243,6 +1260,10 @@
 
             partColor.addEventListener('input', () => {
                 colorHexDisplay.textContent = partColor.value;
+            });
+
+            [projectName, client, designer, projectDate].forEach((el) => {
+                el.addEventListener('change', tdtSaveCMFState);
             });
 
             partMaterial.addEventListener('input', tryMaterialColorMatch);
@@ -1270,7 +1291,29 @@
             excelBtn.addEventListener('click', downloadExcel);
 
             wireSpecSheetEvents();
-            loadDemoData();
+
+            /* A first-ever visit still sees the demo set, exactly as before.
+               A returning visit restores what was actually there — including
+               a deliberately emptied sheet, which is a real prior action and
+               not a reason to fall back to the demo data. tdtLoadState()
+               returns null only when nothing was ever saved; an empty array
+               from a cleared sheet is a valid, distinct saved state. */
+            const saved = (typeof window.tdtLoadState === 'function')
+                ? window.tdtLoadState('cmf-spec-generator') : null;
+            if (saved && Array.isArray(saved.entries)) {
+                entries = saved.entries;
+                idCounter = Math.max(idCounter, Number(saved.idCounter) || 0);
+                if (saved.project) {
+                    if (saved.project.name)     { projectName.value = saved.project.name; }
+                    if (saved.project.client)   { client.value = saved.project.client; }
+                    if (saved.project.designer) { designer.value = saved.project.designer; }
+                    if (saved.project.date)     { projectDate.value = saved.project.date; }
+                }
+                renderEntries();
+                updateSpecSheet();
+            } else {
+                loadDemoData();
+            }
         }
 
         function clearAllEntries() {
@@ -1555,6 +1598,14 @@
         //  RENDER ENTRIES
         // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
         function renderEntries() {
+            /* Persisted here because every mutator in this file — add,
+               delete, move, insert, clear, and the delegated cell-edit
+               handler — already calls renderEntries() as its final step, so
+               this one line covers all of them without seven separate hooks.
+               Losing a spec sheet by following a link to another tool, with
+               no warning that it would happen, was the worst failure this
+               suite had; the fix is to just not lose it. */
+            tdtSaveCMFState();
             entryCount.textContent = entries.length;
 
             if (entries.length === 0) {

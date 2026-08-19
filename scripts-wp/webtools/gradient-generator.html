@@ -1071,10 +1071,18 @@ module.exports = {
         }
       });
       stopsContainer.addEventListener('change', function(e){
+        tdtSaveGradientState();
         if (typeof window.tdtAddSwatch !== 'function') { return; }
         if (e.target.matches('input[type="color"]')) {
           window.tdtAddSwatch(e.target.value);
         }
+      });
+      // Remove-stop buttons are recreated on every render(), same as the
+      // colour/position inputs, so this is delegated too — checked broadly
+      // for the stop rows' own ghost-button class rather than by id, since
+      // none is assigned to them individually.
+      stopsContainer.addEventListener('click', function(e){
+        if (e.target.matches('.gg-btn-ghost')) { tdtSaveGradientState(); }
       });
     }
 
@@ -1086,6 +1094,43 @@ module.exports = {
       clearActivePreset();
       render();
     };
+
+    /* ---- Persist working state across navigation (thedesigntools.site) ----
+       render() itself is called on every single 'input' event too (every
+       drag frame while a colour picker is open), so hooking a save inside it
+       directly — the same single-universal-point trick used for CMF — would
+       write to localStorage dozens of times per gesture. Saving only stays
+       tied to 'change'-tier events (release/commit), matching the swatch
+       tray's own frequency discipline, plus the Add Stop button and the
+       angle slider's own 'change'. */
+    function tdtSaveGradientState(){
+      if (typeof window.tdtSaveState !== 'function') { return; }
+      window.tdtSaveState('gradient-generator', {
+        stops: state.stops, angle: state.angle,
+        grain: state.grain, animation: state.animation,
+      });
+    }
+    var ggAddStopBtn = wrapper.querySelector('#ggAddStop');
+    if (ggAddStopBtn) { ggAddStopBtn.addEventListener('click', tdtSaveGradientState); }
+    var ggAngleSlider = wrapper.querySelector('#ggAngleSlider');
+    if (ggAngleSlider) { ggAngleSlider.addEventListener('change', tdtSaveGradientState); }
+
+    /* Restore. Runs synchronously right after the tool's own render() call
+       at the bottom of its own init, in the same tick, before paint — no
+       visible flash of the default two-stop indigo-to-purple gradient. */
+    (function(){
+      if (typeof window.tdtLoadState !== 'function') { return; }
+      var saved = window.tdtLoadState('gradient-generator');
+      if (!saved) { return; }
+      if (Array.isArray(saved.stops) && saved.stops.length >= 2) {
+        state.stops = saved.stops;
+      }
+      if (typeof saved.angle === 'number') { state.angle = saved.angle; }
+      if (saved.grain) { state.grain = saved.grain; }
+      if (saved.animation) { state.animation = saved.animation; }
+      clearActivePreset();
+      render();
+    })();
 })();
 </script>
 

@@ -477,14 +477,28 @@ addToHistory();renderPaletteInput();renderPalettePairs();updateAll();
     var el = document.getElementById(id);
     if (el) { el.addEventListener('focus', function(){ tdtLastSide = 'bg'; }); }
   });
+  function tdtSaveContrastState(){
+    if (typeof window.tdtSaveState !== 'function') { return; }
+    window.tdtSaveState('contrast-checker', {
+      fg: state.fg, bg: state.bg,
+      targetRatio: state.targetRatio, cbMode: state.cbMode,
+    });
+  }
   ['fgHex','fgPicker','bgHex','bgPicker'].forEach(function(id){
     var el = document.getElementById(id);
     if (!el) { return; }
     el.addEventListener('change', function(){
+      tdtSaveContrastState();
       if (typeof window.tdtAddSwatch !== 'function') { return; }
       var hex = id.indexOf('fg') === 0 ? state.fg : state.bg;
       if (/^#[0-9a-f]{6}$/i.test(hex)) { window.tdtAddSwatch(hex); }
     });
+  });
+  // Additional save-only listeners for the two chip groups — these already
+  // have their own click handlers doing the real work; this only adds the
+  // persistence signal alongside, on the same click, without touching them.
+  document.querySelectorAll('.target-chip, .cb-chip').forEach(function(chip){
+    chip.addEventListener('click', tdtSaveContrastState);
   });
 
   window.tdtApplySwatch = function(hex){
@@ -498,6 +512,38 @@ addToHistory();renderPaletteInput();renderPalettePairs();updateAll();
     addToHistory();
     updateAll();
   };
+
+  /* Restore a returning visitor's comparison. Runs synchronously right after
+     the tool's own init (addToHistory();renderPaletteInput();updateAll();
+     a few lines above), in the same tick, before the browser paints — so
+     there is no visible flash of the HTML's hardcoded default colours. */
+  (function(){
+    if (typeof window.tdtLoadState !== 'function') { return; }
+    var saved = window.tdtLoadState('contrast-checker');
+    if (!saved) { return; }
+    if (saved.fg && /^#[0-9a-f]{6}$/i.test(saved.fg)) {
+      var fgHsl = CM.hexToHsl(saved.fg);
+      state.fg = saved.fg; state.fgH = fgHsl.h; state.fgS = fgHsl.s; state.fgL = fgHsl.l;
+    }
+    if (saved.bg && /^#[0-9a-f]{6}$/i.test(saved.bg)) {
+      var bgHsl = CM.hexToHsl(saved.bg);
+      state.bg = saved.bg; state.bgH = bgHsl.h; state.bgS = bgHsl.s; state.bgL = bgHsl.l;
+    }
+    if (typeof saved.targetRatio === 'number') {
+      state.targetRatio = saved.targetRatio;
+      document.getElementById('customRatio').value = saved.targetRatio;
+      document.querySelectorAll('.target-chip').forEach(function(c){
+        c.classList.toggle('active', parseFloat(c.dataset.ratio) === saved.targetRatio);
+      });
+    }
+    if (saved.cbMode) {
+      state.cbMode = saved.cbMode;
+      document.querySelectorAll('.cb-chip').forEach(function(c){
+        c.classList.toggle('active', c.dataset.cb === saved.cbMode);
+      });
+    }
+    updateAll();
+  })();
 </script>
 </body>
 </html>

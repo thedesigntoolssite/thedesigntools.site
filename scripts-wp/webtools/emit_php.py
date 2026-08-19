@@ -363,18 +363,59 @@ function tdt_swatch_tray_js() {
 JS;
 }
 
-/* JS in wp_footer. Never in shortcode output — see the header comment. */
+/**
+ * Per-tool working-state persistence: window.tdtSaveState/tdtLoadState/
+ * tdtClearState, namespaced under one localStorage key per tool slug.
+ * Deliberately minimal — no debouncing, since every call site already saves
+ * on a settled 'change' event rather than per keystroke, so writes are
+ * already infrequent and cheap.
+ */
+function tdt_persist_js() {
+	return <<<'JS'
+(function(){
+  var PREFIX = 'tdt-state-';
+  window.tdtSaveState = function(slug, obj){
+    try { localStorage.setItem(PREFIX + slug, JSON.stringify(obj)); } catch(e){}
+  };
+  window.tdtLoadState = function(slug){
+    try {
+      var raw = localStorage.getItem(PREFIX + slug);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e){ return null; }
+  };
+  window.tdtClearState = function(slug){
+    try { localStorage.removeItem(PREFIX + slug); } catch(e){}
+  };
+})();
+JS;
+}
+
+/* JS in wp_footer. Never in shortcode output — see the header comment.
+
+   Order matters here and is easy to get backwards: the shared helpers
+   (persistence, then the swatch tray) are echoed BEFORE the per-tool loop,
+   not after. The swatch tray's own "push a colour" hooks guard themselves
+   at call time — checked when the user actually acts, by which point
+   everything has loaded regardless of order — so they would have tolerated
+   either order. Persistence cannot: a tool's restore check has to run
+   synchronously during its own init, at page load, with no later user
+   action to defer to. Emitting the helper after the tool that needs it
+   would mean window.tdtLoadState is undefined at the exact moment a tool
+   asks whether saved state exists, and every restore would silently no-op
+   — the feature would appear completely broken despite every other part of
+   it being correct. */
 add_action( 'wp_footer', function () {
 	$queued = tdt_app_queue();
 	if ( ! $queued ) { return; }
 	$apps = tdt_apps();
+	echo "<script id=\"tdt-persist-js\">\n" . tdt_persist_js() . "\n</script>\n";
+	echo "<script id=\"tdt-swatch-tray-js\">\n" . tdt_swatch_tray_js() . "\n</script>\n";
 	foreach ( $queued as $slug ) {
 		if ( ! isset( $apps[ $slug ] ) ) { continue; }
 		echo "<script id=\"tdt-app-js-" . esc_attr( $slug ) . "\">\n";
 		echo $apps[ $slug ]['js'];
 		echo "\n</script>\n";
 	}
-	echo "<script id=\"tdt-swatch-tray-js\">\n" . tdt_swatch_tray_js() . "\n</script>\n";
 }, 20 );
 ''')
 

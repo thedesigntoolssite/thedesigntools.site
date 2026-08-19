@@ -560,6 +560,8 @@
     `;
     itemsBody.appendChild(tr);
     updatePreview();
+    tdtSaveInvoiceState();
+    return tr;
   }
 
   // Remove a line item row
@@ -568,6 +570,7 @@
     if (itemsBody.children.length > 1) {
       tr.remove();
       updatePreview();
+      tdtSaveInvoiceState();
     } else {
       alert('At least one item is required.');
     }
@@ -583,32 +586,101 @@
 
   document.getElementById('add-row').addEventListener('click', addRow);
 
-  // Add initial row
-  addRow();
-
   // Attach input listeners to all form fields
   const form = document.getElementById('invoice-form');
   form.addEventListener('input', updatePreview);
+  // Separate 'change' listener for persistence, deliberately not folded into
+  // the 'input' listener above: 'input' fires on every keystroke, which
+  // would write to localStorage on every character typed. 'change' fires
+  // once, when a field is committed (blur after edit, or a date/number
+  // picker closing) — the same commit-not-keystroke convention used for the
+  // swatch tray elsewhere in this suite.
+  form.addEventListener('change', tdtSaveInvoiceState);
 
   // Print and Reset are duplicated at the top of the preview (task: "print
   // and clear buttons on top of the generated bill") — both pairs share the
   // same handlers rather than duplicating logic.
   function doPrint() { window.print(); }
   function doReset() {
-    if (confirm('Reset all fields?')) { location.reload(); }
+    if (confirm('Reset all fields?')) {
+      if (typeof window.tdtClearState === 'function') { window.tdtClearState('invoice-generator'); }
+      location.reload();
+    }
   }
   document.getElementById('print-btn').addEventListener('click', doPrint);
   document.getElementById('reset-btn').addEventListener('click', doReset);
   document.getElementById('previewPrintBtn').addEventListener('click', doPrint);
   document.getElementById('previewResetBtn').addEventListener('click', doReset);
 
-  // Set default dates
-  const today = new Date().toISOString().split('T')[0];
-  document.getElementById('invoice-date').value = today;
-  document.getElementById('due-date').value = today;
+  /* ---- Persist working state across navigation (thedesigntools.site) ----
+     A filled-in invoice — company details, client, several line items — is
+     real work, same as a CMF sheet full of parts. Losing it to a followed
+     link with no warning is the same failure in a different tool. Line
+     items are DOM rows, not a JS array the way the other tools keep state,
+     so they are read from and written back to the DOM directly rather than
+     through a separate model. */
+  var TDT_INVOICE_FIELD_IDS = ['logo-url','company-name','company-email','company-address',
+    'company-phone','client-name','client-email','client-address','invoice-number',
+    'invoice-date','due-date','currency','discount','notes'];
 
-  // Initial update
-  updatePreview();
+  function tdtSaveInvoiceState(){
+    if (typeof window.tdtSaveState !== 'function') { return; }
+    var fields = {};
+    TDT_INVOICE_FIELD_IDS.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { fields[id] = el.value; }
+    });
+    var items = getLineItems().map(function(item){
+      // Only the raw inputs — amount/taxAmount are always derived, never
+      // stored, same as the tool's own model already treats them.
+      return { desc: item.desc, qty: item.qty, price: item.price, taxRate: item.taxRate };
+    });
+    window.tdtSaveState('invoice-generator', { fields: fields, items: items });
+  }
+
+  function tdtRestoreInvoiceState(saved){
+    TDT_INVOICE_FIELD_IDS.forEach(function(id){
+      if (saved.fields && Object.prototype.hasOwnProperty.call(saved.fields, id)) {
+        var el = document.getElementById(id);
+        if (el) { el.value = saved.fields[id]; }
+      }
+    });
+    itemsBody.innerHTML = '';
+    var items = Array.isArray(saved.items) && saved.items.length ? saved.items : [{}];
+    items.forEach(function(item){
+      var tr = addRow();
+      if (!tr) { return; }
+      if (item.desc  !== undefined) { tr.querySelector('.item-desc').value  = item.desc; }
+      if (item.qty   !== undefined) { tr.querySelector('.item-qty').value   = item.qty; }
+      if (item.price !== undefined) { tr.querySelector('.item-price').value = item.price; }
+      if (item.taxRate !== undefined) { tr.querySelector('.item-tax').value = item.taxRate; }
+    });
+    updatePreview();
+    /* addRow() auto-saves internally as each row is created, but that save
+       fires BEFORE this loop overwrites the row's default values with the
+       restored ones — programmatic .value assignment fires no event, so
+       nothing re-saves afterward on its own. Without this, the persisted
+       snapshot would end the restore one row behind the screen (each save
+       during the loop reflects the row just BEFORE it was filled in), until
+       the user's next edit happened to resync it. Explicit final save
+       closes that gap immediately rather than leaving it to chance. */
+    tdtSaveInvoiceState();
+  }
+
+  var tdtSavedInvoice = (typeof window.tdtLoadState === 'function')
+    ? window.tdtLoadState('invoice-generator') : null;
+
+  if (tdtSavedInvoice) {
+    tdtRestoreInvoiceState(tdtSavedInvoice);
+  } else {
+    // Fresh visitor: exactly the original behaviour — one empty starter row
+    // and today's date in both date fields.
+    addRow();
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('invoice-date').value = today;
+    document.getElementById('due-date').value = today;
+    updatePreview();
+  }
 })();
 </script>
 </body>

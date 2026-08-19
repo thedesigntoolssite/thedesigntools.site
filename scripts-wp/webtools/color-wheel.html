@@ -567,6 +567,12 @@ generatePalette();renderHistory();
      skips wiring the listeners forever. Checking at call time, once the
      user actually interacts, is correct regardless of script order. */
   function tdtPushBase(){
+    if (typeof window.tdtSaveState === 'function') {
+      window.tdtSaveState('color-wheel', {
+        baseHue: state.baseHue, baseSat: state.baseSat,
+        baseLight: state.baseLight, harmony: state.harmony,
+      });
+    }
     if (typeof window.tdtAddSwatch !== 'function') { return; }
     var hex = CM.hslToHex(state.baseHue, state.baseSat, state.baseLight);
     window.tdtAddSwatch(hex);
@@ -590,6 +596,30 @@ generatePalette();renderHistory();
     saveState();
     generatePalette();
   };
+
+  /* Restore a returning visitor's base colour and harmony. The tool's own
+     init already ran generatePalette() with the hardcoded HTML defaults, a
+     few lines above this script block — restoring here and regenerating
+     again happens synchronously, in the same tick, before the browser gets
+     a chance to paint, so there is no visible flash of the default state.
+     Only the base + harmony are kept; the generated palette, history and
+     undo/redo stacks are already derived or separately persisted by the
+     tool's own cwHistory key, so duplicating them here would be redundant. */
+  (function(){
+    if (typeof window.tdtLoadState !== 'function') { return; }
+    var saved = window.tdtLoadState('color-wheel');
+    if (!saved) { return; }
+    if (typeof saved.baseHue === 'number')   { state.baseHue = saved.baseHue; }
+    if (typeof saved.baseSat === 'number')   { state.baseSat = saved.baseSat; }
+    if (typeof saved.baseLight === 'number') { state.baseLight = saved.baseLight; }
+    if (saved.harmony) {
+      state.harmony = saved.harmony;
+      document.querySelectorAll('.harmony-btn').forEach(function(b){
+        b.classList.toggle('active', b.dataset.harmony === saved.harmony);
+      });
+    }
+    generatePalette();
+  })();
 </script>
 </body>
 </html>
