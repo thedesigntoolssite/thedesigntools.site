@@ -1887,6 +1887,34 @@ add_action( 'wp_footer', function () {
 	<?php
 }, 99 );
 
+/* ==================== SEARCH RESULTS: SAY WHAT WAS SEARCHED ====================
+   No dedicated search results template exists -- the search page reuses the
+   homepage's "Latest posts" query-loop block as-is, heading and all. A
+   visitor who searches gets no on-page confirmation their query ran or what
+   for: the H1 still reads "Latest posts" regardless of the query, and the
+   browser tab title doesn't change either. Only the URL's ?s= shows a search
+   happened, which most people never look at.
+
+   Fixed client-side because the heading is theme-template markup this
+   snippet has no server-side hook into (rewriting it via output buffering
+   would be far more fragile than a two-line query-string check). Gated to
+   is_search() so this script never loads on the 473 ordinary pages. */
+add_action( 'wp_footer', function () {
+	if ( ! is_search() ) { return; }
+	?>
+<script id="tdt-search-heading-js">
+(function(){
+  var q = <?php echo wp_json_encode( get_search_query() ); ?>;
+  var h1 = document.querySelector('h1.wp-block-heading');
+  if (h1 && h1.textContent.trim() === 'Latest posts') {
+    h1.textContent = q ? 'Search results for ‘' + q + '’' : 'Search results';
+  }
+  document.title = (q ? 'Search results for ‘' + q + '’' : 'Search results') + ' – The Design Tools';
+})();
+</script>
+	<?php
+}, 99 );
+
 /* ==================== INTERNAL LINK ARCHITECTURE ====================
    Tool pages already cross-link to related tools. Posts did not link to the
    directory at all — a comparison of Penpot and Figma mentioned both by name
