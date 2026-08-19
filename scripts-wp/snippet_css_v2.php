@@ -738,6 +738,23 @@ body[class]{
    zero-result combination. Same fix as the swatch tray's [hidden] rule
    elsewhere in this file. */
 .tdt-load-more[hidden]{ display:none; }
+
+/* Breadcrumb trail — inserted client-side directly before the page's H1
+   (see tdt_get_breadcrumbs()/wp_footer in snippet_seo.php). A BreadcrumbList
+   schema described this same hierarchy to search results for a while with
+   no on-page equivalent for an actual visitor to click through. */
+.tdt-breadcrumb{ margin:0 0 var(--s-3); }
+.tdt-breadcrumb ol{
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px;
+  list-style:none; margin:0; padding:0; font-size:13px;
+}
+.tdt-breadcrumb li{ display:flex; align-items:center; gap:6px; }
+.tdt-breadcrumb li:not(:last-child)::after{
+  content:"›"; color:var(--faint); font-size:12px;
+}
+.tdt-breadcrumb a{ color:var(--faint); text-decoration:none; }
+.tdt-breadcrumb a:hover{ color:var(--accent); text-decoration:underline; }
+.tdt-breadcrumb span[aria-current]{ color:var(--sub); font-weight:var(--fw-medium,550); }
 .tdt-empty{ text-align:center; color:var(--sub); padding:48px 24px; font-size:14px; }
 
 /* ---------- single tool: refined, focused ---------- */

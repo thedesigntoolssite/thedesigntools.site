@@ -1915,6 +1915,31 @@ add_action( 'wp_footer', function () {
 	<?php
 }, 99 );
 
+/* ==================== NAV: DISCIPLINE LABEL PARITY ====================
+   The main nav menu is a native WordPress Navigation block, configured in
+   the Site Editor rather than rendered by any snippet here — so there's no
+   PHP hook into its link text. One of its nine discipline links is out of
+   step with every other surface naming the same category: nav says
+   "Cross-Discipline", while the archive page's own H1/title, and the
+   browse page's filter chip, all say "Cross-Discipline & Workflow". A
+   visitor scanning the nav for the label they saw on the filter chip (or
+   vice versa) has to notice these are the same thing under two names.
+   Fixed the same way as the search heading above — a direct text swap,
+   run everywhere since the nav appears on every page. */
+add_action( 'wp_footer', function () {
+	?>
+<script id="tdt-nav-label-parity-js">
+(function(){
+  document.querySelectorAll('a[href="/discipline/cross-discipline-workflow/"]').forEach(function(a){
+    if (a.textContent.trim() === 'Cross-Discipline') {
+      a.textContent = 'Cross-Discipline & Workflow';
+    }
+  });
+})();
+</script>
+	<?php
+}, 99 );
+
 /* ==================== INTERNAL LINK ARCHITECTURE ====================
    Tool pages already cross-link to related tools. Posts did not link to the
    directory at all — a comparison of Penpot and Figma mentioned both by name

@@ -387,35 +387,53 @@ add_action( 'wp_head', function () {
    pages and every taxonomy archive at no content cost.
 
    Built from the real hierarchy rather than a plugin's guess, and skipped
-   entirely on the front page, where a one-item trail says nothing. */
-add_action( 'wp_head', function () {
-	if ( is_front_page() || is_404() || is_search() ) { return; }
+   entirely on the front page, where a one-item trail says nothing.
+
+   Shared with tdt_render_breadcrumb_nav() below, which puts the identical
+   trail on the page itself for actual visitors — the schema described the
+   hierarchy to Google alone for a while, with nothing on-page for a human
+   landing on a deep tool page to orient by or click back up through. One
+   function computing the trail keeps both from ever disagreeing. */
+function tdt_get_breadcrumbs() {
+	if ( is_front_page() || is_404() || is_search() ) { return array(); }
 
 	$crumbs = array( array( 'name' => 'Home', 'url' => home_url( '/' ) ) );
 
+	/* get_the_title() and a term's ->name come back with WordPress's own
+	   HTML-entity escaping already applied (an "&" is literally the string
+	   "&#038;") — correct for dropping straight into markup via the_title(),
+	   but wrong here: the JSON-LD puts it in a JSON string value, and the
+	   visible nav sets it via .textContent, neither of which decodes HTML
+	   entities. Both rendered the raw "&#038;" on screen instead of "&".
+	   wp_specialchars_decode() reverses exactly that escaping. */
 	if ( is_singular( 'tool' ) ) {
 		$crumbs[] = array( 'name' => 'All Tools', 'url' => home_url( '/tools/' ) );
-		$crumbs[] = array( 'name' => get_the_title(), 'url' => get_permalink() );
+		$crumbs[] = array( 'name' => wp_specialchars_decode( get_the_title(), ENT_QUOTES ), 'url' => get_permalink() );
 	} elseif ( is_singular( 'post' ) ) {
 		$blog     = (int) get_option( 'page_for_posts' );
 		$crumbs[] = array( 'name' => 'Blog', 'url' => $blog ? get_permalink( $blog ) : home_url( '/blog/' ) );
-		$crumbs[] = array( 'name' => get_the_title(), 'url' => get_permalink() );
+		$crumbs[] = array( 'name' => wp_specialchars_decode( get_the_title(), ENT_QUOTES ), 'url' => get_permalink() );
 	} elseif ( is_tax( 'tool_category' ) || is_tax( 'tool_persona' ) || is_tax() ) {
 		$term = get_queried_object();
-		if ( ! $term || is_wp_error( $term ) ) { return; }
+		if ( ! $term || is_wp_error( $term ) ) { return array(); }
 		$link     = get_term_link( $term );
 		$crumbs[] = array( 'name' => 'All Tools', 'url' => home_url( '/tools/' ) );
-		$crumbs[] = array( 'name' => $term->name, 'url' => is_wp_error( $link ) ? '' : $link );
+		$crumbs[] = array( 'name' => wp_specialchars_decode( $term->name, ENT_QUOTES ), 'url' => is_wp_error( $link ) ? '' : $link );
 	} elseif ( is_home() ) {
 		$blog     = (int) get_option( 'page_for_posts' );
 		$crumbs[] = array( 'name' => 'Blog', 'url' => $blog ? get_permalink( $blog ) : home_url( '/blog/' ) );
 	} elseif ( is_page() ) {
-		$crumbs[] = array( 'name' => get_the_title(), 'url' => get_permalink() );
+		$crumbs[] = array( 'name' => wp_specialchars_decode( get_the_title(), ENT_QUOTES ), 'url' => get_permalink() );
 	} else {
-		return;
+		return array();
 	}
 
-	if ( count( $crumbs ) < 2 ) { return; }
+	return count( $crumbs ) >= 2 ? $crumbs : array();
+}
+
+add_action( 'wp_head', function () {
+	$crumbs = tdt_get_breadcrumbs();
+	if ( ! $crumbs ) { return; }
 
 	$items = array();
 	$pos   = 1;
@@ -431,6 +449,50 @@ add_action( 'wp_head', function () {
 		'itemListElement' => $items,
 	) ) . '</script>' . "\n"; // phpcs:ignore
 }, 7 );
+
+/* ------------------------------------------------------- visible breadcrumb nav
+   Same trail as the JSON-LD above, rendered as an actual, clickable nav
+   element for the person reading the page. Inserted client-side, right
+   before the H1: page templates vary too much across this site (Elementor
+   tool pages, block-editor posts, taxonomy archive templates) for one
+   server-side "before the content" hook to reliably land in the right
+   spot on all of them, the same constraint the search-results heading fix
+   ran into. The trail itself is still computed once, server-side, from the
+   real page hierarchy — only its placement is client-side. */
+add_action( 'wp_footer', function () {
+	$crumbs = tdt_get_breadcrumbs();
+	if ( ! $crumbs ) { return; }
+	?>
+<script id="tdt-breadcrumb-nav-js">
+(function(){
+  var crumbs = <?php echo wp_json_encode( $crumbs ); ?>;
+  var h1 = document.querySelector('h1');
+  if (!h1 || !h1.parentNode) { return; }
+  var nav = document.createElement('nav');
+  nav.className = 'tdt-breadcrumb';
+  nav.setAttribute('aria-label', 'Breadcrumb');
+  var ol = document.createElement('ol');
+  crumbs.forEach(function(c, i){
+    var li = document.createElement('li');
+    if (i < crumbs.length - 1 && c.url) {
+      var a = document.createElement('a');
+      a.href = c.url;
+      a.textContent = c.name;
+      li.appendChild(a);
+    } else {
+      var span = document.createElement('span');
+      span.setAttribute('aria-current', 'page');
+      span.textContent = c.name;
+      li.appendChild(span);
+    }
+    ol.appendChild(li);
+  });
+  nav.appendChild(ol);
+  h1.parentNode.insertBefore(nav, h1);
+})();
+</script>
+	<?php
+}, 99 );
 
 /* ------------------------------------------------------------- FAQPage
 
