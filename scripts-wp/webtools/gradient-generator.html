@@ -851,11 +851,19 @@
 
     // --- EXPORT CODE GENERATOR ---
     function updateExportCode(gradientCSS, noiseUrl) {
-        const cssText = `.gradient-element {
+        /* The grain layer only rendered on screen once its opacity slider
+           left 0 -- but this always emitted its ::after block regardless,
+           so copying the CSS for a plain gradient (the common case, grain
+           defaults to off) came with an unused pseudo-element carrying an
+           inline SVG noise filter as baggage. Omitted when there's nothing
+           for it to do. */
+        let cssText = `.gradient-element {
   background: -webkit-${gradientCSS};
   background: ${gradientCSS};
   position: relative;
-}
+}`;
+        if (state.grain.opacity > 0) {
+            cssText += `
 
 .gradient-element::after {
   content: "";
@@ -866,6 +874,7 @@
   mix-blend-mode: ${state.grain.blendMode};
   pointer-events: none;
 }`;
+        }
         cssOutput.textContent = cssText;
     }
 

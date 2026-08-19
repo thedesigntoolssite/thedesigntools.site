@@ -451,9 +451,15 @@
     const items = [];
     rows.forEach(row => {
       const desc = row.querySelector('.item-desc').value.trim() || 'Item';
-      const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
-      const price = parseFloat(row.querySelector('.item-price').value) || 0;
-      const taxRate = parseFloat(row.querySelector('.item-tax').value) || 0;
+      /* The qty/price inputs carry min="0", but that only disables the
+         spinner arrows below zero -- typing or pasting a negative number
+         directly is still accepted and flowed straight into the totals
+         (a -5 quantity at $10 produced a -$50.00 subtotal line, visible
+         even after the final total itself was floored at 0 separately).
+         Clamped here, the one place every downstream total reads from. */
+      const qty = Math.max(0, parseFloat(row.querySelector('.item-qty').value) || 0);
+      const price = Math.max(0, parseFloat(row.querySelector('.item-price').value) || 0);
+      const taxRate = Math.max(0, parseFloat(row.querySelector('.item-tax').value) || 0);
       const amount = qty * price;
       const taxAmount = amount * taxRate / 100;
       items.push({ desc, qty, price, taxRate, amount, taxAmount });
@@ -523,7 +529,12 @@
     });
 
     // Totals
-    const total = subtotal + taxTotal - discount;
+    // A discount bigger than subtotal+tax produced a negative total (e.g.
+    // -$9989.00 on a $10 invoice with a fat-fingered 9999 discount) --
+    // nonsensical on a document meant to bill someone. Floored at 0; a
+    // discount that fully covers the invoice just makes it free, which is
+    // the legitimate case a discount that size actually means.
+    const total = Math.max(0, subtotal + taxTotal - discount);
     document.getElementById('preview-subtotal').textContent = formatMoney(subtotal, currency);
     document.getElementById('preview-tax').textContent = formatMoney(taxTotal, currency);
     document.getElementById('preview-discount').textContent = formatMoney(discount, currency);

@@ -52,6 +52,8 @@ button{font-family:var(--font-sans)}
 .color-input-row .fmt{font-weight:var(--fw-semi);color:var(--faint);width:32px;flex-shrink:0;text-transform:uppercase;font-size:10px;letter-spacing:var(--ls-caps)}
 .color-input-row input[type=text]{flex:1;background:transparent;border:none;color:var(--ink);font-family:var(--font-mono);font-size:var(--fs-sm);outline:none;min-width:0}
 .color-input-row input[type=text]::placeholder{color:var(--faint)}
+.color-input-row.is-invalid{border-color:#B42318}
+.color-input-row.is-invalid input[type=text]{color:#B42318}
 .color-preview-box{width:36px;height:36px;border-radius:var(--r-sm);border:2px solid var(--line);cursor:pointer;overflow:hidden;flex-shrink:0}
 .color-preview-box input[type=color]{width:44px;height:44px;border:none;cursor:pointer;margin:-4px}
 .swap-btn{width:36px;height:36px;border-radius:var(--r-sm);background:var(--wash);border:1px solid var(--line);color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease-spring);flex-shrink:0}
@@ -447,8 +449,12 @@ function closeModal(){document.querySelectorAll('.modal-overlay').forEach(m=>m.c
     addToHistory();updateAll();
   });
 });
-document.getElementById('fgHex').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){state.fg=v;const{h,s,l}=CM.hexToHsl(v);state.fgH=h;state.fgS=s;state.fgL=l;addToHistory();updateAll()}});
-document.getElementById('bgHex').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){state.bg=v;const{h,s,l}=CM.hexToHsl(v);state.bgH=h;state.bgS=s;state.bgL=l;addToHistory();updateAll()}});
+/* An unrecognised hex used to fail completely silently: no error, no
+   update, nothing — the field just kept whatever the user typed while the
+   ratio/badges quietly stayed frozen on the last valid colour. is-invalid
+   gives that a visible outcome instead of a dead end. */
+document.getElementById('fgHex').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;var valid=/^#[0-9a-fA-F]{6}$/.test(v);e.target.closest('.color-input-row').classList.toggle('is-invalid',!valid);if(valid){state.fg=v;const{h,s,l}=CM.hexToHsl(v);state.fgH=h;state.fgS=s;state.fgL=l;addToHistory();updateAll()}});
+document.getElementById('bgHex').addEventListener('input',e=>{let v=e.target.value;if(!v.startsWith('#'))v='#'+v;var valid=/^#[0-9a-fA-F]{6}$/.test(v);e.target.closest('.color-input-row').classList.toggle('is-invalid',!valid);if(valid){state.bg=v;const{h,s,l}=CM.hexToHsl(v);state.bgH=h;state.bgS=s;state.bgL=l;addToHistory();updateAll()}});
 document.getElementById('fgPicker').addEventListener('input',e=>{state.fg=e.target.value;const{h,s,l}=CM.hexToHsl(e.target.value);state.fgH=h;state.fgS=s;state.fgL=l;addToHistory();updateAll()});
 document.getElementById('bgPicker').addEventListener('input',e=>{state.bg=e.target.value;const{h,s,l}=CM.hexToHsl(e.target.value);state.bgH=h;state.bgS=s;state.bgL=l;addToHistory();updateAll()});
 document.getElementById('swapBtn').addEventListener('click',()=>{const tmp=state.fg;state.fg=state.bg;state.bg=tmp;const th=state.fgH,ts=state.fgS,tl=state.fgL;state.fgH=state.bgH;state.fgS=state.bgS;state.fgL=state.bgL;state.bgH=th;state.bgS=ts;state.bgL=tl;addToHistory();updateAll()});

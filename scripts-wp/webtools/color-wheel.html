@@ -375,7 +375,7 @@ function renderStrip(){
 function renderAllColorValues(){
   const el=document.getElementById('allColorValues');
   el.innerHTML=`<div class="panel-label">All Palette Colors</div>`+state.palette.map((s,i)=>{
-    const{r,g,b}=CM.hexToRgb(s.hex);const{h,sl,l}=CM.hexToHsl(s.hex);
+    const{r,g,b}=CM.hexToRgb(s.hex);const{h,s:sl,l}=CM.hexToHsl(s.hex);
     return`<div style="margin-bottom:var(--s-3)"><div style="display:flex;align-items:center;gap:var(--s-2);margin-bottom:var(--s-2)"><div style="width:32px;height:32px;border-radius:var(--r-sm);background:${s.hex};flex-shrink:0;border:1px solid var(--line)"></div><span style="font-size:var(--fs-sm);font-weight:var(--fw-semi)">Color ${i+1}</span></div>
     <div class="color-row"><span class="label">HEX</span><span class="value" onclick="copyText('${s.hex.toUpperCase()}')">${s.hex.toUpperCase()}</span><button class="copy-btn" onclick="copyText('${s.hex.toUpperCase()}')">&#x2398;</button></div>
     <div class="color-row"><span class="label">RGB</span><span class="value" onclick="copyText('rgb(${r}, ${g}, ${b})')">${r}, ${g}, ${b}</span><button class="copy-btn" onclick="copyText('rgb(${r}, ${g}, ${b})')">&#x2398;</button></div>
@@ -426,7 +426,7 @@ function renderPreview(){
 function renderExport(){
   const el=document.getElementById('exportSection');
   const cssVars=state.palette.map((s,i)=>`  --color-${i+1}: ${s.hex};`).join('\n');
-  const json=JSON.stringify({colors:state.palette.map((s,i)=>{const{r,g,b}=CM.hexToRgb(s.hex);const{h,sl,l}=CM.hexToHsl(s.hex);return{hex:s.hex,rgb:{r,g,b},hsl:{h,s:sl,l},name:`Color ${i+1}`}})},null,2);
+  const json=JSON.stringify({colors:state.palette.map((s,i)=>{const{r,g,b}=CM.hexToRgb(s.hex);const{h,s:sl,l}=CM.hexToHsl(s.hex);return{hex:s.hex,rgb:{r,g,b},hsl:{h,s:sl,l},name:`Color ${i+1}`}})},null,2);
   const tailwind=state.palette.map((s,i)=>`'${i+1}': '${s.hex}'`).join(',\n');
   const scss=state.palette.map((s,i)=>`$color-${i+1}: ${s.hex};`).join('\n');
   el.innerHTML=`

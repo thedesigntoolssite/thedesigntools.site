@@ -1285,6 +1285,14 @@
                     showToast('Add at least one CMF entry first', 'error');
                     return;
                 }
+                /* Print isolates whatever is already rendered in #specSheet,
+                   which only reflects entries as of the last Generate click
+                   — not the live entries array. Add three parts, forget to
+                   hit Generate, then Print, and the PDF silently ships
+                   without them. downloadExcel() never had this problem
+                   because it reads straight from entries; print now does
+                   the same by forcing a regenerate first. */
+                updateSpecSheet();
                 window.print();
             });
 
