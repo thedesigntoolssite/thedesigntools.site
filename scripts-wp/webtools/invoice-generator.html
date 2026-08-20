@@ -377,11 +377,6 @@
         <label for="notes">Notes / Terms</label>
         <textarea id="notes" rows="3" placeholder="Payment due within 30 days..."></textarea>
       </fieldset>
-
-      <div>
-        <button type="button" class="btn tdt-export-btn" id="print-btn">🖨 Print / Save PDF</button>
-        <button type="button" class="btn secondary" id="reset-btn">Reset</button>
-      </div>
     </form>
   </div>
 
@@ -618,8 +613,6 @@
       location.reload();
     }
   }
-  document.getElementById('print-btn').addEventListener('click', doPrint);
-  document.getElementById('reset-btn').addEventListener('click', doReset);
   document.getElementById('previewPrintBtn').addEventListener('click', doPrint);
   document.getElementById('previewResetBtn').addEventListener('click', doReset);
 

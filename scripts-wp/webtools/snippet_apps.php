@@ -7914,11 +7914,6 @@ TDT_INVOICE_GENERATOR_CSS
         <label for="notes">Notes / Terms</label>
         <textarea id="notes" rows="3" placeholder="Payment due within 30 days..."></textarea>
       </fieldset>
-
-      <div>
-        <button type="button" class="btn tdt-export-btn" id="print-btn">🖨 Print / Save PDF</button>
-        <button type="button" class="btn secondary" id="reset-btn">Reset</button>
-      </div>
     </form>
   </div>
 
@@ -8240,8 +8235,6 @@ function tdtDownload(href, filename){
       location.reload();
     }
   }
-  document.getElementById('print-btn').addEventListener('click', doPrint);
-  document.getElementById('reset-btn').addEventListener('click', doReset);
   document.getElementById('previewPrintBtn').addEventListener('click', doPrint);
   document.getElementById('previewResetBtn').addEventListener('click', doReset);
 
@@ -8597,7 +8590,11 @@ function tdt_app_chrome_css() {
 
 @media(max-width:900px){
   .tdt-app-switch{ margin-top:var(--s-5); }
-  .tdt-app-switch__item{ flex:1 1 100%; }
+  /* Was flex:1 1 100% — one full-width pill per row, five rows deep, ~550px
+     of pure navigation before any tool content on a phone. Sizing to content
+     instead lets the same wrap behaviour desktop already uses kick in here:
+     2-3 pills per row instead of 1, cutting that to roughly a third. */
+  .tdt-app-switch__item{ flex:0 1 auto; padding:8px var(--s-3); font-size:var(--fs-xs); }
   .tdt-swatch-tray{ padding:var(--s-2); }
 }
 CSS;

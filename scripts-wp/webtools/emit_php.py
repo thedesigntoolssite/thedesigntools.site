@@ -387,7 +387,11 @@ function tdt_app_chrome_css() {
 
 @media(max-width:900px){
   .tdt-app-switch{ margin-top:var(--s-5); }
-  .tdt-app-switch__item{ flex:1 1 100%; }
+  /* Was flex:1 1 100% — one full-width pill per row, five rows deep, ~550px
+     of pure navigation before any tool content on a phone. Sizing to content
+     instead lets the same wrap behaviour desktop already uses kick in here:
+     2-3 pills per row instead of 1, cutting that to roughly a third. */
+  .tdt-app-switch__item{ flex:0 1 auto; padding:8px var(--s-3); font-size:var(--fs-xs); }
   .tdt-swatch-tray{ padding:var(--s-2); }
 }
 CSS;
