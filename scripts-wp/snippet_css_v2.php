@@ -504,6 +504,15 @@ body[class]{
   border-radius:var(--r-sm)!important; color:var(--ink-2)!important; }
 .tdt-nav-dropdown__menu a:hover{ background:var(--oss-bg)!important; color:var(--ink)!important; }
 
+/* ---------- iframe-embedded tools: escape the 700px content cap ----------
+   Same bug as the CMF/invoice tool shells: any direct child of the theme's
+   .is-layout-constrained that isn't .alignwide/.alignfull gets capped at
+   --wp--style--global--content-size (700px) via a :where() rule, which has
+   zero specificity — so an ordinary class here overrides it outright. Used
+   by the /screenshot-beautifier/ page so its iframe gets real desktop width
+   instead of being squeezed into the article column. */
+.tdt-wide-embed{ max-width:1376px!important; width:100%; margin-inline:auto; }
+
 /* ---------- hero: clear value prop ---------- */
 .tdt-hero-wrap{ position:relative; overflow:hidden; }
 /* Hero colour wash. Both layers were literal light-mode colours, which is

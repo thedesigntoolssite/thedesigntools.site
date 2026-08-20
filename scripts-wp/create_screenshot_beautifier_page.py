@@ -32,7 +32,7 @@ PAGE_CONTENT = (
     "<p class=\"tdt-hero__lede\">Frame it, tilt it, background it, export it. "
     "Every screenshot stays in your browser.</p>"
     "</div></div>\n"
-    "[screenshot_beautifier height=\"820\"]\n"
+    "<div class=\"tdt-wide-embed\">[screenshot_beautifier height=\"900\"]</div>\n"
     "<p>Nothing you upload is sent anywhere &mdash; every frame, background and "
     "export happens entirely in your browser. Built on the MIT-licensed "
     "<a href=\"https://github.com/taqui-786/snapgroove\" target=\"_blank\" "
