@@ -4719,6 +4719,48 @@ TDT_GRADIENT_GENERATOR_JS
                 height: 18px;
             }.tdt-app .entries-header{
                 flex-wrap: wrap;
+            }.tdt-app .table-scroll{ overflow-x: visible; }.tdt-app .spec-table{ display: block; min-width: 0; width: 100%; }.tdt-app .spec-table thead{ display: none; }.tdt-app .spec-table tbody{ display: block; }.tdt-app .spec-table tbody tr{
+                display: block;
+                margin-bottom: 12px;
+                padding: 12px 14px;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                background: var(--bg-primary);
+            }.tdt-app .spec-table tbody tr:last-child{ margin-bottom: 0; }.tdt-app .spec-table tbody td{
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 8px 0;
+                border-bottom: 1px solid var(--border);
+                white-space: normal;
+            }.tdt-app .spec-table tbody td:last-child{ border-bottom: none; padding-bottom: 0; }.tdt-app .spec-table tbody td::before{
+                content: attr(data-label);
+                flex: 0 0 auto;
+                font-size: 11px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: .3px;
+                color: var(--text-secondary);
+            }.tdt-app .spec-table tbody td .cell-input{
+                flex: 1 1 auto;
+                min-width: 0;
+                text-align: right;
+            }.tdt-app .spec-table tbody td[data-label="Color"] .swatch-cell{
+                flex: 1 1 auto;
+                justify-content: flex-end;
+                min-width: 0;
+            }.tdt-app .spec-table tbody td[data-label="Color"] .cell-input.hex, .tdt-app .spec-table tbody td[data-label="Color"] .cell-input.pantone-cell{
+                width: 64px;
+                flex: 0 0 auto;
+            }.tdt-app .spec-table tbody td.row-actions{
+                justify-content: center;
+                gap: 8px;
+                padding-top: 12px;
+            }.tdt-app .spec-table tbody td.row-actions::before{ content: none; }.tdt-app .spec-table tbody td.row-actions button{
+                min-width: 40px;
+                min-height: 40px;
+                font-size: 16px;
             }
         }
 
@@ -6467,8 +6509,8 @@ function tdtDownload(href, filename){
                 const color = normaliseHex(e.color);
                 rows += `
                     <tr data-row-id="${e.id}">
-                        <td>${cell(e, 'part', 'cell-input--part')}</td>
-                        <td>
+                        <td data-label="Part">${cell(e, 'part', 'cell-input--part')}</td>
+                        <td data-label="Color">
                             <div class="swatch-cell">
                                 <input type="color" class="swatch-picker" value="${escAttr(color)}"
                                     data-id="${e.id}" data-field="color" aria-label="Pick colour"
@@ -6480,9 +6522,9 @@ function tdtDownload(href, filename){
                                     data-id="${e.id}" data-field="pantone" aria-label="Pantone">
                             </div>
                         </td>
-                        <td>${cell(e, 'material', null, 'materialCatalog')}</td>
-                        <td>${cell(e, 'finish', null, 'finishCatalog')}</td>
-                        ${visibleCols.map(([field]) => `<td>${cell(e, field)}</td>`).join('')}
+                        <td data-label="Material">${cell(e, 'material', null, 'materialCatalog')}</td>
+                        <td data-label="Finish">${cell(e, 'finish', null, 'finishCatalog')}</td>
+                        ${visibleCols.map(([field, label]) => `<td data-label="${escAttr(label)}">${cell(e, field)}</td>`).join('')}
                         <td class="row-actions">
                             <button type="button" class="row-move" data-action="up" data-id="${e.id}" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
                             <button type="button" class="row-move" data-action="down" data-id="${e.id}" title="Move down" ${i === entries.length - 1 ? 'disabled' : ''}>↓</button>
