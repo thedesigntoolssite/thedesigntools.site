@@ -76,6 +76,11 @@ add_action( 'wp_head', function () {
   --sponsored-bg:#F3E8FF;
   --oss:#0F766E;
   --oss-bg:#E6F4F1;
+  /* In-house reuses --accent as its foreground rather than a new colour —
+     it marks our own product, so our own brand blue is the correct colour
+     for it, not a fourth arbitrary hue alongside free/deal/sponsored/oss.
+     Only the background tint is new, sized the same pale way as those. */
+  --inhouse-bg:#EAF0FF;
   --glass:rgba(255,255,255,.72);
   --glass-line:rgba(23,23,23,.08);
   /* --ink was doing two jobs: text colour AND the dark surface behind solid
@@ -199,6 +204,7 @@ add_action( 'wp_head', function () {
   --sponsored-bg:rgba(196,166,255,.14);
   --oss:#5EEAD4;
   --oss-bg:rgba(94,234,212,.13);
+  --inhouse-bg:rgba(125,155,255,.16);
   --glass:rgba(28,34,48,.62);
   --glass-line:rgba(255,255,255,.09);
   --solid:#E9ECF4;
@@ -647,6 +653,7 @@ body[class]{
 .tdt-tag--deal{ background:var(--deal-bg); color:var(--deal); font-weight:750; }
 .tdt-tag--sponsored{ background:var(--sponsored-bg); color:var(--sponsored); font-weight:750; }
 .tdt-tag--oss{ background:var(--oss-bg); color:var(--oss); }
+.tdt-tag--inhouse{ background:var(--inhouse-bg); color:var(--accent); font-weight:750; }
 /* Tags sitting on a tinted cover need to hold their own against an arbitrary
    hue behind them, so they get an opaque-ish backing and a hairline ring. */
 .tdt-card__tags .tdt-tag{ box-shadow:0 1px 2px rgba(23,23,23,.10), inset 0 0 0 1px rgba(255,255,255,.6); }

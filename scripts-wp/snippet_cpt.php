@@ -90,6 +90,18 @@ add_action( 'init', function () {
 		'tool_open_source'  => 'boolean',
 		'tool_license'      => 'string',
 		'tool_repo_url'     => 'string',
+		// No sign-up: usable without creating an account. Same reasoning as
+		// open source above — orthogonal to price (plenty of free tools still
+		// gate the actual tool behind a login) and orthogonal to open source
+		// (a closed tool can still ask nothing of you; an open one can still
+		// require an account for its hosted version).
+		'tool_no_signup'    => 'boolean',
+		// In-house: built and run by thedesigntools.site itself, as opposed
+		// to a third-party tool we're linking to. Distinct from tool_url
+		// pointing at our own domain (which the five in-house tools already
+		// do) because that's an implementation detail, not something meant
+		// to be queried or badged — this is the deliberate, explicit flag.
+		'tool_in_house'     => 'boolean',
 	);
 	foreach ( $fields as $key => $type ) {
 		register_post_meta( 'tool', $key, array(
@@ -224,6 +236,22 @@ add_action( 'acf/include_fields', function () {
 				'type'  => 'textarea',
 				'rows'  => 3,
 				'instructions' => 'One per line.',
+			),
+			array(
+				'key'          => 'field_tool_no_signup',
+				'label'        => 'No sign-up required',
+				'name'         => 'tool_no_signup',
+				'type'         => 'true_false',
+				'ui'           => 1,
+				'instructions' => 'Tick if the tool is usable without creating an account or logging in.',
+			),
+			array(
+				'key'          => 'field_tool_in_house',
+				'label'        => 'In-house',
+				'name'         => 'tool_in_house',
+				'type'         => 'true_false',
+				'ui'           => 1,
+				'instructions' => 'Tick only for the tools we built and host ourselves. Shows an "In-House" badge on the card.',
 			),
 		),
 		'location' => array(

@@ -134,6 +134,7 @@ function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '' )
 	ob_start(); ?>
 	<article class="tdt-card<?php echo $sponsored ? ' tdt-card--sponsored' : ''; ?>" data-discipline="<?php echo esc_attr( $disc ); ?>"
 	         data-oss="<?php echo get_post_meta( $post_id, 'tool_open_source', true ) ? '1' : '0'; ?>"
+	         data-no-signup="<?php echo get_post_meta( $post_id, 'tool_no_signup', true ) ? '1' : '0'; ?>"
 	         data-model="<?php echo esc_attr( $model ); ?>"
 	         data-name="<?php echo esc_attr( strtolower( $title ) ); ?>">
 		<a class="tdt-card__link" href="<?php echo esc_url( $link ); ?>">
@@ -152,6 +153,9 @@ function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '' )
 				<span class="tdt-card__tags">
 					<?php
 					if ( $sponsored ) { echo '<span class="tdt-tag tdt-tag--sponsored">Sponsored</span>'; }
+					if ( get_post_meta( $post_id, 'tool_in_house', true ) ) {
+						echo '<span class="tdt-tag tdt-tag--inhouse" title="Built and run by The Design Tools">In-House</span>';
+					}
 					if ( get_post_meta( $post_id, 'tool_open_source', true ) ) {
 						$lic = get_post_meta( $post_id, 'tool_license', true );
 						echo '<span class="tdt-tag tdt-tag--oss" title="' . esc_attr( $lic ? 'Open source — ' . $lic : 'Open source' ) . '">Open source</span>';
