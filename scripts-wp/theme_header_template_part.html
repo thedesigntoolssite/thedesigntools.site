@@ -1,0 +1,116 @@
+<!-- wp:html -->
+<header class="tdt-header">
+  <div class="tdt-header-inner">
+    <a href="/" class="tdt-logo">
+      <svg class="tdt-logo__mark" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect width="34" height="34" rx="9" fill="url(#tdtLogoGrad)"/>
+        <circle cx="13" cy="13" r="5.5" fill="#fff" fill-opacity=".96"/>
+        <rect x="16.5" y="16.5" width="11" height="11" rx="2.5" fill="#fff" fill-opacity=".96"/>
+        <defs>
+          <linearGradient id="tdtLogoGrad" x1="0" y1="0" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#2454FF"/>
+            <stop offset="1" stop-color="#7C3AED"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="tdt-logo__word">the<b>design</b>tools</span>
+    </a>
+    <nav class="tdt-nav">
+      <a href="/tools/">All Tools</a>
+      <div class="tdt-nav-dropdown">
+        <button type="button" class="tdt-nav-dropdown__trigger" id="tdt-disciplines-trigger" aria-expanded="false" aria-controls="tdt-disciplines-menu">
+          Disciplines
+          <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true"><path d="M1 1L4.5 5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="tdt-nav-dropdown__menu" id="tdt-disciplines-menu" role="menu">
+          <a role="menuitem" href="/discipline/ai-vibe-coding/">AI &amp; Vibe Coding</a>
+          <a role="menuitem" href="/discipline/digital-product-design/">Digital Product Design</a>
+          <a role="menuitem" href="/discipline/graphic-design/">Graphic Design</a>
+          <a role="menuitem" href="/discipline/physical-product-design/">Physical Product Design</a>
+          <a role="menuitem" href="/discipline/architecture/">Architecture</a>
+          <a role="menuitem" href="/discipline/web-builders-no-code/">Web Builders &amp; No-Code</a>
+          <a role="menuitem" href="/discipline/design-systems-ui-kits/">Design Systems &amp; UI Kits</a>
+          <a role="menuitem" href="/discipline/learning-certification/">Learning &amp; Certification</a>
+          <a role="menuitem" href="/discipline/cross-discipline-workflow/">Cross-Discipline</a>
+        </div>
+      </div>
+      <div class="tdt-nav-dropdown">
+        <button type="button" class="tdt-nav-dropdown__trigger" id="tdt-freetools-trigger" aria-expanded="false" aria-controls="tdt-freetools-menu">
+          Utilities
+          <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true"><path d="M1 1L4.5 5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="tdt-nav-dropdown__menu tdt-nav-dropdown__menu--utilities" id="tdt-freetools-menu" role="menu">
+          <p class="tdt-nav-dropdown__label">Built by us &middot; free, no signup</p>
+          <a role="menuitem" href="/color-palette-generator/">Colour palette generator</a>
+          <a role="menuitem" href="/color-contrast-checker/">Colour contrast checker</a>
+          <a role="menuitem" href="/css-gradient-generator/">CSS gradient generator</a>
+          <a role="menuitem" href="/cmf-spec-sheet-generator/">CMF spec sheet generator</a>
+          <a role="menuitem" href="/invoice-generator/">Invoice generator</a>
+          <a role="menuitem" href="/screenshot-beautifier/">Screenshot Beautifier</a>
+          <a role="menuitem" href="/free-tools/">See all &rarr;</a>
+        </div>
+      </div>
+      <a href="/open-source/">Open Source</a>
+      <a href="/no-signup/">No Sign-Up</a>
+      <a href="/blog/">Blog</a>
+      <a href="/newsletter/">Newsletter</a>
+      <a href="/deals/">Deals</a>
+      <button type="button" class="tdt-search-toggle" aria-label="Search" title="Search (press /)"
+              aria-expanded="false" aria-controls="tdt-search-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
+      <a href="/submit-tool/" class="tdt-cta">Submit a Tool</a>
+      <button type="button" class="tdt-theme" aria-label="Switch to dark theme" title="Switch theme"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+    </nav>
+    <button class="tdt-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="tdt-mobile-nav">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="tdt-search-panel" id="tdt-search-panel" hidden>
+    <form class="tdt-search-form" role="search" method="get" action="/">
+      <label class="tdt-vh" for="tdt-search-global">Search tools and articles</label>
+      <span class="tdt-search-form__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span>
+      <input class="tdt-search-form__input" type="search" id="tdt-search-global" name="s"
+             placeholder="Search 473 tools and every article&hellip;" autocomplete="off">
+      <button type="submit" class="tdt-search-form__go">Search</button>
+    </form>
+  </div>
+  <nav class="tdt-mobile-nav" id="tdt-mobile-nav" aria-label="Mobile menu" tabindex="-1">
+    <div class="tdt-mobile-nav__search">
+      <form class="tdt-search-form" role="search" method="get" action="/">
+      <label class="tdt-vh" for="tdt-search-mobile">Search tools and articles</label>
+      <span class="tdt-search-form__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span>
+      <input class="tdt-search-form__input" type="search" id="tdt-search-mobile" name="s"
+             placeholder="Search tools and articles&hellip;" autocomplete="off">
+      <button type="submit" class="tdt-search-form__go">Search</button>
+    </form>
+    </div>
+    <a href="/tools/">All Tools</a>
+    <a href="/discipline/ai-vibe-coding/">AI &amp; Vibe Coding</a>
+    <a href="/discipline/digital-product-design/">Digital Product Design</a>
+    <a href="/discipline/graphic-design/">Graphic Design</a>
+    <a href="/discipline/physical-product-design/">Physical Product Design</a>
+    <a href="/discipline/architecture/">Architecture</a>
+    <a href="/discipline/web-builders-no-code/">Web Builders &amp; No-Code</a>
+    <a href="/discipline/design-systems-ui-kits/">Design Systems &amp; UI Kits</a>
+    <a href="/discipline/learning-certification/">Learning &amp; Certification</a>
+    <a href="/discipline/cross-discipline-workflow/">Cross-Discipline</a>
+    <a href="/free-tools/">Utilities &mdash; built by us</a>
+    <a href="/color-palette-generator/">&mdash; Colour palette generator</a>
+    <a href="/color-contrast-checker/">&mdash; Colour contrast checker</a>
+    <a href="/css-gradient-generator/">&mdash; CSS gradient generator</a>
+    <a href="/cmf-spec-sheet-generator/">&mdash; CMF spec sheet generator</a>
+    <a href="/invoice-generator/">&mdash; Invoice generator</a>
+    <a href="/screenshot-beautifier/">&mdash; Screenshot Beautifier</a>
+    <a href="/open-source/">Open Source</a>
+    <a href="/no-signup/">No Sign-Up</a>
+    <a href="/blog/">Blog</a>
+    <a href="/newsletter/">Newsletter</a>
+    <a href="/deals/">Deals</a>
+    <a href="/submit-tool/">Submit a Tool</a>
+    <button type="button" class="tdt-theme tdt-theme--mobile" aria-label="Switch to dark theme" title="Switch theme">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <span class="tdt-theme__label">Dark mode</span>
+    </button>
+  </nav>
+</header>
+<!-- /wp:html -->
