@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>TDT Whiteboard — standalone preview</title>
+    <style>
+      /* Design-system tokens (subset that the WordPress site already defines).
+         The WordPress plugin does NOT ship these — it inherits the live site's tokens. */
+      :root {
+        --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --font-display: 'Space Grotesk', var(--font-sans);
+        --fs-2xs: 11px;
+        --fs-sm: 13px;
+        --ink: #171717;
+        --ink-2: #3f3f42;
+        --sub: #71717a;
+        --faint: #6b7280;
+        --paper: #ffffff;
+        --canvas: #f7f7f7;
+        --wash: #fafafb;
+        --line: #e6e6e6;
+        --line-2: #efefef;
+        --control-line: #8a8a94;
+        --accent: #2454ff;
+        --accent-ink: #ffffff;
+        --r-sm: 8px;
+        --r: 12px;
+        --ls-caps: 0.06em;
+      }
+      [data-theme='dark'] {
+        --ink: #f3f3f4;
+        --ink-2: #c6c6cc;
+        --sub: #9a9aa3;
+        --faint: #8b8b95;
+        --paper: #1c1c21;
+        --canvas: #101013;
+        --wash: #16161a;
+        --line: #2e2e35;
+        --line-2: #24242a;
+        --control-line: #6b7488;
+        --accent: #7d9bff;
+        --accent-ink: #0b0d12;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: var(--font-sans);
+      }
+      .page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      .page h1 {
+        font-family: var(--font-display);
+        font-size: 28px;
+        letter-spacing: -0.022em;
+        line-height: 1.25;
+        margin: 0 0 6px;
+      }
+      .page p {
+        color: var(--sub);
+        font-size: 13px;
+        margin: 0 0 20px;
+        max-width: 68ch;
+        line-height: 1.55;
+      }
+      .toggle {
+        display: inline-block;
+        margin-bottom: 16px;
+        padding: 6px 12px;
+        border: 1px solid var(--control-line);
+        border-radius: var(--r-sm);
+        background: var(--paper);
+        color: var(--ink);
+        font: 500 13px var(--font-sans);
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <h1>TDT Whiteboard</h1>
+      <p>
+        Standalone preview for the WordPress plugin. The real deployment inherits the
+        site's design tokens via CSS variables — this page defines the same tokens
+        locally so you can review both themes. No third-party requests: fonts, icons
+        and translations are served from /media in dev and from the plugin folder in
+        WordPress.
+      </p>
+      <button class="toggle" id="theme-toggle" type="button">Toggle dark theme</button>
+
+      <div
+        class="tdt-wb"
+        data-tdt-whiteboard
+        data-storage-key="preview"
+        data-wb-theme="auto"
+        data-wb-name="Whiteboard"
+        style="--wb-height: 640px"
+      ></div>
+    </div>
+
+    <script>
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const root = document.documentElement
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+      })
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -118,6 +118,19 @@ function tdt_seo_title() {
 	if ( is_home() && ! is_front_page() ) {
 		return 'Design Tool Comparisons & Reviews | The Design Tools';
 	}
+	// Targets "no sign up design tools" / "tools without account" queries —
+	// the count plus the qualifier is the part people actually search for,
+	// so it leads rather than just repeating the H1.
+	if ( is_page( 'no-signup' ) ) {
+		$q = new WP_Query( array(
+			'post_type' => 'tool', 'post_status' => 'publish', 'posts_per_page' => -1,
+			'fields' => 'ids',
+			'meta_query' => array( array( 'key' => 'tool_no_signup', 'value' => '1' ) ),
+		) );
+		$n = count( $q->posts );
+		wp_reset_postdata();
+		return $n . ' Design Tools You Can Use Without Signing Up';
+	}
 	// This page targets "open source alternative to X" queries, so the title
 	// carries the modifier and the count rather than repeating the H1.
 	if ( is_page( 'open-source' ) ) {

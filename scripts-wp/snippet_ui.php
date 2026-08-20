@@ -279,6 +279,7 @@ add_action( 'rest_api_init', function () {
 			$discipline = sanitize_title( (string) $req->get_param( 'discipline' ) );
 			$pricing    = sanitize_key( (string) $req->get_param( 'pricing' ) );
 			$oss        = '1' === (string) $req->get_param( 'open_source' );
+			$no_signup  = '1' === (string) $req->get_param( 'no_signup' );
 
 			$args = array(
 				'post_type'      => 'tool',
@@ -300,6 +301,9 @@ add_action( 'rest_api_init', function () {
 			}
 			if ( $oss ) {
 				$meta[] = array( 'key' => 'tool_open_source', 'value' => '1' );
+			}
+			if ( $no_signup ) {
+				$meta[] = array( 'key' => 'tool_no_signup', 'value' => '1' );
 			}
 			if ( $meta ) {
 				$meta['relation'] = 'AND';
@@ -324,7 +328,14 @@ add_action( 'rest_api_init', function () {
 	) );
 } );
 
-add_shortcode( 'tools_browse', function () {
+add_shortcode( 'tools_browse', function ( $atts ) {
+	// no_signup="1" locks the grid to tool_no_signup tools, the same way a
+	// discipline archive locks to its taxonomy term below — used by the
+	// /no-signup/ page so the page's indexable content is the filtered set,
+	// not a copy of the full directory.
+	$a                = shortcode_atts( array( 'no_signup' => '' ), $atts );
+	$locked_no_signup = ( '1' === (string) $a['no_signup'] );
+
 	// Context-aware: on a discipline archive (e.g. /discipline/web-builders-no-code/)
 	// this scopes to that discipline instead of the whole catalogue, and skips
 	// the discipline chip row entirely — [tools_subnav] above it already
@@ -362,9 +373,12 @@ add_shortcode( 'tools_browse', function () {
 			'taxonomy' => 'tool_category', 'field' => 'slug', 'terms' => $locked_discipline,
 		) );
 	}
+	if ( $locked_no_signup ) {
+		$q_args['meta_query'] = array( array( 'key' => 'tool_no_signup', 'value' => '1' ) );
+	}
 	$q = new WP_Query( $q_args );
 	if ( ! $q->have_posts() ) { return ''; }
-	if ( $locked_discipline ) {
+	if ( $locked_discipline || $locked_no_signup ) {
 		$total_count = (int) $q->found_posts;
 	} else {
 		$total_all   = wp_count_posts( 'tool' );
@@ -381,7 +395,7 @@ add_shortcode( 'tools_browse', function () {
 	);
 
 	ob_start(); ?>
-	<div class="tdt-browse" data-locked-discipline="<?php echo esc_attr( $locked_discipline ); ?>">
+	<div class="tdt-browse" data-locked-discipline="<?php echo esc_attr( $locked_discipline ); ?>" data-locked-no-signup="<?php echo $locked_no_signup ? '1' : '0'; ?>">
 		<?php /* The bar used to be a bordered, shadowed glass panel wrapping a
 		   single fully-rounded search pill with no horizontal padding — a pill
 		   inside a square, two containers doing one job. Search is now global
@@ -442,6 +456,7 @@ add_action( 'wp_footer', function () {
 		var loadMore = document.getElementById('tdt-load-more');
 		if (!grid) { return; }
 		var lockedDiscipline = document.querySelector('.tdt-browse').dataset.lockedDiscipline || '';
+		var lockedNoSignup = document.querySelector('.tdt-browse').dataset.lockedNoSignup === '1';
 		var groups = Array.prototype.slice.call(document.querySelectorAll('.tdt-filters'));
 		var state = { q: '', discipline: lockedDiscipline || 'all', pricing: 'all', oss: false, page: 1 };
 		var ossToggle = document.getElementById('tdt-oss-toggle');
@@ -455,7 +470,8 @@ add_action( 'wp_footer', function () {
 				+ '&q=' + encodeURIComponent(state.q)
 				+ '&discipline=' + encodeURIComponent(state.discipline)
 				+ '&pricing=' + encodeURIComponent(state.pricing)
-				+ (state.oss ? '&open_source=1' : '');
+				+ (state.oss ? '&open_source=1' : '')
+				+ (lockedNoSignup ? '&no_signup=1' : '');
 			loadMore.textContent = 'Loading\u2026';
 			loadMore.disabled = true;
 			if (! append) { grid.classList.add('is-loading'); }
@@ -1308,6 +1324,75 @@ add_shortcode( 'open_source_stats', function () {
 			<span class="tdt-oss-stat__l">to use any of them</span>
 		</div>
 	</div>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );
+
+/* ---------------------------------------------------------- no sign-up */
+
+add_shortcode( 'no_signup_hero', function () {
+	$n = tdt_no_signup_count();
+	ob_start(); ?>
+	<div class="tdt-hero-wrap"><div class="tdt-hero">
+		<span class="tdt-pill tdt-pill--live"><span class="tdt-pill__dot"></span><?php echo (int) $n; ?>+ tools, zero sign-ups</span>
+		<h1>Design tools that don&rsquo;t need an account</h1>
+		<p class="tdt-hero__lede">No email, no account, no paywall behind the first click. Every tool below works the moment you open it &mdash; hand-reviewed like everything else in this directory, with our own tools marked so you always know who built what.</p>
+	</div></div>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );
+
+function tdt_no_signup_count() {
+	$q = new WP_Query( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'meta_query'     => array( array( 'key' => 'tool_no_signup', 'value' => '1' ) ),
+	) );
+	$n = count( $q->posts );
+	wp_reset_postdata();
+	return $n;
+}
+
+add_shortcode( 'no_signup_stats', function () {
+	$q = new WP_Query( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'meta_query'     => array( array( 'key' => 'tool_no_signup', 'value' => '1' ) ),
+	) );
+	$total    = count( $q->posts );
+	$in_house = 0;
+	foreach ( $q->posts as $id ) {
+		if ( get_post_meta( $id, 'tool_in_house', true ) ) { $in_house++; }
+	}
+	wp_reset_postdata();
+
+	ob_start(); ?>
+	<div class="tdt-oss-stats">
+		<div class="tdt-oss-stat">
+			<span class="tdt-oss-stat__n"><?php echo (int) $total; ?></span>
+			<span class="tdt-oss-stat__l">no sign-up tools</span>
+		</div>
+		<div class="tdt-oss-stat">
+			<span class="tdt-oss-stat__n"><?php echo (int) $in_house; ?></span>
+			<span class="tdt-oss-stat__l">built and hosted by us</span>
+		</div>
+		<div class="tdt-oss-stat">
+			<span class="tdt-oss-stat__n">0</span>
+			<span class="tdt-oss-stat__l">accounts required</span>
+		</div>
+	</div>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );
+
+add_shortcode( 'no_signup_explainer', function () {
+	ob_start(); ?>
+	<div class="tdt-section-head"><div><h2>What makes this list different</h2><p class="tdt-section-note">Not just a list of links.</p></div></div>
+	<p>Most no-sign-up tool lists stop at the link. Every tool here is reviewed individually &mdash; strengths and drawbacks both &mdash; the same editorial standard as the rest of this directory. Five of these tools are ours: built, hosted and maintained by The Design Tools, marked with an <strong>In-House</strong> badge so you always know exactly who is behind the tool you are about to use.</p>
 	<?php
 	return tdt_no_autop( ob_get_clean() );
 } );
