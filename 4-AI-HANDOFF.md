@@ -7,7 +7,7 @@ site.** It's written to be self-contained.
 
 ## The project
 
-**thedesigntools.site** — a curated directory of 473 design tools across 9
+**thedesigntools.site** — a curated directory of 498 design tools across 9
 disciplines. Monetised by affiliate links and sponsorship, driven by organic
 search only. Run by one non-technical owner.
 
@@ -85,7 +85,7 @@ The live site wins. Re-sync before assuming a local file is current.
 
 ## Content model
 
-**`tool`** (473 posts) — the directory. ACF fields:
+**`tool`** (498 posts) — the directory. ACF fields:
 `tool_summary`, `tool_price`, `tool_pricing_model` (Free/Freemium/Paid/Quote),
 `tool_open_source` (bool), `tool_license`, `tool_repo_url`, `tool_url`,
 `tool_affiliate_url` *(takes priority over `tool_url` when set)*,
@@ -321,9 +321,9 @@ anonymous callers.** If a new front-end feature needs data, add a narrow
 
 ### 17. Do not remove `/all-tools/` to deter scrapers
 It has been proposed. It is the wrong lever: it is the only internal link path
-to all 473 tool pages (`/tools/` server-renders 48 and loads the rest by AJAX,
-with no `/page/N/` URLs), so removing it drops Google back to seeing 48 of 473.
-Meanwhile a scraper just reads `wp-sitemap-posts-tool-1.xml` — 473 URLs in one
+to all 498 tool pages (`/tools/` server-renders 48 and loads the rest by AJAX,
+with no `/page/N/` URLs), so removing it drops Google back to seeing 48 of 498.
+Meanwhile a scraper just reads `wp-sitemap-posts-tool-1.xml` — 498 URLs in one
 request — which has to stay public for indexing. Maximum SEO damage, near-zero
 protection. The REST lockdown above is what actually closed the export path.
 
@@ -675,7 +675,7 @@ analytics record interaction counts but never entered values.
 
 *Accurate as of 9 August 2026.*
 
-**Built and working:** 473 tools, search and filtering, SEO, structured data,
+**Built and working:** 498 tools, search and filtering, SEO, structured data,
 consent-gated analytics, security hardening, newsletter (now on every blog post
 automatically), submission form, `/open-source/` landing page, two live referral
 partners, full visual editability.

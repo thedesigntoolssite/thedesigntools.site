@@ -36,7 +36,7 @@ or an AI assistant (see `4-AI-HANDOFF.md`).
 
 ### 2a. One tool at a time
 
-**WP Admin → Tools → All Tools** (473 published)
+**WP Admin → Tools → All Tools** (498 published)
 
 Click any tool. You get a normal edit screen with these fields under
 **"Tool Details"**:
@@ -152,7 +152,7 @@ text), renaming a tool never breaks this table.
 
 **WP Admin → Tools → Affiliate Links**
 
-Every one of your 473 tools already links out to its website. This screen turns
+Every one of your 498 tools already links out to its website. This screen turns
 those links into earning links, without editing tools one at a time.
 
 Most affiliate programmes give you a tracking parameter — something like
@@ -420,7 +420,7 @@ Three states, which is worth understanding:
 - **No choice made** — the site follows whatever the visitor's computer is set
   to. Most people never touch the toggle, so this is what they get.
 - **They click it** — their choice is remembered and overrides their computer.
-- Nothing to configure per page. Every page, including all 473 tool pages, gets
+- Nothing to configure per page. Every page, including all 498 tool pages, gets
   dark mode automatically.
 
 ### If you add or change colours

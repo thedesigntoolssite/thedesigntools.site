@@ -183,7 +183,7 @@ These are design constraints, not just engineering ones — they rule out
 techniques that would otherwise be reasonable.
 
 - **`backdrop-filter` on chrome only.** About six elements: header, modals,
-  overlays. Never on the 473-card grid — it forces per-card compositing and
+  overlays. Never on the 498-card grid — it forces per-card compositing and
   destroys scroll performance.
 - **Grain is a rasterised data-URI, tiled.** Generated once from SVG
   `feTurbulence`, never a live filter.
