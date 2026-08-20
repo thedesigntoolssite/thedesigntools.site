@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============ DESIGN SYSTEM TOKENS (7-DESIGN-SYSTEM.md) ============ */
+
+:root {
+  --ink: 0 0% 9%;          /* #171717  primary text */
+  --ink-2: 240 3% 25%;     /* #3F3F42  secondary text */
+  --sub: 240 4% 46%;       /* #71717A  tertiary / captions */
+  --faint: 220 9% 42%;     /* #6B7280  meta, dates */
+  --paper: 0 0% 100%;      /* #FFFFFF  card and panel surface */
+  --canvas: 0 0% 97%;      /* #F7F7F7  page background */
+  --wash: 240 20% 98%;     /* #FAFAFB  inset/placeholder */
+  --line: 0 0% 90%;        /* #E6E6E6  content borders */
+  --line-2: 0 0% 94%;      /* #EFEFEF  inset borders */
+  --control-line: 240 4% 56%; /* #8A8A94 interactive control border (3.42:1) */
+
+  --accent: 226 100% 57%;  /* #2454FF interactive */
+  --accent-ink: 0 0% 100%; /* text on accent fill (light theme) */
+  --free: 157 87% 22%;     /* #076B43 */
+  --deal: 28 89% 32%;      /* #9A4708 */
+  --oss: 173 71% 26%;      /* #0F766E */
+  --sponsored: 266 84% 55%;/* #7C3AED */
+  --solid: 240 6% 9%;      /* high-contrast pill surface */
+  --solid-ink: 0 0% 100%;  /* pill text */
+
+  /* shadcn mappings (light) */
+  --border: var(--control-line);
+  --input: var(--control-line);
+  --ring: var(--accent);
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --secondary: 0 0% 94%;
+  --secondary-foreground: var(--ink);
+  --muted: 0 0% 94%;
+  --muted-foreground: var(--sub);
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+}
+
+.dark {
+  --ink: 0 0% 96%;
+  --ink-2: 240 5% 80%;
+  --sub: 240 4% 62%;
+  --faint: 220 8% 58%;
+  --paper: 0 0% 12%;
+  --canvas: 0 0% 8%;
+  --wash: 0 0% 10%;
+  --line: 0 0% 24%;
+  --line-2: 0 0% 18%;
+  --control-line: 222 10% 49%; /* #6B7488 3.72:1 on paper */
+
+  --accent: 224 95% 75%;   /* #7D9BFF */
+  --accent-ink: 226 100% 6%; /* #0B0D12 */
+  --free: 157 60% 55%;
+  --deal: 28 70% 58%;
+  --oss: 173 60% 55%;
+  --sponsored: 266 80% 70%;
+  --solid: 0 0% 96%;
+  --solid-ink: 0 0% 8%;
+
+  --border: var(--control-line);
+  --input: var(--control-line);
+  --ring: var(--accent);
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --secondary: 0 0% 18%;
+  --secondary-foreground: var(--ink);
+  --muted: 0 0% 18%;
+  --muted-foreground: var(--sub);
+  --destructive: 0 72% 60%;
+  --destructive-foreground: 0 0% 100%;
+}
+
+/* ============ BASE ============ */
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    letter-spacing: -0.006em;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* measured: text on accent fill takes --accent-ink in both themes */
+  .on-accent {
+    background: hsl(var(--accent));
+    color: hsl(var(--accent-ink));
+  }
+}
+
+/* ============ GRAIN ============ */
+
+/* Rasterised once from SVG feTurbulence; never a live filter. */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

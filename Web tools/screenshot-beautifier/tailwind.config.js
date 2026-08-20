@@ -1,0 +1,107 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: "class",
+  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Space Grotesk", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["ui-monospace", "SF Mono", "Menlo", "monospace"],
+      },
+      fontSize: {
+        "2xs": "11px",
+        xs: "12px",
+        sm: "13px",
+        base: "15px",
+        md: "16px",
+        lg: "19px",
+        xl: "22px",
+        "2xl": "28px",
+        "3xl": "32px",
+        display: "clamp(36px, 6vw, 58px)",
+      },
+      fontWeight: {
+        normal: "400",
+        medium: "500",
+        semi: "600",
+        bold: "700",
+      },
+      letterSpacing: {
+        display: "-0.035em",
+        heading: "-0.022em",
+        body: "-0.006em",
+        caps: "0.06em",
+      },
+      lineHeight: {
+        display: "1.08",
+        heading: "1.25",
+        body: "1.55",
+        prose: "1.65",
+      },
+      colors: {
+        ink: "hsl(var(--ink) / <alpha-value>)",
+        "ink-2": "hsl(var(--ink-2) / <alpha-value>)",
+        sub: "hsl(var(--sub) / <alpha-value>)",
+        faint: "hsl(var(--faint) / <alpha-value>)",
+        paper: "hsl(var(--paper) / <alpha-value>)",
+        canvas: "hsl(var(--canvas) / <alpha-value>)",
+        wash: "hsl(var(--wash) / <alpha-value>)",
+        line: "hsl(var(--line) / <alpha-value>)",
+        "line-2": "hsl(var(--line-2) / <alpha-value>)",
+        "control-line": "hsl(var(--control-line) / <alpha-value>)",
+        accent: {
+          DEFAULT: "hsl(var(--accent) / <alpha-value>)",
+          ink: "hsl(var(--accent-ink) / <alpha-value>)",
+        },
+        free: "hsl(var(--free) / <alpha-value>)",
+        deal: "hsl(var(--deal) / <alpha-value>)",
+        oss: "hsl(var(--oss) / <alpha-value>)",
+        sponsored: "hsl(var(--sponsored) / <alpha-value>)",
+        solid: {
+          DEFAULT: "hsl(var(--solid) / <alpha-value>)",
+          ink: "hsl(var(--solid-ink) / <alpha-value>)",
+        },
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+      },
+      spacing: {
+        1: "4px",
+        2: "8px",
+        3: "12px",
+        4: "16px",
+        5: "20px",
+        6: "24px",
+        7: "28px",
+        8: "32px",
+      },
+      borderRadius: {
+        sm: "8px",
+        DEFAULT: "12px",
+        lg: "16px",
+        xl: "22px",
+      },
+      transitionTimingFunction: {
+        spring: "cubic-bezier(.16,1,.3,1)",
+      },
+    },
+  },
+  plugins: [require("tailwindcss-animate")],
+}
