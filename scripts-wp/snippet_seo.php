@@ -118,6 +118,15 @@ function tdt_seo_title() {
 	if ( is_home() && ! is_front_page() ) {
 		return 'Design Tool Comparisons & Reviews | The Design Tools';
 	}
+	// The homepage title was set once in Rank Math's options as a literal
+	// "473 Design Tools, ..." and then rotted as the directory grew — the
+	// single most-seen title on the site, 25 tools out of date. Computed
+	// from the live count instead, so it can never drift again.
+	if ( is_front_page() ) {
+		$counts = wp_count_posts( 'tool' );
+		$n      = $counts ? (int) $counts->publish : 0;
+		return ( $n ? $n . ' ' : '' ) . 'Design Tools, Curated by Discipline';
+	}
 	// Targets "no sign up design tools" / "tools without account" queries —
 	// the count plus the qualifier is the part people actually search for,
 	// so it leads rather than just repeating the H1.
@@ -220,7 +229,16 @@ if ( tdt_rank_math_active() ) {
 		   was winning because the manual-value guard was not catching post
 		   titles. The computed path exists for the 473 generated tool pages
 		   and the archives, which have no manual titles and never will. */
-		if ( is_singular( 'post' ) || tdt_rm_has_manual( 'title' ) ) { return $title; }
+		/* The front page is the one deliberate exception to honouring a
+		   hand-typed Rank Math title. The value saved there is a literal
+		   tool count ("473 Design Tools, ...") which silently rots every
+		   time a tool is added — it was 25 out of date on the site's
+		   single most-seen title. The computed version is the same
+		   wording with a live number, so overriding loses nothing and
+		   fixes it permanently. Every other page still wins by hand. */
+		if ( is_singular( 'post' ) || ( ! is_front_page() && tdt_rm_has_manual( 'title' ) ) ) {
+			return $title;
+		}
 		$ours = tdt_seo_title();
 		return $ours ? $ours : $title;
 	}, 20 );
