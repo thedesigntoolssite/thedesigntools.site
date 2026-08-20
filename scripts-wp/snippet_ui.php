@@ -956,6 +956,18 @@ add_shortcode( 'deals_section', function ( $atts ) {
 		}
 		wp_reset_postdata();
 	}
+	// With zero real deals, padding the grid with three identical "exclusive
+	// codes coming soon" cards advertised something that did not exist — on a
+	// site whose entire moat is not overselling. One honest empty state is
+	// better than three fake shelves. Placeholders still pad a PARTIALLY
+	// filled row, where they read as "more to come" rather than as an offer.
+	if ( 0 === $found ) {
+		$out .= '</div><p class="tdt-deals-empty">No partner discounts are live right now. '
+			. 'When one is, it will be here &mdash; and not before. In the meantime the '
+			. '<a href="/free-tools/">tools we built</a> and the '
+			. '<a href="/open-source/">open-source options</a> are free anyway.</p>';
+		return $out;
+	}
 	$need = max( 0, (int) $a['min_filled'] - $found );
 	for ( $i = 0; $i < $need; $i++ ) {
 		$out .= tdt_deal_placeholder();

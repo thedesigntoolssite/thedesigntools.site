@@ -679,6 +679,14 @@ body[class]{
 .tdt-deal-card:hover{ border-color:var(--line-hover); box-shadow:var(--shadow); transform:translateY(-2px); }
 .tdt-deal-card.tdt-deal-card--placeholder{ border:1px dashed var(--line); background:var(--wash); }
 .tdt-deal-card.tdt-deal-card--placeholder:hover{ transform:none; box-shadow:none; }
+/* Honest empty state, shown instead of fake "coming soon" cards when there
+   are genuinely no live deals. Reads as a sentence, not a broken grid. */
+.tdt-deals-empty{
+  margin:0; padding:20px 22px;
+  border:1px dashed var(--line); border-radius:var(--r-lg);
+  background:var(--wash); color:var(--sub);
+  font-size:var(--fs-sm); line-height:var(--lh-prose); max-width:68ch;
+}
 .tdt-deal-card__banner{ height:120px; background:linear-gradient(135deg, var(--canvas) 0%, var(--wash) 100%);
   display:grid; place-items:center; overflow:hidden; position:relative; }
 .tdt-deal-card__banner--dash{ font-size:48px; font-weight:300; color:var(--faint); }
