@@ -35,10 +35,17 @@ def call(method, path, payload=None, timeout="60"):
 
 
 if __name__ == "__main__":
-    navs = call("GET", "/navigation?status=publish,draft,private&per_page=50&context=edit")
+    navs = call("GET", "/navigation?status=publish,draft,private,future&per_page=50&context=edit")
     if not isinstance(navs, list):
         print("FAIL fetching navigation list:", json.dumps(navs)[:400])
         raise SystemExit(1)
+
+    if not navs:
+        print("Empty list with status filter — retrying with no status filter (defaults to publish).")
+        navs = call("GET", "/navigation?per_page=50&context=edit")
+        if not isinstance(navs, list):
+            print("FAIL fetching navigation list (retry):", json.dumps(navs)[:400])
+            raise SystemExit(1)
 
     target = None
     for nav in navs:
@@ -49,7 +56,10 @@ if __name__ == "__main__":
 
     if not target:
         print("Could not find a navigation menu containing an Open Source link.")
-        print(f"Found {len(navs)} navigation menu(s): " + ", ".join(f"id={n['id']}" for n in navs))
+        print(f"Found {len(navs)} navigation menu(s): " + ", ".join(f"id={n['id']} status={n.get('status')}" for n in navs))
+        for n in navs:
+            c = n.get("content", {}).get("raw", "") or ""
+            print(f"  id={n['id']} content length={len(c)}, contains 'Open Source': {'Open Source' in c}")
         print("Inspect manually and adjust this script's matching logic.")
         raise SystemExit(1)
 
