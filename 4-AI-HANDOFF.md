@@ -7,7 +7,7 @@ site.** It's written to be self-contained.
 
 ## The project
 
-**thedesigntools.site** — a curated directory of 498 design tools across 9
+**thedesigntools.site** — a curated directory of 499 design tools across 9
 disciplines. Monetised by affiliate links and sponsorship, driven by organic
 search only. Run by one non-technical owner.
 
@@ -85,7 +85,7 @@ The live site wins. Re-sync before assuming a local file is current.
 
 ## Content model
 
-**`tool`** (498 posts) — the directory. ACF fields:
+**`tool`** (499 posts) — the directory. ACF fields:
 `tool_summary`, `tool_price`, `tool_pricing_model` (Free/Freemium/Paid/Quote),
 `tool_open_source` (bool), `tool_license`, `tool_repo_url`, `tool_url`,
 `tool_affiliate_url` *(takes priority over `tool_url` when set)*,

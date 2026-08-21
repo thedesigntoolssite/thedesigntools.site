@@ -36,7 +36,7 @@ or an AI assistant (see `4-AI-HANDOFF.md`).
 
 ### 2a. One tool at a time
 
-**WP Admin → Tools → All Tools** (498 published)
+**WP Admin → Tools → All Tools** (499 published)
 
 Click any tool. You get a normal edit screen with these fields under
 **"Tool Details"**:

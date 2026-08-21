@@ -12,7 +12,7 @@ Part of **[The Design Tools — Project HQ](https://app.notion.com/p/3b7c84d8df1
 
 ## The short version, so it is written down somewhere permanent
 
-**What it is.** A curated directory of 498 design tools across 9 disciplines,
+**What it is.** A curated directory of 499 design tools across 9 disciplines,
 plus six free browser tools built and hosted in-house.
 Every tool lists its real drawbacks, not just its strengths. Nobody can pay to be
 listed; sponsored placements are labelled and kept visually separate.

@@ -1,7 +1,34 @@
 # 6 — Content Calendar
 
-**Last updated:** 13 August 2026
+**Last updated:** 20 August 2026
 **Also in Notion:** [Content Calendar](https://app.notion.com/p/8b80abce25e0456695903dd58a272f53)
+
+## Actual state, checked against WordPress on 20 August 2026
+
+The plan below drifted from what is really scheduled. Verified reality:
+
+- **7 posts published**, most recently *26 Design Tools You Can Use Without
+  Signing Up* on 20 Aug.
+- **14 posts scheduled**, running to **28 September 2026**.
+- **0 drafts.** After 28 Sep the queue is empty.
+
+Where the table below no longer matches what is scheduled:
+
+| Planned | Actually scheduled |
+|---|---|
+| 14 Sep — Krita vs Procreate | 21 Sep |
+| 21 Sep — Canva vs Figma | 28 Sep |
+| 28 Sep — Blender vs Cinema 4D | not written |
+| 5 Oct — Figma vs Adobe XD: Is XD Dead? | shipped early as *Adobe XD Is Discontinued: What Now?*, 14 Sep |
+| — | *Free Creative Cloud Alternatives*, 25 Sep (unplanned addition) |
+
+**Everything from 5 Oct onward in the table below is still unwritten.** That is
+the single most important open item in this repo: the projections in the
+[business plan](2-BUSINESS-PLAN.md) assume publishing continues, and its stated
+most-likely failure mode is publishing quietly stopping. The queue reaching
+28 Sep with nothing behind it is exactly what that looks like from the inside.
+
+---
 
 12 comparison articles, one per week, September through November 2026 —
 following straight on from the three already scheduled through 31 August
