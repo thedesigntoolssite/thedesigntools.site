@@ -1663,7 +1663,15 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 }
 @media(min-width:700px){ .tdt-consent{ margin-inline:auto; left:20px; right:auto; } }
 @keyframes tdt-consent-in{ from{ transform:translateY(16px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
-.tdt-consent p{ margin:0 0 14px; font-size:13px; line-height:1.55; color:rgba(255,255,255,.85); }
+/* Text was hardcoded rgba(255,255,255,...) on the assumption the banner
+   background was always var(--footer-bg) (dark in both themes). A later
+   pass added .tdt-consent to the shared glass-surface treatment further
+   down this file, which overrides the background to var(--glass-fill) —
+   near-white in light mode — with !important, leaving white text on a
+   near-white panel. Switched to the same theme-aware ink tokens the glass
+   newsletter box already uses correctly, so this adapts with it instead
+   of assuming a background that glass no longer guarantees. */
+.tdt-consent p{ margin:0 0 14px; font-size:13px; line-height:1.55; color:var(--ink); }
 .tdt-consent__actions{ display:flex; gap:10px; }
 .tdt-consent__accept, .tdt-consent__decline{
   font:inherit; font-size:13px; font-weight:650; padding:9px 18px;
@@ -1671,10 +1679,10 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 }
 .tdt-consent__accept{ background:var(--solid); color:var(--solid-ink); }
 .tdt-consent__accept:hover{ background:var(--accent); color:#fff; }
-.tdt-consent__decline{ background:transparent; color:rgba(255,255,255,.75); border-color:rgba(255,255,255,.25); }
-.tdt-consent__decline:hover{ border-color:#fff; color:#fff; }
+.tdt-consent__decline{ background:transparent; color:var(--sub); border-color:var(--line); }
+.tdt-consent__decline:hover{ border-color:var(--ink); color:var(--ink); }
 .tdt-consent__link{ margin:12px 0 0!important; }
-.tdt-consent__link a{ font-size:11px; color:rgba(255,255,255,.5); text-decoration:underline; }
+.tdt-consent__link a{ font-size:11px; color:var(--faint); text-decoration:underline; }
 
 /* ---------- open-source toggle & clear filters ----------
    A binary filter reads better as one switch than as an All/Open chip pair,
