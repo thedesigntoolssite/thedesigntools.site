@@ -5,6 +5,15 @@
 
 if ( ! defined( 'ABSPATH' ) ) { return; }
 
+/* Pages whose title and description embed the live tool count. Their
+   hand-typed Rank Math values are literal numbers that rot silently every
+   time a tool is added, so for these — and only these — the computed value
+   wins over the manual one. Every other page still lets a hand-written
+   title or description through untouched. */
+function tdt_seo_owns_live_count() {
+	return is_front_page() || is_page( 'tools' );
+}
+
 function tdt_seo_description() {
 	if ( is_singular( 'tool' ) ) {
 		$id      = get_the_ID();
@@ -43,6 +52,12 @@ function tdt_seo_description() {
 				. ' tools, each reviewed by hand with its real drawbacks — not just the '
 				. 'strengths. Free and paid options compared, kept current.';
 		}
+	}
+	if ( is_page( 'tools' ) ) {
+		$counts = wp_count_posts( 'tool' );
+		$n      = $counts ? (int) $counts->publish : 0;
+		return 'Filter ' . $n . ' hand-reviewed design tools by discipline, price and '
+			. 'licence. Every listing says where the tool falls short, not just what it does well.';
 	}
 	if ( is_front_page() ) {
 		$counts = wp_count_posts( 'tool' );
@@ -126,6 +141,13 @@ function tdt_seo_title() {
 		$counts = wp_count_posts( 'tool' );
 		$n      = $counts ? (int) $counts->publish : 0;
 		return ( $n ? $n . ' ' : '' ) . 'Design Tools, Curated by Discipline';
+	}
+	// Same rot as the homepage: saved once in Rank Math as "Browse 473 …"
+	// and 26 tools out of date by the time it was measured. Computed now.
+	if ( is_page( 'tools' ) ) {
+		$counts = wp_count_posts( 'tool' );
+		$n      = $counts ? (int) $counts->publish : 0;
+		return 'Browse ' . $n . ' Design Tools by Discipline';
 	}
 	// "Make It Pretty" is a brand name, and a brand nobody is searching for
 	// yet earns nothing in a title tag on a month-old domain. The name is
@@ -226,7 +248,7 @@ function tdt_seo_description_short() {
 if ( tdt_rank_math_active() ) {
 
 	add_filter( 'rank_math/frontend/description', function ( $desc ) {
-		if ( tdt_rm_has_manual( 'description' ) ) { return $desc; }
+		if ( ! tdt_seo_owns_live_count() && tdt_rm_has_manual( 'description' ) ) { return $desc; }
 		$ours = tdt_seo_description_short();
 		return $ours ? $ours : $desc;
 	}, 20 );
@@ -246,7 +268,7 @@ if ( tdt_rank_math_active() ) {
 		   single most-seen title. The computed version is the same
 		   wording with a live number, so overriding loses nothing and
 		   fixes it permanently. Every other page still wins by hand. */
-		if ( is_singular( 'post' ) || ( ! is_front_page() && tdt_rm_has_manual( 'title' ) ) ) {
+		if ( is_singular( 'post' ) || ( ! tdt_seo_owns_live_count() && tdt_rm_has_manual( 'title' ) ) ) {
 			return $title;
 		}
 		$ours = tdt_seo_title();

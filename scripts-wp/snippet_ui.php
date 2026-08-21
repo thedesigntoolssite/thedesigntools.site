@@ -806,6 +806,38 @@ add_action( 'pre_get_posts', function ( $q ) {
 	}
 } );
 
+/* ------------------------------------------------- search relevance
+   Site search ranked by date, so the exact tool someone typed lost to
+   whatever was published most recently. Measured before the fix:
+   searching "figma" put /tools/figma/ NINTH, behind three blog posts and
+   five lesser Figma-adjacent entries; "blender" put Blender Cycles above
+   Blender. On a directory whose entire job is "find me a tool", that is
+   the search failing at the one thing it exists to do.
+
+   Ordering is now: exact title match, then title starts-with, then title
+   contains, then everything else — date only breaks ties inside a band.
+   Deliberately not a relevance score over post_content: the query here is
+   almost always a product name, and title matching is both the cheapest
+   and the most predictable way to honour that. */
+add_filter( 'posts_orderby', function ( $orderby, $q ) {
+	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() ) { return $orderby; }
+	$s = trim( (string) $q->get( 's' ) );
+	if ( '' === $s ) { return $orderby; }
+	global $wpdb;
+	$like = '%' . $wpdb->esc_like( $s ) . '%';
+	return $wpdb->prepare(
+		"CASE
+			WHEN {$wpdb->posts}.post_title = %s THEN 0
+			WHEN {$wpdb->posts}.post_title LIKE %s THEN 1
+			WHEN {$wpdb->posts}.post_title LIKE %s THEN 2
+			ELSE 3
+		END ASC, {$wpdb->posts}.post_date DESC",
+		$s,
+		$wpdb->esc_like( $s ) . '%',
+		$like
+	);
+}, 10, 2 );
+
 /* --------------------------------------------------- curated sections */
 // Cards for the hand-picked homepage sections (Top Partner Picks, Featured
 // Design Tools, Essential AI Tools). Reads its list from the "Homepage
@@ -1347,7 +1379,7 @@ add_shortcode( 'no_signup_hero', function () {
 	ob_start(); ?>
 	<div class="tdt-hero-wrap"><div class="tdt-hero">
 		<span class="tdt-pill tdt-pill--live"><span class="tdt-pill__dot"></span><?php echo (int) $n; ?>+ tools, zero sign-ups</span>
-		<h1>Design tools that don&rsquo;t need an account</h1>
+		<p class="tdt-hero__title">Design tools that don&rsquo;t need an account</p>
 		<p class="tdt-hero__lede">No email, no account, no paywall behind the first click. Every tool below works the moment you open it &mdash; hand-reviewed like everything else in this directory, with our own tools marked so you always know who built what.</p>
 	</div></div>
 	<?php

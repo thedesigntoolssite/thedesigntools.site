@@ -548,7 +548,12 @@ body[class]{
   background:var(--free); box-shadow:0 0 0 3px color-mix(in srgb, var(--free) 18%, transparent);
   animation:tdt-pulse 2s ease-in-out infinite; }
 @keyframes tdt-pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.4; } }
-.tdt-hero h1{ font-family:var(--font-display); font-size:var(--fs-display);
+/* .tdt-hero__title carries the hero's visual weight without being an <h1>.
+   Two pages (/no-signup/, /screenshot-beautifier/) put an <h1> in the hero
+   while the theme was already rendering the page title as an <h1>, giving
+   both pages two competing top-level headings. The hero keeps the look; the
+   page keeps a single H1. */
+.tdt-hero h1, .tdt-hero .tdt-hero__title{ font-family:var(--font-display); font-size:var(--fs-display);
   font-weight:var(--fw-bold); letter-spacing:var(--ls-display); line-height:var(--lh-display);
   line-height:1.05; margin:0 0 16px; color:var(--ink); }
 .tdt-hero__lede{ font-size:var(--fs-md); line-height:var(--lh-prose); color:var(--sub); max-width:580px; margin:0 auto; }
@@ -1081,7 +1086,7 @@ body[class]{
 @media(max-width:768px){
   :root{ --gutter:20px; --rhythm:52px; }
   .tdt-hero{ padding:56px var(--gutter) 4px; }
-  .tdt-hero h1{ font-size:clamp(28px,5vw,42px); }
+  .tdt-hero h1, .tdt-hero .tdt-hero__title{ font-size:clamp(28px,5vw,42px); }
   .tdt-stats{ grid-template-columns:1fr 1fr; gap:28px; }
   .tdt-grid{ grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:12px; }
   .tdt-grid.tdt-deal-grid{ grid-template-columns:1fr; }
