@@ -1554,6 +1554,25 @@ body:has(.tdt-app) .wp-block-post-title{
   padding:calc(var(--header-h, 74px) + 12px) 20px 20px; overflow-y:auto;
   overscroll-behavior:contain; display:none; }
 .tdt-mobile-nav.is-open{ transform:translateX(0); display:block; }
+/* The drawer scrolls beneath the header: .tdt-header-inner is a glass pill
+   floating ~8px down from the top (not flush), and .site-header itself has
+   no background — the header only visually reads as opaque because the
+   PILL is. .tdt-mobile-nav is also a descendant of .site-header, so a
+   backing layer added on the drawer sits in the same stacking context as
+   the pill and loses: it painted BEHIND the pill instead of hiding the
+   links scrolling past above and beside it (confirmed live — three
+   discipline links sat visible in the gap around the pill while the
+   drawer was open).
+   Fixing it at the source instead: while the drawer is open, pin the
+   header flush to the viewport top and give it its own opaque backing.
+   :has() is used elsewhere in this stylesheet already, no polyfill risk
+   for this codebase. */
+body:has(.tdt-mobile-nav.is-open) .site-header{
+  position:fixed; top:0; left:0; right:0; z-index:10000;
+}
+body:has(.tdt-mobile-nav.is-open) .site-header::after{
+  content:""; position:absolute; inset:0; z-index:-1; background:var(--canvas);
+}
 /* The JS has added .nav-open to <body> all along, but no rule ever matched it,
    so the page scrolled freely behind the open menu. */
 body.nav-open{ overflow:hidden; }

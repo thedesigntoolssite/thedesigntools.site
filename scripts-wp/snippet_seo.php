@@ -40,7 +40,19 @@ function tdt_seo_description() {
 			   it whole meant a 200-word meta tag, most of it discarded and
 			   the useful part buried. Truncated here at a word boundary so
 			   the intro can be as long as it needs to be. */
-			return tdt_truncate_at_word( wp_strip_all_tags( $term->description ), 158 );
+			$d = trim( wp_strip_all_tags( $term->description ) );
+			/* Some terms carry a one-line blurb ("Vector, raster, typography,
+			   motion, and visual communication tools." — 67 chars). That is a fine
+			   on-page intro but less than half the ~158 characters Google renders,
+			   so the snippet said nothing about why this directory is worth the
+			   click. Short ones get topped up with the count and the
+			   differentiator; long ones are untouched. */
+			if ( mb_strlen( $d ) < 120 ) {
+				$n = (int) $term->count;
+				$d = rtrim( $d, ' .' ) . '. ' . ( $n ? $n . ' tools, ' : '' )
+					. 'each reviewed by hand with its real drawbacks, not just the strengths.';
+			}
+			return tdt_truncate_at_word( $d, 158 );
 		}
 		if ( $term ) {
 			/* The old fallback ran to 63 characters, wasting roughly half the
@@ -268,7 +280,21 @@ if ( tdt_rank_math_active() ) {
 		   single most-seen title. The computed version is the same
 		   wording with a live number, so overriding loses nothing and
 		   fixes it permanently. Every other page still wins by hand. */
-		if ( is_singular( 'post' ) || ( ! tdt_seo_owns_live_count() && tdt_rm_has_manual( 'title' ) ) ) {
+		/* Posts keep their hand-written Rank Math title. Without one, Rank
+		   Math's template appends " - The Design Tools", which pushed the
+		   no-signup post to 65 characters and cut its last words in results.
+		   The bare post title is already keyword-led and front-loaded, so
+		   dropping the suffix costs a little branding and keeps the whole
+		   phrase visible. Only applies when the bare title actually fits. */
+		if ( is_singular( 'post' ) ) {
+			if ( tdt_rm_has_manual( 'title' ) ) { return $title; }
+			$bare = trim( wp_strip_all_tags( get_the_title() ) );
+			if ( mb_strlen( $title ) > 60 && $bare && mb_strlen( $bare ) <= 60 ) {
+				return $bare;
+			}
+			return $title;
+		}
+		if ( ! tdt_seo_owns_live_count() && tdt_rm_has_manual( 'title' ) ) {
 			return $title;
 		}
 		$ours = tdt_seo_title();
