@@ -1555,6 +1555,21 @@ body.nav-open{ overflow:hidden; }
 .tdt-mobile-nav a{ display:block; padding:12px 16px; color:var(--ink)!important;
   border-bottom:1px solid var(--line); font-weight:500; }
 .tdt-mobile-nav a:hover{ background:rgba(23,23,23,.05); }
+/* Section labels in the mobile drawer. The list was 22 flat links with no
+   grouping — everything looked equally important, which is the same as
+   nothing being important. Labels give it scannable structure. */
+.tdt-mobile-nav__label{
+  margin:16px 16px 2px; font-size:11px; font-weight:600;
+  text-transform:uppercase; letter-spacing:.5px; color:var(--faint);
+}
+.tdt-mobile-nav__label:first-of-type{ margin-top:10px; }
+/* The one highlighted action in the drawer, matching the desktop CTA. */
+.tdt-mobile-nav a.tdt-mobile-nav__cta{
+  margin:10px 16px; padding:12px 16px; border-radius:999px;
+  background:var(--solid); color:var(--solid-ink)!important;
+  text-align:center; font-weight:600;
+}
+.tdt-mobile-nav a.tdt-mobile-nav__cta:hover{ background:var(--accent); }
 
 @media(max-width:768px){
   .tdt-hamburger{ display:flex; }
