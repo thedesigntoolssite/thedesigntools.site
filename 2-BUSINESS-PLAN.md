@@ -24,8 +24,8 @@ or please an affiliate partner removes the only reason to choose this site over
 the others. It is the moat.
 
 **What the in-house tools change.** Added Aug 2026: palette generator, contrast
-checker, gradient generator, CMF spec sheet, invoice generator, screenshot
-beautifier. All free, browser-only, no account, nothing uploaded. Two things
+checker, gradient generator, CMF spec sheet, invoice generator, Make It
+Pretty (photo/screenshot editor). All free, browser-only, no account, nothing uploaded. Two things
 follow, and neither is obvious:
 
 1. *They change the traffic shape.* A directory's job is to send people away —

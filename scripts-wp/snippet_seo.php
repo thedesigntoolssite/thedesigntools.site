@@ -127,6 +127,16 @@ function tdt_seo_title() {
 		$n      = $counts ? (int) $counts->publish : 0;
 		return ( $n ? $n . ' ' : '' ) . 'Design Tools, Curated by Discipline';
 	}
+	// "Make It Pretty" is a brand name, and a brand nobody is searching for
+	// yet earns nothing in a title tag on a month-old domain. The name is
+	// kept for recognition but paired with the terms people actually type —
+	// "photo editor", "no sign up" — which is where the traffic is. The slug
+	// stays /screenshot-beautifier/ deliberately: it carries its own keyword
+	// and changing it would break the nav, /free-tools/, the blog post and
+	// the directory entry for no gain.
+	if ( is_page( 'screenshot-beautifier' ) ) {
+		return 'Make It Pretty — Free Photo Editor, No Sign-Up';
+	}
 	// Targets "no sign up design tools" / "tools without account" queries —
 	// the count plus the qualifier is the part people actually search for,
 	// so it leads rather than just repeating the H1.
