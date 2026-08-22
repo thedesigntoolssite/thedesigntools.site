@@ -394,6 +394,42 @@ add_action( 'wp_head', function () {
 			if ( $lic )  { $schema['license'] = $lic; }
 			if ( $repo ) { $schema['codeRepository'] = $repo; }
 		}
+		/* Rank Math's @graph (Organization/Person/WebSite/WebPage) only runs
+		   on 'post' and 'page' — verified live, it is entirely absent on
+		   /tools/figma/ and the other 498 tool pages. Those are the site's
+		   highest-volume page type and the one carrying its actual claim to
+		   trust, so they were the one place with zero publisher attribution
+		   for search engines or AI crawlers to key off. A minimal inline
+		   Organization node fills that gap without touching Rank Math's own
+		   output, so there is nothing to conflict with. */
+		$schema['publisher'] = array(
+			'@type' => 'Organization',
+			'name'  => 'The Design Tools',
+			'url'   => home_url( '/' ),
+		);
+		/* The site's stated differentiator — real drawbacks stated, not just
+		   strengths — has never been machine-readable before. A Review node
+		   built straight from the same tool_strengths/tool_drawbacks fields
+		   the page itself renders makes that structured and quotable: this
+		   is exactly the shape an AI answer engine looks for when a query is
+		   "is X good" or "X vs Y", and it costs nothing new to maintain since
+		   it reads fields that already exist and are already filled in for
+		   every published tool. */
+		$strengths = trim( wp_strip_all_tags( (string) get_post_meta( $id, 'tool_strengths', true ) ) );
+		$drawbacks = trim( wp_strip_all_tags( (string) get_post_meta( $id, 'tool_drawbacks', true ) ) );
+		if ( $strengths || $drawbacks ) {
+			$review_body = '';
+			if ( $strengths ) { $review_body .= 'Strengths: ' . $strengths; }
+			if ( $drawbacks ) { $review_body .= ( $review_body ? ' ' : '' ) . 'Drawbacks: ' . $drawbacks; }
+			$schema['review'] = array(
+				'@type'      => 'Review',
+				'reviewBody' => $review_body,
+				'author'     => array(
+					'@type' => 'Organization',
+					'name'  => 'The Design Tools',
+				),
+			);
+		}
 		echo '<script type="application/ld+json">' . wp_json_encode( $schema ) . '</script>' . "\n"; // phpcs:ignore
 	}
 
@@ -408,20 +444,15 @@ add_action( 'wp_head', function () {
 	   The FAQPage and WebApplication emitters further down stay, because Rank
 	   Math emits neither. */
 
-	if ( is_front_page() ) {
-		$schema = array(
-			'@context' => 'https://schema.org',
-			'@type'    => 'WebSite',
-			'name'     => 'The Design Tools',
-			'url'      => home_url( '/' ),
-			'potentialAction' => array(
-				'@type'       => 'SearchAction',
-				'target'      => home_url( '/tools/?s={search_term_string}' ),
-				'query-input' => 'required name=search_term_string',
-			),
-		);
-		echo '<script type="application/ld+json">' . wp_json_encode( $schema ) . '</script>' . "\n"; // phpcs:ignore
-	}
+	/* Removed a second, standalone WebSite node that duplicated Rank Math's
+	   own @graph node (verified live: name, url and an @id of
+	   home_url('/').'#website' already present there) — the same class of
+	   issue the BlogPosting comment above documents, and the same fix:
+	   defer to Rank Math rather than run two nodes of the same @type for
+	   one URL. The only thing unique to this node was the SearchAction
+	   (sitelinks search box); Rank Math has its own toggle for that under
+	   Titles & Meta -> Local SEO / Sitelinks Search Box in wp-admin if it's
+	   wanted back, which avoids re-introducing the duplication to get it. */
 
 	if ( is_tax( 'tool_category' ) || is_tax( 'tool_persona' ) ) {
 		global $wp_query;
