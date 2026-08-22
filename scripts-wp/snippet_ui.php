@@ -214,6 +214,17 @@ add_shortcode( 'tools_grid', function ( $atts ) {
 	return $out . '</div>';
 } );
 
+/* Six page bodies (invoice generator, CMF sheet, colour tools, alternatives,
+   newsletter) hand-wrote "browse the directory of 473 tools" as a literal
+   number in a link. Every one of those went stale the moment the directory
+   grew, silently, since nothing about editing a tool trips a check on prose
+   elsewhere on the site. This shortcode is the fix going forward: drop
+   [tool_count] into copy instead of a number, and it can't rot again. */
+add_shortcode( 'tool_count', function () {
+	$tools = wp_count_posts( 'tool' );
+	return (string) ( $tools ? (int) $tools->publish : 0 );
+} );
+
 add_shortcode( 'tool_stats', function ( $atts ) {
 	$tools = wp_count_posts( 'tool' );
 	$n     = $tools ? (int) $tools->publish : 0;
@@ -568,6 +579,76 @@ add_action( 'wp_footer', function () {
 	<?php
 }, 20 );
 
+/* Shared by the tool-page template (visible FAQ block) and the FAQPage
+   schema emitter in snippet_seo.php, so the two can never drift apart —
+   Google's structured-data policy is explicit that schema must never
+   describe a question/answer pair a visitor cannot actually see on the
+   page, and building both from one function is what guarantees that
+   rather than just documenting the intent. Every answer here is derived
+   straight from fields the tool page already renders elsewhere (price,
+   open-source status, drawbacks, personas) — nothing new is written or
+   invented per tool, so this costs nothing to keep in sync as tools are
+   added or edited. Returns at most 4 items, skipping any question a
+   given tool doesn't have real data for. */
+function tdt_tool_faq_items( $id ) {
+	$name  = get_the_title( $id );
+	$items = array();
+
+	$model = get_post_meta( $id, 'tool_pricing_model', true );
+	$price = get_post_meta( $id, 'tool_price', true );
+	if ( 'free' === $model ) {
+		$items[] = array(
+			'q' => 'Is ' . $name . ' free?',
+			'a' => $name . ' is free to use.',
+		);
+	} elseif ( 'freemium' === $model ) {
+		/* "is not free" was contradicting the price string on the same
+		   page for every freemium tool — Figma's own $price reads "Free –
+		   $75/editor/mo", so the FAQ was answering "is Figma free?" with
+		   "no" one paragraph below a badge saying it has a free tier. That
+		   kind of self-contradiction is exactly what undermines the
+		   accuracy this feature exists to demonstrate. */
+		$items[] = array(
+			'q' => 'Is ' . $name . ' free?',
+			'a' => $name . ' has a free tier, with paid plans available.'
+				. ( $price ? ' Pricing: ' . $price . '.' : '' ),
+		);
+	} elseif ( $price ) {
+		$items[] = array(
+			'q' => 'Is ' . $name . ' free?',
+			'a' => $name . ' is not free. Pricing: ' . $price . '.',
+		);
+	}
+
+	if ( get_post_meta( $id, 'tool_open_source', true ) ) {
+		$license = get_post_meta( $id, 'tool_license', true );
+		$items[] = array(
+			'q' => 'Is ' . $name . ' open source?',
+			'a' => 'Yes, ' . $name . ' is open source'
+				. ( $license ? ' under the ' . $license . ' licence' : '' ) . '.',
+		);
+	}
+
+	$drawbacks = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( $id, 'tool_drawbacks', true ) ) ) );
+	if ( $drawbacks ) {
+		$items[] = array(
+			'q' => 'What are the main drawbacks of ' . $name . '?',
+			'a' => implode( ' ', array_slice( array_values( $drawbacks ), 0, 3 ) ),
+		);
+	}
+
+	$personas = get_the_terms( $id, 'tool_persona' );
+	if ( $personas && ! is_wp_error( $personas ) && count( $items ) < 4 ) {
+		$names = wp_list_pluck( $personas, 'name' );
+		$items[] = array(
+			'q' => 'Who is ' . $name . ' best for?',
+			'a' => $name . ' is best suited for ' . implode( ', ', $names ) . '.',
+		);
+	}
+
+	return array_slice( $items, 0, 4 );
+}
+
 function tdt_affiliate_notice( $is_affiliate ) {
 	if ( ! $is_affiliate ) { return ''; }
 	return '<p class="tdt-aff-notice">Affiliate link &mdash; we may earn a commission '
@@ -695,6 +776,33 @@ add_filter( 'the_content', function ( $content ) {
 		<?php endif; ?>
 
 		<?php echo $content ? '<div class="tdt-tool__extra">' . $content . '</div>' : ''; // phpcs:ignore ?>
+
+		<?php $faq_items = tdt_tool_faq_items( $id ); ?>
+		<?php if ( $faq_items ) : ?>
+			<h2>Frequently asked questions</h2>
+			<div class="tdt-faq">
+				<?php foreach ( $faq_items as $i => $f ) : ?>
+					<div class="tdt-faq-item<?php echo 0 === $i ? ' is-open' : ''; ?>">
+						<button type="button" class="tdt-faq-trigger" aria-expanded="<?php echo 0 === $i ? 'true' : 'false'; ?>">
+							<?php echo esc_html( $f['q'] ); ?>
+						</button>
+						<div class="tdt-faq-answer"><p><?php echo esc_html( $f['a'] ); ?></p></div>
+					</div>
+				<?php endforeach; ?>
+			</div>
+			<script>
+			(function(){
+				document.currentScript.previousElementSibling.querySelectorAll('.tdt-faq-trigger').forEach(function(btn){
+					btn.addEventListener('click', function(){
+						var item = btn.closest('.tdt-faq-item');
+						var open = item.classList.contains('is-open');
+						item.classList.toggle('is-open', ! open);
+						btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+					});
+				});
+			})();
+			</script>
+		<?php endif; ?>
 
 		<?php
 		$disc = tdt_discipline_slug( $id );

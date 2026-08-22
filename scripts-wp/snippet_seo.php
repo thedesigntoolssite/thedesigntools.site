@@ -680,6 +680,41 @@ add_action( 'wp_head', function () {
 	) ) . '</script>' . "\n"; // phpcs:ignore
 }, 8 );
 
+/* --------------------------------------------------- FAQPage: tool pages
+
+   The 499 tool pages had no FAQ of any kind, visible or in schema — the
+   FAQPage hook above only fires on 'page', not the tool CPT. This one
+   builds both the FAQ block on the page and this schema from the exact
+   same tdt_tool_faq_items() call (defined in the UI snippet), so it is
+   not possible for the schema to describe a question the page itself
+   does not show — the same guarantee the hook above documents. Emitted
+   only when that function actually returns something, which happens
+   only for tools with real price/open-source/drawbacks/persona data. */
+add_action( 'wp_head', function () {
+	if ( ! is_singular( 'tool' ) || ! function_exists( 'tdt_tool_faq_items' ) ) { return; }
+
+	$faq_items = tdt_tool_faq_items( get_the_ID() );
+	if ( ! $faq_items ) { return; }
+
+	$items = array();
+	foreach ( $faq_items as $f ) {
+		$items[] = array(
+			'@type'          => 'Question',
+			'name'           => $f['q'],
+			'acceptedAnswer' => array(
+				'@type' => 'Answer',
+				'text'  => $f['a'],
+			),
+		);
+	}
+
+	echo '<script type="application/ld+json">' . wp_json_encode( array(
+		'@context'   => 'https://schema.org',
+		'@type'      => 'FAQPage',
+		'mainEntity' => $items,
+	) ) . '</script>' . "\n"; // phpcs:ignore
+}, 8 );
+
 /* --------------------------------------------------------- WebApplication
 
    The three interactive tools are applications, not articles, and Google's
