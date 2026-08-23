@@ -1594,6 +1594,29 @@ body.nav-open{ overflow:hidden; }
   text-align:center; font-weight:600;
 }
 .tdt-mobile-nav a.tdt-mobile-nav__cta:hover{ background:var(--accent); }
+/* Collapsible groups in the drawer. Before this, "Browse by discipline"
+   (9 links) and "Built by us" (6 links) were dumped flat — 15 of the
+   drawer's 26 links, over half of it, needing 2.2 screens of scroll to
+   reach the bottom. Desktop already collapses both behind Browse ▾ and
+   Built by Us ▾; this is the same disclosure on mobile via accordion
+   instead of a hover dropdown, so the two finally match instead of one
+   being progressive and the other dumping everything at once. */
+.tdt-mobile-nav__group-trigger{
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px; background:none; border:none; border-bottom:1px solid var(--line);
+  font:inherit; font-weight:500; font-size:15px; color:var(--ink); cursor:pointer;
+  text-align:left;
+}
+.tdt-mobile-nav__group-trigger:hover{ background:rgba(23,23,23,.05); }
+.tdt-mobile-nav__chevron{ flex:0 0 auto; transition:transform .2s ease; color:var(--faint); }
+.tdt-mobile-nav__group-trigger[aria-expanded="true"] .tdt-mobile-nav__chevron{ transform:rotate(180deg); }
+.tdt-mobile-nav__group-panel{ display:none; }
+.tdt-mobile-nav__group-panel.is-open{ display:block; }
+/* Nested links keep their own border-bottom rule from .tdt-mobile-nav a;
+   only the indent is added here, so an expanded item still reads as
+   "inside Browse" rather than back at the drawer's top level. */
+.tdt-mobile-nav__group-panel a{ padding-left:28px; }
+.tdt-mobile-nav__group-panel .tdt-mobile-nav__label:first-child{ margin-top:6px; }
 
 @media(max-width:768px){
   .tdt-hamburger{ display:flex; }
@@ -1993,6 +2016,19 @@ document.addEventListener('DOMContentLoaded', function(){
     else { openNav(); }
   });
   nav.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', closeNav); });
+
+  // Collapsible groups (Browse, Built by Us). Buttons, not <a>, so the
+  // click-any-link-closes-the-drawer handler above never sees these —
+  // toggling a group must not also dismiss the whole menu.
+  nav.querySelectorAll('.tdt-mobile-nav__group-trigger').forEach(function(btn){
+    var panel = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!panel) { return; }
+    btn.addEventListener('click', function(){
+      var open = panel.classList.contains('is-open');
+      panel.classList.toggle('is-open', !open);
+      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    });
+  });
   // Any click that is neither the panel nor the toggle closes the menu. The
   // panel is full-screen, so in practice this backs up the Escape key.
   document.addEventListener('click', function(e){
