@@ -186,7 +186,42 @@ task only you can do, and it is what gates all revenue.
 
 ---
 
-## 4b. Adding a partner / referral offer
+## 4b. Selling a sponsored homepage card
+
+**WP Admin → Tools → Sponsored Placements**
+
+A sponsor pays for one card inside a homepage section ("Featured Design Tools"
+or "Essential AI Tools"). This is the only paid placement that sits inside the
+directory's own grids, and the rules below are enforced in code, not by
+promise:
+
+- **The card is always labelled "Sponsored"** — a violet badge on the card
+  itself, and the link carries rel="sponsored nofollow" for Google.
+- **It never moves or reorders the organic tools.** The sponsored card is
+  inserted after the third card in the section, at a fixed position. Rankings
+  don't change.
+- **One sponsor per section, maximum.** No competing placements, ever.
+- **A sponsor cannot buy a listing.** The tool must already be in the
+  directory, and its honest drawbacks stay in place.
+
+To set it up:
+
+1. Open **Tools → Sponsored Placements**.
+2. Next to the section you want to sponsor, pick the tool from the dropdown
+   (grouped by discipline). The card links out to that tool's own website —
+   with your affiliate tracking if the tool has an affiliate rule or URL.
+3. Optionally tick **"Show a 'This slot is open' card"** — a dashed placeholder
+   card invites enquiries when no sponsor is set.
+4. Save. The homepage updates when its page cache refreshes (a few minutes).
+
+That's the whole product. When a sponsor asks "can my card rank higher or be
+bigger?" the answer is no — the fixed position and the label are the product,
+and they're what make the placement worth anything. The full menu of
+placements (discipline pages, articles, newsletter) is on the /advertise/ page.
+
+---
+
+## 4c. Adding a partner / referral offer
 
 **WP Admin → Partner Offers → Add New**
 
@@ -208,7 +243,7 @@ fetched from the link's domain, same as tools.
 
 ---
 
-## 4c. Writing a blog post
+## 4d. Writing a blog post
 
 **WP Admin → Posts → Add New**
 
@@ -254,6 +289,9 @@ Your custom widgets are in the Elementor sidebar under the category
 | Open-Source Alternatives | The swap table from §4 |
 | Open-Source Stats | The 91-tools / licences / €0 block |
 | FAQ Accordion | The FAQ from §3 |
+| Tool Spotlight | **One tool's full detail card** — logo, price, facts, pros/cons, FAQ, Visit button. Pick the tool from a dropdown; everything else updates itself |
+| Tool FAQ | The FAQ accordion for one specific tool (same questions as its tool page) |
+| Related Tools | "X alternatives and related tools" card grid for one tool, pulled from its discipline |
 | Submit-a-Tool Form | The submission form |
 | Newsletter Signup | The email capture block |
 | Curation Standard | The "how we pick tools" note |
@@ -273,9 +311,34 @@ Your custom widgets are in the Elementor sidebar under the category
 To change wording that isn't inside a widget, look for the plain **Text Editor**
 blocks — those are normal rich-text areas.
 
+### 5b. Editing tool pages and discipline pages (Elementor sections)
+
+Tool pages (/tools/...) and discipline pages (/discipline/...) are built by PHP,
+so Elementor can't open them directly. You can still drop Elementor sections
+into them without touching code:
+
+1. **Build the section once** in Elementor: **Templates -> Add New Template**
+   (choose a Section or Container), design it like any page, and Publish.
+2. **Assign it to a slot** at **WP Admin -> Tools -> Editable Sections**.
+   Four slots exist:
+
+   | Slot | Where the section appears |
+   |---|---|
+   | Above tool content | Top of every tool page |
+   | Below tool content | Bottom of every tool page (after FAQ + related tools) |
+   | Top of discipline pages | Above the grid on every discipline page |
+   | Bottom of discipline pages | Below the grid on every discipline page |
+
+3. **Save.** The section appears on every matching page. Leave a slot on
+   "-- None --" to keep that spot empty.
+
+One template can be reused in several slots. Each slot shows a list of your
+existing Elementor templates - pick by name.
+
 ---
 
 ## 6. Editing the header and footer
+
 
 The header and footer are **raw HTML**, not Elementor. Edit them at
 **Appearance → Editor** (the Site Editor), where they appear as an HTML block.
@@ -302,7 +365,7 @@ theme files. This means updating the theme never breaks the site.
 | 7 | Tool rendering (cards, single, shortcodes) | How tools are displayed; the browse/filter endpoint |
 | 9 | Design system v2 | **All the CSS.** Colours, spacing, mobile nav |
 | 10 | SEO: meta tags & structured data | Titles, descriptions, schema.org markup |
-| 11 | Elementor widgets | Registers the 15 widgets listed in §5 |
+| 11 | Elementor widgets + Editable Sections | Registers the 19 widgets listed in §5, plus the Tools → Editable Sections screen from §5b |
 | 12 | Search engine verification files | Google/Bing ownership files |
 | 13 | Google Analytics 4 (consent-gated) | Analytics, only fires after cookie consent |
 | 14 | Security hardening | Rate limiting, XML-RPC off, security headers |
@@ -487,6 +550,7 @@ and can double-block legitimate traffic. Worth consolidating to one eventually.
 | Change 50 tools at once | Tools → Edit in spreadsheet |
 | Feature a tool on the homepage | That tool → tick "Show on Homepage" |
 | Add an affiliate link | That tool → `tool_affiliate_url` |
+| Sell a sponsored homepage card | Tools → Sponsored Placements |
 | Change a FAQ answer | FAQ → click the question |
 | Add an open-source swap | OSS Alternatives → Add New |
 | Reorder homepage sections | Home page → Edit with Elementor → drag |

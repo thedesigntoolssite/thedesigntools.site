@@ -117,7 +117,7 @@ function tdt_tool_hue( $post_id ) {
 	return $h;
 }
 
-function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '' ) {
+function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '', $direct = false, $force_out = false ) {
 	$title   = get_the_title( $post_id );
 	$link    = get_permalink( $post_id );
 	$summary = get_post_meta( $post_id, 'tool_summary', true );
@@ -128,6 +128,19 @@ function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '' )
 	$deal    = get_post_meta( $post_id, 'tool_discount_code', true );
 	$disc    = tdt_discipline_slug( $post_id, $context_discipline );
 
+	// Referral picks: when the card is asked for a DIRECT link, a monetised
+	// tool links straight to its outbound (affiliate) URL instead of the
+	// directory page. Non-monetised tools keep their directory link, so the
+	// section still works when a tool has no referral programme.
+	$is_external = false;
+	if ( $direct ) {
+		$out = function_exists( 'tdt_outbound_url' ) ? tdt_outbound_url( $post_id ) : '';
+		if ( $out && ( $force_out || $out !== $url ) ) {
+			$link        = $out;
+			$is_external = true;
+		}
+	}
+
 	$thumb = get_the_post_thumbnail_url( $post_id, 'thumbnail' );
 	$logo  = $thumb ? $thumb : tdt_logo_url( $url );
 
@@ -137,7 +150,7 @@ function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '' )
 	         data-no-signup="<?php echo get_post_meta( $post_id, 'tool_no_signup', true ) ? '1' : '0'; ?>"
 	         data-model="<?php echo esc_attr( $model ); ?>"
 	         data-name="<?php echo esc_attr( strtolower( $title ) ); ?>">
-		<a class="tdt-card__link" href="<?php echo esc_url( $link ); ?>">
+		<a class="tdt-card__link" href="<?php echo esc_url( $link ); ?>"<?php echo $is_external ? ' target="_blank" rel="noopener nofollow sponsored"' : ''; ?>>
 			<div class="tdt-card__cover" style="--tint:<?php echo (int) tdt_tool_hue( $post_id ); ?>">
 				<?php $initial = mb_strtoupper( mb_substr( $title, 0, 1 ) ); ?>
 				<span class="tdt-card__logo<?php echo $logo ? '' : ' no-logo'; ?>"
@@ -179,6 +192,146 @@ function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '' )
 }
 
 /* --------------------------------------------------------------- shortcodes */
+
+
+/* ---- Toools.design-inspired landing hero + category tiles ----
+   Left-aligned headline + floating logo cluster + a grid of category tiles.
+   Used by the homepage to mirror the discover-first layout of toools.design
+   while keeping the site's own type system and WCAG-tuned tokens. */
+
+/* ---- Discipline category tile grid (the card UI kept from the landing refresh) ----
+   A clean grid of rounded tiles, each with an icon + name + tool count, linking to
+   its discipline. Kept standalone so it can be dropped anywhere without the hero. */
+
+/* ---- Homepage: append category tiles after the hero ----
+   Elementor replaces the_content with its rendered HTML, and its internal
+   document cache made a tiles widget added via REST unreliable to render.
+   Appending at priority 100 guarantees the tile grid appears right after the
+   hero on the front page without depending on Elementor's widget cache. */
+add_filter( 'the_content', function ( $content ) {
+	if ( is_admin() || ! is_front_page() || ! in_the_loop() || ! is_main_query() ) { return $content; }
+	// The homepage renders the tiles via the Elementor widget (tdt_category_tiles).
+	// When the widget is present in the page's Elementor data, skip the append
+	// here so the grid is not rendered a second time at the end of the content.
+	if ( is_singular() ) {
+		$edata = get_post_meta( get_the_ID(), '_elementor_data', true );
+		if ( is_string( $edata ) && strpos( $edata, 'tdt_category_tiles' ) !== false ) { return $content; }
+	}
+	$tiles = do_shortcode( '[tdt_category_tiles]' );
+	if ( $tiles ) { $content .= $tiles; }
+	return $content;
+}, 100 );
+
+add_shortcode( 'tdt_category_tiles', function () {
+	$cats = get_terms( array( 'taxonomy' => 'tool_category', 'hide_empty' => true, 'number' => 12, 'orderby' => 'count', 'order' => 'DESC' ) );
+	if ( ! $cats ) { return ''; }
+	ob_start(); ?>
+	<div class="tdt-cat-tiles" style="max-width:var(--max);margin-left:auto;margin-right:auto;padding:0 var(--gutter)">
+		<?php foreach ( $cats as $i => $t ) : $hue = 200 + ( $i * 26 ); ?>
+			<a class="tdt-cat-tile" href="<?php echo esc_url( home_url( '/discipline/' . $t->slug . '/' ) ); ?>" style="--tint:<?php echo (int) $hue; ?>">
+				<span class="tdt-cat-tile__icon" aria-hidden="true"><?php echo tdt_cat_icon_svg( $t->slug ); ?></span>
+				<span class="tdt-cat-tile__label"><?php echo esc_html( $t->name ); ?></span>
+				<span class="tdt-cat-tile__count"><?php echo (int) $t->count; ?> tools</span>
+			</a>
+		<?php endforeach; ?>
+	</div>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );
+
+add_shortcode( 'toools_hero', function () {
+	$tools = get_posts( array( 'post_type' => 'tool', 'post_status' => 'publish', 'posts_per_page' => 9, 'orderby' => 'rand' ) );
+	$logos = array();
+	foreach ( (array) $tools as $t ) {
+		$icon = get_the_post_thumbnail_url( $t->ID, 'thumbnail' );
+		$logos[] = array( 'url' => get_permalink( $t->ID ), 'img' => $icon, 'name' => get_the_title( $t->ID ) );
+	}
+	$cats = get_terms( array( 'taxonomy' => 'tool_category', 'hide_empty' => true, 'number' => 12, 'orderby' => 'count', 'order' => 'DESC' ) );
+	$tiles = array();
+	foreach ( (array) $cats as $c ) { $tiles[] = array( 'name' => $c->name, 'slug' => $c->slug, 'count' => $c->count ); }
+	$n = wp_count_posts( 'tool' ); $n = $n ? (int) $n->publish : 0;
+	ob_start(); ?>
+	<div class="tdt-hero-wrap">
+	<div class="tdt-hero tdt-hero--toools">
+		<div class="tdt-hero-copy">
+			<span class="tdt-pill tdt-pill--live"><span class="tdt-pill__dot"></span><?php echo (int) $n; ?>+ tools, reviewed by hand</span>
+			<h1>Every tool.<br>Every discipline.<br>One place.</h1>
+			<p class="tdt-hero-lede">A hand-curated directory for product, graphic and industrial designers, architects and creative directors — every tool reviewed honestly, with its drawbacks, not just its strengths.</p>
+			<div class="tdt-hero-ctas">
+				<a class="tdt-btn tdt-btn--lg" href="/tools/">Browse all <?php echo (int) $n; ?> tools</a>
+				<a class="tdt-btn tdt-btn--ghost" href="/blog/">Read the blog</a>
+			</div>
+		</div>
+		<div class="tdt-hero-logo-cluster">
+			<?php foreach ( $logos as $l ) : ?>
+				<a class="tdt-mini-logo" href="<?php echo esc_url( $l['url'] ); ?>" title="<?php echo esc_attr( $l['name'] ); ?>">
+					<?php if ( $l['img'] ) : ?><img src="<?php echo esc_url( $l['img'] ); ?>" alt="" loading="lazy"><?php else : ?><?php echo esc_html( mb_substr( $l['name'], 0, 2 ) ); ?><?php endif; ?>
+				</a>
+			<?php endforeach; ?>
+		</div>
+	</div>
+	<?php if ( $tiles ) : ?>
+	<div class="tdt-cat-tiles" style="max-width:var(--max);margin-left:auto;margin-right:auto;padding:0 var(--gutter)">
+		<?php foreach ( $tiles as $i => $t ) : $hue = 200 + ( $i * 26 ); ?>
+			<a class="tdt-cat-tile" href="<?php echo esc_url( home_url( '/discipline/' . $t['slug'] . '/' ) ); ?>" data-hue="<?php echo (int) $hue; ?>" style="--tint:<?php echo (int) $hue; ?>">
+				<span class="tdt-cat-tile__icon" aria-hidden="true"><?php echo tdt_cat_icon_svg( $t['slug'] ); ?></span>
+				<span class="tdt-cat-tile__label"><?php echo esc_html( $t['name'] ); ?></span>
+				<span class="tdt-cat-tile__count"><?php echo (int) $t['count']; ?> tools</span>
+			</a>
+		<?php endforeach; ?>
+	</div>
+	<?php endif; ?>
+	</div>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );
+
+function tdt_cat_icon( $slug ) {
+	$map = array(
+		'graphic-design' => '✦', 'web-builders-no-code' => '◆', 'digital-product-design' => '◈',
+		'design-systems-ui-kits' => '▣', 'physical-product-design' => '⬡', 'architecture' => '⌂',
+		'ai-vibe-coding' => '⌘', '3d-cad-modeling' => '∿', 'motion-graphics-animation' => '▶',
+		'typography-font-tools' => 'T', 'vector-graphics-illustration' => '✎',
+		'learning-certification' => '✦', 'user-research-testing' => '◉', 'wireframing-prototyping' => '▭',
+		'cross-discipline-workflow' => '⇄', 'collaboration-whiteboarding' => '❖',
+		'color-palette-tools' => '◐', 'mockup-presentation-tools' => '▤', 'visual-site-builders' => '◫',
+		'parametric-generative-design' => '∿', 'materials-cmf' => '◧', 'image-editing-raster-art' => '▧',
+	);
+	return $map[ $slug ] ?? '●';
+}
+
+function tdt_cat_icon_svg( $slug ) {
+	$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">%s</svg>';
+	$icons = array(
+		'graphic-design' => '<path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/>',
+		'cross-discipline-workflow' => '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+		'physical-product-design' => '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+		'digital-product-design' => '<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/>',
+		'design-systems-ui-kits' => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+		'learning-certification' => '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+		'ai-vibe-coding' => '<path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>',
+		'web-builders-no-code' => '<circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/>',
+		'architecture' => '<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+		'courses-tutorials' => '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+		'3d-cad-modeling' => '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+		'ai-image-video' => '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+		'motion-graphics-animation' => '<polygon points="6 3 20 12 6 21 6 3"/>',
+		'typography-font-tools' => '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>',
+		'vector-graphics-illustration' => '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
+		'user-research-testing' => '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+		'wireframing-prototyping' => '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>',
+		'collaboration-whiteboarding' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+		'color-palette-tools' => '<path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/><path d="M14.5 17.5 4.5 15"/>',
+		'mockup-presentation-tools' => '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',
+		'visual-site-builders' => '<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+		'parametric-generative-design' => '<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/>',
+		'materials-cmf' => '<path d="M7.5 4.27l9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+		'image-editing-raster-art' => '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+	);
+	$body = $icons[ $slug ] ?? '<circle cx="12" cy="12" r="9"/>';
+	return sprintf( $svg, $body );
+}
+
 
 add_shortcode( 'tools_grid', function ( $atts ) {
 	$a = shortcode_atts( array(
@@ -413,6 +566,26 @@ add_shortcode( 'tools_browse', function ( $atts ) {
 		   in the header, so the input is gone and the panel wraps what it
 		   should have wrapped all along: the filters. */ ?>
 		<div class="tdt-browse__bar">
+		<?php if ( $locked_discipline ) : ?>
+		<div class="tdt-filter-group tdt-filter-group--discipline-switch">
+			<span class="tdt-filter-group__label">Discipline</span>
+			<div class="tdt-filters">
+				<?php
+				$switch_discs = get_terms( array(
+					'taxonomy'   => 'tool_category',
+					'parent'     => 0,
+					'hide_empty' => true,
+					'orderby'    => 'count',
+					'order'      => 'DESC',
+				) );
+				if ( ! is_wp_error( $switch_discs ) ) :
+					foreach ( $switch_discs as $d ) :
+						$switch_active = $d->slug === $locked_discipline; ?>
+						<a class="tdt-chip<?php echo $switch_active ? ' is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/discipline/' . $d->slug . '/' ) ); ?>"><?php echo esc_html( $d->name ); ?><?php if ( $d->count ) : ?><span class="tdt-chip__count"><?php echo (int) $d->count; ?></span><?php endif; ?></a>
+				<?php endforeach; endif; ?>
+			</div>
+		</div>
+		<?php endif; ?>
 		<?php if ( ! $locked_discipline ) : ?>
 		<div class="tdt-filter-group">
 			<span class="tdt-filter-group__label">Discipline</span>
@@ -826,6 +999,31 @@ add_filter( 'the_content', function ( $content ) {
 				<h2 class="tdt-related-title"><?php
 					/* translators: %s: tool name */
 					echo esc_html( get_the_title( $id ) ); ?> alternatives and related tools</h2>
+				<?php
+				/* The /X-alternatives/ pages exist to win the "X alternatives"
+				   query — the one pattern where a curated directory can outrank
+				   the vendor. They were built (957-1154 words) but no tool page
+				   linked to them, so they started with zero internal link equity
+				   from the very pages that rank for the tool's name. Each tool
+				   page now links its own alternatives guide when one exists.
+				   Slug mapping: the Adobe family lives under adobe-<product>
+				   slugs while their alternatives pages use the natural name
+				   (adobe-photoshop -> photoshop-alternatives). */
+				$alt_slug = '';
+				$tool_slug = get_post_field( 'post_name', $id );
+				if ( $tool_slug ) {
+					foreach ( array( $tool_slug . '-alternatives', preg_replace( '/^adobe-/', '', $tool_slug ) . '-alternatives' ) as $cand ) {
+						$alt_page = get_page_by_path( $cand );
+						if ( $alt_page && 'publish' === $alt_page->post_status ) { $alt_slug = $cand; break; }
+					}
+				}
+				if ( $alt_slug ) : ?>
+					<p class="tdt-related-alt">
+						<a href="<?php echo esc_url( home_url( '/' . $alt_slug . '/' ) ); ?>">
+							See the full <?php echo esc_html( get_the_title( $id ) ); ?> alternatives guide &rarr;
+						</a>
+					</p>
+				<?php endif; ?>
 				<div class="tdt-grid">
 					<?php while ( $rel->have_posts() ) { $rel->the_post(); echo tdt_tool_card( get_the_ID() ); } wp_reset_postdata(); ?>
 				</div>
@@ -969,9 +1167,9 @@ function tdt_sponsor_placeholder( $title ) {
 			</div>
 			<div class="tdt-card__body">
 				<h3 class="tdt-card__title">This slot is open</h3>
-				<p class="tdt-card__desc">Want <?php echo esc_html( $title ); ?> placement? We feature a small number of partners per section.</p>
+				<p class="tdt-card__desc">Sponsor this <?php echo esc_html( $title ); ?> section and reach designers at the moment of decision. Limited to one partner per section.</p>
 				<span class="tdt-card__foot">
-					<a class="tdt-tag tdt-tag--freemium" href="mailto:hello@thedesigntools.site?subject=Partner%20inquiry">Inquire &rarr;</a>
+					<a class="tdt-tag tdt-tag--sponsored" href="/advertise/">Advertise here &rarr;</a>
 				</span>
 			</div>
 		</div>
@@ -985,6 +1183,7 @@ add_shortcode( 'curated_section', function ( $atts ) {
 		'meta_key'   => '',   // show_featured | show_partner_pick | show_essential_ai
 		'title'      => '',
 		'sponsored'  => 'no',
+		'direct'     => 'no', // yes = cards link straight to referral URLs
 		'min_filled' => 3,
 		'limit'      => 8,
 	), $atts );
@@ -1001,16 +1200,36 @@ add_shortcode( 'curated_section', function ( $atts ) {
 		) ),
 	) );
 
-	$out = '<div class="tdt-grid">';
-	$found = 0;
+	$cards = array();
+	$ids   = array();
 	if ( $q->have_posts() ) {
 		while ( $q->have_posts() ) {
 			$q->the_post();
-			$out .= tdt_tool_card( get_the_ID(), 'yes' === $a['sponsored'] );
-			$found++;
+			$ids[]   = (int) get_the_ID();
+			$cards[] = tdt_tool_card( get_the_ID(), 'yes' === $a['sponsored'], '', 'yes' === $a['direct'] );
 		}
 		wp_reset_postdata();
 	}
+	$found = count( $cards );
+
+	// Sponsored placement (see tdt_ad_* below): the owner assigns one tool
+	// per section on the "Sponsored Placements" admin screen. It renders as a
+	// normal card with the Sponsored badge, inserted at a FIXED position so
+	// organic ordering never moves. One sponsor per section, always labelled,
+	// and skipped if the sponsored tool already appears organically in the
+	// same grid — no dupes, no editorial slot stolen.
+	$slots   = function_exists( 'tdt_ad_slots' ) ? tdt_ad_slots() : array();
+	$ad_id   = function_exists( 'tdt_ad_tool_for' ) ? tdt_ad_tool_for( $a['meta_key'] ) : 0;
+	$show_ad = $ad_id && ! in_array( $ad_id, $ids, true );
+	if ( $show_ad ) {
+		$at = min( 3, count( $cards ) ); // after the 3rd organic card
+		array_splice( $cards, $at, 0, array( tdt_tool_card( $ad_id, true, '', true, true ) ) );
+	} elseif ( ! $ad_id && ! empty( $slots[ $a['meta_key'] ]['show_open'] ) ) {
+		// No sponsor set yet but the owner wants the slot advertised as open.
+		$cards[] = tdt_sponsor_placeholder( $a['title'] );
+	}
+
+	$out = '<div class="tdt-grid">' . implode( '', $cards );
 	$need = max( 0, (int) $a['min_filled'] - $found );
 	for ( $i = 0; $i < $need; $i++ ) {
 		$out .= tdt_sponsor_placeholder( $a['title'] );
@@ -1024,6 +1243,161 @@ add_shortcode( 'curated_note', function ( $atts ) {
 	$note = tdt_get_option( $a['key'] . '_note', '' );
 	return $note ? '<p class="tdt-section-note">' . esc_html( $note ) . '</p>' : '';
 } );
+/* ----------------------------------------------------- sponsored slots */
+// The /advertise/ page promises exactly one sponsored card inside the
+// homepage "Featured Design Tools" and "Essential AI Tools" sections. This is
+// the engine behind that promise: one tool per section, picked by the owner
+// on Tools → Sponsored Placements, rendered as a normal card with the
+// Sponsored badge and an outbound link (affiliate where one exists). The
+// card is inserted at a fixed position by curated_section, so the organic
+// tools never reorder and nobody can buy a position in the rankings.
+
+const TDT_ADS_OPTION = 'tdt_ad_slots';
+
+/* Read the sponsored-slot configuration. Shape (JSON option):
+   { "show_featured":     { "tool_id": 123, "show_open": false },
+     "show_essential_ai": { "tool_id": 0,   "show_open": true  } } */
+function tdt_ad_slots() {
+	static $cache = null;
+	if ( null !== $cache ) { return $cache; }
+
+	$raw   = (string) get_option( TDT_ADS_OPTION, '' );
+	$slots = $raw ? json_decode( $raw, true ) : array();
+	if ( ! is_array( $slots ) ) { $slots = array(); }
+
+	foreach ( array( 'show_featured', 'show_essential_ai' ) as $key ) {
+		if ( ! isset( $slots[ $key ] ) || ! is_array( $slots[ $key ] ) ) {
+			$slots[ $key ] = array( 'tool_id' => 0, 'show_open' => false );
+		} else {
+			$slots[ $key ]['tool_id']   = (int) ( $slots[ $key ]['tool_id'] ?? 0 );
+			$slots[ $key ]['show_open'] = ! empty( $slots[ $key ]['show_open'] );
+		}
+	}
+	$cache = $slots;
+	return $slots;
+}
+
+/* The published tool ID sponsoring this section, or 0 when there is none. */
+function tdt_ad_tool_for( $meta_key ) {
+	$slots = tdt_ad_slots();
+	if ( ! isset( $slots[ $meta_key ] ) ) { return 0; }
+	$id = (int) $slots[ $meta_key ]['tool_id'];
+	if ( $id <= 0 ) { return 0; }
+	$post = get_post( $id );
+	if ( ! $post || 'publish' !== $post->post_status || 'tool' !== $post->post_type ) { return 0; }
+	return $id;
+}
+
+/* --------------------------------------------------- admin screen */
+add_action( 'admin_menu', function () {
+	add_submenu_page(
+		'edit.php?post_type=tool',
+		'Sponsored Placements',
+		'Sponsored Placements',
+		'manage_options',
+		'tdt-ads',
+		'tdt_ads_screen'
+	);
+} );
+
+function tdt_ads_screen() {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+
+	if ( isset( $_POST['tdt_ads_nonce'] ) && wp_verify_nonce( $_POST['tdt_ads_nonce'], 'tdt_ads_save' ) ) {
+		$in    = ( isset( $_POST['tdt_ad_slots'] ) && is_array( $_POST['tdt_ad_slots'] ) ) ? $_POST['tdt_ad_slots'] : array();
+		$slots = array();
+		foreach ( array( 'show_featured', 'show_essential_ai' ) as $key ) {
+			$slots[ $key ] = array(
+				'tool_id'   => (int) ( $in[ $key ]['tool_id'] ?? 0 ),
+				'show_open' => ! empty( $in[ $key ]['show_open'] ),
+			);
+		}
+		update_option( TDT_ADS_OPTION, wp_json_encode( $slots ) );
+		wp_cache_flush();
+		echo '<div class="notice notice-success is-dismissible"><p>Saved. The homepage updates as soon as its page cache refreshes.</p></div>';
+	}
+
+	$slots = tdt_ad_slots();
+
+	// One dropdown of every published tool, grouped by discipline, so a
+	// non-technical owner can pick a sponsor without knowing its post ID.
+	$groups = array();
+	$q = new WP_Query( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'no_found_rows'  => true,
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+	) );
+	while ( $q->have_posts() ) {
+		$q->the_post();
+		$terms = get_the_terms( get_the_ID(), 'tool_category' );
+		$group = ( $terms && ! is_wp_error( $terms ) && $terms[0] ) ? $terms[0]->name : 'Other';
+		$groups[ $group ][] = array( (int) get_the_ID(), get_the_title() );
+	}
+	wp_reset_postdata();
+	ksort( $groups );
+
+	$sections = array(
+		'show_featured'     => array( 'Featured Design Tools', 'The first thing every visitor sees on the homepage.' ),
+		'show_essential_ai' => array( 'Essential AI Tools', 'The AI-focused section, high search intent.' ),
+	);
+	?>
+	<div class="wrap">
+		<h1>Sponsored Placements</h1>
+		<p style="max-width:70ch">Pick the one tool that sponsors each homepage section. It appears as a normal
+		card in that section with a visible <strong>Sponsored</strong> badge, at a fixed position — organic
+		ordering never changes, and a sponsor never gets a better ranking, a softer drawbacks section, or a
+		competitor removed. That is the deal /advertise/ promises, and it is enforced here.</p>
+
+		<form method="post">
+			<?php wp_nonce_field( 'tdt_ads_save', 'tdt_ads_nonce' ); ?>
+			<?php foreach ( $sections as $key => $meta ) : ?>
+				<h2 style="margin-bottom:4px"><?php echo esc_html( $meta[0] ); ?></h2>
+				<p style="margin-top:0;color:#646970;max-width:70ch"><?php echo esc_html( $meta[1] ); ?></p>
+				<p>
+					<select name="tdt_ad_slots[<?php echo esc_attr( $key ); ?>][tool_id]" style="max-width:560px">
+						<option value="0">— No sponsor for this section —</option>
+						<?php foreach ( $groups as $group => $tools ) : ?>
+							<optgroup label="<?php echo esc_attr( $group ); ?>">
+								<?php foreach ( $tools as $t ) : ?>
+									<option value="<?php echo (int) $t[0]; ?>"<?php selected( (int) $slots[ $key ]['tool_id'], (int) $t[0] ); ?>>
+										<?php echo esc_html( $t[1] ); ?>
+									</option>
+								<?php endforeach; ?>
+							</optgroup>
+						<?php endforeach; ?>
+					</select>
+				</p>
+				<p>
+					<label>
+						<input type="checkbox" name="tdt_ad_slots[<?php echo esc_attr( $key ); ?>][show_open]" value="1"<?php checked( $slots[ $key ]['show_open'] ); ?>>
+						Show a &ldquo;This slot is open &mdash; Advertise here&rdquo; card when no sponsor is set
+					</label>
+				</p>
+				<?php
+				$pick = (int) $slots[ $key ]['tool_id'];
+				if ( $pick ) :
+					$name = get_the_title( $pick );
+					$url  = function_exists( 'tdt_outbound_url' ) ? tdt_outbound_url( $pick ) : '';
+					if ( ! $url ) { $url = get_permalink( $pick ); }
+					?>
+					<p style="color:#2271b1">Currently showing: <strong><?php echo esc_html( $name ); ?></strong>
+					&mdash; the card links out to <?php echo esc_url( $url ); ?></p>
+				<?php endif; ?>
+			<?php endforeach; ?>
+			<p><button type="submit" class="button button-primary">Save placements</button></p>
+		</form>
+
+		<hr style="max-width:760px">
+		<p style="max-width:70ch;color:#646970">For the full menu of placements (discipline pages, articles, newsletter)
+		see the <a href="<?php echo esc_url( home_url( '/advertise/' ) ); ?>" target="_blank" rel="noopener">advertise page</a>.
+		Every placement is always labelled <em>Sponsored</em> — no native ads disguised as editorial.</p>
+	</div>
+	<?php
+}
+
 
 /* ------------------------------------------------------------- deal cards */
 
@@ -2355,3 +2729,4 @@ add_filter( 'the_content', function ( $content ) {
 	$out .= '</div></aside>';
 	return $content . $out;
 }, 18 );
+

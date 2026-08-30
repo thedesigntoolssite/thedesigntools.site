@@ -110,10 +110,26 @@ def deploy(sid, path, label):
 if __name__ == "__main__":
     here = "/Users/diegobaez/Documents/thedesigntools.site/scripts-wp"
     print("baseline:", health())
+
+    # Single-snippet deploy, e.g.:
+    #   python3 deploy_snippet.py --snippet 11 scripts-wp/snippet_elementor.php "Elementor widgets"
+    if len(sys.argv) >= 3 and sys.argv[1] == "--snippet":
+        sid = int(sys.argv[2])
+        path = sys.argv[3]
+        label = sys.argv[4] if len(sys.argv) > 4 else os.path.basename(path)
+        ok = deploy(sid, path, label)
+        print("final health:", health())
+        sys.exit(0 if ok else 1)
+
+    # NOTE: the live site keeps NEWER snippet copies under different ids
+    # (the old ids 7/9/11 are inactive leftovers). Always deploy to the ACTIVE
+    # id for each file, and re-sync the repo file from the live snippet first:
+    #   python3 deploy_snippet.py --snippet <id> scripts-wp/<file> "<label>"
+    #   (or sync with: curl .../code-snippets/v1/snippets/<id> -> file)
     jobs = [
-        (10, f"{here}/snippet_seo.php", "SEO: breadcrumbs, FAQ schema, meta dedup"),
-        (7,  f"{here}/snippet_ui.php",  "UI: discipline top-level ancestor fix"),
-        (9,  f"{here}/snippet_css_v2.php", "CSS: light default, deals dark contrast"),
+        (329, f"{here}/snippet_ui.php",  "Tool rendering (discipline switcher)"),
+        (322, f"{here}/snippet_elementor.php", "Elementor widgets (SVG category tiles)"),
+        (333, f"{here}/snippet_css_v2.php", "Design system v2 (SEO components)"),
     ]
     results = {}
     for sid, path, label in jobs:

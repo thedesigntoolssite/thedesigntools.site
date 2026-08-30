@@ -114,7 +114,7 @@ add_action( 'wp_head', function () {
   --r-glass:22px;
   --noise-opacity:.035;
   --noise-blend:multiply;
-  --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px;
+  --r-sm:8px; --r:12px; --r-lg:20px; --r-xl:24px;
 
   /* ---------------------------------------------------- typography system
      Two families, deliberately. Space Grotesk has real character in its
@@ -307,8 +307,9 @@ body{ color:var(--ink);
      introducing a coloured band. Fixed attachment so it stays put on scroll. */
   background-color:var(--canvas);
   background-image:
-    radial-gradient(ellipse 120% 70% at 50% -10%, rgba(36,84,255,.065), transparent 62%),
-    radial-gradient(ellipse 90% 50% at 85% 5%, rgba(124,58,237,.045), transparent 60%);
+    radial-gradient(ellipse 120% 72% at 50% -8%, rgba(36,84,255,.055), transparent 60%),
+    radial-gradient(ellipse 80% 46% at 88% 4%, rgba(124,58,237,.05), transparent 62%),
+    radial-gradient(ellipse 70% 40% at 8% 2%, rgba(14,165,233,.035), transparent 60%);
   background-repeat:no-repeat;
   background-attachment:fixed;
 }
@@ -456,7 +457,8 @@ body[class]{
 .tdt-nav a{ font-size:13px; font-weight:550; color:var(--ink-2)!important;
   padding:8px 13px; border-radius:var(--r-sm); transition:all .15s; }
 .tdt-nav a:hover{ background:var(--header-hover); color:var(--ink)!important; }
-.tdt-nav a.tdt-cta{ background:var(--solid); color:var(--solid-ink)!important; padding:9px 18px; border-radius:999px; font-weight:600; }
+.tdt-nav a.tdt-cta{ background:var(--accent); color:var(--accent-ink)!important; padding:9px 18px; border-radius:999px; font-weight:600; box-shadow:0 1px 2px rgba(36,84,255,.18); }
+.tdt-cta:hover{ background:var(--accent); filter:brightness(1.08); }
 .tdt-nav a.tdt-cta:hover{ background:var(--accent); }
 
 /* ---------- Disciplines dropdown ----------
@@ -521,13 +523,7 @@ body[class]{
    drew dark lines on a dark surface so it vanished entirely. Alpha values
    and the grid colour are tokenised so each theme gets its own weight. */
 .tdt-hero-wrap::before{
-  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
-  opacity:var(--hero-wash);
-  background-image:
-    radial-gradient(ellipse 70% 65% at 12% 8%, rgba(36,84,255,.55), transparent 65%),
-    radial-gradient(ellipse 65% 60% at 90% 0%, rgba(124,58,237,.48), transparent 66%),
-    radial-gradient(ellipse 60% 55% at 58% 95%, rgba(249,115,22,.30), transparent 64%),
-    radial-gradient(ellipse 50% 45% at 38% 50%, rgba(236,72,153,.22), transparent 62%);
+  content:none; /* colour wash removed — the hero reads clean on the page background */
 }
 .tdt-hero-wrap::after{
   content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
@@ -555,7 +551,9 @@ body[class]{
    page keeps a single H1. */
 .tdt-hero h1, .tdt-hero .tdt-hero__title{ font-family:var(--font-display); font-size:var(--fs-display);
   font-weight:var(--fw-bold); letter-spacing:var(--ls-display); line-height:var(--lh-display);
-  line-height:1.05; margin:0 0 16px; color:var(--ink); }
+  line-height:1.05; margin:0 0 16px; color:var(--accent); }
+/* The title uses the same brand blue as the logo (--accent adapts to the
+   lighter #7D9BFF on the dark canvas), so it reads as one identity. */
 .tdt-hero__lede{ font-size:var(--fs-md); line-height:var(--lh-prose); color:var(--sub); max-width:580px; margin:0 auto; }
 
 /* ---------- stats: proof of scale ---------- */
@@ -600,7 +598,7 @@ body[class]{
    the same pastel register no matter the hue. */
 .tdt-card{ background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
   transition:border-color .18s, box-shadow .18s, transform .18s; overflow:hidden; }
-.tdt-card:hover{ border-color:#D4D4D8; box-shadow:var(--shadow-lg); transform:translateY(-3px); }
+.tdt-card:hover{ border-color:#D4D4D8; box-shadow:var(--shadow-lg); transform:translateY(-4px); }
 .tdt-card.tdt-card--sponsored{ border:1.5px solid var(--sponsored); }
 .tdt-card.tdt-card--placeholder{ border:1px dashed var(--line); background:rgba(247,247,247,.5); }
 .tdt-card.tdt-card--placeholder:hover{ border-color:var(--line); transform:none; box-shadow:none; }
@@ -651,7 +649,7 @@ body[class]{
   padding-top:10px; margin-top:10px; border-top:1px solid var(--line-2); }
 .tdt-card__price{ font-size:11px; font-weight:600; color:var(--faint); }
 .tdt-card__arrow{ font-size:13px; color:var(--faint); transition:transform .18s,color .18s; }
-.tdt-card:hover .tdt-card__arrow{ transform:translateX(3px); color:var(--accent); }
+.tdt-card:hover .tdt-card__arrow{ transform:translateX(3px); }
 /* The cover lifts very slightly on hover — enough to feel responsive without
    the layout shifting. */
 .tdt-card__cover{ transition:transform .35s cubic-bezier(.2,.7,.3,1); }
@@ -811,8 +809,9 @@ body[class]{
   font-weight:var(--fw-bold)!important; letter-spacing:var(--ls-display); line-height:var(--lh-heading);
   margin:0 0 8px!important; line-height:1.1; }
 .tdt-tool__meta{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-.tdt-btn{ display:inline-block; background:var(--solid); color:var(--solid-ink)!important; font-weight:600;
-  font-size:13px; padding:11px 22px; border-radius:999px; transition:all .15s; cursor:pointer; border:none; }
+.tdt-btn{ display:inline-block; background:var(--accent); color:var(--accent-ink)!important; font-weight:600;
+  font-size:13px; padding:11px 22px; border-radius:999px; transition:all .15s; cursor:pointer; border:none; box-shadow:0 1px 2px rgba(36,84,255,.18); }
+.tdt-btn:hover{ background:var(--accent); filter:brightness(1.08); box-shadow:0 4px 14px rgba(36,84,255,.28); }
 .tdt-btn:hover{ background:var(--accent); transform:translateY(-1px); }
 .tdt-btn--lg{ font-size:14px; padding:13px 28px; }
 .tdt-deal{ display:flex; align-items:center; gap:12px; background:var(--deal-bg);
@@ -2095,10 +2094,16 @@ add_action( 'wp_head', function () { ?>
   display:inline-flex; align-items:center; justify-content:center;
   width:34px; height:34px; flex:none; margin-left:4px;
   border-radius:999px; cursor:pointer;
-  background:transparent; border:1px solid var(--line); color:var(--ink-2);
-  transition:border-color .15s, color .15s, background .15s;
+  /* Soft indigo-blue resting state — same #2454FF family, calmer, and still
+     AA against the white icon. Hover brightens to the full brand
+     accent so the control clearly responds. Dark mode uses the light-blue
+     accent with a dark icon (see the dark overrides below). */
+  background:#6D8CFF; color:#FFFFFF; border:1px solid transparent;
+  box-shadow:0 1px 3px rgba(36,84,255,.22);
+  transition:background .15s, color .15s, box-shadow .15s, transform .15s;
 }
-.tdt-theme:hover{ border-color:var(--accent); color:var(--accent); }
+.tdt-theme svg{ width:16px; height:16px; display:block; }
+.tdt-theme:hover{ background:#2454FF; color:#FFFFFF; transform:translateY(-1px) scale(1.08); box-shadow:0 0 0 3px rgba(36,84,255,.22), 0 4px 12px rgba(36,84,255,.35); }
 .tdt-theme:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .tdt-theme svg{ width:16px; height:16px; display:block; }
 /* Only one icon shows at a time — the other is removed from the box entirely
@@ -2106,15 +2111,20 @@ add_action( 'wp_head', function () { ?>
 .tdt-theme .i-moon{ display:none; }
 :root[data-theme="dark"] .tdt-theme .i-moon{ display:block; }
 :root[data-theme="dark"] .tdt-theme .i-sun{ display:none; }
+[data-theme="dark"] .tdt-theme{ background:#4C6EF5; color:#FFFFFF; box-shadow:0 1px 3px rgba(36,84,255,.3); }
+[data-theme="dark"] .tdt-theme:hover{ background:#A8BCFF; color:#0B0D12; transform:translateY(-1px) scale(1.08); box-shadow:0 0 0 3px rgba(125,155,255,.35), 0 4px 14px rgba(36,84,255,.4); }
 
 /* Mobile nav variant: a full-width row matching the links above it,
    rather than the round icon button used in the desktop header. */
 .tdt-theme--mobile{
   width:100%; height:auto; justify-content:flex-start; gap:10px;
   margin:6px 0 0; padding:10px 0; border:0; border-top:1px solid var(--line);
-  border-radius:0; font:inherit; font-size:15px; color:var(--ink);
+  border-radius:0; font:inherit; font-size:15px;
+  background:#6D8CFF; color:#FFFFFF;
 }
-.tdt-theme--mobile:hover{ border-color:var(--line); color:var(--accent); }
+.tdt-theme--mobile:hover{ background:#2454FF; color:#FFFFFF; box-shadow:0 0 0 3px rgba(36,84,255,.22); }
+[data-theme="dark"] .tdt-theme--mobile{ background:#4C6EF5; color:#FFFFFF; border-top-color:rgba(255,255,255,.16); }
+[data-theme="dark"] .tdt-theme--mobile:hover{ background:#A8BCFF; color:#0B0D12; box-shadow:0 0 0 3px rgba(125,155,255,.35); }
 .tdt-theme__label{ font-weight:600; }
 
 /* ---------- glass filter bar on /tools/ ---------- */
@@ -2201,6 +2211,23 @@ add_action( 'wp_footer', function () { ?>
   var root = document.documentElement;
   var btns = document.querySelectorAll('.tdt-theme');
   if (!btns.length) { return; }
+
+  // The theme's header button ships empty — inject the sun/moon icons here so
+  // both the desktop pill and the mobile row get them without touching the
+  // theme template. Light shows the sun (tap -> dark); dark shows the moon
+  // (tap -> light); the .i-sun/.i-moon display rules swap them.
+  var SUN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+  var MOON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+  btns.forEach(function(b){
+    if (b.querySelector('.i-sun') || b.querySelector('.i-moon')) { return; }
+    var sun = document.createElement('span');
+    sun.className = 'i-sun'; sun.setAttribute('aria-hidden', 'true'); sun.innerHTML = SUN_SVG;
+    var moon = document.createElement('span');
+    moon.className = 'i-moon'; moon.setAttribute('aria-hidden', 'true'); moon.innerHTML = MOON_SVG;
+    var labelEl = b.querySelector('.tdt-theme__label');
+    if (labelEl) { b.insertBefore(sun, labelEl); b.insertBefore(moon, labelEl); }
+    else { b.appendChild(sun); b.appendChild(moon); }
+  });
 
   function current(){
     var explicit = root.getAttribute('data-theme');
@@ -2330,6 +2357,13 @@ add_action( 'wp_footer', function () { ?>
   var toggle = document.querySelector('.tdt-search-toggle');
   var panel  = document.getElementById('tdt-search-panel');
   if (!toggle || !panel) { return; }
+  // The theme ships empty icon slots — inject the magnifier so the search
+  // affordance is visible in both themes.
+  var SEARCH_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+  if (!toggle.querySelector('svg')) { toggle.innerHTML = SEARCH_SVG; }
+  document.querySelectorAll('.tdt-search-form__icon').forEach(function(icon){
+    if (!icon.querySelector('svg')) { icon.innerHTML = SEARCH_SVG; }
+  });
   var input = panel.querySelector('.tdt-search-form__input');
 
   function open(){
@@ -2374,4 +2408,435 @@ add_action( 'wp_footer', function () { ?>
 })();
 </script>
 <?php }, 100 );
+
+
+// Advertise page and sponsor CTA styles — uses existing design tokens only.
+add_action( 'wp_head', function () { ?>
+<style id="tdt-advertise-css">
+/* ---- Advertise page: placement grid ---- */
+.tdt-adv-grid{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:16px; margin-top:24px;
+}
+.tdt-adv-card{
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:20px; display:flex; flex-direction:column; gap:8px;
+  transition:border-color .18s, box-shadow .18s;
+}
+.tdt-adv-card:hover{ border-color:#D4D4D8; box-shadow:var(--shadow); }
+.tdt-adv-card__head{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px;
+}
+.tdt-adv-card__price{
+  font-size:var(--fs-2xs); font-weight:var(--fw-semi); color:var(--sub);
+  text-transform:none; letter-spacing:0; white-space:nowrap;
+}
+.tdt-adv-card h3{
+  font-family:var(--font-sans); font-size:var(--fs-lg); font-weight:var(--fw-semi);
+  margin:0; letter-spacing:var(--ls-heading); line-height:var(--lh-heading);
+}
+.tdt-adv-card p{ font-size:var(--fs-sm); color:var(--ink-2); margin:0; line-height:var(--lh-body); }
+
+/* ---- Sponsor CTA banner (reusable on any page) ---- */
+.tdt-sponsor-cta{
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  background:var(--wash); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:20px 24px; margin:32px 0; flex-wrap:wrap;
+}
+.tdt-sponsor-cta__text{ flex:1 1 320px; }
+.tdt-sponsor-cta__text h3{
+  font-family:var(--font-sans); font-size:var(--fs-md); font-weight:var(--fw-semi);
+  margin:0 0 4px; letter-spacing:var(--ls-heading);
+}
+.tdt-sponsor-cta__text p{ font-size:var(--fs-sm); color:var(--sub); margin:0; line-height:var(--lh-body); }
+.tdt-sponsor-cta__btn{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:6px;
+  background:var(--paper); border:1px solid var(--control-line);
+  border-radius:var(--r-sm); padding:10px 20px;
+  font-size:var(--fs-sm); font-weight:var(--fw-semi); color:var(--ink);
+  text-decoration:none; white-space:nowrap;
+  transition:border-color .18s, background .18s;
+}
+.tdt-sponsor-cta__btn:hover{ border-color:var(--accent); background:var(--paper); }
+
+@media (max-width:600px){
+  .tdt-adv-grid{ grid-template-columns:1fr; }
+  .tdt-sponsor-cta{ flex-direction:column; align-items:flex-start; }
+}
+/* ---- Even card grids: fixed column counts per breakpoint so rows are as
+   even as possible — no auto-fill stretch, no lone stretched cards. Placed in
+   the last style block so it wins the cascade. ---- */
+.tdt-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+.tdt-grid.tdt-deal-grid{ grid-template-columns:1fr; }
+.tdt-disc-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+.tdt-cat-tiles{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(min-width:640px){
+  .tdt-cat-tiles{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(min-width:768px){
+  .tdt-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .tdt-grid.tdt-deal-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .tdt-disc-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .tdt-cat-tiles{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(min-width:1100px){
+  .tdt-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .tdt-grid.tdt-deal-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .tdt-disc-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(min-width:1280px){
+  .tdt-cat-tiles{ grid-template-columns:repeat(6,minmax(0,1fr)); }
+}
+/* ---- Darker brand blue for the primary pills across the page ---- */
+.tdt-btn{ background:#1E40AF; }
+.tdt-btn:hover{ background:#1E40AF; }
+.tdt-nav a.tdt-cta{ background:#1E40AF; }
+.tdt-search-form__go{ background:#1E40AF; border-color:#1E40AF; }
+.tdt-search-toggle[aria-expanded="true"]{ background:#1E40AF; border-color:#1E40AF; color:#FFFFFF; }
+.tdt-mobile-nav a.tdt-mobile-nav__cta{ background:#1E40AF; color:#FFFFFF; }
+/* ---- Filtering visibility: active chips in the brand dark blue, bars and
+   labels with enough presence to read as controls ---- */
+.tdt-chip.is-active{ background:#1E40AF; border-color:#1E40AF; color:#FFFFFF; }
+.tdt-filter-group__label{ color:var(--accent); font-weight:700; }
+.tdt-browse__bar{
+  border:1.5px solid color-mix(in srgb, var(--accent) 26%, var(--line))!important;
+  box-shadow:0 10px 28px rgba(36,84,255,.10)!important;
+}
+.tdt-browse--prompts .tdt-browse__bar{
+  position:static; top:auto;
+  background:color-mix(in srgb, var(--accent) 5%, var(--paper))!important;
+  border:1.5px solid color-mix(in srgb, var(--accent) 32%, var(--line))!important;
+  border-radius:var(--r-lg)!important;
+  box-shadow:0 10px 28px rgba(36,84,255,.12)!important;
+  padding:16px 18px!important;
+  margin-bottom:14px;
+  display:flex; flex-direction:row; flex-wrap:wrap;
+  align-items:flex-start; gap:14px 28px;
+}
+/* ---- Responsive article images: never overflow the viewport on mobile ---- */
+.wp-block-image img, .entry-content img, .wp-block-post-content img, .tdt-post-content img{
+  max-width:100%; height:auto;
+}
+.wp-block-image.alignwide img{ width:100%; height:auto; }
+/* ---- Post SEO components: key takeaways + FAQ + related ---- */
+.tdt-keyfacts{
+  background:color-mix(in srgb, var(--accent) 5%, var(--paper));
+  border:1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-left:3px solid var(--accent);
+  border-radius:var(--r);
+  padding:16px 20px;
+  margin:24px 0;
+}
+.tdt-keyfacts h2{ font-family:var(--font-display); font-size:16px; font-weight:700; margin:0 0 10px; color:var(--ink); }
+.tdt-keyfacts ul{ margin:0; padding-left:20px; display:grid; gap:6px; }
+.tdt-keyfacts li{ font-size:14px; line-height:1.55; color:var(--ink-2); }
+.tdt-keyfacts li::marker{ color:var(--accent); }
+.tdt-related{ list-style:none; padding:0; margin:0 0 26px; display:grid; gap:8px; }
+.tdt-related a{ color:var(--accent); font-weight:600; text-decoration:none; }
+.tdt-related a:hover{ text-decoration:underline; }
+.tdt-faq{ border-top:1px solid var(--line); margin:22px 0 0; }
+.tdt-faq__item{ padding:16px 0; border-bottom:1px solid var(--line); }
+.tdt-faq__item h3{ font-size:15px; font-weight:650; margin:0 0 6px; color:var(--ink); }
+.tdt-faq__item p{ font-size:14px; line-height:1.6; color:var(--ink-2); margin:0; }
+</style>
+<?php }, 100 );
+
+// ================================================================
+// UI Polish Layer — inspired by toools.design card-forward aesthetic.
+// Appended as a separate wp_head style block so it layers on top of
+// the existing CSS without touching it. Every selector below either
+// refines an existing class or adds a new visual layer. No HTML or
+// PHP changes — fully compatible with existing Elementor widgets.
+// ================================================================
+add_action( 'wp_head', function () { ?>
+<style id="tdt-ui-polish">
+
+/* ---- Section headings: more presence, cleaner rhythm ---- */
+.tdt-section-head{ margin-bottom:28px; padding-bottom:0; }
+.tdt-section-head h2{
+  font-size:clamp(20px,3vw,26px);
+  position:relative; padding-bottom:0;
+}
+.tdt-section-head::after{
+  content:""; display:block; width:32px; height:3px; border-radius:2px;
+  background:var(--accent); margin-top:10px; opacity:.7;
+}
+.tdt-section-note{ margin-top:4px; }
+
+/* ---- Grid: more breathing room ---- */
+.tdt-grid{
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:18px;
+}
+.tdt-grid.tdt-deal-grid{
+  grid-template-columns:repeat(auto-fill,minmax(290px,1fr));
+  gap:18px;
+}
+
+/* ---- Card: refined cover with inner shadow for depth ---- */
+.tdt-card{
+  border-radius:14px;
+  box-shadow:0 1px 2px rgba(23,23,23,.04);
+}
+.tdt-card:hover{
+  box-shadow:0 4px 12px rgba(23,23,23,.08), 0 1px 3px rgba(23,23,23,.06);
+  transform:translateY(-4px);
+  border-color:#C5C5CC;
+}
+.tdt-card__cover::before{
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:linear-gradient(to bottom, transparent 55%, rgba(23,23,23,.06) 100%);
+}
+.tdt-card__cover{ height:116px; }
+.tdt-card__cover::after{
+  background:radial-gradient(ellipse 75% 65% at 50% 10%, rgba(255,255,255,.6), transparent 72%);
+}
+
+/* ---- Card body: tighter, more readable ---- */
+.tdt-card__body{ padding:15px 16px 14px; }
+.tdt-card__title{
+  font-size:15px!important;
+  margin-bottom:4px!important;
+}
+.tdt-card__desc{
+  font-size:13px; line-height:1.5;
+  -webkit-line-clamp:2;
+  min-height:calc(2 * 1.5em);
+}
+.tdt-card__foot{
+  padding-top:9px; margin-top:9px;
+  border-top:1px solid var(--line-2);
+}
+.tdt-card__price{ font-size:11px; }
+.tdt-card__arrow{
+  width:28px; height:28px; border-radius:50%;
+  background:var(--canvas); border:1px solid var(--line);
+  display:grid; place-items:center; font-size:14px;
+  transition:all .18s;
+}
+.tdt-card:hover .tdt-card__arrow{
+  background:var(--accent); color:var(--accent-ink);
+  border-color:var(--accent); transform:translateX(2px);
+}
+
+/* ---- Card logo: slightly larger, more prominent ---- */
+.tdt-card__logo{
+  width:52px; height:52px; border-radius:13px;
+  box-shadow:0 1px 3px rgba(23,23,23,.08), 0 4px 12px rgba(23,23,23,.08);
+}
+
+/* ---- Tags: slightly more refined ---- */
+.tdt-tag{
+  padding:4px 10px; border-radius:6px;
+  font-size:10px;
+}
+
+/* ---- Discipline picker: larger, more inviting ---- */
+.tdt-disc-grid{ gap:14px; }
+.tdt-disc-card{
+  padding:28px 14px; border-radius:14px;
+  box-shadow:0 1px 2px rgba(23,23,23,.03);
+}
+.tdt-disc-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 6px 16px rgba(23,23,23,.08);
+}
+.tdt-disc-card__mono{
+  width:60px; height:60px; border-radius:15px; font-size:20px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 2px 6px rgba(23,23,23,.06);
+}
+.tdt-disc-card__name{ font-size:14px; font-weight:600; }
+.tdt-disc-card__count{ font-size:12px; }
+
+/* ---- Partner cards: more prominent ---- */
+.tdt-deal-card{ border-radius:14px; }
+.tdt-deal-card:hover{
+  box-shadow:0 6px 16px rgba(23,23,23,.08);
+  transform:translateY(-3px);
+  border-color:#C5C5CC;
+}
+.tdt-deal-card__banner{ height:110px; }
+.tdt-partner-card__logo{
+  width:60px; height:60px; border-radius:15px;
+  box-shadow:0 2px 6px rgba(23,23,23,.08), 0 6px 16px rgba(23,23,23,.06);
+}
+
+/* ---- Newsletter: cleaner ---- */
+.tdt-newsletter{
+  border-radius:16px;
+  box-shadow:0 1px 3px rgba(23,23,23,.04);
+}
+.tdt-newsletter:hover{
+  box-shadow:0 4px 12px rgba(23,23,23,.06);
+}
+
+
+/* ---- Newsletter page: centred reading column ---- */
+.page-id-1140 .wp-block-post-content{
+  max-width:680px;
+  margin-left:auto;
+  margin-right:auto;
+  padding-left:20px;
+  padding-right:20px;
+  text-align:center;
+}
+.page-id-1140 .tdt-page-intro{
+  max-width:560px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.page-id-1140 .tdt-page-intro p{
+  max-width:54ch;
+  margin-left:auto;
+  margin-right:auto;
+  line-height:1.7;
+}
+.page-id-1140 .tdt-newsletter{
+  width:100%;
+  max-width:560px;
+  margin:32px auto;
+  padding:36px clamp(22px,5vw,48px);
+  box-sizing:border-box;
+}
+.page-id-1140 .tdt-newsletter__form{
+  max-width:430px;
+  margin-left:auto;
+  margin-right:auto;
+}
+@media (max-width:600px){
+  .page-id-1140 .wp-block-post-content{ padding-left:16px; padding-right:16px; }
+  .page-id-1140 .tdt-newsletter{ padding:28px 18px; }
+}
+
+/* ---- Buttons: smoother ---- */
+.tdt-btn{
+  border-radius:10px;
+  transition:all .2s cubic-bezier(.16,1,.3,1);
+}
+.tdt-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 4px 12px rgba(36,84,255,.25);
+}
+.tdt-cta{
+  border-radius:10px;
+  transition:all .2s cubic-bezier(.16,1,.3,1);
+}
+
+/* ---- See-all link: more button-like ---- */
+.tdt-see-all{
+  border-radius:10px; font-weight:600; transition:all .2s;
+}
+.tdt-see-all:hover{
+  /* !important beats the base design-system hover, which paints this
+     surface rgba(36,84,255,.02) — a white pill. Forcing the solid accent
+     keeps the white label legible in both themes. */
+  background:var(--accent)!important; color:var(--accent-ink)!important;
+  border-color:var(--accent)!important; transform:translateY(-1px);
+  box-shadow:0 4px 12px rgba(36,84,255,.25);
+}
+.tdt-see-all:focus-visible{
+  background:var(--accent)!important; color:var(--accent-ink)!important;
+  border-color:var(--accent)!important;
+  outline:2px solid var(--accent); outline-offset:3px;
+}
+
+/* ---- Load more: polished ---- */
+.tdt-load-more{
+  border-radius:10px; font-weight:600; transition:all .2s cubic-bezier(.16,1,.3,1);
+}
+.tdt-load-more:hover{
+  border-color:var(--accent); color:var(--accent);
+  transform:translateY(-1px); box-shadow:0 4px 12px rgba(23,23,23,.06);
+}
+
+/* ---- Pros/cons + facts: cleaner ---- */
+.tdt-pros,.tdt-cons{ border-radius:14px; }
+.tdt-tool__facts{ border-radius:12px; }
+
+/* ---- Mobile: tighter gaps ---- */
+@media (max-width:600px){
+  .tdt-grid{ gap:12px; }
+  .tdt-card__cover{ height:100px; }
+  .tdt-disc-grid{ gap:10px; }
+  .tdt-disc-card{ padding:20px 10px; }
+  .tdt-disc-card__mono{ width:52px; height:52px; font-size:18px; }
+}
+
+/* ---- Dark mode shadows ---- */
+[data-theme="dark"] .tdt-card{ box-shadow:0 1px 2px rgba(0,0,0,.2); }
+[data-theme="dark"] .tdt-card:hover{ box-shadow:0 4px 12px rgba(0,0,0,.3); }
+[data-theme="dark"] .tdt-disc-card:hover{ box-shadow:0 6px 16px rgba(0,0,0,.3); }
+[data-theme="dark"] .tdt-card__arrow{ background:rgba(255,255,255,.06); border-color:var(--line); }
+[data-theme="dark"] .tdt-card:hover .tdt-card__arrow{ background:var(--accent); color:var(--accent-ink); }
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce){
+  .tdt-card:hover,.tdt-disc-card:hover,.tdt-deal-card:hover,
+  .tdt-btn:hover,.tdt-see-all:hover,.tdt-load-more:hover{ transform:none!important; }
+  .tdt-card:hover .tdt-card__cover{ transform:none; }
+}
+
+/* ---- Toools-inspired landing hero + category tiles ---- */
+.tdt-hero--toools{ text-align:left; max-width:var(--max); padding:64px var(--gutter) 8px;
+  display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:48px; align-items:center; }
+.tdt-hero--toools .tdt-hero-copy{ position:relative; z-index:2; }
+.tdt-hero--toools h1{ font-family:var(--font-display); font-size:clamp(34px,4.6vw,52px);
+  font-weight:var(--fw-bold); letter-spacing:var(--ls-display); line-height:1.06;
+  margin:0 0 14px; color:var(--ink); max-width:14ch; }
+.tdt-hero--toools .tdt-hero-lede{ font-size:var(--fs-lg); color:var(--sub); line-height:1.5; max-width:46ch; margin:0 0 26px; }
+.tdt-hero--toools .tdt-hero-ctas{ display:flex; gap:12px; flex-wrap:wrap; }
+.tdt-hero--toools .tdt-hero-logo-cluster{ position:relative; z-index:1; display:flex; flex-wrap:wrap;
+  gap:14px; justify-content:flex-end; }
+.tdt-hero--toools .tdt-hero-logo-cluster .tdt-mini-logo{ width:52px; height:52px; border-radius:14px;
+  background:var(--paper); border:1px solid var(--line); box-shadow:var(--shadow);
+  display:grid; place-items:center; overflow:hidden; font-weight:700; font-size:13px; color:var(--ink);
+  transition:transform .2s var(--ease-spring), box-shadow .2s; }
+.tdt-hero--toools .tdt-hero-logo-cluster .tdt-mini-logo:hover{ transform:translateY(-3px); box-shadow:var(--shadow-lg); }
+.tdt-hero--toools .tdt-hero-logo-cluster img{ width:30px; height:30px; object-fit:contain; }
+/* Category tiles: same anatomy as the tool cards — tinted cover strip with a
+   white icon chip, then title + count body. Card radius, shadows and spring
+   hover so the homepage grid reads as one family with /tools/. */
+.tdt-cat-tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:14px;
+  margin-top:34px; position:relative; z-index:1; }
+.tdt-cat-tile{ position:relative; background:var(--paper); border:1px solid var(--line);
+  border-radius:14px; overflow:hidden; text-align:center; text-decoration:none; color:var(--ink);
+  display:flex; flex-direction:column; align-items:center; padding:18px 16px 16px; gap:8px;
+  box-shadow:0 1px 2px rgba(23,23,23,.04);
+  transition:transform .34s var(--ease-spring), box-shadow .34s var(--ease-spring), border-color .34s var(--ease-spring); }
+/* tinted cover strip behind the chip, mirroring .tdt-card__cover */
+.tdt-cat-tile::before{ content:""; position:absolute; top:0; left:0; right:0; height:64px;
+  background-image:linear-gradient(135deg, hsl(var(--tint,220) 72% 94%) 0%, hsl(calc(var(--tint,220) + 38) 66% 88%) 100%);
+  border-bottom:1px solid var(--line-2); }
+/* soft radial highlight, same as the cards */
+.tdt-cat-tile::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse 75% 65% at 50% 10%, rgba(255,255,255,.55), transparent 72%); }
+.tdt-cat-tile:hover{ transform:translateY(-4px); border-color:#C5C5CC;
+  box-shadow:0 4px 12px rgba(23,23,23,.08), 0 1px 3px rgba(23,23,23,.06); }
+.tdt-cat-tile:active{ transform:translateY(-1px) scale(1.004); }
+.tdt-cat-tile:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.tdt-cat-tile:hover .tdt-cat-tile__count{ color:var(--accent); }
+/* white chip for the glyph, mirroring .tdt-card__logo */
+.tdt-cat-tile__icon{ position:relative; z-index:1; width:44px; height:44px; border-radius:12px;
+  background:rgba(255,255,255,.9); border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 1px 3px rgba(23,23,23,.08), 0 4px 12px rgba(23,23,23,.08);
+  display:grid; place-items:center; font-size:19px; }
+.tdt-cat-tile__icon svg{ width:22px; height:22px; display:block; }
+.tdt-cat-tile__label{ position:relative; z-index:1; font-size:15px; font-weight:600; line-height:1.3; }
+.tdt-cat-tile__count{ position:relative; z-index:1; font-size:11px; font-weight:600; color:var(--faint); }
+/* Dark mode: card shadows + dim the pastel cover so it doesn't glare on dark ground */
+[data-theme="dark"] .tdt-cat-tile{ box-shadow:0 1px 2px rgba(0,0,0,.2); }
+[data-theme="dark"] .tdt-cat-tile:hover{ box-shadow:0 4px 12px rgba(0,0,0,.3); }
+[data-theme="dark"] .tdt-cat-tile::before{ filter:brightness(.6) saturate(.85); }
+[data-theme="dark"] .tdt-cat-tile__icon{ background:rgba(255,255,255,.9); color:#0B0D12; }
+@media (prefers-reduced-motion: reduce){ .tdt-cat-tile{ transition:none!important; } .tdt-cat-tile:hover{ transform:none!important; } }
+@media(max-width:820px){ .tdt-hero--toools{ grid-template-columns:1fr; text-align:center; gap:22px; }
+  .tdt-hero--toools h1{ margin:0 auto 12px; } .tdt-hero--toools .tdt-hero-lede{ margin:0 auto 18px; }
+  .tdt-hero--toools .tdt-hero-logo-cluster{ justify-content:center; } .tdt-cat-tiles{ grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); } }
+
+
+
+.tdt-btn--ghost{ background:var(--paper); color:var(--ink)!important; border:1px solid var(--line-hover); }
+.tdt-btn--ghost:hover{ border-color:var(--accent); color:var(--accent)!important; }
+</style>
+<?php }, 90 );
 

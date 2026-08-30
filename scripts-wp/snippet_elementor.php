@@ -71,7 +71,7 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 	if ( ! class_exists( '\Elementor\Widget_Base' ) ) { return; }
 
 	/* ---------------------------------------------------- 0. Page Hero */
-	if ( ! class_exists( 'TDT_Widget_Hero' ) ) {
+		if ( ! class_exists( 'TDT_Widget_Hero' ) ) {
 		class TDT_Widget_Hero extends \Elementor\Widget_Base {
 			public function get_name() { return 'tdt_hero'; }
 			public function get_title() { return 'Page Hero'; }
@@ -86,7 +86,9 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 					'label'       => 'Headline',
 					'type'        => \Elementor\Controls_Manager::TEXTAREA,
 					'rows'        => 3,
-					'default'     => "Every tool.\nEvery discipline.\nOne place.",
+					'default'     => "Every tool.
+Every discipline.
+One place.",
 					'description' => 'Press Enter for a line break — each line renders on its own row.',
 				) );
 				$this->add_control( 'subtitle', array(
@@ -97,6 +99,33 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 						. 'graphic designers, industrial designers, architects, and creative directors.',
 				) );
 
+				$this->add_control( 'show_pill', array(
+					'label'       => 'Show tool-count pill',
+					'type'        => \Elementor\Controls_Manager::SWITCHER,
+					'label_on'    => 'Show',
+					'label_off'   => 'Hide',
+					'default'     => 'yes',
+					'description' => 'The "N+ tools, reviewed by hand" badge above the headline.',
+				) );
+
+				$this->add_control( 'ctas_heading', array(
+					'label'     => 'Call-to-action buttons',
+					'type'      => \Elementor\Controls_Manager::HEADING,
+					'separator' => 'before',
+				) );
+				for ( $i = 1; $i <= 3; $i++ ) {
+					$this->add_control( 'cta_' . $i . '_text', array(
+						'label'       => 'Button ' . $i . ' label',
+						'type'        => \Elementor\Controls_Manager::TEXT,
+						'description' => 'Use {count} for the live tool count. Leave empty with a URL set and the first button auto-labels "Browse all N tools".',
+					) );
+					$this->add_control( 'cta_' . $i . '_url', array(
+						'label'       => 'Button ' . $i . ' link',
+						'type'        => \Elementor\Controls_Manager::URL,
+						'placeholder' => 'https://... or /tools/',
+					) );
+				}
+
 				$this->end_controls_section();
 			}
 
@@ -105,7 +134,7 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 				$n = wp_count_posts( 'tool' );
 				$n = $n ? (int) $n->publish : 0;
 				echo '<div class="tdt-hero-wrap"><div class="tdt-hero">';
-				if ( $n ) {
+				if ( $n && 'no' !== ( $s['show_pill'] ?? 'yes' ) ) {
 					echo '<span class="tdt-pill tdt-pill--live">'
 						. '<span class="tdt-pill__dot"></span>'
 						. esc_html( $n ) . '+ tools, reviewed by hand</span>';
@@ -117,10 +146,37 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 				if ( ! empty( $s['subtitle'] ) ) {
 					echo '<p class="tdt-hero__lede">' . esc_html( $s['subtitle'] ) . '</p>';
 				}
+				// Task-centred call-to-actions. Rendered only when at least one
+				// button URL is set, so other pages keep the plain hero.
+				// {count} in a label becomes the live published-tool count.
+				$ctas = array();
+				for ( $i = 1; $i <= 3; $i++ ) {
+					$v    = $s[ 'cta_' . $i . '_url' ] ?? '';
+					$url  = is_array( $v ) ? ( isset( $v['url'] ) ? $v['url'] : '' ) : (string) $v;
+					$text = isset( $s[ 'cta_' . $i . '_text' ] ) ? trim( (string) $s[ 'cta_' . $i . '_text' ] ) : '';
+					if ( '' === trim( (string) $url ) ) { continue; }
+					if ( '' === $text ) {
+						if ( 1 !== $i || ! $n ) { continue; }
+						$text = 'Browse all ' . $n . ' tools';
+					}
+					$text = str_replace( '{count}', (string) $n, $text );
+					$ext  = is_array( $v ) && ! empty( $v['is_external'] );
+					$ctas[] = '<a class="tdt-btn tdt-btn--lg" href="' . esc_url( $url ) . '"'
+						. ( $ext ? ' target="_blank" rel="noopener"' : '' ) . '>'
+						. esc_html( $text ) . ' &rarr;</a>';
+				}
+				if ( ! empty( $ctas ) ) {
+									// Inline styles: the design-system rule (.tdt-hero__ctas) can lag
+				// in LiteSpeed's CSS-optimizer cache after a deploy, which would
+				// leave the buttons colliding. The attribute guarantees the row
+				// layout regardless of that cache.
+				echo '<div class="tdt-hero__ctas" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px;">' . implode( '', $ctas ) . '</div>';
+				}
 				echo '</div></div>';
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Hero() );
+
 	}
 
 	/* ---------------------------------------------- 1. Tool Grid */
@@ -178,6 +234,54 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 		$widgets_manager->register( new TDT_Widget_Tool_Grid() );
 	}
 
+	/* ------------------------------------- 1b. Category tiles
+	   A grid of rounded discipline tiles (icon + name + tool count), inspired by
+	   the toools.design discover grid. Rendered as a real Elementor widget so
+	   the output flows through Elementor's own render, unlike a shortcode in a
+	   text-editor widget which Elementor does not expand. */
+	if ( ! class_exists( 'TDT_Widget_CategoryTiles' ) ) {
+		class TDT_Widget_CategoryTiles extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_category_tiles'; }
+			public function get_title() { return 'Category Tiles'; }
+			public function get_icon() { return 'eicon-gallery-grid'; }
+			public function get_categories() { return array( 'tdt' ); }
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'Tiles' ) );
+				$this->add_control( 'limit', array( 'label' => 'Number of tiles', 'type' => \Elementor\Controls_Manager::NUMBER, 'default' => 12, 'min' => 3, 'max' => 45 ) );
+				$this->end_controls_section();
+			}
+			protected function render() {
+				$s = $this->get_settings_for_display();
+				$limit = (int) ( $s['limit'] ?? 12 );
+				$cats = get_terms( array( 'taxonomy' => 'tool_category', 'hide_empty' => true, 'number' => $limit, 'orderby' => 'count', 'order' => 'DESC' ) );
+				if ( ! $cats || is_wp_error( $cats ) ) { return; }
+				$icons = array(
+					'graphic-design' => '✦', 'web-builders-no-code' => '◆', 'digital-product-design' => '◈',
+					'design-systems-ui-kits' => '▣', 'physical-product-design' => '⬡', 'architecture' => '⌂',
+					'ai-vibe-coding' => '⌘', '3d-cad-modeling' => '∿', 'motion-graphics-animation' => '▶',
+					'typography-font-tools' => 'T', 'vector-graphics-illustration' => '✎',
+					'learning-certification' => '✦', 'user-research-testing' => '◉', 'wireframing-prototyping' => '▭',
+					'cross-discipline-workflow' => '⇄', 'collaboration-whiteboarding' => '❖',
+					'color-palette-tools' => '◐', 'mockup-presentation-tools' => '▤', 'visual-site-builders' => '◫',
+					'parametric-generative-design' => '∿', 'materials-cmf' => '◧', 'image-editing-raster-art' => '▧',
+				);
+				echo '<div class="tdt-cat-tiles" style="max-width:var(--max);margin-left:auto;margin-right:auto;padding:0 var(--gutter)">';
+				$i = 0;
+				foreach ( $cats as $t ) {
+					$hue = 200 + ( $i * 26 );
+					echo '<a class="tdt-cat-tile" href="' . esc_url( home_url( '/discipline/' . $t->slug . '/' ) ) . '" style="--tint:' . (int) $hue . '">';
+					$icon = function_exists( 'tdt_cat_icon_svg' ) ? tdt_cat_icon_svg( $t->slug ) : ( $icons[ $t->slug ] ?? '●' );
+					echo '<span class="tdt-cat-tile__icon" aria-hidden="true">' . $icon . '</span>';
+					echo '<span class="tdt-cat-tile__label">' . esc_html( $t->name ) . '</span>';
+					echo '<span class="tdt-cat-tile__count">' . (int) $t->count . ' tools</span></a>';
+					$i++;
+				}
+				echo '</div>';
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_CategoryTiles() );
+	}
+
 	/* ------------------------------------- 2. Curated (hand-picked) Section */
 	if ( ! class_exists( 'TDT_Widget_Curated' ) ) {
 		class TDT_Widget_Curated extends \Elementor\Widget_Base {
@@ -196,7 +300,7 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 					'options'     => array(
 						'show_featured'     => 'Featured Design Tools',
 						'show_essential_ai' => 'Essential AI Tools',
-						'show_partner_pick' => 'Top Partner Picks (sponsored)',
+						'show_partner_pick' => 'Top Partner Picks',
 					),
 					'default'     => 'show_featured',
 					'description' => 'Tools opt in from their own edit screen: Tools → open a tool → "Show on Homepage" panel on the right.',
@@ -229,11 +333,16 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 					'show_essential_ai' => 'Essential AI Tools',
 					'show_partner_pick' => 'Top Partner Picks',
 				);
-				$key   = $s['which'];
-				$spons = ( 'show_partner_pick' === $key ) ? 'yes' : 'no';
+				$key    = $s['which'];
+				// Partner picks are referrals, not sponsored placements: no
+				// Sponsored badge, and cards link straight to the referral
+				// URL where one exists (direct="yes" keeps non-monetised
+				// tools on their directory page).
+				$spons  = 'no';
+				$direct = ( 'show_partner_pick' === $key ) ? 'yes' : 'no';
 				echo tdt_widget_shortcode( 'curated_section', sprintf(
-					'[curated_section meta_key="%s" title="%s" sponsored="%s" limit="%d" min_filled="%d"]',
-					esc_attr( $key ), esc_attr( $titles[ $key ] ?? '' ), $spons, $limit, $min
+					'[curated_section meta_key="%s" title="%s" sponsored="%s" direct="%s" limit="%d" min_filled="%d"]',
+					esc_attr( $key ), esc_attr( $titles[ $key ] ?? '' ), $spons, $direct, $limit, $min
 				) );
 			}
 		}
@@ -710,6 +819,186 @@ add_action( 'elementor/widgets/register', function ( $widgets_manager ) {
 		}
 		$widgets_manager->register( new TDT_Widget_Persona() );
 	}
+	/* ------------------------------------------- 10. Tool Spotlight */
+	// One tool's full detail card — the same content a tool page shows,
+	// rebuilt as a draggable widget so any Elementor page can feature a
+	// tool without code. Every markup class matches the tool-page template
+	// (snippet 7), so the design system styles it identically for free.
+	if ( ! class_exists( 'TDT_Widget_Tool_Spotlight' ) ) {
+		class TDT_Widget_Tool_Spotlight extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_tool_spotlight'; }
+			public function get_title() { return 'Tool Spotlight'; }
+			public function get_icon() { return 'eicon-post-content'; }
+			public function get_categories() { return array( 'tdt' ); }
+			public function get_keywords() { return array( 'tool', 'spotlight', 'featured', 'review', 'single' ); }
+
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'Which tool' ) );
+
+				$this->add_control( 'tool_id', array(
+					'label'       => 'Tool',
+					'type'        => \Elementor\Controls_Manager::SELECT,
+					'options'     => tdt_tool_options(),
+					'default'     => '',
+					'description' => 'Start typing the name to search the directory.',
+				) );
+
+				$this->add_control( 'title_tag', array(
+					'label'   => 'Name heading size',
+					'type'    => \Elementor\Controls_Manager::SELECT,
+					'options' => array( 'h2' => 'H2 - normal', 'h3' => 'H3', 'h4' => 'H4' ),
+					'default' => 'h2',
+				) );
+
+				$this->end_controls_section();
+
+				$this->start_controls_section( 'sections', array( 'label' => 'What to show' ) );
+
+				$this->add_control( 'show_facts', array(
+					'label'   => 'Price / platforms / best-for facts',
+					'type'    => \Elementor\Controls_Manager::SWITCHER,
+					'default' => 'yes',
+				) );
+				$this->add_control( 'show_pros_cons', array(
+					'label'   => 'Strengths and drawbacks',
+					'type'    => \Elementor\Controls_Manager::SWITCHER,
+					'default' => 'yes',
+				) );
+				$this->add_control( 'show_faq', array(
+					'label'   => 'FAQ accordion',
+					'type'    => \Elementor\Controls_Manager::SWITCHER,
+					'default' => 'yes',
+				) );
+				$this->add_control( 'show_related', array(
+					'label'   => 'Related tools grid',
+					'type'    => \Elementor\Controls_Manager::SWITCHER,
+					'default' => 'yes',
+				) );
+				$this->add_control( 'related_count', array(
+					'label'     => 'How many related tools',
+					'type'      => \Elementor\Controls_Manager::SLIDER,
+					'range'     => array( 'px' => array( 'min' => 2, 'max' => 8, 'step' => 1 ) ),
+					'default'   => array( 'size' => 4 ),
+					'condition' => array( 'show_related' => 'yes' ),
+				) );
+				$this->add_control( 'show_cta', array(
+					'label'   => 'Visit button',
+					'type'    => \Elementor\Controls_Manager::SWITCHER,
+					'default' => 'yes',
+				) );
+
+				$this->end_controls_section();
+			}
+
+			protected function render() {
+				$s  = $this->get_settings_for_display();
+				$id = isset( $s['tool_id'] ) ? (int) $s['tool_id'] : 0;
+				if ( ! $id || 'publish' !== get_post_status( $id ) || 'tool' !== get_post_type( $id ) ) {
+					echo tdt_widget_missing( 'Tool Spotlight',
+						'Pick a tool in the widget\'s "Tool" dropdown - the spotlight can\'t render without one.' );
+					return;
+				}
+				echo tdt_render_tool_spotlight( $id, $s ); // phpcs:ignore
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_Tool_Spotlight() );
+	}
+
+	/* ---------------------------------------------------- 11. Tool FAQ */
+	if ( ! class_exists( 'TDT_Widget_Tool_Faq' ) ) {
+		class TDT_Widget_Tool_Faq extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_tool_faq'; }
+			public function get_title() { return 'Tool FAQ'; }
+			public function get_icon() { return 'eicon-help-o'; }
+			public function get_categories() { return array( 'tdt' ); }
+			public function get_keywords() { return array( 'faq', 'questions', 'tool' ); }
+
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'Which tool' ) );
+
+				$this->add_control( 'tool_id', array(
+					'label'       => 'Tool',
+					'type'        => \Elementor\Controls_Manager::SELECT,
+					'options'     => tdt_tool_options(),
+					'default'     => '',
+					'description' => 'Shows the FAQ questions this tool answers on its own page.',
+				) );
+
+				$this->end_controls_section();
+			}
+
+			protected function render() {
+				$s  = $this->get_settings_for_display();
+				$id = isset( $s['tool_id'] ) ? (int) $s['tool_id'] : 0;
+				if ( ! $id || 'publish' !== get_post_status( $id ) || 'tool' !== get_post_type( $id ) ) {
+					echo tdt_widget_missing( 'Tool FAQ',
+						'Pick a tool in the widget\'s "Tool" dropdown - the FAQ can\'t render without one.' );
+					return;
+				}
+				echo tdt_render_tool_faq( $id ); // phpcs:ignore
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_Tool_Faq() );
+	}
+
+	/* ------------------------------------------------ 12. Related Tools */
+	if ( ! class_exists( 'TDT_Widget_Related_Tools' ) ) {
+		class TDT_Widget_Related_Tools extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_related_tools'; }
+			public function get_title() { return 'Related Tools'; }
+			public function get_icon() { return 'eicon-gallery-grid'; }
+			public function get_categories() { return array( 'tdt' ); }
+			public function get_keywords() { return array( 'related', 'alternatives', 'similar', 'tools' ); }
+
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'Which tool' ) );
+
+				$this->add_control( 'tool_id', array(
+					'label'       => 'Tool',
+					'type'        => \Elementor\Controls_Manager::SELECT,
+					'options'     => tdt_tool_options(),
+					'default'     => '',
+					'description' => 'Related tools are pulled from the same discipline.',
+				) );
+
+				$this->add_control( 'count', array(
+					'label'   => 'How many tools',
+					'type'    => \Elementor\Controls_Manager::SLIDER,
+					'range'   => array( 'px' => array( 'min' => 2, 'max' => 8, 'step' => 1 ) ),
+					'default' => array( 'size' => 4 ),
+				) );
+
+				$this->add_control( 'heading', array(
+					'label'       => 'Heading',
+					'type'        => \Elementor\Controls_Manager::TEXT,
+					'default'     => 'alternatives and related tools',
+					'description' => 'The tool name is placed in front automatically, e.g. "Figma alternatives and related tools".',
+				) );
+
+				$this->add_control( 'show_alt_guide', array(
+					'label'       => 'Link to the alternatives guide',
+					'type'        => \Elementor\Controls_Manager::SWITCHER,
+					'default'     => 'yes',
+					'description' => 'Adds "See the full X alternatives guide" when that page exists.',
+				) );
+
+				$this->end_controls_section();
+			}
+
+			protected function render() {
+				$s  = $this->get_settings_for_display();
+				$id = isset( $s['tool_id'] ) ? (int) $s['tool_id'] : 0;
+				if ( ! $id || 'publish' !== get_post_status( $id ) || 'tool' !== get_post_type( $id ) ) {
+					echo tdt_widget_missing( 'Related Tools',
+						'Pick a tool in the widget\'s "Tool" dropdown - related tools can\'t render without one.' );
+					return;
+				}
+				echo tdt_render_related_tools( $id, $s ); // phpcs:ignore
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_Related_Tools() );
+	}
+
 
 } );
 
@@ -789,5 +1078,491 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+
+
+/* ======================================================== shared helpers */
+
+/**
+ * Fail-loud placeholder for widgets whose required control is empty.
+ * Same dashed-box language as tdt_widget_shortcode() so a misconfigured
+ * widget is obvious in the editor instead of silently showing nothing.
+ */
+function tdt_widget_missing( $what, $hint ) {
+	return '<div style="padding:16px;border:1px dashed #d4d4d8;border-radius:12px;'
+		. 'color:#71717A;font-size:13px;line-height:1.5">'
+		. esc_html( $what ) . ' can\'t render right now: ' . esc_html( $hint ) . '</div>';
+}
+
+/**
+ * Dropdown options for every published tool. Called only when the Elementor
+ * editor registers controls, so the 490-odd tools are cheap enough here.
+ */
+function tdt_tool_options() {
+	static $out = null;
+	if ( null !== $out ) { return $out; }
+	$ids = get_posts( array(
+		'post_type'      => 'tool',
+		'posts_per_page' => -1,
+		'post_status'    => 'publish',
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+	) );
+	$out = array();
+	foreach ( $ids as $id ) { $out[ $id ] = get_the_title( $id ); }
+	return $out;
+}
+
+/* ---------------------------------------------------- tool renderers */
+// These mirror the single-tool page template (snippet 7's the_content
+// filter) so the same CSS classes style them identically. Every helper
+// they call is guarded with function_exists() and degrades to a visible
+// message instead of a white screen.
+
+function tdt_render_tool_spotlight( $id, $settings = array() ) {
+	$show_facts     = ! isset( $settings['show_facts'] ) || 'yes' === $settings['show_facts'];
+	$show_pros_cons = ! isset( $settings['show_pros_cons'] ) || 'yes' === $settings['show_pros_cons'];
+	$show_faq       = ! isset( $settings['show_faq'] ) || 'yes' === $settings['show_faq'];
+	$show_related   = ! isset( $settings['show_related'] ) || 'yes' === $settings['show_related'];
+	$show_cta       = ! isset( $settings['show_cta'] ) || 'yes' === $settings['show_cta'];
+	$title_tag      = isset( $settings['title_tag'] ) ? $settings['title_tag'] : 'h2';
+	if ( ! in_array( $title_tag, array( 'h2', 'h3', 'h4' ), true ) ) { $title_tag = 'h2'; }
+	$related_count  = isset( $settings['related_count']['size'] ) ? (int) $settings['related_count']['size'] : 4;
+
+	$summary   = get_post_meta( $id, 'tool_summary', true );
+	$why       = get_post_meta( $id, 'tool_why', true );
+	$price     = get_post_meta( $id, 'tool_price', true );
+	$model     = get_post_meta( $id, 'tool_pricing_model', true );
+	$url       = get_post_meta( $id, 'tool_url', true );
+	$aff       = get_post_meta( $id, 'tool_affiliate_url', true );
+	// Central resolver (snippet 24) applies domain-level affiliate rules on
+	// top of the hand-set field. Guarded so this still renders if that
+	// snippet is ever deactivated.
+	$resolved  = function_exists( 'tdt_outbound_url' ) ? tdt_outbound_url( $id ) : '';
+	$oss       = get_post_meta( $id, 'tool_open_source', true );
+	$license   = get_post_meta( $id, 'tool_license', true );
+	$repo      = get_post_meta( $id, 'tool_repo_url', true );
+	$deal      = get_post_meta( $id, 'tool_discount_code', true );
+	$platforms = get_post_meta( $id, 'tool_platforms', true );
+	$strengths = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( $id, 'tool_strengths', true ) ) ) );
+	$drawbacks = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( $id, 'tool_drawbacks', true ) ) ) );
+	$target    = $resolved ? $resolved : ( $aff ? $aff : $url );
+
+	$thumb = get_the_post_thumbnail_url( $id, 'medium' );
+	$logo  = $thumb ? $thumb : ( function_exists( 'tdt_logo_url' ) ? tdt_logo_url( $url ) : '' );
+
+	ob_start(); ?>
+	<div class="tdt-tool" data-tool-id="<?php echo (int) $id; ?>">
+		<div class="tdt-tool__hero">
+			<?php if ( $logo ) : ?>
+				<span class="tdt-tool__logo"><img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( get_the_title( $id ) ); ?> logo" width="64" height="64" loading="lazy" decoding="async"></span>
+			<?php endif; ?>
+			<div class="tdt-tool__heading">
+				<<?php echo $title_tag; ?> class="tdt-tool__title"><?php echo esc_html( get_the_title( $id ) ); ?></<?php echo $title_tag; ?>>
+				<div class="tdt-tool__meta">
+					<?php
+					if ( function_exists( 'tdt_price_badge' ) ) { echo tdt_price_badge( $model, $price ); } // phpcs:ignore
+					$terms = get_the_terms( $id, 'tool_category' );
+					if ( $terms && ! is_wp_error( $terms ) ) {
+						foreach ( $terms as $t ) {
+							echo '<a class="tdt-tag tdt-tag--tax" href="' . esc_url( get_term_link( $t ) ) . '">' . esc_html( $t->name ) . '</a>';
+						}
+					}
+					?>
+				</div>
+			</div>
+			<?php if ( $show_cta && $target ) : ?>
+				<a class="tdt-btn" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="noopener nofollow sponsored">
+					Visit <?php echo esc_html( get_the_title( $id ) ); ?> &nbsp;&rarr;
+				</a>
+			<?php endif; ?>
+		</div>
+
+		<?php if ( $oss ) : ?>
+			<div class="tdt-oss-panel">
+				<span class="tdt-oss-panel__label">Open source</span>
+				<div class="tdt-oss-panel__body">
+					<?php if ( $license ) : ?><span class="tdt-oss-panel__lic"><?php echo esc_html( $license ); ?></span><?php endif; ?>
+					<?php if ( $repo ) : ?><a href="<?php echo esc_url( $repo ); ?>" target="_blank" rel="noopener">View source &rarr;</a><?php endif; ?>
+				</div>
+			</div>
+		<?php endif; ?>
+
+		<?php if ( $deal ) : ?>
+			<div class="tdt-deal"><strong>Discount</strong><span><?php echo esc_html( $deal ); ?></span></div>
+		<?php endif; ?>
+
+		<?php if ( $summary ) : ?>
+			<p class="tdt-tool__lede"><?php echo esc_html( $summary ); ?></p>
+		<?php endif; ?>
+
+		<?php if ( $show_facts ) : ?>
+			<div class="tdt-tool__facts">
+				<?php if ( $price ) : ?><div><span>Price</span><b><?php echo esc_html( $price ); ?></b></div><?php endif; ?>
+				<?php if ( $platforms ) : ?><div><span>Platforms</span><b><?php echo esc_html( $platforms ); ?></b></div><?php endif; ?>
+				<?php
+				$personas = get_the_terms( $id, 'tool_persona' );
+				if ( $personas && ! is_wp_error( $personas ) ) :
+					$names = wp_list_pluck( $personas, 'name' ); ?>
+					<div><span>Best for</span><b><?php echo esc_html( implode( ', ', $names ) ); ?></b></div>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+
+		<?php if ( $why ) : ?>
+			<h2>Why we recommend it</h2>
+			<p><?php echo esc_html( $why ); ?></p>
+		<?php endif; ?>
+
+		<?php if ( $show_pros_cons && ( $strengths || $drawbacks ) ) : ?>
+			<div class="tdt-pros-cons">
+				<?php if ( $strengths ) : ?>
+					<div class="tdt-pros"><h3>Strengths</h3><ul><?php foreach ( $strengths as $s ) { echo '<li>' . esc_html( $s ) . '</li>'; } ?></ul></div>
+				<?php endif; ?>
+				<?php if ( $drawbacks ) : ?>
+					<div class="tdt-cons"><h3>Drawbacks</h3><ul><?php foreach ( $drawbacks as $d ) { echo '<li>' . esc_html( $d ) . '</li>'; } ?></ul></div>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+
+		<?php if ( $show_faq && function_exists( 'tdt_tool_faq_items' ) ) { echo tdt_render_tool_faq( $id ); } // phpcs:ignore ?>
+
+		<?php if ( $show_related && function_exists( 'tdt_tool_card' ) ) {
+			echo tdt_render_related_tools( $id, array( 'count' => $related_count, 'show_alt_guide' => 'yes' ) ); // phpcs:ignore
+		} ?>
+
+		<?php if ( $show_cta && $target ) : ?>
+			<div class="tdt-tool__cta">
+				<a class="tdt-btn tdt-btn--lg" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="noopener nofollow sponsored">
+					Visit <?php echo esc_html( get_the_title( $id ) ); ?> &nbsp;&rarr;
+				</a>
+				<?php if ( function_exists( 'tdt_affiliate_notice' ) ) { echo tdt_affiliate_notice( (bool) $aff ); } // phpcs:ignore ?>
+			</div>
+		<?php endif; ?>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+function tdt_render_tool_faq( $id ) {
+	if ( ! function_exists( 'tdt_tool_faq_items' ) ) {
+		return tdt_widget_missing( 'Tool FAQ', 'the Tool rendering snippet (7) is not loaded.' );
+	}
+	$faq_items = tdt_tool_faq_items( $id );
+	if ( ! $faq_items ) { return ''; }
+	ob_start(); ?>
+	<h2>Frequently asked questions</h2>
+	<div class="tdt-faq">
+		<?php foreach ( $faq_items as $i => $f ) : ?>
+			<div class="tdt-faq-item<?php echo 0 === $i ? ' is-open' : ''; ?>">
+				<button type="button" class="tdt-faq-trigger" aria-expanded="<?php echo 0 === $i ? 'true' : 'false'; ?>">
+					<?php echo esc_html( $f['q'] ); ?>
+				</button>
+				<div class="tdt-faq-answer"><p><?php echo esc_html( $f['a'] ); ?></p></div>
+			</div>
+		<?php endforeach; ?>
+	</div>
+	<script>
+	(function(){
+		document.currentScript.previousElementSibling.querySelectorAll('.tdt-faq-trigger').forEach(function(btn){
+			btn.addEventListener('click', function(){
+				var item = btn.closest('.tdt-faq-item');
+				var open = item.classList.contains('is-open');
+				item.classList.toggle('is-open', ! open);
+				btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+			});
+		});
+	})();
+	</script>
+	<?php
+	return ob_get_clean();
+}
+
+function tdt_render_related_tools( $id, $settings = array() ) {
+	if ( ! function_exists( 'tdt_tool_card' ) || ! function_exists( 'tdt_discipline_slug' ) ) {
+		return tdt_widget_missing( 'Related Tools', 'the Tool rendering snippet (7) is not loaded.' );
+	}
+	$count = isset( $settings['count']['size'] ) ? (int) $settings['count']['size'] : 4;
+	if ( $count < 2 || $count > 8 ) { $count = 4; }
+	$show_alt_guide = ! isset( $settings['show_alt_guide'] ) || 'yes' === $settings['show_alt_guide'];
+	$heading        = isset( $settings['heading'] ) && '' !== trim( $settings['heading'] )
+		? trim( $settings['heading'] ) : 'alternatives and related tools';
+
+	$disc = tdt_discipline_slug( $id );
+	if ( ! $disc ) { return ''; }
+
+	$rel = new WP_Query( array(
+		'post_type'      => 'tool',
+		'posts_per_page' => $count,
+		'post__not_in'   => array( $id ),
+		'orderby'        => 'rand',
+		'tax_query'      => array( array(
+			'taxonomy' => 'tool_category',
+			'field'    => 'slug',
+			'terms'    => $disc,
+		) ),
+	) );
+	if ( ! $rel->have_posts() ) { return ''; }
+
+	ob_start(); ?>
+	<h2 class="tdt-related-title"><?php echo esc_html( get_the_title( $id ) ); ?> <?php echo esc_html( $heading ); ?></h2>
+	<?php
+	if ( $show_alt_guide ) {
+		// Same slug mapping as the tool page: the Adobe family lives under
+		// adobe-<product> slugs while their alternatives pages use the
+		// natural name (adobe-photoshop -> photoshop-alternatives).
+		$alt_slug  = '';
+		$tool_slug = get_post_field( 'post_name', $id );
+		if ( $tool_slug ) {
+			foreach ( array( $tool_slug . '-alternatives', preg_replace( '/^adobe-/', '', $tool_slug ) . '-alternatives' ) as $cand ) {
+				$alt_page = get_page_by_path( $cand );
+				if ( $alt_page && 'publish' === $alt_page->post_status ) { $alt_slug = $cand; break; }
+			}
+		}
+		if ( $alt_slug ) : ?>
+			<p class="tdt-related-alt">
+				<a href="<?php echo esc_url( home_url( '/' . $alt_slug . '/' ) ); ?>">
+					See the full <?php echo esc_html( get_the_title( $id ) ); ?> alternatives guide &rarr;
+				</a>
+			</p>
+		<?php endif;
+	}
+	?>
+	<div class="tdt-grid">
+		<?php while ( $rel->have_posts() ) { $rel->the_post(); echo tdt_tool_card( get_the_ID() ); } wp_reset_postdata(); // phpcs:ignore ?>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+/* ==================================================== editable sections
+ * Tool pages and discipline archives are rendered by PHP + the theme's
+ * block templates, so Elementor's drag-and-drop can't touch them. This
+ * bridges the gap: the owner builds a section once in Elementor
+ * (Templates -> Add New), then assigns it to a slot in wp-admin under
+ * Tools -> Editable Sections. The section then renders in that spot on
+ * every matching page. Nothing renders until a template is assigned, so
+ * deploying this snippet changes no existing page.
+ * ---------------------------------------------------------------------- */
+
+function tdt_editable_section_slots() {
+	return array(
+		'tool_top'       => array(
+			'label' => 'Above tool content',
+			'where' => 'Shown at the top of every tool page (/tools/...), above the tool details.',
+		),
+		'tool_bottom'    => array(
+			'label' => 'Below tool content',
+			'where' => 'Shown at the bottom of every tool page, after the FAQ and related tools.',
+		),
+		'archive_top'    => array(
+			'label' => 'Top of discipline pages',
+			'where' => 'Shown on every discipline page (/discipline/...) and persona page, above the tool grid.',
+		),
+		'archive_bottom' => array(
+			'label' => 'Bottom of discipline pages',
+			'where' => 'Shown on every discipline page, under the tool grid.',
+		),
+	);
+}
+
+function tdt_editable_sections() {
+	static $v = null;
+	if ( null === $v ) {
+		$v = wp_parse_args(
+			(array) get_option( 'tdt_editable_sections', array() ),
+			array_fill_keys( array_keys( tdt_editable_section_slots() ), '' )
+		);
+	}
+	return $v;
+}
+
+/**
+ * Elementor templates the owner can assign to slots. 'elementor_library'
+ * is Elementor's post type for templates of every kind (section, page,
+ * container).
+ */
+function tdt_elementor_template_options() {
+	$out = array();
+	$ids = get_posts( array(
+		'post_type'      => 'elementor_library',
+		'posts_per_page' => -1,
+		'post_status'    => 'publish',
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+	) );
+	foreach ( $ids as $id ) {
+		$type        = get_post_meta( $id, '_elementor_template_type', true );
+		$label       = $type ? ucfirst( $type ) : 'Template';
+		$out[ $id ]  = get_the_title( $id ) . ' (' . $label . ')';
+	}
+	return $out;
+}
+
+function tdt_render_editable_section( $slot ) {
+	$slots = tdt_editable_section_slots();
+	if ( ! isset( $slots[ $slot ] ) ) { return ''; }
+	$s  = tdt_editable_sections();
+	$id = isset( $s[ $slot ] ) ? (int) $s[ $slot ] : 0;
+	if ( ! $id || 'publish' !== get_post_status( $id ) || 'elementor_library' !== get_post_type( $id ) ) {
+		return '';
+	}
+	if ( ! class_exists( '\Elementor\Plugin' ) ) { return ''; }
+	$frontend = \Elementor\Plugin::$instance->frontend;
+	$html     = '';
+	if ( method_exists( $frontend, 'get_builder_content_for_display' ) ) {
+		$html = $frontend->get_builder_content_for_display( $id, true );
+	} elseif ( method_exists( $frontend, 'get_builder_content' ) ) {
+		$html = $frontend->get_builder_content( $id, true );
+	}
+	if ( '' === trim( (string) $html ) ) { return ''; }
+	return '<div class="tdt-editable-section tdt-editable-section--' . esc_attr( $slot ) . '">' . $html . '</div>';
+}
+
+/* Tool pages: slot above the tool block (before snippet 7's priority-20
+   renderer) and below it (after). The guards mirror snippet 7's own. */
+add_filter( 'the_content', function ( $content ) {
+	if ( ! is_singular( 'tool' ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
+	return tdt_render_editable_section( 'tool_top' ) . $content;
+}, 5 );
+
+add_filter( 'the_content', function ( $content ) {
+	if ( ! is_singular( 'tool' ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
+	return $content . tdt_render_editable_section( 'tool_bottom' );
+}, 25 );
+
+/* Discipline pages: the grid is a [tools_archive] shortcode inside the
+   theme's block template, so wrap that block's output. Skipped in the
+   Elementor editor preview so a preview iframe never shows the slots. */
+add_filter( 'render_block', function ( $html, $block ) {
+	if ( 'core/shortcode' !== ( $block['blockName'] ?? '' ) ) { return $html; }
+	if ( ! is_tax( array( 'tool_category', 'tool_persona' ) ) ) { return $html; }
+	if ( ! is_main_query() || is_admin() ) { return $html; }
+	if ( isset( $_GET['elementor-preview'] ) ) { return $html; }
+	// The grid on a discipline page can be either the [tools_archive]
+	// shortcode (taxonomy templates) or the [tools_browse] shortcode
+	// (the archive-tool template this site actually renders through);
+	// browse blocks can also arrive pre-rendered by the site editor.
+	$raw = isset( $block['innerHTML'] ) ? (string) $block['innerHTML'] : '';
+	if ( false === strpos( $raw, 'tools_archive' )
+		&& false === strpos( $raw, 'tools_browse' )
+		&& false === strpos( $raw, 'tdt-browse' ) ) {
+		return $html;
+	}
+	return tdt_render_editable_section( 'archive_top' ) . $html . tdt_render_editable_section( 'archive_bottom' );
+}, 10, 2 );
+
+
+/**
+ * Also register the option with the Settings API so it can be read and
+ * written through /wp-json/wp/v2/settings (used by automation) and shows
+ * up in the settings REST schema. The admin screen writes it directly
+ * with update_option(), which stays fully compatible with this
+ * registration. The sanitize callback is the single place that decides
+ * what counts as a valid slot value.
+ */
+add_action( 'init', function () {
+	register_setting( 'tdt_editable_sections_group', 'tdt_editable_sections', array(
+		'type'              => 'object',
+		'default'           => array_fill_keys( array_keys( tdt_editable_section_slots() ), '' ),
+		'sanitize_callback' => function ( $value ) {
+			$out = array();
+			foreach ( array_keys( tdt_editable_section_slots() ) as $slot ) {
+				$v = isset( $value[ $slot ] ) ? (int) $value[ $slot ] : 0;
+				$out[ $slot ] = ( $v && 'publish' === get_post_status( $v ) && 'elementor_library' === get_post_type( $v ) ) ? $v : '';
+			}
+			return $out;
+		},
+		'show_in_rest'      => array(
+			'schema' => array(
+				'type'       => 'object',
+				'properties' => array(
+					'tool_top'       => array( 'type' => 'integer' ),
+					'tool_bottom'    => array( 'type' => 'integer' ),
+					'archive_top'    => array( 'type' => 'integer' ),
+					'archive_bottom' => array( 'type' => 'integer' ),
+				),
+			),
+		),
+	) );
+} );
+
+/* Admin screen: Tools -> Editable Sections. */
+add_action( 'admin_menu', function () {
+	add_submenu_page(
+		'edit.php?post_type=tool',
+		'Editable Sections',
+		'Editable Sections',
+		'manage_options',
+		'tdt-editable-sections',
+		'tdt_editable_sections_screen'
+	);
+} );
+
+function tdt_editable_sections_screen() {
+	if ( ! current_user_can( 'manage_options' ) ) { return; }
+
+	if ( isset( $_POST['tdt_editable_sections_submit'] )
+		&& check_admin_referer( 'tdt_editable_sections_save', 'tdt_editable_sections_nonce' ) ) {
+		$in  = isset( $_POST['tdt_editable_sections'] ) && is_array( $_POST['tdt_editable_sections'] )
+			? (array) $_POST['tdt_editable_sections'] : array();
+		$out = array();
+		foreach ( array_keys( tdt_editable_section_slots() ) as $slot ) {
+			$v = isset( $in[ $slot ] ) ? (int) $in[ $slot ] : 0;
+			$out[ $slot ] = ( $v && 'publish' === get_post_status( $v ) && 'elementor_library' === get_post_type( $v ) ) ? $v : '';
+		}
+		update_option( 'tdt_editable_sections', $out );
+		// The slots render into cached pages — purge or the change is
+		// invisible to visitors (LiteSpeed holds HTML for a week).
+		do_action( 'litespeed_purge_all' );
+		echo '<div class="notice notice-success is-dismissible"><p><strong>Saved.</strong> '
+			. 'The new sections are live on every matching page.</p></div>';
+	}
+
+	$s         = tdt_editable_sections();
+	$templates = tdt_elementor_template_options();
+	$slots     = tdt_editable_section_slots();
+	?>
+	<div class="wrap">
+		<h1>Editable Sections</h1>
+		<p>Tool pages and discipline pages are built by PHP, so Elementor can't edit them directly.
+			This screen is the bridge: build a section <strong>once</strong> in
+			<strong>Elementor &rarr; Templates &rarr; Add New</strong> (a Section or Container works best),
+			publish it, then assign it to a slot below. It will render in that spot on every matching page.
+			Leave a slot on <em>&mdash; None &mdash;</em> to keep that spot empty.</p>
+
+		<form method="post" action="">
+			<?php wp_nonce_field( 'tdt_editable_sections_save', 'tdt_editable_sections_nonce' ); ?>
+			<table class="form-table" role="presentation">
+				<?php foreach ( $slots as $slot => $info ) : ?>
+					<tr>
+						<th scope="row"><label for="tdt-es-<?php echo esc_attr( $slot ); ?>"><?php echo esc_html( $info['label'] ); ?></label></th>
+						<td>
+							<select name="tdt_editable_sections[<?php echo esc_attr( $slot ); ?>]" id="tdt-es-<?php echo esc_attr( $slot ); ?>" style="min-width:320px">
+								<option value="">&mdash; None &mdash;</option>
+								<?php foreach ( $templates as $tid => $tlabel ) : ?>
+									<option value="<?php echo (int) $tid; ?>" <?php selected( (int) $s[ $slot ], $tid ); ?>><?php echo esc_html( $tlabel ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<p class="description"><?php echo esc_html( $info['where'] ); ?></p>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+			</table>
+			<p class="submit">
+				<button type="submit" name="tdt_editable_sections_submit" class="button button-primary">Save sections</button>
+			</p>
+		</form>
+
+		<?php if ( ! $templates ) : ?>
+			<div class="notice notice-info"><p>No Elementor templates yet.
+				Create one first: <strong>Elementor &rarr; Templates &rarr; Add New</strong>.</p></div>
+		<?php endif; ?>
+	</div>
+	<?php
+}
 
 

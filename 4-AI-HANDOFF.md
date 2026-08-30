@@ -22,7 +22,7 @@ drawbacks, not just strengths. Never remove or soften this to inflate tool count
 |---|---|
 | Host | Hostinger, WordPress |
 | Theme | Hostinger AI theme (barely used — all logic is in snippets) |
-| Page builder | Elementor, with 15 custom native widgets |
+| Page builder | Elementor, with 19 custom native widgets |
 | Fields | Advanced Custom Fields **FREE** — no PRO, no Repeaters, no Options Pages |
 | Code | **Code Snippets plugin** — all custom PHP lives here, not in theme files |
 | Cache | LiteSpeed |
@@ -66,10 +66,11 @@ POST https://thedesigntools.site/wp-json/tdt/v1/purge
 | # | Name | Contains |
 |---|---|---|
 | 5 | Tool post type, taxonomies & fields | Tool CPT + ACF field definitions |
-| 7 | Tool rendering | Cards, single-tool template, shortcodes, `/tdt/v1/browse` endpoint |
-| 9 | Design system v2 | **All CSS**, mobile nav, discipline grid |
+| 329 | Tool rendering (discipline switcher) | **ACTIVE.** Cards, single-tool template, shortcodes, `/tdt/v1/browse` endpoint, discipline switcher, and the **Sponsored Placements** engine: `tdt_ad_slots()` / `tdt_ad_tool_for()` read option `tdt_ad_slots` (`show_featured` / `show_essential_ai` → `{tool_id, show_open}`); `curated_section` injects the sponsored card after the 3rd organic card. Admin screen: **Tools → Sponsored Placements** (`tdt_ads_screen`). Deploy via `deploy_snippet.py --snippet 329 scripts-wp/snippet_ui.php`. |
+| 322 | Elementor widgets (SVG category tiles) | **ACTIVE.** 19 custom widgets + Editable Sections. Deploy via `deploy_snippet.py --snippet 322 scripts-wp/snippet_elementor.php`. |
+| 333 | Design system v2 (SEO components) | **ACTIVE.** **All CSS**, mobile nav, discipline grid, SVG tiles. Deploy via `deploy_snippet.py --snippet 333 scripts-wp/snippet_css_v2.php`. |
 | 10 | SEO | Meta tags, structured data |
-| 11 | Elementor widgets | The 15 custom widgets |
+| 7 / 9 / 11 | Tool rendering / Design system / Elementor widgets | **STALE, INACTIVE copies** — do not deploy here. The live set is 329 / 333 / 322; re-sync repo files from those ids before deploying. |
 | 12 | Verification files | Search-engine ownership files |
 | 13 | Google Analytics 4 | Consent-gated GA4 |
 | 14 | Security hardening | Rate limiting, XML-RPC, headers |
@@ -486,7 +487,9 @@ second.
 
 `scripts-wp/deploy_snippet.py` now does all of this automatically: back up the
 live snippet, push, health-check, purge twice, then re-check against non-busted
-URLs, and restore the backup if anything stops returning 200.
+URLs, and restore the backup if anything stops returning 200. To deploy a
+single snippet: `python3 scripts-wp/deploy_snippet.py --snippet <id> <path> [label]`
+(default behaviour without args is unchanged).
 
 ### 27. Never route HTML through a shortcode attribute
 The Curation Standard widget built a shortcode *string* and ran `esc_attr()` on
