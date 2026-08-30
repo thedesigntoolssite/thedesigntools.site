@@ -71,7 +71,7 @@ add_action( 'wp_footer', function () {
 	$ga_id = TDT_GA4_ID;
 	?>
 	<div class="tdt-consent" id="tdt-consent" hidden>
-		<p>We'd like to use Google Analytics to understand how people use this site — which pages get read, roughly how visitors arrive. No advertising, no personal profile, nothing shared with anyone else. Nothing loads unless you say yes.</p>
+		<p>We'd like to use Google Analytics to understand how people use this site — which pages get read, roughly how visitors arrive — and Google AdSense to show a small number of clearly-labelled ads. No personal profile, nothing shared with anyone else. Nothing loads unless you say yes.</p>
 		<div class="tdt-consent__actions">
 			<button type="button" class="tdt-consent__decline" id="tdt-consent-decline">Decline</button>
 			<button type="button" class="tdt-consent__accept" id="tdt-consent-accept">Accept</button>
@@ -81,11 +81,11 @@ add_action( 'wp_footer', function () {
 	<script>
 	(function(){
 		var GA_ID = '<?php echo esc_js( $ga_id ); ?>';
-		var STORAGE_KEY = 'tdt_consent_analytics';
+		var STORAGE_KEY = 'tdt_consent'; // shared with the AdSense snippet; renamed so returning visitors are re-asked once with copy that covers ads
 		var banner = document.getElementById('tdt-consent');
 
 		function loadGA(){
-			gtag('consent', 'update', { 'analytics_storage': 'granted' });
+			gtag('consent', 'update', { 'analytics_storage': 'granted', 'ad_storage': 'granted', 'ad_user_data': 'granted', 'ad_personalization': 'granted' });
 			var s = document.createElement('script');
 			s.async = true;
 			s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;

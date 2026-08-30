@@ -72,7 +72,8 @@ POST https://thedesigntools.site/wp-json/tdt/v1/purge
 | 10 | SEO | Meta tags, structured data |
 | 7 / 9 / 11 | Tool rendering / Design system / Elementor widgets | **STALE, INACTIVE copies** — do not deploy here. The live set is 329 / 333 / 322; re-sync repo files from those ids before deploying. |
 | 12 | Verification files | Search-engine ownership files |
-| 13 | Google Analytics 4 | Consent-gated GA4 |
+| 13 | Google Analytics 4 | Consent-gated GA4 — storage key is now `tdt_consent` (shared with AdSense; renamed 30 Aug 2026 so returning visitors re-consent once with copy that covers ads); accept also grants `ad_storage` etc. Banner copy mentions clearly-labelled ads. |
+| 335 | Google AdSense (consent-gated) | Loader (`adsbygoogle.js?client=ca-pub-5640810074240195`) injected into `<head>` only when `localStorage.tdt_consent === 'granted'`. No ad units yet: owner enables Auto ads or adds manual `<ins>` units in the AdSense dashboard. Repo copy: `scripts-wp/snippet_adsense.php`. |
 | 14 | Security hardening | Rate limiting, XML-RPC, headers |
 | 15 | Editable content | `tdt_faq` and `tdt_alt` post types |
 | 22 | Backup status helper | Read-only view of what UpdraftPlus has written to disk |

@@ -266,6 +266,30 @@ What makes these posts work, based on the ones already written:
 
 ---
 
+## 4e. Display ads (Google AdSense)
+
+The AdSense loader is already on the site, but **it shows nothing until you turn
+ads on** — that part happens in Google's dashboard, not here:
+
+1. Sign in at **adsense.google.com** and finish the site approval if you
+   haven't.
+2. Turn on **Auto ads** (AdSense → Ads → By site). Google then picks where ads
+   appear.
+   - **Watch the directory grids.** Auto ads can inject in-feed/in-article ads
+     into the tool cards. The site's promise is that paid placements are always
+     labelled and never sit inside the editorial listings — if you see an ad
+     inside a tools grid, disable the in-feed and in-article formats in Auto
+     ads settings, or switch to manual ad units placed by you instead.
+3. Or add **manual ad units**: create a unit in AdSense, copy the
+   `<ins class="adsbygoogle">` code, and paste it into the page with
+   Elementor (an HTML block) wherever a labelled placement should sit.
+
+**Nothing loads until a visitor accepts the consent banner.** The banner now
+says analytics *and* clearly-labelled ads; declining shows no ads at all, and
+the privacy policy explains AdSense and its cookies.
+
+---
+
 ## 5. Editing page layouts (Elementor)
 
 Every page on the site is built in Elementor with **native custom widgets** —
