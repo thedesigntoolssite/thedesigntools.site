@@ -1,13 +1,79 @@
 // The Design Tools — stylesheet v2: refined UX with grain texture, better hierarchy
 // Inspired by toools.design but optimized for directory & affiliate conversion
 
+/**
+ * Ship a large stylesheet as a cacheable file instead of inline on every page.
+ *
+ * The design system alone is ~106 KB of CSS, and it was re-sent inline with
+ * every single page view — roughly a third of a tool page's HTML, uncacheable
+ * because it lives in the document. Written once to uploads under a
+ * content-hashed filename, it downloads on the first page and comes from the
+ * browser cache on every page after. The hash in the name means an edit here
+ * busts that cache by itself.
+ *
+ * Every failure path falls back to the original inline output, so a read-only
+ * uploads directory or a failed write degrades to "exactly as before" rather
+ * than to an unstyled site.
+ */
+if ( ! function_exists( 'tdt_emit_css' ) ) {
+	function tdt_emit_css( $key, $css ) {
+		$css = trim( $css );
+		if ( '' === $css ) {
+			return;
+		}
+		$inline = '<style id="tdt-' . esc_attr( $key ) . '">' . $css . '</style>' . "\n";
+
+		$up = wp_get_upload_dir();
+		if ( empty( $up['basedir'] ) || ! empty( $up['error'] ) ) {
+			echo $inline; // phpcs:ignore
+			return;
+		}
+
+		$dir  = $up['basedir'] . '/tdt-css';
+		$name = $key . '-' . substr( md5( $css ), 0, 12 ) . '.css';
+		$path = $dir . '/' . $name;
+
+		if ( ! file_exists( $path ) ) {
+			if ( ! wp_mkdir_p( $dir ) ) {
+				echo $inline; // phpcs:ignore
+				return;
+			}
+			// Write under a temporary name and rename into place, so a
+			// concurrent request can never link a half-written stylesheet.
+			$tmp = $path . '.' . getmypid() . '.tmp';
+			if ( false === file_put_contents( $tmp, $css ) || ! @rename( $tmp, $path ) ) { // phpcs:ignore
+				@unlink( $tmp ); // phpcs:ignore
+				echo $inline; // phpcs:ignore
+				return;
+			}
+			// Drop older builds of this same stylesheet.
+			foreach ( (array) glob( $dir . '/' . $key . '-*.css' ) as $old ) {
+				if ( $old !== $path ) {
+					@unlink( $old ); // phpcs:ignore
+				}
+			}
+		}
+
+		if ( ! is_readable( $path ) || filesize( $path ) < 1 ) {
+			echo $inline; // phpcs:ignore
+			return;
+		}
+
+		printf(
+			'<link rel="stylesheet" id="tdt-%s-css" href="%s" media="all">' . "\n",
+			esc_attr( $key ),
+			esc_url( $up['baseurl'] . '/tdt-css/' . $name )
+		);
+	}
+}
+
 add_action( 'wp_head', function () {
 	/* Self-hosted variable faces, resolved from the media library rather than
 	   hard-coded IDs. Guarded so deactivating the font snippet degrades to the
 	   fallback stack instead of fataling. */
 	$fonts = function_exists( 'tdt_font_urls' ) ? tdt_font_urls() : array();
+	ob_start();
 	?>
-<style id="tdt-design-system-v2">
 <?php if ( ! empty( $fonts['inter-var-latin'] ) ) : ?>
 /* One file per family covering every weight — 69 KB for both, against 195 KB
    for the three static DM Sans TTFs this replaces. font-display:swap so text
@@ -89,6 +155,8 @@ add_action( 'wp_head', function () {
      background flipped to near-white while its text stayed white. */
   --solid:#171717;          /* high-contrast pill: Submit a Tool, active chips */
   --solid-ink:#FFFFFF;
+  --cta:#1E40AF;            /* brand-blue primary pills (Newsletter, hero CTAs, search Go) */
+  --cta-ink:#FFFFFF;
   --header-bg:rgba(255,255,255,.78);
   --header-line:rgba(255,255,255,.9);
   --header-hover:rgba(23,23,23,.05);
@@ -209,6 +277,8 @@ add_action( 'wp_head', function () {
   --glass-line:rgba(255,255,255,.09);
   --solid:#E9ECF4;
   --solid-ink:#0B0D12;
+  --cta:#1E40AF;
+  --cta-ink:#FFFFFF;
   --header-bg:rgba(26,33,48,.72);
   --header-line:rgba(255,255,255,.10);
   --header-hover:rgba(255,255,255,.07);
@@ -467,14 +537,25 @@ body[class]{
    (Physical Product Design, Architecture, Design Systems & UI Kits,
    Cross-Discipline) were reachable only from the mobile menu. */
 .tdt-nav-dropdown{ position:relative; }
+/* Plain, text-style trigger — same look as All Tools / Inspiration / Blog.
+   It's a real <button>, which otherwise falls through to Elementor's global
+   kit button background-color (kit-394, solid accent blue) since that rule
+   is more specific than a bare class selector — hence !important here,
+   where every other plain nav link needs none. */
 .tdt-nav-dropdown__trigger{
   display:inline-flex; align-items:center; gap:6px;
-  font:inherit; font-size:13px; font-weight:550; color:var(--ink-2);
-  background:none; border:none; cursor:pointer;
+  font:inherit; font-size:13px; font-weight:550; color:var(--ink-2)!important;
+  background:none!important; border:none; cursor:pointer;
   padding:8px 13px; border-radius:var(--r-sm); transition:all .15s; }
 .tdt-nav-dropdown__trigger svg{ transition:transform .18s ease; flex:0 0 auto; }
 .tdt-nav-dropdown__trigger:hover,
-.tdt-nav-dropdown.is-open .tdt-nav-dropdown__trigger{ background:rgba(23,23,23,.05); color:var(--ink); }
+.tdt-nav-dropdown.is-open .tdt-nav-dropdown__trigger{ background:var(--header-hover)!important; color:var(--ink)!important; }
+/* No blue ring on the menu triggers: the open state (neutral fill + rotated
+   chevron) plus aria-expanded already communicate everything, and a 2px
+   accent outline on the pill reads as a highlight error. Keyboard focus gets
+   the same quiet neutral fill as hover instead. */
+.tdt-nav-dropdown__trigger:focus,
+.tdt-nav-dropdown__trigger:focus-visible{ outline:none; box-shadow:none; background:var(--header-hover)!important; color:var(--ink)!important; }
 .tdt-nav-dropdown.is-open .tdt-nav-dropdown__trigger svg{ transform:rotate(180deg); }
 .tdt-nav-dropdown__menu{
   position:absolute; top:calc(100% + 8px); left:0; z-index:60;
@@ -498,13 +579,15 @@ body[class]{
   font-size:var(--fs-2xs); color:var(--sub); line-height:1.5;
 }
 .tdt-nav-dropdown__note a{
-  color:var(--accent)!important; text-decoration:underline;
+  color:var(--ink-2)!important; text-decoration:underline;
   text-underline-offset:2px; padding:0!important; display:inline!important;
 }
+.tdt-nav-dropdown__note a:hover{ color:var(--ink)!important; }
 .tdt-nav-dropdown__menu a{
   font-size:13px!important; font-weight:550!important; padding:9px 12px!important;
   border-radius:var(--r-sm)!important; color:var(--ink-2)!important; }
-.tdt-nav-dropdown__menu a:hover{ background:var(--oss-bg)!important; color:var(--ink)!important; }
+.tdt-nav-dropdown__menu a:hover{ background:var(--header-hover)!important; color:var(--ink)!important; }
+.tdt-nav-dropdown__menu a:focus-visible{ outline:none; box-shadow:none; background:var(--header-hover)!important; color:var(--ink)!important; }
 
 /* ---------- iframe-embedded tools: escape the 700px content cap ----------
    Same bug as the CMF/invoice tool shells: any direct child of the theme's
@@ -629,8 +712,56 @@ body[class]{
 .tdt-card__logo--dash{ font-size:24px; font-weight:300; color:var(--faint); }
 /* When a favicon 404s the img removes itself and this monogram takes over,
    so a tile is never left blank. */
+/* ---- Search results: what kind of thing each result is ------------------
+   Added by tdt-search-result-types-js (snippet 329) on the search page only.
+   Three weights, quietest to loudest: an article is the default and takes the
+   neutral surface, a prompt takes the green already used for free tools, and a
+   tool takes the accent, because a tool listing is what someone searching a
+   tool directory is usually after. Every colour comes from a token that has a
+   dark-mode value, so the badges follow the theme. */
+.tdt-restype{
+  display:inline-block; margin:0 0 7px; padding:3px 9px;
+  border-radius:5px; font-size:10px; font-weight:700;
+  letter-spacing:.07em; text-transform:uppercase; line-height:1.5;
+  background:var(--canvas); color:var(--sub);
+}
+.tdt-restype--tool{ background:color-mix(in srgb, var(--accent) 13%, transparent); color:var(--accent); }
+.tdt-restype--prompt{ background:var(--free-bg); color:var(--free); }
+
+/* ---- Browse filters, folded away on phones ------------------------------
+   Injected by tdt-browse-filters-mobile (snippet 329). The toggle exists only
+   under 768px; above it the rules below never apply and the bar renders as it
+   always has. If the script does not run, neither class is ever set and the
+   bar stays open — the pre-existing behaviour. */
+.tdt-filters-toggle{ display:none; }
+@media (max-width: 767px){
+  .tdt-filters-toggle{
+    display:inline-flex; align-items:center; gap:8px;
+    margin:0 0 12px; padding:10px 16px;
+    background:var(--paper); color:var(--ink);
+    border:1.5px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+    border-radius:999px; font:inherit; font-size:14px; font-weight:600;
+    cursor:pointer;
+  }
+  .tdt-filters-toggle__n{
+    min-width:20px; padding:1px 7px; border-radius:999px;
+    background:var(--accent); color:var(--accent-ink);
+    font-size:12px; font-weight:700; text-align:center;
+  }
+  .tdt-filters-toggle__caret{ transition:transform .18s; color:var(--sub); }
+  .is-filters-open .tdt-filters-toggle__caret{ transform:rotate(90deg); }
+  .is-filters-collapsed .tdt-browse__bar{ display:none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .tdt-filters-toggle__caret{ transition:none; }
+}
+
 .tdt-card__logo.no-logo::after{
   content:attr(data-initial); font-weight:700; font-size:22px; color:var(--ink-2); }
+/* Our own tools carry two initials rather than one (see tdt_tool_card, which
+   adds this class): step the size down and tighten the tracking so "CM" sits
+   in the tile the way a single letter does. */
+.tdt-card__logo--duo.no-logo::after{ font-size:17px; letter-spacing:-.02em; }
 .tdt-card__logo img{ width:30px; height:30px; object-fit:contain; display:block; }
 .tdt-card__initial{ font-weight:700; font-size:22px; color:var(--ink-2); }
 
@@ -662,10 +793,10 @@ body[class]{
 .tdt-tag--free{ background:var(--free-bg); color:var(--free); }
 .tdt-tag--freemium{ background:#EFF3FF; color:var(--accent); }
 .tdt-tag--paid,.tdt-tag--onetime{ background:#F1F1F3; color:var(--sub); }
-.tdt-tag--deal{ background:var(--deal-bg); color:var(--deal); font-weight:750; }
-.tdt-tag--sponsored{ background:var(--sponsored-bg); color:var(--sponsored); font-weight:750; }
+.tdt-tag--deal{ background:var(--deal-bg); color:var(--deal); }
+.tdt-tag--sponsored{ background:var(--sponsored-bg); color:var(--sponsored); }
 .tdt-tag--oss{ background:var(--oss-bg); color:var(--oss); }
-.tdt-tag--inhouse{ background:var(--inhouse-bg); color:var(--accent); font-weight:750; }
+.tdt-tag--inhouse{ background:var(--inhouse-bg); color:var(--accent); }
 /* Tags sitting on a tinted cover need to hold their own against an arbitrary
    hue behind them, so they get an opaque-ish backing and a hairline ring. */
 .tdt-card__tags .tdt-tag{ box-shadow:0 1px 2px rgba(23,23,23,.10), inset 0 0 0 1px rgba(255,255,255,.6); }
@@ -744,7 +875,15 @@ body[class]{
 .tdt-filter-group__label{ display:block; font-size:11px; font-weight:650;
   text-transform:uppercase; letter-spacing:.06em; color:var(--faint); margin-bottom:8px; }
 .tdt-filters{ display:flex; gap:7px; flex-wrap:wrap; }
-.tdt-chip{ font:inherit; font-size:var(--fs-xs); font-weight:var(--fw-medium);
+/* .tdt-chip.tdt-chip (class doubled, not a typo): the Elementor kit's
+   global button style (.elementor-kit-394 button) is one class + one type
+   selector, which out-specifies a plain .tdt-chip rule for <button>-tag
+   chips — they rendered in the kit's accent blue with white text instead
+   of the paper background, and hover only swapped the background (kept
+   the kit's white text), making the label unreadable against the pale
+   hover fill. Doubling the class matches specificity without !important
+   or depending on a wrapping container class that not every chip has. */
+.tdt-chip.tdt-chip{ font:inherit; font-size:var(--fs-xs); font-weight:var(--fw-medium);
   padding:7px 13px; border-radius:999px;
   border:1px solid var(--control-line); background:var(--paper); color:var(--ink-2);
   cursor:pointer; transition:all .15s; }
@@ -765,6 +904,50 @@ body[class]{
    zero-result combination. Same fix as the swatch tray's [hidden] rule
    elsewhere in this file. */
 .tdt-load-more[hidden]{ display:none; }
+
+/* ---------- step 1: directory sidebar layout + new filter controls ----------
+   Desktop gets the spec's left-sidebar filters (sticky) with the results grid
+   on the right. Below 1024px everything stacks exactly as before, and the
+   phone-only filters toggle keeps working — it inserts itself before the bar
+   whatever its parent is. */
+@media (min-width:1024px){
+  .tdt-browse__layout{ display:flex; gap:28px; align-items:flex-start; }
+  .tdt-browse__bar{ flex:0 0 264px; margin-bottom:0; }
+  .tdt-browse__main{ flex:1 1 auto; min-width:0; }
+  .tdt-browse__main .tdt-count{ margin-top:2px; }
+}
+.tdt-search-input{ width:100%; box-sizing:border-box; font:inherit; font-size:var(--fs-sm,13px);
+  padding:9px 12px; border:1px solid var(--control-line); border-radius:var(--r-sm,8px);
+  background:var(--paper); color:var(--ink); }
+.tdt-search-input:focus{ outline:none; border-color:var(--accent); }
+.tdt-search-input::placeholder{ color:var(--faint); }
+.tdt-price-slider{ display:flex; align-items:center; gap:10px; }
+.tdt-price-slider input[type=range]{ flex:1 1 auto; min-width:0; accent-color:var(--accent,#2454FF); }
+.tdt-price-slider__val{ flex:0 0 auto; font-size:var(--fs-sm,13px); color:var(--ink-2); min-width:86px; text-align:right; }
+/* Verified / warning badges on cards (tdt_verified_badge(), snippet_price_verify). */
+.tdt-tag--verified{ background:color-mix(in srgb, #067a52 12%, transparent); color:#067a52; }
+.tdt-tag--warn{ background:color-mix(in srgb, #9A4708 12%, transparent); color:var(--deal,#9A4708); }
+
+/* ---------- step 1: single-tool tabs + at-a-glance ---------- */
+.tdt-tool__checked{ font-size:var(--fs-sm,13px); color:var(--sub,#71717A); margin:6px 0 0; }
+.tdt-glance{ border:1px solid var(--line,#E6E6E6); border-radius:var(--r-md,12px);
+  background:var(--paper,#fff); padding:14px 16px; margin:18px 0; }
+.tdt-glance__title{ display:block; font-size:11px; font-weight:650; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--faint); margin-bottom:8px; }
+.tdt-glance ul{ list-style:none; margin:0; padding:0; display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px 16px; }
+.tdt-glance li{ display:flex; flex-direction:column; gap:2px; font-size:var(--fs-sm,13px); }
+.tdt-glance li span{ color:var(--sub,#71717A); font-size:12px; }
+.tdt-glance li b{ color:var(--ink,#171717); font-weight:600; }
+.tdt-glance__fix{ display:inline-block; margin-top:10px; font-size:var(--fs-sm,13px); }
+.tdt-tabs{ display:flex; gap:8px; margin:22px 0 16px; border-bottom:1px solid var(--line,#E6E6E6); padding-bottom:10px; }
+.tdt-tab{ font:inherit; font-size:var(--fs-sm,13px); font-weight:600; padding:8px 16px;
+  border:1px solid var(--control-line); border-radius:999px; background:var(--paper);
+  color:var(--ink-2); cursor:pointer; }
+.tdt-tab.is-active{ background:var(--solid); border-color:var(--solid); color:var(--solid-ink); }
+/* Panels are all visible without JS (SEO + no-JS fallback); the footer script
+   adds .is-tabs, and only then do inactive panels hide. */
+.tdt-tool.is-tabs .tdt-tabpanel:not(.is-active){ display:none; }
 
 /* Breadcrumb trail — inserted client-side directly before the page's H1
    (see tdt_get_breadcrumbs()/wp_footer in snippet_seo.php). A BreadcrumbList
@@ -837,7 +1020,15 @@ body[class]{
 .tdt-pros h3,.tdt-cons h3{ font-size:11px!important; text-transform:uppercase; letter-spacing:.07em;
   margin:0 0 12px!important; font-weight:700!important; }
 .tdt-pros h3{ color:var(--free); }
-.tdt-cons h3{ color:var(--deal); }
+/* Was var(--deal) — the same warm/warning tone used for Discount badges.
+   Next to the green Strengths heading that read as a red flag before anyone
+   had read a word of the actual (usually mild) content. Neutral ink now:
+   this is informational, not a warning. Tool makers are the site's main
+   client base and the label above this ("Drawbacks" → "Keep in mind" in
+   snippet_ui.php / snippet_elementor.php) got the same softening 16 Sep 2026
+   — content stays fully honest, only the framing changed. See 2-BUSINESS-PLAN.md
+   ("the moat") for why the substance itself is not up for negotiation. */
+.tdt-cons h3{ color:var(--ink-2); }
 .tdt-pros ul,.tdt-cons ul{ margin:0; padding-left:18px; }
 .tdt-pros li,.tdt-cons li{ font-size:13px; line-height:1.55; color:var(--ink-2); margin-bottom:7px; }
 .tdt-related-title{ margin-top:48px!important; padding-top:28px; border-top:1px solid var(--line); }
@@ -1008,7 +1199,7 @@ body[class]{
 /* ---------- footer: scannable, trustful ---------- */
 .site-footer{ background:var(--footer-bg)!important; }
 .tdt-footer-inner{ max-width:var(--max); margin:0 auto; padding:var(--rhythm) var(--gutter) calc(var(--rhythm) * 0.44);
-  display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:36px; }
+  display:grid; grid-template-columns:1.2fr 1fr 1fr 1fr 1fr; gap:32px; }
 /* A second heading inside one column needs separating from the list above it,
    otherwise "About" reads as another link rather than a new group. */
 .tdt-footer-h3--spaced{ margin-top:22px !important; }
@@ -1429,12 +1620,15 @@ body:has(.tdt-app) .wp-block-post-title{
 .tdt-vh{ position:absolute!important; width:1px; height:1px; padding:0; margin:-1px;
   overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
 
+/* background/color need !important for the same reason as
+   .tdt-nav-dropdown__trigger above: this is a real <button>, so without it
+   Elementor's global kit rule (kit-394) fills it solid accent blue at rest. */
 .tdt-search-toggle{ display:inline-flex; align-items:center; justify-content:center;
   width:36px; height:36px; padding:0; border-radius:999px; cursor:pointer;
-  border:1px solid transparent; background:none; color:var(--ink-2);
+  border:1px solid transparent; background:none!important; color:var(--ink-2)!important;
   transition:background .15s, color .15s, border-color .15s; }
 .tdt-search-toggle svg{ width:18px; height:18px; }
-.tdt-search-toggle:hover{ background:var(--wash); color:var(--ink); border-color:var(--control-line); }
+.tdt-search-toggle:hover{ background:var(--wash)!important; color:var(--ink)!important; border-color:var(--control-line); }
 .tdt-search-toggle[aria-expanded="true"]{ background:var(--solid); border-color:var(--solid); color:var(--solid-ink); }
 .tdt-search-toggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
@@ -1468,6 +1662,28 @@ body:has(.tdt-app) .wp-block-post-title{
 .tdt-mobile-nav__search{ margin-bottom:14px; }
 .tdt-mobile-nav__search .tdt-search-form{ box-shadow:none; }
 .tdt-mobile-nav__search .tdt-search-form__go{ padding:0 14px; }
+
+/* Instant search dropdown (header CMD+K). The form only becomes a positioning
+   context while open, so the closed header is untouched. */
+.tdt-search-form.has-drop{ position:relative; }
+.tdt-search-drop{ position:absolute; z-index:200; top:calc(100% + 8px); left:0; right:0;
+  background:var(--paper); border:1px solid var(--line); border-radius:var(--r-md,12px);
+  box-shadow:0 18px 44px rgba(23,23,23,.16); padding:10px 10px 6px; max-height:min(420px,70vh);
+  overflow-y:auto; text-align:left; }
+.tdt-search-drop[hidden]{ display:none; }
+.tdt-search-drop__label{ font-size:11px; font-weight:650; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--faint); margin:8px 6px 4px; }
+.tdt-search-drop__label:first-child{ margin-top:2px; }
+.tdt-search-drop ul{ list-style:none; margin:0; padding:0; }
+.tdt-search-drop li a{ display:flex; align-items:center; gap:9px; padding:7px 8px;
+  border-radius:8px; color:var(--ink); text-decoration:none; font-size:var(--fs-sm,13px); }
+.tdt-search-drop li a:hover{ background:var(--wash); color:var(--accent); }
+.tdt-search-drop li img{ width:22px; height:22px; border-radius:5px; flex:0 0 auto; object-fit:contain; }
+.tdt-search-drop__empty{ font-size:var(--fs-sm,13px); color:var(--sub); margin:4px 6px 8px; }
+.tdt-search-drop__all{ display:block; margin-top:6px; padding:9px 8px 7px;
+  border-top:1px solid var(--line); font-size:var(--fs-sm,13px); font-weight:600;
+  color:var(--accent); text-decoration:none; }
+.tdt-search-drop__all:hover{ text-decoration:underline; }
 
 /* ---------- in-body tool links + related reading ---------- */
 /* Distinguishable from ordinary prose links without shouting: a reader should
@@ -1536,9 +1752,12 @@ body:has(.tdt-app) .wp-block-post-title{
 .tdt-hamburger:hover{ background:var(--wash); }
 .tdt-hamburger span{ width:20px; height:2px; background:var(--ink); border-radius:1px;
   transition:all .3s; display:block; }
-/* Open state: solid, so the close X is unmistakable in either theme. */
-.tdt-hamburger.is-open{ background:var(--solid); border-color:var(--solid); }
-.tdt-hamburger.is-open span{ background:var(--solid-ink); }
+/* Standard light icon in both states: plain bordered square with ink bars.
+   Beats Elementor's kit-wide button rule (.elementor-kit-394 button) which
+   otherwise paints this <button> solid accent-blue (#2454FF). */
+.tdt-hamburger:not(.is-open){ background:var(--paper)!important; border-color:var(--control-line)!important; background-color:var(--paper)!important; }
+.tdt-hamburger.is-open{ background:var(--paper)!important; border-color:var(--control-line)!important; background-color:var(--paper)!important; }
+.tdt-hamburger.is-open span{ background:var(--ink)!important; }
 .tdt-hamburger.is-open span:nth-child(1){ transform:rotate(45deg) translate(5px,5px); }
 .tdt-hamburger.is-open span:nth-child(2){ opacity:0; }
 .tdt-hamburger.is-open span:nth-child(3){ transform:rotate(-45deg) translate(5px,-5px); }
@@ -1577,7 +1796,7 @@ body:has(.tdt-mobile-nav.is-open) .site-header::after{
 body.nav-open{ overflow:hidden; }
 .tdt-mobile-nav a{ display:block; padding:12px 16px; color:var(--ink)!important;
   border-bottom:1px solid var(--line); font-weight:500; }
-.tdt-mobile-nav a:hover{ background:rgba(23,23,23,.05); }
+.tdt-mobile-nav a:hover{ background:var(--header-hover); }
 /* Section labels in the mobile drawer. The list was 22 flat links with no
    grouping — everything looked equally important, which is the same as
    nothing being important. Labels give it scannable structure. */
@@ -1592,7 +1811,7 @@ body.nav-open{ overflow:hidden; }
   background:var(--solid); color:var(--solid-ink)!important;
   text-align:center; font-weight:600;
 }
-.tdt-mobile-nav a.tdt-mobile-nav__cta:hover{ background:var(--accent); }
+.tdt-mobile-nav a.tdt-mobile-nav__cta:hover{ background:var(--solid); opacity:.88; }
 /* Collapsible groups in the drawer. Before this, "Browse by discipline"
    (9 links) and "Built by us" (6 links) were dumped flat — 15 of the
    drawer's 26 links, over half of it, needing 2.2 screens of scroll to
@@ -1600,15 +1819,24 @@ body.nav-open{ overflow:hidden; }
    Built by Us ▾; this is the same disclosure on mobile via accordion
    instead of a hover dropdown, so the two finally match instead of one
    being progressive and the other dumping everything at once. */
+/* Minimal like the other rows: transparent surface, ink text. Beats
+   Elementor's kit-wide button rule (.elementor-kit-394 button), which
+   otherwise paints these <button>s solid accent-blue with white text. */
 .tdt-mobile-nav__group-trigger{
   width:100%; display:flex; align-items:center; justify-content:space-between;
-  padding:12px 16px; background:none; border:none; border-bottom:1px solid var(--line);
-  font:inherit; font-weight:500; font-size:15px; color:var(--ink); cursor:pointer;
+  padding:12px 16px; background:none!important; background-color:transparent!important; border:none; border-bottom:1px solid var(--line);
+  font:inherit; font-weight:500; font-size:15px; color:var(--ink)!important; cursor:pointer;
   text-align:left;
 }
-.tdt-mobile-nav__group-trigger:hover{ background:rgba(23,23,23,.05); }
+.tdt-mobile-nav__group-trigger:hover{ background:var(--header-hover); }
+.tdt-mobile-nav__group-trigger:focus,
+.tdt-mobile-nav__group-trigger:focus-visible{ outline:none; box-shadow:none; background:var(--header-hover); }
+/* Open state keeps the same wash other rows show on hover/tap, but
+   persistent while expanded — plus a heavier label and a darker chevron —
+   so the open section reads as active instead of identical to closed. */
+.tdt-mobile-nav__group-trigger[aria-expanded="true"]{ background:var(--header-hover)!important; background-color:var(--header-hover)!important; font-weight:600; }
 .tdt-mobile-nav__chevron{ flex:0 0 auto; transition:transform .2s ease; color:var(--faint); }
-.tdt-mobile-nav__group-trigger[aria-expanded="true"] .tdt-mobile-nav__chevron{ transform:rotate(180deg); }
+.tdt-mobile-nav__group-trigger[aria-expanded="true"] .tdt-mobile-nav__chevron{ transform:rotate(180deg); color:var(--sub); }
 .tdt-mobile-nav__group-panel{ display:none; }
 .tdt-mobile-nav__group-panel.is-open{ display:block; }
 /* Nested links keep their own border-bottom rule from .tdt-mobile-nav a;
@@ -1670,6 +1898,11 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-tm-notice{ font-size:12px; line-height:1.6; color:var(--sub);
   max-width:70ch; margin:0; }
 .tdt-footer-bottom p{ margin:0; }
+/* Bottom-line links (legal row + AI-agent files) had no footer rule, so they
+   fell through to the default blue link color on the dark footer. Same
+   treatment as the footer columns above. */
+.tdt-footer-bottom a{ color:var(--footer-link)!important; }
+.tdt-footer-bottom a:hover{ color:var(--footer-ink)!important; }
 .tdt-footer-tm{ margin-top:8px!important; font-size:11px; line-height:1.55;
   opacity:.75; max-width:80ch; margin-inline:auto!important; }
 .tdt-tool .tdt-tm-notice{ margin:28px auto 0; padding-top:18px;
@@ -1891,8 +2124,28 @@ a.tdt-llm-row:hover{ background:var(--line-2); }
 .tdt-form-msg--ok{ background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46; }
 .tdt-form-msg--err{ background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; }
 
-</style>
-<?php } , 99 );
+/* ==================== ADVERTISE INQUIRY FORM ====================
+   Reuses .tdt-form-group (inputs/labels, already styled above) and
+   .tdt-form-submit (the Submit-a-Tool button) directly — only the parts
+   unique to this form's markup (container, 2-col row, status message)
+   needed new rules. */
+.tdt-adv-contact{ background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--r-lg); padding:28px; margin-top:8px; max-width:620px; }
+.tdt-adv-form__row--2col{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.tdt-adv-form__submit{ width:100%; background:var(--accent,#2454FF); color:var(--accent-ink,#fff); }
+/* Base .tdt-form-submit is solid-black with an accent hover; the advertise
+   form's main action uses the corp blue instead, like the Claim-a-slot CTA
+   right above it. Filter (not a second background) gives the hover feedback
+   since base and hover share the same background. */
+.tdt-adv-form__submit:hover{ background:var(--accent,#2454FF); filter:brightness(.92); }
+.tdt-adv-form__msg{ margin-top:14px; font-size:13px; line-height:1.6; }
+.tdt-adv-form__msg--ok{ color:var(--free); }
+.tdt-adv-form__msg--err{ color:var(--deal); }
+@media(max-width:600px){ .tdt-adv-form__row--2col{ grid-template-columns:1fr; } }
+
+<?php
+	tdt_emit_css( 'design-system-v2', (string) ob_get_clean() );
+} , 99 );
 
 // Newsletter form. [tools_browse]'s own filter script now lives inline in
 // the shortcode output (snippet 7) — two-group discipline+pricing filtering
@@ -1991,6 +2244,10 @@ document.addEventListener('DOMContentLoaded', function(){
     nav.classList.remove('is-open');
     document.body.classList.remove('nav-open');
     toggle.setAttribute('aria-expanded', 'false');
+    /* The visible control is three bars with no text, so its accessible name
+       is the only thing announcing what it does — it has to track state, or a
+       screen-reader user is told "Open menu" while the menu is already open. */
+    toggle.setAttribute('aria-label', 'Open menu');
     /* Return focus to the control that opened it, but only when the user
        dismissed the menu — not when they followed a link out of it, where
        stealing focus back would fight the page they just asked for. */
@@ -2002,6 +2259,7 @@ document.addEventListener('DOMContentLoaded', function(){
     nav.classList.add('is-open');
     document.body.classList.add('nav-open');
     toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'Close menu');
     /* Move focus into the panel. Without this the menu opens visually but the
        keyboard is still on the toggle, so the next Tab walks the page behind
        the overlay — the user is navigating something they cannot see. The nav
@@ -2384,6 +2642,16 @@ add_action( 'wp_footer', function () { ?>
 
   document.addEventListener('keydown', function(e){
     if ('Escape' === e.key && isOpen()) { close(); toggle.focus(); return; }
+    // CMD+K / Ctrl+K opens the search from anywhere (standard on directory
+    // and docs sites). Plain "/" keeps working as before.
+    var isCmdK = ('k' === e.key || 'K' === e.key) && (e.metaKey || e.ctrlKey) && !e.altKey;
+    if (isCmdK) {
+      var t2 = e.target.tagName;
+      if (t2 === 'INPUT' || t2 === 'TEXTAREA' || e.target.isContentEditable) { return; }
+      e.preventDefault();
+      open();
+      return;
+    }
     if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) { return; }
     var t = e.target.tagName;
     // Don't hijack the key while someone is typing somewhere else.
@@ -2403,6 +2671,74 @@ add_action( 'wp_footer', function () { ?>
     f.addEventListener('submit', function(e){
       var field = f.querySelector('.tdt-search-form__input');
       if (field && !field.value.trim()) { e.preventDefault(); field.focus(); }
+    });
+  });
+
+  /* Instant dropdown: top tools + posts + prompts under the header search
+     field, powered by /tdt/v1/search (title-only, a few ms on this catalogue
+     — no SaaS needed). Enter keeps submitting the normal site search, and the
+     footer row links to /tools/?q=, which the directory reads on load. The
+     form is position:relative only while the dropdown is open, so the closed
+     layout is pixel-identical to before. */
+  var SEARCH_ENDPOINT = '/wp-json/tdt/v1/search';
+  document.querySelectorAll('.tdt-search-form').forEach(function(f){
+    var field = f.querySelector('.tdt-search-form__input');
+    if (!field) { return; }
+    var box = document.createElement('div');
+    box.className = 'tdt-search-drop';
+    box.hidden = true;
+    f.appendChild(box);
+    var timer = 0, token = 0;
+
+    function esc(s){
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function hide(){ box.hidden = true; f.classList.remove('has-drop'); }
+    function render(d, q){
+      var html = '';
+      function group(label, rows, withThumb){
+        if (!rows || !rows.length) { return; }
+        html += '<p class="tdt-search-drop__label">' + esc(label) + '</p><ul>';
+        rows.forEach(function(r){
+          html += '<li><a href="' + esc(r.url) + '">'
+            + (withThumb && r.thumb ? '<img src="' + esc(r.thumb) + '" alt="" loading="lazy">' : '')
+            + '<span>' + esc(r.title) + '</span></a></li>';
+        });
+        html += '</ul>';
+      }
+      group('Tools', d.tools, true);
+      group('Articles', d.posts, false);
+      group('Prompts', d.prompts, false);
+      if (!d.tools.length && !d.posts.length && !d.prompts.length) {
+        html = '<p class="tdt-search-drop__empty">No instant matches for &ldquo;' + esc(q) + '&rdquo;.</p>';
+      }
+      html += '<a class="tdt-search-drop__all" href="/tools/?q=' + encodeURIComponent(q) + '">'
+        + 'Browse the directory for &ldquo;' + esc(q) + '&rdquo; &rarr;</a>';
+      box.innerHTML = html;
+      box.hidden = false;
+      f.classList.add('has-drop');
+    }
+    field.addEventListener('input', function(){
+      var q = field.value.trim();
+      clearTimeout(timer);
+      if (q.length < 2) { hide(); return; }
+      timer = setTimeout(function(){
+        var my = ++token;
+        fetch(SEARCH_ENDPOINT + '?q=' + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(d){
+          if (my !== token) { return; }
+          render(d, q);
+        }).catch(function(){ hide(); });
+      }, 220);
+    });
+    // mousedown (not click): blur hides the box on field blur, which would
+    // otherwise win the race and swallow the link tap.
+    box.addEventListener('mousedown', function(e){
+      var a = e.target.closest('a');
+      if (a && a.href) { window.location.href = a.href; }
+    });
+    field.addEventListener('blur', function(){ setTimeout(hide, 120); });
+    field.addEventListener('focus', function(){
+      if (box.innerHTML && field.value.trim().length >= 2) { box.hidden = false; f.classList.add('has-drop'); }
     });
   });
 })();
@@ -2487,17 +2823,38 @@ add_action( 'wp_head', function () { ?>
 @media(min-width:1280px){
   .tdt-cat-tiles{ grid-template-columns:repeat(6,minmax(0,1fr)); }
 }
-/* ---- Darker brand blue for the primary pills across the page ---- */
-.tdt-btn{ background:#1E40AF; }
-.tdt-btn:hover{ background:#1E40AF; }
-.tdt-nav a.tdt-cta{ background:#1E40AF; }
-.tdt-search-form__go{ background:#1E40AF; border-color:#1E40AF; }
-.tdt-search-toggle[aria-expanded="true"]{ background:#1E40AF; border-color:#1E40AF; color:#FFFFFF; }
-.tdt-mobile-nav a.tdt-mobile-nav__cta{ background:#1E40AF; color:#FFFFFF; }
-/* ---- Filtering visibility: active chips in the brand dark blue, bars and
-   labels with enough presence to read as controls ---- */
-.tdt-chip.is-active{ background:#1E40AF; border-color:#1E40AF; color:#FFFFFF; }
-.tdt-filter-group__label{ color:var(--accent); font-weight:700; }
+/* ---- Darker brand blue for the primary pills across the page ----
+   --cta stays fixed across themes (unlike --accent, which flips lighter in
+   dark mode), so its paired text colour must come from --cta-ink, never
+   from --accent-ink/--solid-ink — those are tuned for tokens that DO flip,
+   and pairing them with a fixed background is what made these buttons'
+   text go near-invisible in dark mode. */
+.tdt-btn{ background:var(--cta); color:var(--cta-ink)!important; }
+.tdt-btn:hover{ background:var(--cta); }
+/* This block is inline in wp_head, so it lands after the emitted stylesheets
+   and the .tdt-btn--ghost rule in design-system-v2 never got a chance — the
+   homepage hero's three buttons all rendered as the same solid pill however
+   they were classed. The secondary style has to be restated here to survive
+   that. */
+.tdt-btn--ghost{
+  background:var(--paper); color:var(--ink)!important;
+  border:1px solid var(--control-line); box-shadow:none;
+}
+.tdt-btn--ghost:hover{
+  background:var(--paper); color:var(--accent)!important;
+  border-color:var(--accent); box-shadow:none; filter:none;
+}
+.tdt-nav a.tdt-cta{ background:var(--cta); color:var(--cta-ink)!important; }
+.tdt-search-form__go{ background:var(--cta); border-color:var(--cta); color:var(--cta-ink)!important; }
+.tdt-search-toggle[aria-expanded="true"]{ background:var(--cta); border-color:var(--cta); color:var(--cta-ink); }
+.tdt-mobile-nav a.tdt-mobile-nav__cta{ background:var(--cta); color:var(--cta-ink)!important; }
+/* ---- Filtering visibility: active chips in the brand dark blue ----
+   Filter group labels stay muted — same --faint uppercase micro-label as the
+   rest of the site (e.g. .tdt-nav-dropdown__label). --accent is reserved for
+   interactive elements per the design system, so a blue label reads as a
+   broken link, not a heading. */
+.tdt-chip.is-active{ background:var(--cta); border-color:var(--cta); color:var(--cta-ink); }
+.tdt-filter-group__label{ color:var(--faint); font-weight:var(--fw-semi); }
 .tdt-browse__bar{
   border:1.5px solid color-mix(in srgb, var(--accent) 26%, var(--line))!important;
   box-shadow:0 10px 28px rgba(36,84,255,.10)!important;
@@ -2548,8 +2905,7 @@ add_action( 'wp_head', function () { ?>
 // refines an existing class or adds a new visual layer. No HTML or
 // PHP changes — fully compatible with existing Elementor widgets.
 // ================================================================
-add_action( 'wp_head', function () { ?>
-<style id="tdt-ui-polish">
+add_action( 'wp_head', function () { ob_start(); ?>
 
 /* ---- Section headings: more presence, cleaner rhythm ---- */
 .tdt-section-head{ margin-bottom:28px; padding-bottom:0; }
@@ -2835,8 +3191,233 @@ add_action( 'wp_head', function () { ?>
 
 
 
-.tdt-btn--ghost{ background:var(--paper); color:var(--ink)!important; border:1px solid var(--line-hover); }
+/* .tdt-btn carries a blue drop shadow for the solid fill; a ghost button that
+   keeps it looks like a solid button that failed to paint. */
+.tdt-btn--ghost{ background:var(--paper); color:var(--ink)!important; border:1px solid var(--line-hover); box-shadow:none; }
+.tdt-btn--ghost:hover{ box-shadow:none; transform:none; filter:none; }
 .tdt-btn--ghost:hover{ border-color:var(--accent); color:var(--accent)!important; }
-</style>
-<?php }, 90 );
+<?php
+	tdt_emit_css( 'ui-polish', (string) ob_get_clean() );
+}, 90 );
 
+// ================================================================
+// Coherence patch — 2026-09-05 : fixes UI incoherences found in audit
+// Priorities: nav/icons already fixed in header template; this block
+// is pure CSS and layers last (priority 102) so it wins the cascade.
+// Every rule uses tokens — no literal colours / weights / radii.
+// ================================================================
+add_action( 'wp_head', function () { ob_start(); ?>
+/* ---- 1. Typography: clamp illegal weights & unify ProstoOne leak ---- */
+.tdt-logo__word{ font-weight:var(--fw-bold)!important; }
+.tdt-logo b{ font-weight:var(--fw-bold)!important; }
+.tdt-tag--deal,.tdt-tag--sponsored,.tdt-tag--inhouse{ font-weight:var(--fw-bold)!important; }
+.tdt-partner-card__logo.no-logo::after{ font-weight:var(--fw-bold)!important; }
+.tdt-filter-group__label{ font-weight:var(--fw-semi)!important; color:var(--faint)!important; }
+.tdt-disc-card__mono{ font-weight:var(--fw-bold)!important; }
+.hostinger-ai-page-title,.single-post .wp-block-post-content h2,.tdt-archive-head h1,
+.tdt-llm-ranking__head h2,.tdt-oss-stat__n{ font-weight:var(--fw-bold)!important; }
+.tdt-prose h3,.single-post .wp-block-post-content h3,.tdt-prose th,
+.single-post .wp-block-post-content th,.tdt-empty__title,
+.tdt-swap__label,.tdt-swap__from a,.tdt-swap__alts a,.tdt-faq-trigger,
+.tdt-form-group label,.tdt-form-submit,.single-post .wp-block-post-content strong,
+.tdt-tool__facts span{ font-weight:var(--fw-semi)!important; }
+
+/* Override global WP preset that still injects Catamaran/ProstoOne via inline CSS.
+   body[class] already remaps --e-global-* but pure .wp-block-* contexts still
+   fell through to the preset. This pins them to the token stack. */
+body,.wp-block-post-content,.wp-block-post-excerpt,.entry-content{
+  font-family:var(--font-sans)!important;
+}
+h1,h2,h3,h4,h5,h6,
+.wp-block-heading,.wp-block-post-title,.tdt-archive-head h1,
+.tdt-tool__title,.tdt-newsletter h2{
+  font-family:var(--font-display)!important;
+  letter-spacing:var(--ls-heading)!important;
+}
+
+/* ---- 2. Cards: single radius / shadow / gap language ---- */
+.tdt-card{ border-radius:14px!important; box-shadow:0 1px 2px rgba(23,23,23,.04)!important; }
+.tdt-card:hover{ border-color:var(--line-hover)!important; box-shadow:var(--shadow-lg)!important; }
+.tdt-card__cover{ background:var(--wash)!important; }
+.tdt-card--placeholder .tdt-card__cover{ background:var(--wash)!important; }
+.tdt-partner-card__banner{ background:var(--wash)!important; background-image:linear-gradient(135deg, hsl(var(--tint,220) 72% 94%) 0%, hsl(calc(var(--tint,220) + 38) 66% 88%) 100%)!important; }
+.tdt-deal-card{ border-radius:14px!important; }
+.tdt-deal-card:hover{ border-color:var(--line-hover)!important; }
+.tdt-deal-card__banner{ height:116px!important; }
+.tdt-partner-card__logo{ width:56px!important; height:56px!important; border-radius:13px!important; }
+
+/* ---- 3. Grids: one gap, one breakpoint system ---- */
+.tdt-grid{ gap:16px!important; }
+.tdt-grid.tdt-deal-grid{ gap:16px!important; }
+.tdt-disc-grid{ gap:16px!important; }
+.wp-block-post-template{ gap:16px!important; }
+body.blog .wp-block-post-template,
+body.archive .wp-block-post-template,
+body.search .wp-block-post-template{ gap:16px!important; }
+/* Polish had pushed .tdt-grid to auto-fill 260px; cohere with system 248px base */
+.tdt-grid{ grid-template-columns:repeat(auto-fill,minmax(248px,1fr))!important; }
+.tdt-grid.tdt-deal-grid{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr))!important; }
+
+/* ---- 4. Tags: tokenized backgrounds that survive dark mode ---- */
+.tdt-tag--freemium{ background:var(--inhouse-bg)!important; color:var(--accent)!important; }
+.tdt-tag--paid,.tdt-tag--onetime{ background:var(--wash)!important; color:var(--sub)!important; }
+.tdt-tag--tax{ background:var(--wash)!important; color:var(--ink-2)!important; }
+.tdt-tag--tax:hover{ background:var(--solid)!important; color:var(--solid-ink)!important; }
+.tdt-code-chip--link{ background:var(--accent)!important; color:var(--accent-ink)!important; }
+
+/* ---- 5. Buttons: single pill hierarchy (999px) ---- */
+.tdt-btn,.tdt-cta{ border-radius:999px!important; }
+.tdt-see-all{ border-radius:999px!important; font-weight:var(--fw-semi)!important; }
+.tdt-load-more{ border-radius:999px!important; font-weight:var(--fw-semi)!important; }
+.tdt-btn:hover{ box-shadow:0 4px 14px rgba(36,84,255,.28)!important; }
+.tdt-see-all:hover{ box-shadow:0 4px 12px rgba(36,84,255,.25)!important; }
+
+/* ---- 6. Borders: replace literals with tokens ---- */
+.tdt-card:hover,.tdt-card__cover,.tdt-empty,.tdt-swap__row:hover,.tdt-adv-card:hover{
+  border-color:var(--line-hover)!important;
+}
+.tdt-card__arrow{ border-color:var(--line)!important; }
+
+/* ---- 7. Container widths: blog/single hug --max with measure only on prose ---- */
+.blog main .wp-block-query,
+.archive main .wp-block-query,
+.search main .wp-block-query,
+.blog main h1{ max-width:var(--max)!important; padding-left:var(--gutter)!important; padding-right:var(--gutter)!important; }
+.single-post .wp-block-post-content,
+.single-post .entry-content{ max-width:68ch!important; }
+:root{ --wp--style--global--content-size:820px; }
+
+/* ---- 8. Section rhythm: remove double gap before first heading ---- */
+.elementor-widget-tdt_section_heading:first-child{ margin-top:0!important; }
+.tdt-section-head{ margin-bottom:20px!important; }
+.tdt-section-head::after{ opacity:.6; }
+.tdt-section-head h2{ font-size:var(--fs-xl)!important; }
+
+/* ---- 9. Header pill + nav: unify glass vs solid ---- */
+.tdt-header-inner{ gap:16px!important; }
+
+/* ---- 10. Newsletter: shared radius, no hover lift incoherence ---- */
+.tdt-newsletter{ border-radius:14px!important; }
+
+/* ---- 11. Dark-mode fixes for remaining literals ---- */
+:root[data-theme="dark"] .tdt-card{ border-color:rgba(255,255,255,.10)!important; }
+:root[data-theme="dark"] .tdt-tag--freemium{ background:rgba(125,155,255,.16)!important; color:var(--accent)!important; }
+:root[data-theme="dark"] .tdt-tag--paid,
+:root[data-theme="dark"] .tdt-tag--onetime,
+:root[data-theme="dark"] .tdt-tag--tax{ background:rgba(255,255,255,.07)!important; color:var(--ink-2)!important; }
+:root[data-theme="dark"] .tdt-newsletter__form button{ background:var(--accent)!important; color:var(--accent-ink)!important; }
+:root[data-theme="dark"] .tdt-empty{ background:rgba(255,255,255,.04)!important; border-color:rgba(255,255,255,.10)!important; }
+
+/* ---- 12. Focus ring floor already 0 spec via :where; ensure token contrast ---- */
+:where(a,button,input,select,textarea):focus-visible{
+  outline:2px solid var(--accent)!important; outline-offset:2px!important;
+}
+
+/* ---- 13. Empty / placeholder: visible sponsored surface, not wash-on-wash ----
+   Wash (#FAFAFB) with a hairline (#E6E6E6, 1.25:1) made open-slot cards blend
+   into the page — reported as "Your product here / 6/6 spots left not visible".
+   Sponsored tint + solid sponsored boundary reads as an offer in both themes
+   while keeping the dashed "open" signal. */
+.tdt-card.tdt-card--placeholder{ background:var(--sponsored-bg)!important; border:1.5px dashed var(--sponsored)!important; }
+.tdt-card--placeholder .tdt-card__cover{ background:var(--sponsored-bg)!important; background-image:none!important; }
+.tdt-card__logo--dash{ color:var(--sponsored)!important; border:1.5px dashed var(--sponsored); background:var(--paper); }
+.tdt-deal-card.tdt-deal-card--placeholder{ background:var(--sponsored-bg)!important; border:1.5px dashed var(--sponsored)!important; }
+.tdt-deal-card__banner--dash{ color:var(--sponsored)!important; }
+.tdt-code-chip--soon{ background:var(--paper)!important; color:var(--ink-2)!important; border:1px solid var(--control-line); }
+.tdt-deals-empty{ background:var(--wash)!important; border:1px dashed var(--control-line)!important; color:var(--ink-2)!important; }
+
+/* ---- 14. Footer head contrast: bereits 4.83 but ensure token ---- */
+.tdt-footer-col h3{ color:var(--footer-head)!important; }
+
+/* ---- 15. Prose link underline already tokenized — enforce none on cards ---- */
+.tdt-card a,.tdt-disc-card,.tdt-cat-tile{ text-decoration:none!important; }
+
+/* ---- 16. Buttons: every button is a pill (999px), one hierarchy ----
+   Audit Sep 2026: .tdt-btn/.tdt-cta were pill, but newsletter submit was 8px
+   rect, sponsor CTA was 8px rect, Elementor + Gutenberg buttons kept theme
+   radii (28px / square), and polish had squared tags to 6px. One radius now
+   governs every control so the page reads as one system. Placed last so it
+   wins over polish + theme + kit. */
+.elementor-button,.wp-block-button__link,.wp-element-button,
+.tdt-btn,.tdt-cta,.tdt-form-submit,.tdt-newsletter__form button,
+.tdt-sponsor-cta__btn,.tdt-board__cta,.tdt-slots-panel__cta,
+.tdt-code-chip--link,.tdt-see-all,.tdt-load-more,
+.tdt-share__btn,.tdt-search-form__go,.tdt-consent__accept,.tdt-consent__decline,
+.tdt-empty__reset,.tdt-adv a.tdt-adv-btn,.tdt-filters-toggle{ border-radius:999px!important; }
+.tdt-tag{ border-radius:999px!important; }
+.elementor-widget-button .elementor-button{ border-radius:999px!important; min-height:44px; }
+/* Elementor kit + Gutenberg defaults have no guaranteed pairing — pin them to
+   the fixed CTA token (dark blue #1E40AF + white, ~8.7:1) which never flips
+   with the theme, unlike --accent. */
+.elementor-button,.wp-block-button__link,.wp-element-button{
+  background:var(--cta)!important; color:var(--cta-ink)!important;
+  border:1px solid var(--cta)!important; font-weight:650!important;
+}
+/* Newsletter submit was accent/accent-ink rect — pill + fixed pairing so it
+   stays AAA in light AND dark (accent flips, cta does not). */
+.tdt-newsletter__form button{
+  background:var(--cta)!important; color:var(--cta-ink)!important;
+  border:1px solid var(--cta)!important; padding:10px 22px!important;
+  font-weight:650!important; min-height:44px;
+}
+:root[data-theme="dark"] .tdt-newsletter__form button{ background:var(--cta)!important; color:var(--cta-ink)!important; border-color:var(--cta)!important; }
+/* Sponsor CTA was paper/ink rect with hairline — pill + solid surface so the
+   action reads as primary next to the board. Solid/ink is 17:1 light, ~13:1 dark. */
+.tdt-sponsor-cta__btn{
+  background:var(--solid)!important; color:var(--solid-ink)!important;
+  border:1px solid var(--solid)!important; min-height:44px; font-weight:650!important;
+}
+/* Deal link chip had hardcoded #fff text — token pairing + pill. */
+.tdt-code-chip--link{
+  background:var(--cta)!important; color:var(--cta-ink)!important;
+  border-radius:999px!important; padding:8px 14px!important;
+  display:inline-block; font-weight:700;
+}
+/* Ghost + secondary buttons keep paper ground but need a 3:1+ boundary:
+   control-line (3.42:1 light / 3.72:1 dark) qualifies, hairline does not. */
+.tdt-btn--ghost,.tdt-see-all,.tdt-load-more,.tdt-empty__reset{
+  border-color:var(--control-line)!important;
+}
+/* Sponsor open-slot surfaces (rails / strip / board) are owned by snippet 378,
+   but this file prints later (99/102 vs 30) so restate the AA pairing here as
+   the backstop: ink text on sponsored tint, never sponsored-on-tint or
+   transparent-on-canvas. */
+.tdt-slot--open{ background:var(--sponsored-bg)!important; border:1.5px dashed var(--sponsored)!important; }
+.tdt-slot--open .tdt-slot__name{ color:var(--ink)!important; }
+.tdt-slot--open .tdt-slot__tag{ color:var(--ink-2)!important; }
+.tdt-strip--offer{ background:var(--sponsored-bg)!important; border-bottom:1px solid var(--sponsored)!important; }
+.tdt-strip .tdt-banner{ color:var(--ink)!important; }
+.tdt-banner__main{ color:var(--ink)!important; }
+.tdt-banner__meta{ color:var(--ink-2)!important; }
+.tdt-board__cell--free{ background:var(--sponsored-bg)!important; border:1.5px dashed var(--sponsored)!important; }
+
+/* ---- Nav: "AI Models" dropdown (1 Oct 2026) ------------------------------
+   Three additions, all owned by the v8 menu migration in snippet 392:
+   1. .tdt-nav-badge — the self-expiring "New" flag. Must stay small enough
+      not to reflow the pill nav, and use the free/deal accent family so it
+      reads as a flag rather than as body text.
+   2. .is-current — active state. The trigger gets it when any child link
+      points at (or into) the page you are on; a link gets it when it IS the
+      page. Weight + underline, no colour shift: colour alone fails WCAG 1.4.1
+      and would fight the accent link next to it.
+   3. .tdt-nav-hi — the one highlighted link in a dropdown ("Compare models"). */
+.tdt-nav-badge{
+  display:inline-block; margin-left:5px; padding:1px 5px; vertical-align:1px;
+  font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  line-height:1.5; border-radius:999px;
+  background:var(--free-bg,rgba(21,128,61,.1)); color:var(--free,#15803d);
+  border:1px solid transparent; }
+.tdt-nav a.is-current,
+.tdt-nav-dropdown__trigger.is-current{
+  color:var(--ink)!important; font-weight:700;
+  box-shadow:inset 0 -2px 0 var(--ink); }
+.tdt-nav-dropdown__menu a.is-current{ background:var(--header-hover)!important; }
+.tdt-nav-badge + *{ margin-left:2px; }
+.tdt-nav-hi{ font-weight:700!important; color:var(--ink)!important; }
+.tdt-nav-dropdown__menu a.tdt-nav-hi{ background:var(--cta-bg,var(--header-hover)); }
+.tdt-nav-dropdown__menu a.tdt-nav-hi::after{
+  content:"\2192"; margin-left:6px; opacity:.55; font-weight:400; }
+
+<?php
+	tdt_emit_css( 'coherence-patch', (string) ob_get_clean() );
+}, 102 );
