@@ -144,6 +144,16 @@ function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '', 
 	$thumb = get_the_post_thumbnail_url( $post_id, 'thumbnail' );
 	$logo  = $thumb ? $thumb : tdt_logo_url( $url );
 
+	// Our own tools all point at thedesigntools.site, so the favicon chain
+	// returns THIS site's icon for every one of them — ten cards on
+	// /free-tools/ wearing the same purple mark, which tells the reader
+	// nothing and makes the row unscannable. Fall through to the monogram
+	// instead: tdt_tool_hue() already gives each tool its own stable tint, so
+	// the letter tiles read as ten different tools. A featured image set on
+	// the tool still wins, as it does everywhere else.
+	$in_house = (bool) get_post_meta( $post_id, 'tool_in_house', true );
+	if ( ! $thumb && $in_house ) { $logo = ''; }
+
 	ob_start(); ?>
 	<article class="tdt-card<?php echo $sponsored ? ' tdt-card--sponsored' : ''; ?>" data-discipline="<?php echo esc_attr( $disc ); ?>"
 	         data-oss="<?php echo get_post_meta( $post_id, 'tool_open_source', true ) ? '1' : '0'; ?>"
@@ -152,8 +162,22 @@ function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '', 
 	         data-name="<?php echo esc_attr( strtolower( $title ) ); ?>">
 		<a class="tdt-card__link" href="<?php echo esc_url( $link ); ?>"<?php echo $is_external ? ' target="_blank" rel="noopener nofollow sponsored"' : ''; ?>>
 			<div class="tdt-card__cover" style="--tint:<?php echo (int) tdt_tool_hue( $post_id ); ?>">
-				<?php $initial = mb_strtoupper( mb_substr( $title, 0, 1 ) ); ?>
-				<span class="tdt-card__logo<?php echo $logo ? '' : ' no-logo'; ?>"
+				<?php
+				$initial = mb_strtoupper( mb_substr( $title, 0, 1 ) );
+				// One letter is enough to tell 550 third-party tools apart,
+				// because almost all of them keep a real favicon. Ours never
+				// do, so they all fall to the monogram — and four of the ten
+				// are "C" (CMF, Colour Contrast, Colour Palette, CSS), which
+				// is no better than the identical favicons it replaced. Two
+				// initials separate them: CM, CC, CP, CS.
+				if ( $in_house ) {
+					$words = preg_split( '/[\s\-–—]+/u', trim( $title ), -1, PREG_SPLIT_NO_EMPTY );
+					if ( count( $words ) > 1 ) {
+						$initial = mb_strtoupper( mb_substr( $words[0], 0, 1 ) . mb_substr( $words[1], 0, 1 ) );
+					}
+				}
+				?>
+				<span class="tdt-card__logo<?php echo $logo ? '' : ' no-logo'; ?><?php echo mb_strlen( $initial ) > 1 ? ' tdt-card__logo--duo' : ''; ?>"
 				      data-initial="<?php echo esc_attr( $initial ); ?>">
 					<?php if ( $logo ) : ?>
 						<?php // Falls back to the alternate icon service once, then to the monogram. ?>
@@ -173,8 +197,12 @@ function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '', 
 						$lic = get_post_meta( $post_id, 'tool_license', true );
 						echo '<span class="tdt-tag tdt-tag--oss" title="' . esc_attr( $lic ? 'Open source — ' . $lic : 'Open source' ) . '">Open source</span>';
 					}
-					if ( $deal ) { echo '<span class="tdt-tag tdt-tag--deal">Deal</span>'; }
-					?>
+				if ( $deal ) { echo '<span class="tdt-tag tdt-tag--deal">Deal</span>'; }
+				// Step 1: verified / price-changed badge from Link Health +
+				// price-verify data. Guarded so cards keep rendering if that
+				// snippet is ever deactivated.
+				if ( function_exists( 'tdt_verified_badge' ) ) { echo tdt_verified_badge( $post_id ); } // phpcs:ignore
+				?>
 				</span>
 			</div>
 			<div class="tdt-card__body">
@@ -182,6 +210,15 @@ function tdt_tool_card( $post_id, $sponsored = false, $context_discipline = '', 
 				<p class="tdt-card__desc"><?php echo esc_html( wp_trim_words( $summary, 18 ) ); ?></p>
 				<span class="tdt-card__foot">
 					<?php echo tdt_price_badge( $model, $price ); // phpcs:ignore ?>
+					<?php
+					// Read-only here: the whole card is already one big <a>, so a
+					// clickable vote control can't live inside it — that's on the
+					// single tool page instead (snippet_tool_votes.php). Hidden at
+					// zero rather than showing "0" on every one of 578 cards.
+					$votes = (int) get_post_meta( $post_id, 'tool_votes', true );
+					if ( $votes > 0 ) : ?>
+						<span class="tdt-tag tdt-tag--votes" title="<?php echo esc_attr( $votes . ' vote' . ( 1 === $votes ? '' : 's' ) ); ?>">&#9650; <?php echo (int) $votes; ?></span>
+					<?php endif; ?>
 					<span class="tdt-card__arrow" aria-hidden="true">&rarr;</span>
 				</span>
 			</div>
@@ -231,7 +268,7 @@ add_shortcode( 'tdt_category_tiles', function () {
 			<a class="tdt-cat-tile" href="<?php echo esc_url( home_url( '/discipline/' . $t->slug . '/' ) ); ?>" style="--tint:<?php echo (int) $hue; ?>">
 				<span class="tdt-cat-tile__icon" aria-hidden="true"><?php echo tdt_cat_icon_svg( $t->slug ); ?></span>
 				<span class="tdt-cat-tile__label"><?php echo esc_html( $t->name ); ?></span>
-				<span class="tdt-cat-tile__count"><?php echo (int) $t->count; ?> tools</span>
+				<span class="tdt-cat-tile__count"><?php echo (int) tdt_discipline_tool_count( $t ); ?> tools</span>
 			</a>
 		<?php endforeach; ?>
 	</div>
@@ -248,7 +285,7 @@ add_shortcode( 'toools_hero', function () {
 	}
 	$cats = get_terms( array( 'taxonomy' => 'tool_category', 'hide_empty' => true, 'number' => 12, 'orderby' => 'count', 'order' => 'DESC' ) );
 	$tiles = array();
-	foreach ( (array) $cats as $c ) { $tiles[] = array( 'name' => $c->name, 'slug' => $c->slug, 'count' => $c->count ); }
+	foreach ( (array) $cats as $c ) { $tiles[] = array( 'name' => $c->name, 'slug' => $c->slug, 'count' => tdt_discipline_tool_count( $c ) ); }
 	$n = wp_count_posts( 'tool' ); $n = $n ? (int) $n->publish : 0;
 	ob_start(); ?>
 	<div class="tdt-hero-wrap">
@@ -433,320 +470,1139 @@ add_filter( 'posts_search', function ( $search, $query ) {
 	return $wpdb->prepare( " AND {$wpdb->posts}.post_title LIKE %s ", '%' . $wpdb->esc_like( $term ) . '%' );
 }, 10, 2 );
 
+// Sort by a numeric meta value without dropping tools that lack it: they
+// sort last (empty string counts as missing, so "quote" tools with a blank
+// price no longer pose as $0). Title breaks ties. Used by /tdt/v1/browse.
+add_filter( 'posts_orderby', function ( $orderby, $query ) {
+	$om = $query->get( 'tdt_order_meta' );
+	if ( ! is_array( $om ) || 2 !== count( $om ) ) { return $orderby; }
+	global $wpdb;
+	$dir = ( 'DESC' === strtoupper( (string) $om[1] ) ) ? 'DESC' : 'ASC';
+	$sub = $wpdb->prepare(
+		"(SELECT CAST(NULLIF(pm.meta_value, '') AS DECIMAL(20,4)) FROM {$wpdb->postmeta} pm WHERE pm.post_id = {$wpdb->posts}.ID AND pm.meta_key = %s LIMIT 1)",
+		(string) $om[0]
+	);
+	return "{$sub} IS NULL ASC, {$sub} {$dir}, {$wpdb->posts}.post_title ASC";
+}, 10, 2 );
+
+/* ----------------------------------------------- browse v2 (19 Sep 2026)
+   The directory filters were rebuilt after a usability audit. What was wrong:
+   search matched tool NAMES only ("heatmap" found 0 tools on Digital Product
+   Design, where 13 are about heatmaps); price was three overlapping controls
+   (Free chip 14, "Has free plan" toggle 45, slider at $0 also 45); counts
+   never reflected the other filters, so a choice leading to zero results
+   looked the same as one leading to 40.
+
+   One state shape now feeds the result query, the option counts in the
+   filter panel and the "13 of 62 tools" line, so none of them can disagree.
+   tdt_bx_state() also folds every older URL form (?free_plan=1,
+   ?has_free_plan=1, ?pricing=freemium / subscription / one-time / quote)
+   into the new one, so shared links keep working. */
+function tdt_bx_state( $src ) {
+	$src = is_array( $src ) ? $src : array();
+	$get = function ( $k ) use ( $src ) {
+		return isset( $src[ $k ] ) && is_scalar( $src[ $k ] ) ? (string) $src[ $k ] : '';
+	};
+	$disc = array_values( array_filter( array_map( 'sanitize_title', explode( ',', sanitize_text_field( $get( 'discipline' ) ) ) ) ) );
+	if ( in_array( 'all', $disc, true ) ) { $disc = array(); }
+	$pricing = sanitize_key( $get( 'pricing' ) );
+	if ( '1' === $get( 'has_free_plan' ) || '1' === $get( 'free_plan' ) || 'freemium' === $pricing ) { $pricing = 'freeplan'; }
+	if ( in_array( $pricing, array( 'subscription', 'one-time', 'quote' ), true ) ) { $pricing = 'paid'; }
+	if ( ! in_array( $pricing, array( 'free', 'freeplan', 'paid' ), true ) ) { $pricing = 'all'; }
+	// Price slider: 100 is its top stop ("Any"), i.e. no cap.
+	$pm = $get( 'price_max' );
+	$pm = ( '' === $pm ) ? null : max( 0, (float) $pm );
+	if ( null !== $pm && $pm >= 100 ) { $pm = null; }
+	$plat = array_values( array_filter( array_map( 'trim', array_map( 'sanitize_text_field', explode( ',', $get( 'platform' ) ) ) ) ) );
+	return array(
+		'q'           => trim( sanitize_text_field( $get( 'q' ) ) ),
+		'disciplines' => $disc,
+		'pricing'     => $pricing,
+		'price_max'   => $pm,
+		'platforms'   => $plat,
+		'oss'         => '1' === $get( 'open_source' ),
+		'no_signup'   => '1' === $get( 'no_signup' ),
+		'sort'        => sanitize_key( $get( 'sort' ) ),
+		'page'        => max( 1, (int) $get( 'page' ) ),
+	);
+}
+
+// Search words, lower-cased, at most six. A trailing "s" is dropped from
+// longer words so "heatmaps" finds "heatmap" and the reverse — cheap and
+// predictable, which matters more here than clever.
+function tdt_bx_words( $q ) {
+	$words = preg_split( '/\s+/u', mb_strtolower( trim( (string) $q ) ), -1, PREG_SPLIT_NO_EMPTY );
+	$out   = array();
+	foreach ( array_slice( (array) $words, 0, 6 ) as $w ) {
+		if ( mb_strlen( $w ) > 4 && 's' === mb_substr( $w, -1 ) ) { $w = mb_substr( $w, 0, -1 ); }
+		if ( mb_strlen( $w ) >= 2 ) { $out[] = $w; }
+	}
+	return $out;
+}
+
+// Every word must appear in the name, the card summary, the excerpt or one
+// of the tool's category names. Hooked on posts_search, which WP_Query runs
+// even without "s" set, so WordPress's own search ordering never kicks in.
+add_filter( 'posts_search', function ( $search, $query ) {
+	$q = $query->get( 'tdt_bx_search' );
+	if ( ! $q ) { return $search; }
+	$words = tdt_bx_words( $q );
+	if ( ! $words ) { return $search; }
+	global $wpdb;
+	$sql = '';
+	foreach ( $words as $w ) {
+		$like = '%' . $wpdb->esc_like( $w ) . '%';
+		$sql .= $wpdb->prepare(
+			" AND ( {$wpdb->posts}.post_title LIKE %s OR {$wpdb->posts}.post_excerpt LIKE %s"
+			. " OR {$wpdb->posts}.ID IN ( SELECT bxm.post_id FROM {$wpdb->postmeta} bxm WHERE bxm.meta_key = 'tool_summary' AND bxm.meta_value LIKE %s )"
+			. " OR {$wpdb->posts}.ID IN ( SELECT bxr.object_id FROM {$wpdb->term_relationships} bxr"
+			. " INNER JOIN {$wpdb->term_taxonomy} bxt ON bxt.term_taxonomy_id = bxr.term_taxonomy_id"
+			. " INNER JOIN {$wpdb->terms} bxn ON bxn.term_id = bxt.term_id"
+			// Term names are stored HTML-encoded ("Audit &amp; Tools"), so
+			// decode the ampersand or "amp" matches every such category.
+			. " WHERE bxt.taxonomy = 'tool_category' AND REPLACE(bxn.name, '&amp;', '&') LIKE %s ) )",
+			$like, $like, $like, $like
+		);
+	}
+	return $sql;
+}, 10, 2 );
+
+// "Best match": exact name, name starts with, name contains, summary
+// contains, then everything else (category-only matches); A–Z inside each.
+add_filter( 'posts_orderby', function ( $orderby, $query ) {
+	$q = $query->get( 'tdt_bx_relevance' );
+	if ( ! $q ) { return $orderby; }
+	global $wpdb;
+	$q    = mb_strtolower( trim( (string) $q ) );
+	$like = $wpdb->esc_like( $q );
+	return $wpdb->prepare(
+		"CASE WHEN LOWER({$wpdb->posts}.post_title) = %s THEN 0"
+		. " WHEN {$wpdb->posts}.post_title LIKE %s THEN 1"
+		. " WHEN {$wpdb->posts}.post_title LIKE %s THEN 2"
+		. " WHEN ( SELECT bxs.meta_value FROM {$wpdb->postmeta} bxs WHERE bxs.post_id = {$wpdb->posts}.ID AND bxs.meta_key = 'tool_summary' LIMIT 1 ) LIKE %s THEN 3"
+		. " ELSE 4 END ASC, {$wpdb->posts}.post_title ASC",
+		$q, $like . '%', '%' . $like . '%', '%' . $like . '%'
+	);
+}, 10, 2 );
+
+function tdt_bx_query_args( $st, $per_page = 48 ) {
+	$args = array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => $per_page,
+		'paged'          => $st['page'],
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+	);
+	$sort = $st['sort'];
+	if ( tdt_bx_words( $st['q'] ) ) {
+		$args['tdt_bx_search'] = $st['q'];
+		// Rank on the stemmed words, so "heatmaps" ranks like "heatmap".
+		if ( '' === $sort || 'relevance' === $sort ) { $args['tdt_bx_relevance'] = implode( ' ', tdt_bx_words( $st['q'] ) ); }
+	}
+	// Meta sorts go through tdt_order_meta (posts_orderby filter above):
+	// nothing is dropped, tools without the value sort last.
+	if ( 'trending' === $sort ) {
+		$args['tdt_order_meta'] = array( 'tool_votes', 'DESC' );
+	} elseif ( 'newest' === $sort ) {
+		$args['orderby'] = 'date';
+		$args['order']   = 'DESC';
+	} elseif ( 'price_asc' === $sort ) {
+		$args['tdt_order_meta'] = array( 'tool_starting_price', 'ASC' );
+	} elseif ( 'verified' === $sort ) {
+		$args['tdt_order_meta'] = array( 'tdt_lh_checked', 'DESC' );
+	}
+	if ( $st['disciplines'] ) {
+		$args['tax_query'] = array( array(
+			'taxonomy' => 'tool_category', 'field' => 'slug', 'terms' => $st['disciplines'],
+		) );
+	}
+	$meta = array();
+	if ( 'free' === $st['pricing'] ) {
+		$meta[] = array( 'key' => 'tool_pricing_model', 'value' => 'free' );
+	} elseif ( 'freeplan' === $st['pricing'] ) {
+		$meta[] = array( 'key' => 'tool_has_free_plan', 'value' => '1' );
+	} elseif ( 'paid' === $st['pricing'] ) {
+		$meta[] = array( 'key' => 'tool_pricing_model', 'value' => array( 'subscription', 'one-time', 'quote' ), 'compare' => 'IN' );
+	}
+	if ( $st['oss'] )       { $meta[] = array( 'key' => 'tool_open_source', 'value' => '1' ); }
+	if ( $st['no_signup'] ) { $meta[] = array( 'key' => 'tool_no_signup', 'value' => '1' ); }
+	if ( null !== $st['price_max'] ) {
+		$meta[] = array( 'key' => 'tool_starting_price', 'value' => $st['price_max'], 'compare' => '<=', 'type' => 'NUMERIC' );
+	}
+	if ( $st['platforms'] ) {
+		$plat = array( 'relation' => 'OR' );
+		foreach ( $st['platforms'] as $p ) {
+			$plat[] = array( 'key' => 'tool_platforms', 'value' => $p, 'compare' => 'LIKE' );
+		}
+		$meta[] = $plat;
+	}
+	if ( $meta ) {
+		$meta['relation']   = 'AND';
+		$args['meta_query'] = $meta;
+	}
+	return $args;
+}
+
+/* Option counts for the filter panel. Standard faceting: each option's count
+   applies every OTHER filter, so it answers "how many would I see if I picked
+   this". Computed in PHP over the search/lock base set (never more than the
+   ~600 tools) with the same rules as tdt_bx_query_args() — including
+   include_children for disciplines. Its "total" must equal the result
+   query's found_posts for the same state; if the two ever differ, one of
+   the two rule sets has drifted. */
+function tdt_bx_facets( $st, $with_disc ) {
+	$plats = function_exists( 'tdt_platform_choices' ) ? array_keys( tdt_platform_choices() ) : array( 'Web' );
+	$out   = array(
+		'price'      => array( 'all' => 0, 'free' => 0, 'freeplan' => 0, 'paid' => 0 ),
+		'platform'   => array_fill_keys( $plats, 0 ),
+		'oss'        => 0,
+		'discipline' => array(),
+		'total'      => 0,
+	);
+	$base = array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+		'orderby'        => 'ID',
+		'order'          => 'ASC',
+	);
+	if ( tdt_bx_words( $st['q'] ) ) { $base['tdt_bx_search'] = $st['q']; }
+	if ( $st['no_signup'] ) { $base['meta_query'] = array( array( 'key' => 'tool_no_signup', 'value' => '1' ) ); }
+	$bq  = new WP_Query( $base );
+	$ids = array_map( 'intval', (array) $bq->posts );
+	if ( $with_disc ) {
+		$top = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => 0, 'hide_empty' => true ) );
+		if ( ! is_wp_error( $top ) ) { foreach ( $top as $t ) { $out['discipline'][ $t->slug ] = 0; } }
+	}
+	if ( ! $ids ) { return $out; }
+
+	update_meta_cache( 'post', $ids );
+	$by_id = array();
+	$all_t = get_terms( array( 'taxonomy' => 'tool_category', 'hide_empty' => false ) );
+	if ( ! is_wp_error( $all_t ) ) { foreach ( $all_t as $t ) { $by_id[ (int) $t->term_id ] = $t; } }
+	$slugs = array();
+	$rels  = wp_get_object_terms( $ids, 'tool_category', array( 'fields' => 'all_with_object_id' ) );
+	if ( ! is_wp_error( $rels ) ) {
+		foreach ( $rels as $r ) {
+			$tid   = (int) $r->term_id;
+			$guard = 0;
+			while ( $tid && isset( $by_id[ $tid ] ) && $guard++ < 8 ) {
+				$slugs[ (int) $r->object_id ][ $by_id[ $tid ]->slug ] = true;
+				$tid = (int) $by_id[ $tid ]->parent;
+			}
+		}
+	}
+
+	$paid_models = array( 'subscription', 'one-time', 'quote' );
+	foreach ( $ids as $id ) {
+		$model = (string) get_post_meta( $id, 'tool_pricing_model', true );
+		$os    = '1' === (string) get_post_meta( $id, 'tool_open_source', true );
+		$pl    = (string) get_post_meta( $id, 'tool_platforms', true );
+		$s     = isset( $slugs[ $id ] ) ? $slugs[ $id ] : array();
+		$m     = array(
+			'all'      => true,
+			'free'     => 'free' === $model,
+			'freeplan' => '1' === (string) get_post_meta( $id, 'tool_has_free_plan', true ),
+			'paid'     => in_array( $model, $paid_models, true ),
+		);
+
+		$ok_price = ! empty( $m[ $st['pricing'] ] );
+		$ok_disc  = ! $st['disciplines'];
+		foreach ( $st['disciplines'] as $d ) { if ( isset( $s[ $d ] ) ) { $ok_disc = true; break; } }
+		// Same as the NUMERIC meta compare: the key must exist, '' reads as 0.
+		$ok_pm = ( null === $st['price_max'] )
+			|| ( metadata_exists( 'post', $id, 'tool_starting_price' ) && (float) get_post_meta( $id, 'tool_starting_price', true ) <= $st['price_max'] );
+		$ok_plat = ! $st['platforms'];
+		foreach ( $st['platforms'] as $p ) { if ( false !== stripos( $pl, $p ) ) { $ok_plat = true; break; } }
+		$ok_oss = ! $st['oss'] || $os;
+
+		if ( $ok_disc && $ok_pm && $ok_plat && $ok_oss ) {
+			foreach ( $m as $k => $v ) { if ( $v ) { $out['price'][ $k ]++; } }
+		}
+		if ( $ok_disc && $ok_price && $ok_pm && $ok_oss ) {
+			foreach ( $plats as $p ) { if ( false !== stripos( $pl, $p ) ) { $out['platform'][ $p ]++; } }
+		}
+		if ( $os && $ok_disc && $ok_price && $ok_pm && $ok_plat ) { $out['oss']++; }
+		if ( $with_disc && $ok_price && $ok_pm && $ok_plat && $ok_oss ) {
+			foreach ( array_keys( $out['discipline'] ) as $d ) { if ( isset( $s[ $d ] ) ) { $out['discipline'][ $d ]++; } }
+		}
+		if ( $ok_disc && $ok_price && $ok_pm && $ok_plat && $ok_oss ) { $out['total']++; }
+	}
+	return $out;
+}
+
+// A tool card that also says WHY it matched a search, when the name alone
+// does not explain it, and marks the matched words in its description.
+function tdt_bx_card( $id, $ctx, $words ) {
+	$html = tdt_tool_card( $id, false, $ctx );
+	if ( ! $words ) { return $html; }
+	$title = mb_strtolower( get_the_title( $id ) );
+	$miss  = array();
+	foreach ( $words as $w ) { if ( false === mb_strpos( $title, $w ) ) { $miss[] = $w; } }
+	if ( ! $miss ) { return $html; }
+
+	$summary = (string) get_post_meta( $id, 'tool_summary', true );
+	if ( '' === $summary ) { $summary = (string) get_post_field( 'post_excerpt', $id ); }
+	$sum_l   = mb_strtolower( $summary );
+	$in_desc = true;
+	foreach ( $miss as $w ) { if ( false === mb_strpos( $sum_l, $w ) ) { $in_desc = false; break; } }
+	$why = '';
+	if ( $in_desc ) {
+		$why = 'Found in the description';
+	} else {
+		$terms = wp_get_post_terms( $id, 'tool_category' );
+		if ( ! is_wp_error( $terms ) ) {
+			foreach ( $terms as $t ) {
+				$tname = html_entity_decode( $t->name, ENT_QUOTES, 'UTF-8' );
+				foreach ( $miss as $w ) {
+					if ( false !== mb_stripos( $tname, $w ) ) { $why = 'In ' . $tname; break 2; }
+				}
+			}
+		}
+		if ( '' === $why ) { $why = 'Matches your search'; }
+	}
+
+	$alt = implode( '|', array_map( function ( $w ) { return preg_quote( $w, '/' ); }, $miss ) );
+	return preg_replace_callback( '#(<p class="tdt-card__desc">)(.*?)(</p>)#s', function ( $m ) use ( $alt, $why ) {
+		// Split out HTML entities first so a word can never be marked inside
+		// "&amp;" and friends — the text here is already esc_html()'d.
+		$parts = preg_split( '/(&[#a-zA-Z0-9]+;)/', $m[2], -1, PREG_SPLIT_DELIM_CAPTURE );
+		foreach ( $parts as $i => $part ) {
+			if ( $i % 2 ) { continue; }
+			$parts[ $i ] = preg_replace( '/((?:' . $alt . ')[\p{L}\p{N}]*)/iu', '<mark>$1</mark>', $part );
+		}
+		return $m[1] . implode( '', $parts ) . $m[3] . '<span class="tdt-card__why">' . esc_html( $why ) . '</span>';
+	}, $html, 1 );
+}
+
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'tdt/v1', '/browse', array(
 		'methods'             => 'GET',
 		'permission_callback' => '__return_true',
 		'callback'            => function ( $req ) {
-			$page       = max( 1, (int) $req->get_param( 'page' ) );
-			$q_str      = sanitize_text_field( (string) $req->get_param( 'q' ) );
-			$discipline = sanitize_title( (string) $req->get_param( 'discipline' ) );
-			$pricing    = sanitize_key( (string) $req->get_param( 'pricing' ) );
-			$oss        = '1' === (string) $req->get_param( 'open_source' );
-			$no_signup  = '1' === (string) $req->get_param( 'no_signup' );
-
-			$args = array(
-				'post_type'      => 'tool',
-				'post_status'    => 'publish',
-				'posts_per_page' => 48,
-				'paged'          => $page,
-				'orderby'        => 'title',
-				'order'          => 'ASC',
-			);
-			if ( $q_str ) { $args['s'] = $q_str; $args['tdt_title_only'] = true; }
-			if ( $discipline && 'all' !== $discipline ) {
-				$args['tax_query'] = array( array(
-					'taxonomy' => 'tool_category', 'field' => 'slug', 'terms' => $discipline,
-				) );
-			}
-			$meta = array();
-			if ( $pricing && 'all' !== $pricing ) {
-				$meta[] = array( 'key' => 'tool_pricing_model', 'value' => $pricing );
-			}
-			if ( $oss ) {
-				$meta[] = array( 'key' => 'tool_open_source', 'value' => '1' );
-			}
-			if ( $no_signup ) {
-				$meta[] = array( 'key' => 'tool_no_signup', 'value' => '1' );
-			}
-			if ( $meta ) {
-				$meta['relation'] = 'AND';
-				$args['meta_query'] = $meta;
-			}
-
-			$query = new WP_Query( $args );
+			$st    = tdt_bx_state( $req->get_params() );
+			$query = new WP_Query( tdt_bx_query_args( $st ) );
+			$words = tdt_bx_words( $st['q'] );
+			$ctx   = $st['disciplines'] ? $st['disciplines'][0] : '';
 			$html  = '';
-			while ( $query->have_posts() ) {
-				$query->the_post();
-				$html .= tdt_tool_card( get_the_ID(), false, $discipline );
-			}
-			wp_reset_postdata();
-
-			return array(
+			foreach ( $query->posts as $p ) { $html .= tdt_bx_card( $p->ID, $ctx, $words ); }
+			$out = array(
 				'html'       => $html,
 				'total'      => (int) $query->found_posts,
-				'page'       => $page,
+				'page'       => $st['page'],
 				'totalPages' => (int) $query->max_num_pages,
 			);
+			if ( '1' === (string) $req->get_param( 'facets' ) ) {
+				$out['facets'] = tdt_bx_facets( $st, '1' === (string) $req->get_param( 'facet_discipline' ) );
+			}
+			return $out;
 		},
 	) );
 } );
 
 add_shortcode( 'tools_browse', function ( $atts ) {
-	// no_signup="1" locks the grid to tool_no_signup tools, the same way a
-	// discipline archive locks to its taxonomy term below — used by the
-	// /no-signup/ page so the page's indexable content is the filtered set,
-	// not a copy of the full directory.
-	$a                = shortcode_atts( array( 'no_signup' => '' ), $atts );
-	$locked_no_signup = ( '1' === (string) $a['no_signup'] );
-
-	// Context-aware: on a discipline archive (e.g. /discipline/web-builders-no-code/)
-	// this scopes to that discipline instead of the whole catalogue, and skips
-	// the discipline chip row entirely — [tools_subnav] above it already
-	// covers moving between disciplines, so repeating that choice here would
-	// just be the same decision asked twice on one page.
+	// no_signup="1" / open_source="1" lock the grid to that set (the /no-signup/
+	// and /open-source/ pages), the same way a discipline archive locks to its
+	// term below. The lock is not a filter the visitor can remove.
+	$a                 = shortcode_atts( array( 'no_signup' => '', 'open_source' => '' ), $atts );
+	$locked_no_signup  = ( '1' === (string) $a['no_signup'] );
+	$locked_oss        = ( '1' === (string) $a['open_source'] );
 	$locked_discipline = '';
+	$term              = null;
 	if ( is_tax( 'tool_category' ) ) {
 		$term = get_queried_object();
-		if ( $term && ! is_wp_error( $term ) ) { $locked_discipline = $term->slug; }
+		if ( $term && ! is_wp_error( $term ) ) { $locked_discipline = $term->slug; } else { $term = null; }
 	}
+
+	$st = tdt_bx_state( array(
+		'discipline'  => $locked_discipline,
+		'no_signup'   => $locked_no_signup ? '1' : '',
+		'open_source' => $locked_oss ? '1' : '',
+	) );
+	// First 48 render server-side A–Z: a real, crawlable, no-JS baseline.
+	// Search, filters and "load more" go through /tdt/v1/browse.
+	$q = new WP_Query( tdt_bx_query_args( $st ) );
+	if ( ! $q->have_posts() ) { return ''; }
+	$facets     = tdt_bx_facets( $st, ! $locked_discipline );
+	$base_total = max( (int) $facets['total'], (int) $q->found_posts );
+	$has_more   = $q->max_num_pages > 1;
+
+	$price_opts = array(
+		'all'      => 'Any price',
+		'free'     => 'Free',
+		'freeplan' => 'Has a free plan',
+		'paid'     => 'Paid only',
+	);
+	$platform_choices = function_exists( 'tdt_platform_choices' ) ? tdt_platform_choices() : array( 'Web' => 'Web' );
+	// Most-used platforms first so the five shown before "Show more" are the
+	// useful ones; the rest keep their original order.
+	$plat_keys = array_keys( $platform_choices );
+	usort( $plat_keys, function ( $x, $y ) use ( $facets, $plat_keys ) {
+		$d = (int) $facets['platform'][ $y ] - (int) $facets['platform'][ $x ];
+		return $d ? $d : array_search( $x, $plat_keys, true ) - array_search( $y, $plat_keys, true );
+	} );
 
 	$disciplines = array();
 	if ( ! $locked_discipline ) {
-		$disciplines = get_terms( array(
-			'taxonomy'   => 'tool_category',
-			'parent'     => 0,
-			'hide_empty' => true,
-			'orderby'    => 'name',
-		) );
+		$disciplines = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => 0, 'hide_empty' => true, 'orderby' => 'name' ) );
+		if ( is_wp_error( $disciplines ) ) { $disciplines = array(); }
 	}
+	$x_svg   = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+	// Block themes render the template (and so this shortcode) BEFORE
+	// wp_head, so "did wp_head already link it" cannot be asked here. Ask
+	// instead whether wp_head WILL link it on this page type.
+	$css_now = empty( $GLOBALS['tdt_bx_css_done'] ) && ! tdt_bx_head_links_css();
+	$GLOBALS['tdt_bx_css_done'] = true;
 
-	// First 48 tools, unfiltered, render server-side — a real, crawlable,
-	// no-JS baseline. Everything past that (search, filters, "load more")
-	// is fetched from /tdt/v1/browse instead of shipping all 421+ cards in
-	// the initial page weight.
-	$q_args = array(
-		'post_type'      => 'tool',
-		'post_status'    => 'publish',
-		'posts_per_page' => 48,
-		'orderby'        => 'title',
-		'order'          => 'ASC',
-	);
-	if ( $locked_discipline ) {
-		$q_args['tax_query'] = array( array(
-			'taxonomy' => 'tool_category', 'field' => 'slug', 'terms' => $locked_discipline,
-		) );
-	}
-	if ( $locked_no_signup ) {
-		$q_args['meta_query'] = array( array( 'key' => 'tool_no_signup', 'value' => '1' ) );
-	}
-	$q = new WP_Query( $q_args );
-	if ( ! $q->have_posts() ) { return ''; }
-	if ( $locked_discipline || $locked_no_signup ) {
-		$total_count = (int) $q->found_posts;
-	} else {
-		$total_all   = wp_count_posts( 'tool' );
-		$total_count = $total_all ? (int) $total_all->publish : 0;
-	}
-	$has_more = $q->max_num_pages > 1;
+	ob_start();
+	if ( $css_now ) { echo '<style id="tdt-browse-v2-inline">' . tdt_bx_css() . '</style>'; } // phpcs:ignore
+	?>
+	<div class="tdt-browse tdt-browse--v2"
+	     data-endpoint="<?php echo esc_url( rest_url( 'tdt/v1/browse' ) ); ?>"
+	     data-locked-discipline="<?php echo esc_attr( $locked_discipline ); ?>"
+	     data-locked-no-signup="<?php echo $locked_no_signup ? '1' : '0'; ?>"
+	     data-locked-oss="<?php echo $locked_oss ? '1' : '0'; ?>"
+	     data-base-total="<?php echo (int) $base_total; ?>">
+	<div class="tdt-bx-scrim" hidden></div>
+	<div class="tdt-bx-layout">
 
-	$pricing = array(
-		'free'         => 'Free',
-		'freemium'     => 'Freemium',
-		'subscription' => 'Paid',
-		'one-time'     => 'One-time',
-		'quote'        => 'Quote',
-	);
-
-	ob_start(); ?>
-	<div class="tdt-browse" data-locked-discipline="<?php echo esc_attr( $locked_discipline ); ?>" data-locked-no-signup="<?php echo $locked_no_signup ? '1' : '0'; ?>">
-		<?php /* The bar used to be a bordered, shadowed glass panel wrapping a
-		   single fully-rounded search pill with no horizontal padding — a pill
-		   inside a square, two containers doing one job. Search is now global
-		   in the header, so the input is gone and the panel wraps what it
-		   should have wrapped all along: the filters. */ ?>
-		<div class="tdt-browse__bar">
-		<?php if ( $locked_discipline ) : ?>
-		<div class="tdt-filter-group tdt-filter-group--discipline-switch">
-			<span class="tdt-filter-group__label">Discipline</span>
-			<div class="tdt-filters">
-				<?php
-				$switch_discs = get_terms( array(
-					'taxonomy'   => 'tool_category',
-					'parent'     => 0,
-					'hide_empty' => true,
-					'orderby'    => 'count',
-					'order'      => 'DESC',
-				) );
-				if ( ! is_wp_error( $switch_discs ) ) :
-					foreach ( $switch_discs as $d ) :
-						$switch_active = $d->slug === $locked_discipline; ?>
-						<a class="tdt-chip<?php echo $switch_active ? ' is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/discipline/' . $d->slug . '/' ) ); ?>"><?php echo esc_html( $d->name ); ?><?php if ( $d->count ) : ?><span class="tdt-chip__count"><?php echo (int) $d->count; ?></span><?php endif; ?></a>
-				<?php endforeach; endif; ?>
-			</div>
+	<aside class="tdt-bx-panel" id="tdt-bx-panel" aria-labelledby="tdt-bx-title" tabindex="-1">
+		<div class="tdt-bx-panel__head">
+			<h2 class="tdt-bx-panel__title" id="tdt-bx-title">Filters</h2>
+			<button type="button" class="tdt-bx-linkbtn" data-bx-clear hidden>Clear all</button>
+			<button type="button" class="tdt-bx-iconbtn" data-bx-close aria-label="Close filters"><?php echo $x_svg; // phpcs:ignore ?></button>
 		</div>
-		<?php endif; ?>
-		<?php if ( ! $locked_discipline ) : ?>
-		<div class="tdt-filter-group">
-			<span class="tdt-filter-group__label">Discipline</span>
-			<div class="tdt-filters" id="tdt-filters-discipline" data-group="discipline">
-				<button class="tdt-chip is-active" data-filter="all">All</button>
-				<?php if ( ! is_wp_error( $disciplines ) ) : foreach ( $disciplines as $d ) : ?>
-					<button class="tdt-chip" data-filter="<?php echo esc_attr( $d->slug ); ?>"><?php echo esc_html( $d->name ); ?></button>
-				<?php endforeach; endif; ?>
+		<div class="tdt-bx-panel__body">
+
+			<div class="tdt-bx-group">
+				<label class="tdt-bx-label" for="tdt-search">Search</label>
+				<div class="tdt-bx-search">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+					<input type="search" id="tdt-search" placeholder="Try &ldquo;heatmap&rdquo; or &ldquo;Figma&rdquo;" autocomplete="off" aria-describedby="tdt-bx-search-hint">
+				</div>
+				<p class="tdt-bx-hint" id="tdt-bx-search-hint">Looks in names, descriptions and categories</p>
 			</div>
-		</div>
-		<?php endif; ?>
-		<div class="tdt-filter-group">
-			<span class="tdt-filter-group__label">Pricing</span>
-			<div class="tdt-filters" id="tdt-filters-pricing" data-group="pricing">
-				<button class="tdt-chip is-active" data-filter="all">All</button>
-				<?php foreach ( $pricing as $slug => $label ) : ?>
-					<button class="tdt-chip" data-filter="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $label ); ?></button>
+
+			<?php if ( $disciplines ) : ?>
+			<fieldset class="tdt-bx-group">
+				<legend class="tdt-bx-label">Discipline</legend>
+				<?php foreach ( $disciplines as $d ) : $n = (int) ( $facets['discipline'][ $d->slug ] ?? 0 ); ?>
+				<label class="tdt-bx-opt<?php echo $n ? '' : ' is-zero'; ?>">
+					<input type="checkbox" name="discipline" value="<?php echo esc_attr( $d->slug ); ?>" data-label="<?php echo esc_attr( $d->name ); ?>">
+					<span class="tdt-bx-opt__name"><?php echo esc_html( $d->name ); ?></span>
+					<span class="tdt-bx-opt__n" data-bx-count="discipline:<?php echo esc_attr( $d->slug ); ?>"><?php echo $n; ?></span>
+				</label>
 				<?php endforeach; ?>
+			</fieldset>
+			<?php endif; ?>
+
+			<fieldset class="tdt-bx-group tdt-bx-group--price">
+				<legend class="tdt-bx-label">Price</legend>
+				<div class="tdt-bx-opts">
+				<?php foreach ( $price_opts as $slug => $label ) : $n = (int) $facets['price'][ $slug ]; ?>
+				<label class="tdt-bx-opt<?php echo $n ? '' : ' is-zero'; ?>">
+					<input type="radio" name="tdt-price" value="<?php echo esc_attr( $slug ); ?>"<?php checked( 'all', $slug ); ?>>
+					<span class="tdt-bx-opt__name"><?php echo esc_html( $label ); ?></span>
+					<span class="tdt-bx-opt__n" data-bx-count="price:<?php echo esc_attr( $slug ); ?>"><?php echo $n; ?></span>
+				</label>
+				<?php endforeach; ?>
+				</div>
+				<div class="tdt-bx-range">
+					<div class="tdt-bx-range__top">
+						<label for="tdt-price-max">Max monthly price</label>
+						<span id="tdt-price-max-val">Any</span>
+					</div>
+					<input type="range" id="tdt-price-max" min="0" max="100" step="5" value="100" aria-describedby="tdt-price-max-val">
+				</div>
+			</fieldset>
+
+			<fieldset class="tdt-bx-group" data-bx-more-group>
+				<legend class="tdt-bx-label">Works on</legend>
+				<?php foreach ( $plat_keys as $i => $slug ) : $n = (int) $facets['platform'][ $slug ]; ?>
+				<label class="tdt-bx-opt<?php echo $n ? '' : ' is-zero'; ?><?php echo $i >= 5 ? ' tdt-bx-opt--more' : ''; ?>">
+					<input type="checkbox" name="platform" value="<?php echo esc_attr( $slug ); ?>">
+					<span class="tdt-bx-opt__name"><?php echo esc_html( $platform_choices[ $slug ] ); ?></span>
+					<span class="tdt-bx-opt__n" data-bx-count="platform:<?php echo esc_attr( $slug ); ?>"><?php echo $n; ?></span>
+				</label>
+				<?php endforeach; ?>
+				<?php if ( count( $plat_keys ) > 5 ) : ?>
+				<button type="button" class="tdt-bx-linkbtn tdt-bx-more" aria-expanded="false" data-more="Show <?php echo count( $plat_keys ) - 5; ?> more">Show <?php echo count( $plat_keys ) - 5; ?> more</button>
+				<?php endif; ?>
+			</fieldset>
+
+			<?php if ( ! $locked_oss ) : ?>
+			<div class="tdt-bx-group">
+				<span class="tdt-bx-label" aria-hidden="true">Licence</span>
+				<label class="tdt-bx-opt tdt-bx-switch<?php echo $facets['oss'] ? '' : ' is-zero'; ?>">
+					<input type="checkbox" id="tdt-oss" role="switch">
+					<span class="tdt-bx-switch__track" aria-hidden="true"></span>
+					<span class="tdt-bx-opt__name">Open source only</span>
+					<span class="tdt-bx-opt__n" data-bx-count="oss"><?php echo (int) $facets['oss']; ?></span>
+				</label>
+			</div>
+			<?php endif; ?>
+
+			<?php if ( $locked_discipline ) :
+				$others = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => 0, 'hide_empty' => true, 'orderby' => 'name' ) );
+				$here   = ( $term && $term->parent ) ? (int) $term->parent : ( $term ? (int) $term->term_id : 0 );
+				if ( ! is_wp_error( $others ) && $others ) : ?>
+			<div class="tdt-bx-group tdt-bx-group--other">
+				<span class="tdt-bx-label" aria-hidden="true">Other disciplines</span>
+				<details class="tdt-bx-pick">
+					<summary>Pick a discipline<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+					<ul>
+					<?php foreach ( $others as $o ) : $cur = ( (int) $o->term_id === $here ); ?>
+						<li><a href="<?php echo esc_url( get_term_link( $o ) ); ?>"<?php echo $cur ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $o->name ); ?><span><?php echo (int) tdt_discipline_tool_count( $o ); ?></span></a></li>
+					<?php endforeach; ?>
+					</ul>
+				</details>
+			</div>
+			<?php endif; endif; ?>
+
+		</div>
+		<div class="tdt-bx-panel__foot">
+			<button type="button" class="tdt-bx-show" data-bx-close>Show <?php echo (int) $base_total; ?> tools</button>
+		</div>
+	</aside>
+
+	<div class="tdt-bx-main">
+		<div class="tdt-bx-head">
+			<button type="button" class="tdt-bx-open" aria-controls="tdt-bx-panel" aria-expanded="false">
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+				Filters<span class="tdt-bx-open__n" hidden></span>
+			</button>
+			<p class="tdt-count tdt-bx-count" id="tdt-count" role="status" aria-live="polite"><strong><?php echo (int) $base_total; ?></strong> tools</p>
+			<div class="tdt-bx-sort">
+				<label for="tdt-sort">Sort by</label>
+				<span class="tdt-bx-select">
+					<select id="tdt-sort">
+						<option value="az">A–Z</option>
+						<option value="newest">Newest</option>
+						<option value="trending">Most popular</option>
+						<option value="price_asc">Price: low to high</option>
+						<option value="verified">Recently checked</option>
+					</select>
+				</span>
 			</div>
 		</div>
-		<div class="tdt-filter-row">
-			<button type="button" class="tdt-toggle" id="tdt-oss-toggle" aria-pressed="false">
-				<span class="tdt-toggle__dot" aria-hidden="true"></span>
-				Open source only
-			</button>
-			<button type="button" class="tdt-clear" id="tdt-clear" hidden>Clear filters</button>
-		</div>
-		</div><?php /* /.tdt-browse__bar */ ?>
-		<p class="tdt-count" id="tdt-count" role="status" aria-live="polite"><?php echo (int) $total_count; ?> tools</p>
+		<div class="tdt-bx-tags" hidden></div>
 		<div class="tdt-grid" id="tdt-browse-grid">
-			<?php while ( $q->have_posts() ) : $q->the_post(); echo tdt_tool_card( get_the_ID(), false, $locked_discipline ); endwhile; wp_reset_postdata(); ?>
+			<?php
+			$i = 0;
+			foreach ( $q->posts as $p ) {
+				echo tdt_tool_card( $p->ID, false, $locked_discipline ); // phpcs:ignore
+				if ( 3 === ++$i ) { echo '<!--tdt-bx-sponsor-->'; }
+			}
+			if ( $i < 3 ) { echo '<!--tdt-bx-sponsor-->'; }
+			?>
 		</div>
 		<div class="tdt-empty" id="tdt-empty" hidden>
-			<p class="tdt-empty__title">No tools match those filters</p>
-			<p class="tdt-empty__hint">Try removing a filter, or search the whole site from the header.</p>
-			<button type="button" class="tdt-empty__reset" id="tdt-empty-reset">Clear all filters</button>
+			<p class="tdt-empty__title">No tools found</p>
+			<p class="tdt-empty__hint" id="tdt-empty-hint">Try removing a filter, or search the whole site from the header.</p>
+			<button type="button" class="tdt-empty__reset" data-bx-reset>Clear all filters</button>
 		</div>
 		<button class="tdt-load-more" id="tdt-load-more"<?php echo $has_more ? '' : ' hidden'; ?>>Load more tools</button>
+	</div>
+
+	</div>
 	</div>
 	<?php
 	return tdt_no_autop( ob_get_clean() );
 } );
 
+/* The discipline sponsor band (snippet 418) prepends itself to this
+   shortcode's output, which put a tall box between the category chips and
+   the first tool — on a phone the first card started 959px down. It now sits
+   inside the list after the third tool (and full width), moved here so 418
+   itself is untouched. The browse script keeps it in that spot when the grid
+   re-renders. Priority 20: runs after 418's filter at 10. */
+add_filter( 'do_shortcode_tag', function ( $out, $tag ) {
+	if ( 'tools_browse' !== $tag || false === strpos( (string) $out, '<!--tdt-bx-sponsor-->' ) ) { return $out; }
+	$start = strpos( $out, '<div class="tdt-browse tdt-browse--v2"' );
+	$band  = '';
+	if ( false !== $start && $start > 0 ) {
+		$head = substr( $out, 0, $start );
+		if ( preg_match( '#<aside class="tdt-dsp.*?</aside>#s', $head, $m ) ) {
+			$style = preg_match( '#<style id="tdt-dsp-css">.*?</style>#s', $head, $sm ) ? $sm[0] : '';
+			$band  = '<div class="tdt-bx-sponsor">' . $style . $m[0] . '</div>';
+			$head  = str_replace( array( $m[0], $style ), '', $head );
+			$out   = $head . substr( $out, $start );
+		}
+	}
+	return str_replace( '<!--tdt-bx-sponsor-->', $band, $out );
+}, 20, 2 );
+
+// Stylesheet for the v2 directory. Linked as a cached file on the pages that
+// carry the directory; the shortcode prints it inline only if that did not
+// happen (a page type not listed here).
+function tdt_bx_head_links_css() {
+	return function_exists( 'tdt_emit_css' )
+		&& ( is_tax( 'tool_category' ) || is_post_type_archive( 'tool' ) || is_page( array( 'tools', 'open-source', 'no-signup' ) ) );
+}
+add_action( 'wp_head', function () {
+	if ( ! tdt_bx_head_links_css() ) { return; }
+	tdt_emit_css( 'browse-v2', tdt_bx_css() );
+	$GLOBALS['tdt_bx_css_done'] = true;
+}, 30 );
+
+function tdt_bx_css() {
+	return <<<'CSS'
+.tdt-browse--v2{--bx-top:var(--tdt-bx-top,74px)}
+/* The page template wraps shortcode output in wpautop, which drops empty <p>
+   and <br> into flex rows (it pushed the result count to mid-row) and an
+   empty <p> atop every card. None of them carry content. */
+.tdt-browse--v2 :is(.tdt-bx-layout,.tdt-bx-head,.tdt-bx-main,.tdt-bx-panel,.tdt-bx-panel__head,.tdt-bx-panel__foot,.tdt-bx-panel__body,.tdt-bx-group,.tdt-bx-opts,.tdt-card__link,.tdt-card__body)>:is(br,p:empty){display:none}
+.tdt-browse.tdt-browse--v2{padding-top:8px}
+.tdt-browse--v2 :is(.tdt-bx-panel__head,.tdt-bx-head,.tdt-bx-panel__foot)>p{display:contents}
+.tdt-browse--v2 :is(.tdt-bx-panel__head,.tdt-bx-head,.tdt-bx-panel__foot) br{display:none}
+.tdt-section:has(.tdt-browse--v2){padding-top:24px}
+.tdt-bx-count{margin-right:auto}
+.tdt-bx-layout{display:flex;gap:24px;align-items:flex-start}
+.tdt-bx-panel{flex:0 0 250px;box-sizing:border-box;position:sticky;top:calc(var(--bx-top) + 12px);max-height:calc(100vh - var(--bx-top) - 24px);display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(23,23,23,.04);overflow:hidden;outline:none}
+.tdt-bx-panel__head,.tdt-bx-panel__foot{display:none}
+.tdt-bx-panel__body{overflow-y:auto;overscroll-behavior:contain;padding:18px;display:flex;flex-direction:column;gap:20px;scrollbar-width:thin}
+.tdt-bx-group{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column}
+.tdt-bx-label{display:block;float:none;width:auto;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:0 0 8px;padding:0}
+.tdt-bx-search{display:flex;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding:0 12px;border:1px solid var(--control-line);border-radius:10px;background:var(--paper);color:var(--sub)}
+.tdt-bx-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.tdt-browse--v2 .tdt-bx-search input{flex:1 1 auto;min-width:0;height:100%!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0;font:inherit;font-size:14px;color:var(--ink);border-radius:0!important}
+.tdt-bx-search input::placeholder{color:var(--faint)}
+.tdt-bx-hint{margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--sub)}
+.tdt-bx-opts{display:flex;flex-direction:column}
+.tdt-bx-opt{position:relative;display:flex;align-items:center;gap:10px;min-height:34px;font-size:14px;line-height:1.3;color:var(--ink);cursor:pointer}
+.tdt-bx-opt input[type=radio],.tdt-bx-opt input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--cta);cursor:pointer}
+.tdt-bx-opt__name{flex:1 1 auto;min-width:0}
+.tdt-bx-opt__n{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.tdt-bx-opt.is-zero .tdt-bx-opt__name,.tdt-bx-opt.is-zero .tdt-bx-opt__n{color:var(--faint)}
+.tdt-bx-opt--more{display:none}
+.is-expanded .tdt-bx-opt--more{display:flex}
+.tdt-browse--v2 button.tdt-bx-linkbtn{align-self:flex-start;border:0;background:none;box-shadow:none;padding:6px 0;margin:0;font:inherit;font-size:13px;font-weight:500;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px;border-radius:4px}
+.tdt-browse--v2 button.tdt-bx-linkbtn[hidden]{display:none}
+.tdt-bx-range{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.tdt-bx-range__top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink-2)}
+.tdt-bx-range__top span{color:var(--ink);font-weight:500}
+.tdt-bx-range input[type=range]{width:100%;margin:0;accent-color:var(--cta)}
+.tdt-bx-switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.tdt-bx-switch__track{position:relative;flex:none;width:34px;height:20px;border-radius:999px;background:var(--control-line);transition:background .15s}
+.tdt-bx-switch__track::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.tdt-bx-switch input:checked+.tdt-bx-switch__track{background:var(--cta)}
+.tdt-bx-switch input:checked+.tdt-bx-switch__track::after{transform:translateX(14px)}
+.tdt-bx-switch input:focus-visible+.tdt-bx-switch__track{outline:2px solid var(--accent);outline-offset:2px}
+.tdt-bx-group--other{border-top:1px solid var(--line);padding-top:16px}
+.tdt-bx-pick summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px;box-sizing:border-box;padding:0 12px;border:1px solid var(--control-line);border-radius:10px;font-size:14px;color:var(--ink);cursor:pointer}
+.tdt-bx-pick summary::-webkit-details-marker{display:none}
+.tdt-bx-pick summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tdt-bx-pick[open] summary svg{transform:rotate(180deg)}
+.tdt-bx-pick ul{list-style:none;margin:6px 0 0;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.tdt-bx-pick li{margin:0}
+.tdt-bx-pick a{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--ink);text-decoration:none}
+.tdt-bx-pick a:hover{background:var(--wash)}
+.tdt-bx-pick a[aria-current]{font-weight:600;background:color-mix(in srgb,var(--cta) 9%,transparent)}
+.tdt-bx-pick a span{font-size:12px;font-weight:400;color:var(--sub)}
+.tdt-bx-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px}
+.tdt-bx-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tdt-browse--v2 .tdt-bx-count{margin:0;font-size:15px;font-weight:400;color:var(--ink)}
+.tdt-bx-count strong{font-weight:600}
+.tdt-bx-sort{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.tdt-bx-select{position:relative;display:inline-block;color:var(--ink-2)}
+.tdt-bx-select::after{content:"";position:absolute;right:13px;top:50%;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.tdt-browse--v2 .tdt-bx-select select{-webkit-appearance:none;appearance:none;height:38px;box-sizing:border-box;padding:0 34px 0 12px!important;border:1px solid var(--control-line)!important;border-radius:10px!important;background:var(--paper)!important;box-shadow:none!important;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;width:100%}
+.tdt-bx-select select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tdt-browse--v2 button.tdt-bx-open{display:none}
+.tdt-bx-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tdt-bx-tags[hidden]{display:none}
+.tdt-browse--v2 button.tdt-bx-tag{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 10px 4px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--cta) 30%,var(--line));background:color-mix(in srgb,var(--cta) 8%,var(--paper));color:var(--ink);box-shadow:none;font:inherit;font-size:13px;line-height:1.3;cursor:pointer}
+.tdt-browse--v2 button.tdt-bx-tag:hover{border-color:var(--cta);background:color-mix(in srgb,var(--cta) 12%,var(--paper));color:var(--ink)}
+.tdt-browse--v2 button.tdt-bx-tag svg{width:12px;height:12px}
+.tdt-browse--v2 button.tdt-bx-tag:focus-visible,.tdt-browse--v2 button.tdt-bx-linkbtn:focus-visible,.tdt-browse--v2 button.tdt-bx-open:focus-visible,.tdt-browse--v2 button.tdt-bx-show:focus-visible,.tdt-browse--v2 button.tdt-bx-iconbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tdt-browse--v2 .tdt-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:14px}
+.tdt-browse--v2 .tdt-grid.is-loading{opacity:.55;transition:opacity .15s}
+.tdt-browse--v2 .tdt-card__cover{height:72px!important;min-height:0!important;aspect-ratio:auto!important}
+.tdt-browse--v2 .tdt-card__logo{width:42px!important;height:42px!important}
+.tdt-browse--v2 .tdt-card__logo img{width:28px;height:28px}
+.tdt-browse--v2 .tdt-card__desc{flex:0 0 auto!important;min-height:0!important;max-height:4.5em;overflow:hidden;margin:0 0 auto!important}
+.tdt-browse--v2 .tdt-card__cover{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:0 12px!important}
+.tdt-browse--v2 .tdt-card__tags{position:static!important;flex:1 1 auto;max-width:none!important;justify-content:flex-end}
+.tdt-browse--v2 .tdt-card__body>p{margin:0}
+.tdt-browse--v2 .tdt-card__desc mark{background:color-mix(in srgb,#D9A441 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.tdt-browse--v2 .tdt-card__why{display:block;margin-top:6px;font-size:12px;color:var(--sub)}
+.tdt-bx-sponsor{grid-column:1/-1;min-width:0}
+.tdt-bx-sponsor .tdt-dsp{margin:0!important;padding:10px 14px;gap:6px 12px}
+.tdt-bx-sponsor .tdt-dsp--open p{flex:1 1 240px;font-size:13px;line-height:1.45}
+.tdt-bx-sponsor .tdt-dsp__go{margin-left:0}
+/* Above the sticky site header and offer strip (both z-index 10000), below
+   the consent banner (99999). */
+.tdt-bx-scrim{position:fixed;inset:0;z-index:10001;background:rgba(12,12,16,.45)}
+.tdt-bx-scrim[hidden]{display:none}
+html.tdt-bx-lock{overflow:hidden}
+@media (max-width:1023px){
+.tdt-bx-layout{display:block}
+.tdt-bx-panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:10002;height:88vh;height:88dvh;max-height:none;border:0;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.18);transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
+.is-sheet-open .tdt-bx-panel{transform:none;visibility:visible;transition:transform .25s ease}
+.tdt-bx-panel__head{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 20px;border-bottom:1px solid var(--line)}
+.tdt-browse--v2 h2.tdt-bx-panel__title{flex:1 1 auto;margin:0!important;padding:0;line-height:1.2;font-family:var(--font-display,inherit);font-size:20px;font-weight:700;color:var(--ink)}
+.tdt-browse--v2 .tdt-bx-panel__head button.tdt-bx-linkbtn{align-self:center;padding:10px 12px}
+.tdt-browse--v2 button.tdt-bx-iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;box-shadow:none;padding:0;color:var(--ink);cursor:pointer;border-radius:10px}
+.tdt-bx-panel__body{flex:1 1 auto;padding:18px 20px}
+.tdt-bx-panel__foot{display:block;padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.tdt-browse--v2 button.tdt-bx-show{width:100%;height:52px;border:0;border-radius:14px;background:var(--cta);color:var(--cta-ink);box-shadow:none;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.tdt-bx-opt{min-height:44px;font-size:15px}
+.tdt-browse--v2 .tdt-bx-search{height:44px}
+.tdt-browse--v2 .tdt-bx-search input{font-size:16px}
+.tdt-bx-group--price .tdt-bx-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tdt-bx-group--price .tdt-bx-opt{justify-content:center;gap:6px;padding:0 8px;border:1px solid var(--control-line);border-radius:10px;text-align:center}
+.tdt-bx-group--price .tdt-bx-opt__name{flex:0 1 auto}
+.tdt-bx-group--price .tdt-bx-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.tdt-bx-group--price .tdt-bx-opt:has(input:checked){background:var(--cta);border-color:var(--cta);color:var(--cta-ink)}
+.tdt-bx-group--price .tdt-bx-opt:has(input:checked) .tdt-bx-opt__name,.tdt-bx-group--price .tdt-bx-opt:has(input:checked) .tdt-bx-opt__n{color:var(--cta-ink)}
+.tdt-bx-group--price .tdt-bx-opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.tdt-bx-head{position:sticky;top:var(--bx-top);z-index:20;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 -16px;padding:10px 16px;background:var(--canvas);border-bottom:1px solid var(--line)}
+.tdt-browse--v2 button.tdt-bx-open{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border:1px solid var(--control-line);border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:none;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.tdt-bx-open__n{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--cta);color:var(--cta-ink);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.tdt-bx-open__n[hidden]{display:none}
+.tdt-bx-sort label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tdt-bx-sort,.tdt-bx-select{display:block;width:100%}
+.tdt-browse--v2 .tdt-bx-select select{height:44px;border-radius:12px!important}
+.tdt-browse--v2 button.tdt-bx-open{order:1}
+.tdt-bx-sort{order:2}
+.tdt-browse--v2 .tdt-bx-count{order:3;grid-column:1/-1;font-size:14px}
+}
+@media (max-width:480px){.tdt-browse--v2 .tdt-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media (prefers-reduced-motion:reduce){.tdt-bx-panel,.tdt-bx-switch__track,.tdt-bx-switch__track::after{transition:none!important}}
+CSS;
+}
+
+/* ----------------------------------------- mobile: filters out of the way
+
+   Measured on a 375x812 phone before this existed: the first tool card on
+   /discipline/graphic-design/ started 968px down the page — 1.2 screens of
+   breadcrumb, heading, subcategory chips, a discipline chip row repeating
+   what the nav already offers, a pricing row and an open-source toggle, 24
+   chips in all, before a single tool was visible. Someone who tapped
+   "Graphic Design" had to scroll past the filters to reach the thing they
+   asked for.
+
+   The bar is folded behind one button on phones only; the button carries the
+   number of filters currently applied so a narrowed list never looks like a
+   short one. Desktop is untouched — there the bar costs nothing. If this
+   script never runs the bar simply renders open, exactly as before. */
+add_action( 'wp_footer', function () {
+	?>
+	<script id="tdt-browse-filters-mobile">
+	(function(){
+		// v2 directories (tools_browse) have their own sheet; this now only
+		// serves the prompts library's bar.
+		var browse = document.querySelector('.tdt-browse:not(.tdt-browse--v2)');
+		var bar    = browse && browse.querySelector('.tdt-browse__bar');
+		if (!bar) { return; }
+
+		var btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'tdt-filters-toggle';
+		btn.setAttribute('aria-expanded', 'false');
+		btn.innerHTML = '<span class="tdt-filters-toggle__label">Filters</span>'
+			+ '<span class="tdt-filters-toggle__n" hidden></span>'
+			+ '<span class="tdt-filters-toggle__caret" aria-hidden="true">\u203A</span>';
+		bar.parentNode.insertBefore(btn, bar);
+		bar.id = bar.id || 'tdt-browse-bar';
+		btn.setAttribute('aria-controls', bar.id);
+		browse.classList.add('is-filters-collapsed');
+
+		btn.addEventListener('click', function(){
+			var open = browse.classList.toggle('is-filters-open');
+			browse.classList.toggle('is-filters-collapsed', !open);
+			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+
+		// The chips are re-rendered by the browse script, so read the live DOM
+		// rather than mirroring its state — one source of truth, and this stays
+		// correct if a filter is ever added.
+		function refresh(){
+			var n = 0;
+			browse.querySelectorAll('.tdt-filters[data-group]').forEach(function(g){
+				// Multi-select groups (discipline, platform) can hold several
+				// active chips but still count as one applied filter group.
+				var actives = g.querySelectorAll('.tdt-chip.is-active');
+				var filtered = false;
+				actives.forEach(function(a){
+					if (a.dataset.filter && a.dataset.filter !== 'all') { filtered = true; }
+				});
+				if (filtered) { n++; }
+			});
+			var oss = document.getElementById('tdt-oss-toggle');
+			if (oss && oss.getAttribute('aria-pressed') === 'true') { n++; }
+			var free = document.getElementById('tdt-free-toggle');
+			if (free && free.getAttribute('aria-pressed') === 'true') { n++; }
+			var pm = document.getElementById('tdt-price-max');
+			if (pm && parseInt(pm.value, 10) < 100) { n++; }
+			var badge = btn.querySelector('.tdt-filters-toggle__n');
+			badge.textContent = n;
+			badge.hidden = 0 === n;
+		}
+		refresh();
+		browse.addEventListener('click', function(){ setTimeout(refresh, 0); });
+		browse.addEventListener('input', function(){ setTimeout(refresh, 0); });
+	})();
+	</script>
+	<?php
+} );
+
 add_action( 'wp_footer', function () {
 	?>
 	<script id="tdt-browse-script">
+	/* Directory filters, v2 (19 Sep 2026). State lives here; the panel's
+	   inputs, the removable tags, the URL and the request are all drawn from
+	   it. Filters are written to the URL on every page (discipline archives
+	   included), so Back from a tool page lands on the same filtered list. */
 	(function(){
-		var search = document.getElementById('tdt-search');
-		var grid = document.getElementById('tdt-browse-grid');
-		var count = document.getElementById('tdt-count');
-		var empty = document.getElementById('tdt-empty');
-		var loadMore = document.getElementById('tdt-load-more');
+		var root = document.querySelector('.tdt-browse--v2');
+		if (!root) { return; }
+		function one(sel){ return root.querySelector(sel); }
+		function all(sel){ return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+
+		var endpoint = root.getAttribute('data-endpoint');
+		var lockedDiscipline = root.getAttribute('data-locked-discipline') || '';
+		var lockedNoSignup = root.getAttribute('data-locked-no-signup') === '1';
+		var lockedOss = root.getAttribute('data-locked-oss') === '1';
+		var baseTotal = parseInt(root.getAttribute('data-base-total'), 10) || 0;
+
+		var grid = one('#tdt-browse-grid'), count = one('#tdt-count'), empty = one('#tdt-empty'),
+			emptyHint = one('#tdt-empty-hint'), loadMore = one('#tdt-load-more'), search = one('#tdt-search'),
+			sortSel = one('#tdt-sort'), slider = one('#tdt-price-max'), sliderVal = one('#tdt-price-max-val'),
+			oss = one('#tdt-oss'), panel = one('#tdt-bx-panel'), openBtn = one('.tdt-bx-open'),
+			openN = one('.tdt-bx-open__n'), tags = one('.tdt-bx-tags'), showBtn = one('.tdt-bx-show'),
+			scrim = one('.tdt-bx-scrim'), moreBtn = one('.tdt-bx-more');
 		if (!grid) { return; }
-		var lockedDiscipline = document.querySelector('.tdt-browse').dataset.lockedDiscipline || '';
-		var lockedNoSignup = document.querySelector('.tdt-browse').dataset.lockedNoSignup === '1';
-		var groups = Array.prototype.slice.call(document.querySelectorAll('.tdt-filters'));
-		var state = { q: '', discipline: lockedDiscipline || 'all', pricing: 'all', oss: false, page: 1 };
-		var ossToggle = document.getElementById('tdt-oss-toggle');
-		var clearBtn = document.getElementById('tdt-clear');
-		var reqToken = 0;
-		var endpoint = '<?php echo esc_url_raw( rest_url( 'tdt/v1/browse' ) ); ?>';
+		var sponsor = grid.querySelector('.tdt-bx-sponsor');
+		var X = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+		var PRICE = { free: 'Free', freeplan: 'Has a free plan', paid: 'Paid only' };
 
-		function fetchPage(page, append){
-			var token = ++reqToken;
-			var url = endpoint + '?page=' + page
-				+ '&q=' + encodeURIComponent(state.q)
-				+ '&discipline=' + encodeURIComponent(state.discipline)
-				+ '&pricing=' + encodeURIComponent(state.pricing)
-				+ (state.oss ? '&open_source=1' : '')
-				+ (lockedNoSignup ? '&no_signup=1' : '');
-			loadMore.textContent = 'Loading\u2026';
-			loadMore.disabled = true;
-			if (! append) { grid.classList.add('is-loading'); }
-			fetch(url).then(function(r){ return r.json(); }).then(function(data){
-				grid.classList.remove('is-loading');
-				if (token !== reqToken) { return; } // a newer request superseded this one
-				if (append) {
-					grid.insertAdjacentHTML('beforeend', data.html);
-				} else {
-					grid.innerHTML = data.html;
+		// sort '' = automatic: Best match while searching, otherwise A–Z.
+		var state = { q: '', disciplines: [], pricing: 'all', priceMax: 100, platforms: [], oss: false, sort: '', page: 1 };
+		var lastTotal = baseTotal, reqToken = 0;
+
+		function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+		function discLabel(slug){
+			var i = root.querySelector('input[name="discipline"][value="' + slug + '"]');
+			return i ? i.getAttribute('data-label') : slug;
+		}
+		function without(arr, v){ return arr.filter(function(x){ return x !== v; }); }
+		function isFiltered(){
+			return !!(state.disciplines.length || state.pricing !== 'all' || state.priceMax < 100 || state.platforms.length || state.oss);
+		}
+
+		function params(page, withFacets){
+			var p = new URLSearchParams();
+			p.set('page', page);
+			if (state.q) { p.set('q', state.q); }
+			var d = lockedDiscipline ? [lockedDiscipline] : state.disciplines;
+			if (d.length) { p.set('discipline', d.join(',')); }
+			if (state.pricing !== 'all') { p.set('pricing', state.pricing); }
+			if (state.priceMax < 100) { p.set('price_max', state.priceMax); }
+			if (state.platforms.length) { p.set('platform', state.platforms.join(',')); }
+			if (state.oss || lockedOss) { p.set('open_source', '1'); }
+			if (lockedNoSignup) { p.set('no_signup', '1'); }
+			if (state.sort) { p.set('sort', state.sort); }
+			if (withFacets) { p.set('facets', '1'); if (!lockedDiscipline) { p.set('facet_discipline', '1'); } }
+			return p;
+		}
+
+		function writeUrl(){
+			if (!window.history || !history.replaceState) { return; }
+			var p = new URLSearchParams();
+			if (state.q) { p.set('q', state.q); }
+			if (!lockedDiscipline && state.disciplines.length) { p.set('discipline', state.disciplines.join(',')); }
+			if (state.pricing !== 'all') { p.set('pricing', state.pricing); }
+			if (state.priceMax < 100) { p.set('price_max', state.priceMax); }
+			if (state.platforms.length) { p.set('platform', state.platforms.join(',')); }
+			if (state.oss && !lockedOss) { p.set('open_source', '1'); }
+			if (state.sort) { p.set('sort', state.sort); }
+			var qs = p.toString();
+			try { history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) {}
+		}
+
+		function setCount(key, n){
+			all('[data-bx-count="' + key + '"]').forEach(function(el){
+				el.textContent = n;
+				var opt = el.closest('.tdt-bx-opt');
+				if (opt) { opt.classList.toggle('is-zero', 0 === n); }
+			});
+		}
+		function paintFacets(f){
+			['price', 'platform', 'discipline'].forEach(function(g){
+				if (!f[g]) { return; }
+				Object.keys(f[g]).forEach(function(k){ setCount(g + ':' + k, f[g][k]); });
+			});
+			if ('number' === typeof f.oss) { setCount('oss', f.oss); }
+		}
+
+		function paintCount(){
+			var n = lastTotal, word = 1 === n ? ' tool' : ' tools';
+			if (state.q) { count.innerHTML = '<strong>' + n + '</strong>' + word + ' match “' + esc(state.q) + '”'; }
+			else if (isFiltered()) { count.innerHTML = '<strong>' + n + '</strong> of ' + baseTotal + ' tools'; }
+			else { count.innerHTML = '<strong>' + n + '</strong>' + word; }
+			if (showBtn) { showBtn.textContent = 0 === n ? 'No tools match' : 'Show ' + n + word; }
+		}
+
+		function tagList(){
+			var t = [];
+			if (state.q) { t.push({ label: '“' + state.q + '”', off: function(){ state.q = ''; if (search) { search.value = ''; } } }); }
+			state.disciplines.forEach(function(d){ t.push({ label: discLabel(d), off: function(){ state.disciplines = without(state.disciplines, d); } }); });
+			if (state.pricing !== 'all') { t.push({ label: PRICE[state.pricing], off: function(){ state.pricing = 'all'; } }); }
+			if (state.priceMax < 100) { t.push({ label: 'Up to $' + state.priceMax + '/mo', off: function(){ state.priceMax = 100; } }); }
+			state.platforms.forEach(function(p){ t.push({ label: p, off: function(){ state.platforms = without(state.platforms, p); } }); });
+			if (state.oss) { t.push({ label: 'Open source', off: function(){ state.oss = false; } }); }
+			return t;
+		}
+
+		function paintTags(){
+			var list = tagList();
+			tags.innerHTML = '';
+			list.forEach(function(t, i){
+				var b = document.createElement('button');
+				b.type = 'button';
+				b.className = 'tdt-bx-tag';
+				b.setAttribute('aria-label', 'Remove filter: ' + t.label);
+				b.innerHTML = '<span></span>' + X;
+				b.firstChild.textContent = t.label;
+				b.addEventListener('click', function(){
+					t.off();
+					changed();
+					// Keep keyboard focus in the row instead of dropping it on <body>.
+					var next = tags.querySelectorAll('.tdt-bx-tag')[Math.max(0, i - 1)];
+					if (next) { next.focus(); } else if (search) { search.focus(); }
+				});
+				tags.appendChild(b);
+			});
+			if (list.length) {
+				var c = document.createElement('button');
+				c.type = 'button';
+				c.className = 'tdt-bx-linkbtn';
+				c.textContent = 'Clear all';
+				c.addEventListener('click', function(){ resetAll(); if (search) { search.focus(); } });
+				tags.appendChild(c);
+			}
+			tags.hidden = !list.length;
+			var n = list.length - (state.q ? 1 : 0);
+			if (openN) { openN.textContent = n; openN.hidden = 0 === n; }
+			all('[data-bx-clear]').forEach(function(b){ b.hidden = !list.length; });
+		}
+
+		function paintControls(){
+			if (search && document.activeElement !== search && search.value.trim() !== state.q) { search.value = state.q; }
+			all('input[name="discipline"]').forEach(function(i){ i.checked = state.disciplines.indexOf(i.value) !== -1; });
+			all('input[name="tdt-price"]').forEach(function(i){ i.checked = i.value === state.pricing; });
+			all('input[name="platform"]').forEach(function(i){ i.checked = state.platforms.indexOf(i.value) !== -1; });
+			if (oss) { oss.checked = state.oss; }
+			if (slider) {
+				slider.value = state.priceMax;
+				sliderVal.textContent = state.priceMax >= 100 ? 'Any' : 'Up to $' + state.priceMax + '/mo';
+			}
+			if (sortSel) {
+				var rel = sortSel.querySelector('option[value="relevance"]');
+				if (state.q && !rel) {
+					rel = document.createElement('option');
+					rel.value = 'relevance';
+					rel.textContent = 'Best match';
+					sortSel.insertBefore(rel, sortSel.firstChild);
+				} else if (!state.q && rel) {
+					sortSel.removeChild(rel);
+					if ('az' === state.sort) { state.sort = ''; }
 				}
-				state.page = data.page;
-				count.textContent = data.total + (1 === data.total ? ' tool' : ' tools');
-				empty.hidden = 0 !== data.total;
-				var more = data.page < data.totalPages;
-				loadMore.hidden = ! more;
-				loadMore.disabled = false;
-				loadMore.textContent = 'Load more tools';
-			}).catch(function(){
-				grid.classList.remove('is-loading');
-				loadMore.disabled = false;
-				loadMore.textContent = 'Load more tools';
-			});
+				sortSel.value = state.sort ? state.sort : (state.q ? 'relevance' : 'az');
+			}
+			// A checked platform hidden behind "Show more" must stay visible.
+			var hiddenOn = all('.tdt-bx-opt--more input:checked').length > 0;
+			if (hiddenOn && moreBtn && !moreBtn.parentNode.classList.contains('is-expanded')) { toggleMore(true); }
+			paintTags();
 		}
 
-		var debounceTimer;
-		function debouncedSearch(){
-			clearTimeout(debounceTimer);
-			debounceTimer = setTimeout(function(){
-				state.q = search.value.trim();
-				syncClearVisibility();
-				fetchPage(1, false);
-			}, 300);
+		function emptySuggestion(){
+			if (state.q) { return 'Nothing matches “' + state.q + '” with these filters. Try fewer words, or remove a filter.'; }
+			if (state.priceMax < 100) { return 'Nothing starts under $' + state.priceMax + '/mo with these filters. Try raising the price cap.'; }
+			if (state.platforms.length) { return 'Nothing works on ' + state.platforms.join(' or ') + ' with these filters. Try another platform.'; }
+			if (state.oss) { return 'Nothing open source matches. Try turning “Open source only” off.'; }
+			return 'Try removing a filter, or search the whole site from the header.';
 		}
 
-		if (search) { search.addEventListener('input', debouncedSearch); }
-
-		groups.forEach(function(wrap){
-			var key = wrap.dataset.group === 'pricing' ? 'pricing' : 'discipline';
-			wrap.addEventListener('click', function(e){
-				var btn = e.target.closest('.tdt-chip');
-				if (! btn || ! wrap.contains(btn)) { return; }
-				wrap.querySelectorAll('.tdt-chip').forEach(function(c){ c.classList.remove('is-active'); });
-				btn.classList.add('is-active');
-				state[key] = btn.dataset.filter;
-				syncClearVisibility();
-				fetchPage(1, false);
-			});
-		});
-
-		function syncClearVisibility(){
-			var disciplineChanged = state.discipline !== (lockedDiscipline || 'all');
-			var active = state.q || state.oss || disciplineChanged || state.pricing !== 'all';
-			if (clearBtn) { clearBtn.hidden = ! active; }
+		function load(page, append){
+			var token = ++reqToken;
+			loadMore.disabled = true;
+			if (append) { loadMore.textContent = 'Loading…'; }
+			else { grid.classList.add('is-loading'); }
+			fetch(endpoint + '?' + params(page, !append).toString(), { credentials: 'same-origin' })
+				.then(function(r){ return r.json(); })
+				.then(function(data){
+					if (token !== reqToken) { return; }
+					grid.classList.remove('is-loading');
+					if (append) {
+						grid.insertAdjacentHTML('beforeend', data.html);
+					} else {
+						grid.innerHTML = data.html;
+						if (sponsor && data.total > 0) { grid.insertBefore(sponsor, grid.children[3] || null); }
+					}
+					state.page = data.page;
+					lastTotal = data.total;
+					if (data.facets) { paintFacets(data.facets); }
+					paintCount();
+					empty.hidden = 0 !== data.total;
+					if (0 === data.total && emptyHint) { emptyHint.textContent = emptySuggestion(); }
+					loadMore.hidden = !(data.page < data.totalPages);
+					loadMore.disabled = false;
+					loadMore.textContent = 'Load more tools';
+				})
+				.catch(function(){
+					if (token !== reqToken) { return; }
+					grid.classList.remove('is-loading');
+					loadMore.disabled = false;
+					loadMore.textContent = 'Load more tools';
+				});
 		}
 
-		if (ossToggle) {
-			ossToggle.addEventListener('click', function(){
-				state.oss = ! state.oss;
-				ossToggle.classList.toggle('is-active', state.oss);
-				ossToggle.setAttribute('aria-pressed', state.oss ? 'true' : 'false');
-				syncClearVisibility();
-				fetchPage(1, false);
-			});
-		}
+		function changed(){ paintControls(); writeUrl(); load(1, false); }
 
 		function resetAll(){
-			state.q = ''; state.discipline = lockedDiscipline || 'all'; state.pricing = 'all'; state.oss = false;
+			state.q = ''; state.disciplines = []; state.pricing = 'all'; state.priceMax = 100;
+			state.platforms = []; state.oss = false; state.sort = '';
 			if (search) { search.value = ''; }
-			ossToggle.classList.remove('is-active');
-			ossToggle.setAttribute('aria-pressed', 'false');
-			groups.forEach(function(wrap){
-				wrap.querySelectorAll('.tdt-chip').forEach(function(c, i){
-					c.classList.toggle('is-active', 0 === i);
-				});
-			});
-			syncClearVisibility();
-			fetchPage(1, false);
-		}
-		var emptyReset = document.getElementById('tdt-empty-reset');
-		if (emptyReset) { emptyReset.addEventListener('click', resetAll); }
-
-		if (clearBtn) {
-			clearBtn.addEventListener('click', resetAll);
+			changed();
 		}
 
-		if (loadMore) {
-			loadMore.addEventListener('click', function(){
-				fetchPage(state.page + 1, true);
+		/* ---- inputs ---- */
+		var typing;
+		if (search) {
+			search.addEventListener('input', function(){
+				clearTimeout(typing);
+				typing = setTimeout(function(){
+					var v = search.value.trim();
+					if (v === state.q) { return; }
+					state.q = v;
+					changed();
+				}, 300);
+			});
+			search.addEventListener('keydown', function(e){
+				if ('Enter' === e.key) { e.preventDefault(); clearTimeout(typing); state.q = search.value.trim(); changed(); }
 			});
 		}
+		root.addEventListener('change', function(e){
+			var t = e.target;
+			if ('discipline' === t.name) {
+				state.disciplines = all('input[name="discipline"]:checked').map(function(i){ return i.value; });
+			} else if ('tdt-price' === t.name) {
+				state.pricing = t.value;
+			} else if ('platform' === t.name) {
+				state.platforms = all('input[name="platform"]:checked').map(function(i){ return i.value; });
+			} else if (t === oss) {
+				state.oss = oss.checked;
+			} else if (t === sortSel) {
+				var v = sortSel.value;
+				state.sort = ('relevance' === v || ('az' === v && !state.q)) ? '' : v;
+			} else { return; }
+			changed();
+		});
+		var sliding;
+		if (slider) {
+			slider.addEventListener('input', function(){
+				var v = parseInt(slider.value, 10);
+				state.priceMax = isNaN(v) ? 100 : v;
+				sliderVal.textContent = state.priceMax >= 100 ? 'Any' : 'Up to $' + state.priceMax + '/mo';
+				clearTimeout(sliding);
+				sliding = setTimeout(changed, 250);
+			});
+		}
+		function toggleMore(force){
+			var g = moreBtn.parentNode;
+			var on = 'boolean' === typeof force ? force : !g.classList.contains('is-expanded');
+			g.classList.toggle('is-expanded', on);
+			moreBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+			moreBtn.textContent = on ? 'Show fewer' : moreBtn.getAttribute('data-more');
+		}
+		if (moreBtn) { moreBtn.addEventListener('click', function(){ toggleMore(); }); }
+		all('[data-bx-clear],[data-bx-reset]').forEach(function(b){ b.addEventListener('click', resetAll); });
+		loadMore.addEventListener('click', function(){ load(state.page + 1, true); });
+
+		/* ---- phones and tablets: the panel is a bottom sheet ---- */
+		var mq = window.matchMedia('(max-width: 1023px)');
+		var lastFocus = null;
+		function isOpen(){ return root.classList.contains('is-sheet-open'); }
+		function openSheet(){
+			lastFocus = document.activeElement;
+			root.classList.add('is-sheet-open');
+			document.documentElement.classList.add('tdt-bx-lock');
+			openBtn.setAttribute('aria-expanded', 'true');
+			panel.setAttribute('role', 'dialog');
+			panel.setAttribute('aria-modal', 'true');
+			scrim.hidden = false;
+			setTimeout(function(){ panel.focus(); }, 30);
+		}
+		function closeSheet(){
+			if (!isOpen()) { return; }
+			root.classList.remove('is-sheet-open');
+			document.documentElement.classList.remove('tdt-bx-lock');
+			openBtn.setAttribute('aria-expanded', 'false');
+			panel.removeAttribute('role');
+			panel.removeAttribute('aria-modal');
+			scrim.hidden = true;
+			if (lastFocus && lastFocus.focus) { lastFocus.focus(); }
+		}
+		openBtn.addEventListener('click', openSheet);
+		scrim.addEventListener('click', closeSheet);
+		all('[data-bx-close]').forEach(function(b){ b.addEventListener('click', closeSheet); });
+		document.addEventListener('keydown', function(e){
+			if (!isOpen()) { return; }
+			if ('Escape' === e.key) { closeSheet(); return; }
+			if ('Tab' !== e.key) { return; }
+			var f = Array.prototype.slice.call(panel.querySelectorAll('button:not([hidden]),input,select,summary,a[href]'))
+				.filter(function(el){ return el.offsetParent !== null; });
+			if (!f.length) { return; }
+			if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === panel)) { e.preventDefault(); f[f.length - 1].focus(); }
+			else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+		});
+		var onMq = function(){ if (!mq.matches) { closeSheet(); } };
+		if (mq.addEventListener) { mq.addEventListener('change', onMq); } else if (mq.addListener) { mq.addListener(onMq); }
+
+		// Stick below the site header, whatever height it has at this width.
+		function setTop(){
+			var h = document.querySelector('.site-header');
+			var top = h && 'sticky' === getComputedStyle(h).position ? h.offsetHeight : 0;
+			root.style.setProperty('--tdt-bx-top', top + 'px');
+		}
+		setTop();
+		window.addEventListener('resize', setTop);
+
+		/* ---- restore from the URL (shared links, Back button) ---- */
+		(function(){
+			var p = null, applied = false;
+			try { p = new URLSearchParams(location.search); } catch (e) {}
+			if (p) {
+				var q = (p.get('q') || '').trim();
+				if (q) { state.q = q; applied = true; }
+				var d = p.get('discipline');
+				if (!lockedDiscipline && d && 'all' !== d) {
+					state.disciplines = d.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+					applied = applied || state.disciplines.length > 0;
+				}
+				var pr = p.get('pricing');
+				if ('1' === p.get('free_plan') || '1' === p.get('has_free_plan') || 'freemium' === pr) { pr = 'freeplan'; }
+				if ('subscription' === pr || 'one-time' === pr || 'quote' === pr) { pr = 'paid'; }
+				if (PRICE[pr]) { state.pricing = pr; applied = true; }
+				var pm = parseInt(p.get('price_max'), 10);
+				if (!isNaN(pm) && pm < 100) { state.priceMax = Math.max(0, pm); applied = true; }
+				var pl = p.get('platform');
+				if (pl) {
+					state.platforms = pl.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+					applied = applied || state.platforms.length > 0;
+				}
+				if (!lockedOss && '1' === p.get('open_source')) { state.oss = true; applied = true; }
+				var so = p.get('sort');
+				if (so && 'relevance' !== so) { state.sort = ('all' === so) ? 'az' : so; applied = true; }
+			}
+			paintControls();
+			if (applied) { load(1, false); }
+		})();
 	})();
 	</script>
 	<?php
@@ -764,6 +1620,18 @@ add_action( 'wp_footer', function () {
    added or edited. Returns at most 4 items, skipping any question a
    given tool doesn't have real data for. */
 function tdt_tool_faq_items( $id ) {
+	/* Switched off 13 Sep 2026 (AdSense "low value content" pass). Every answer
+	   here restated a field shown a few lines higher on the same page — "Is
+	   Unsplash free? Unsplash is free to use." under a price badge reading Free,
+	   the drawbacks list word for word, the Best for row — on all 566 tool
+	   pages. Google's AdSense guidance names repeated text across pages as low
+	   value, and the FAQ rich result it was meant to earn has not been shown for
+	   non-government sites since 2023. The visible block, the Elementor widget
+	   and the FAQPage schema all read this function, so returning nothing
+	   removes all three together and they cannot drift. Delete this return to
+	   bring it back. */
+	return array();
+
 	$name  = get_the_title( $id );
 	$items = array();
 
@@ -793,6 +1661,27 @@ function tdt_tool_faq_items( $id ) {
 		);
 	}
 
+	/* "Is X free?" and "How much is X?" are two different searches, and the
+	   second is the bigger one: "clo 3d price", "how much is adobe indesign",
+	   "procreate dreams price", "vectorworks architect pricing" and dozens
+	   more arrive every month and land on pages that answer only the first.
+	   The price string already carries the range, so it is stated rather
+	   than paraphrased — paraphrasing "Free – $600/yr" into prose is how a
+	   page ends up contradicting its own badge. */
+	if ( $price ) {
+		if ( 'free' === $model ) {
+			$cost = $name . ' is free. There is no paid plan.';
+		} elseif ( 'freemium' === $model ) {
+			$cost = $name . ' is priced at ' . $price . ', and the free tier is usable without a subscription.';
+		} else {
+			$cost = $name . ' is priced at ' . $price . '.';
+		}
+		$items[] = array(
+			'q' => 'How much does ' . $name . ' cost?',
+			'a' => $cost,
+		);
+	}
+
 	if ( get_post_meta( $id, 'tool_open_source', true ) ) {
 		$license = get_post_meta( $id, 'tool_license', true );
 		$items[] = array(
@@ -804,10 +1693,29 @@ function tdt_tool_faq_items( $id ) {
 
 	$drawbacks = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( $id, 'tool_drawbacks', true ) ) ) );
 	if ( $drawbacks ) {
-		$items[] = array(
-			'q' => 'What are the main drawbacks of ' . $name . '?',
-			'a' => implode( ' ', array_slice( array_values( $drawbacks ), 0, 3 ) ),
-		);
+		/* Each drawback is authored as its own bullet, so joining them with a
+		   bare space produced run-on answers — "Requires stable internet
+		   connection Can get expensive for larger teams" — both on the page
+		   and inside the FAQPage schema Google reads. Give every bullet its
+		   own sentence, without doubling punctuation on ones that already
+		   end in some. */
+		$sentences = array();
+		foreach ( array_slice( array_values( $drawbacks ), 0, 3 ) as $d ) {
+			$d = rtrim( $d, " \t\n\r\0\x0B;,-" );
+			if ( '' === $d ) {
+				continue;
+			}
+			if ( ! preg_match( '/[.!?]$/u', $d ) ) {
+				$d .= '.';
+			}
+			$sentences[] = $d;
+		}
+		if ( $sentences ) {
+			$items[] = array(
+				'q' => 'What are the main drawbacks of ' . $name . '?',
+				'a' => implode( ' ', $sentences ),
+			);
+		}
 	}
 
 	$personas = get_the_terms( $id, 'tool_persona' );
@@ -819,7 +1727,10 @@ function tdt_tool_faq_items( $id ) {
 		);
 	}
 
-	return array_slice( $items, 0, 4 );
+	/* Was 4. The pricing question is additive, so the cap moves with it —
+	   at 4 it would have silently pushed the persona question off every
+	   priced tool. */
+	return array_slice( $items, 0, 5 );
 }
 
 function tdt_affiliate_notice( $is_affiliate ) {
@@ -868,6 +1779,11 @@ add_filter( 'the_content', function ( $content ) {
 				<div class="tdt-tool__meta">
 					<?php
 					echo tdt_price_badge( $model, $price ); // phpcs:ignore
+					// Step 1: verified / price-changed badge + last-checked
+					// date, from Link Health + price-verify data. Guarded so
+					// the template keeps rendering if that snippet is off.
+					if ( function_exists( 'tdt_verified_badge' ) ) { echo tdt_verified_badge( $id ); } // phpcs:ignore
+					if ( function_exists( 'tdt_mk_verified_badge' ) ) { echo tdt_mk_verified_badge( $id ); } // phpcs:ignore -- paid Maker Verified label (438)
 					$terms = get_the_terms( $id, 'tool_category' );
 					if ( $terms && ! is_wp_error( $terms ) ) {
 						foreach ( $terms as $t ) {
@@ -877,13 +1793,25 @@ add_filter( 'the_content', function ( $content ) {
 					}
 					?>
 				</div>
+				<?php
+				// tdt_lh_checked is a unix timestamp (Link Health stores
+				// time()), with a strtotime fallback for any legacy format.
+				$tdt_ts = function_exists( 'tdt_verified_ts' ) ? tdt_verified_ts( $id ) : 0;
+				if ( ! $tdt_ts ) {
+					$tdt_raw = trim( (string) get_post_meta( $id, 'tdt_lh_checked', true ) );
+					$tdt_ts  = is_numeric( $tdt_raw ) ? (int) $tdt_raw : (int) strtotime( $tdt_raw );
+				}
+				if ( $tdt_ts ) : ?>
+					<p class="tdt-tool__checked">Link last checked <?php echo esc_html( date_i18n( get_option( 'date_format' ), $tdt_ts ) ); ?></p>
+				<?php endif; ?>
 			</div>
 			<?php if ( $target ) : ?>
-				<a class="tdt-btn" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="noopener nofollow sponsored">
+				<a class="tdt-btn" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="<?php echo esc_attr( function_exists( 'tdt_mk_link_rel' ) ? tdt_mk_link_rel( $id, (bool) $aff ) : 'noopener nofollow sponsored' ); ?>">
 					Visit <?php echo esc_html( get_the_title() ); ?> &nbsp;&rarr;
 				</a>
 				<?php echo tdt_affiliate_notice( (bool) $aff ); // phpcs:ignore ?>
 			<?php endif; ?>
+			<?php if ( function_exists( 'tdt_tc_button' ) ) { tdt_tc_button( $id ); } ?>
 		</div>
 
 		<?php if ( $oss ) : ?>
@@ -926,8 +1854,57 @@ add_filter( 'the_content', function ( $content ) {
 			<?php endif; ?>
 		</div>
 
-		<?php if ( $why ) : ?>
-			<h2>Why we recommend it</h2>
+		<?php
+		// Step 1: "At a glance" box — one scannable row of the facts a
+		// comparison shopper wants, plus the correction path. The correction
+		// reuses the submit form's ?suggest= prefill (it fills the name box)
+		// so no new infrastructure is needed to receive corrections.
+		$tdt_votes = (int) get_post_meta( $id, 'tool_votes', true );
+		$tdt_model_labels = array(
+			'free' => 'Free', 'freemium' => 'Freemium', 'subscription' => 'Paid subscription',
+			'one-time' => 'One-time purchase', 'quote' => 'Quote / custom',
+		);
+		?>
+		<aside class="tdt-glance" aria-label="At a glance">
+			<span class="tdt-glance__title">At a glance</span>
+			<ul>
+				<?php if ( $price ) : ?><li><span>Price</span><b><?php echo esc_html( $price ); ?></b></li><?php endif; ?>
+				<?php if ( $model && isset( $tdt_model_labels[ $model ] ) ) : ?><li><span>Model</span><b><?php echo esc_html( $tdt_model_labels[ $model ] ); ?></b></li><?php endif; ?>
+				<?php if ( $platforms ) : ?><li><span>Runs on</span><b><?php echo esc_html( $platforms ); ?></b></li><?php endif; ?>
+				<?php if ( $oss ) : ?><li><span>Licence</span><b><?php echo esc_html( $license ? $license . ' (open source)' : 'Open source' ); ?></b></li><?php endif; ?>
+				<?php if ( ! empty( $tdt_ts ) ) : ?><li><span>Link checked</span><b><?php echo esc_html( date_i18n( get_option( 'date_format' ), $tdt_ts ) ); ?></b></li><?php endif; ?>
+				<?php if ( $tdt_votes > 0 ) : ?><li><span>Useful votes</span><b><?php echo (int) $tdt_votes; ?></b></li><?php endif; ?>
+			</ul>
+			<a class="tdt-glance__fix" href="<?php echo esc_url( home_url( '/submit-tool/?suggest=' . rawurlencode( get_the_title( $id ) ) ) ); ?>">Spot something wrong? Submit a correction &rarr;</a>
+		</aside>
+
+		<?php
+		/* A large share of imported tools carry tool_why identical to
+		   tool_summary, which printed the same paragraph twice — once as the
+		   lede above the facts table and again under this heading. Show the
+		   section only when it genuinely adds something. */
+		$why_norm     = trim( preg_replace( '/\s+/u', ' ', (string) $why ) );
+		$summary_norm = trim( preg_replace( '/\s+/u', ' ', (string) $summary ) );
+		$why_is_new   = ( '' !== $why_norm && 0 !== strcasecmp( $why_norm, $summary_norm ) );
+		?>
+		<?php $tdt_fast = function_exists( 'tdt_ia_is_instant_tool' ) && tdt_ia_is_instant_tool( $id ); ?>
+		<?php if ( $tdt_fast ) : // paid Maker Verified listing (was the $5 fast track): say so, and don't call it a recommendation ?>
+			<p class="tdt-fasttrack-note" style="font-size:13px;color:var(--sub,#555);border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 12px;display:inline-block"><strong>Maker Verified listing.</strong> The maker paid to be listed without waiting for our review queue. We wrote this page in our usual neutral format; the maker can ask for changes, and we check each one. <a href="/editorial-policy/">How listings work</a></p>
+		<?php endif; ?>
+		<?php
+		// Step 1 tabs: Overview | Pricing | Alternatives. All panels stay in
+		// the DOM (SEO + no-JS keep everything visible); the footer script
+		// only hides the inactive ones and the nav unhides itself with it.
+		// No "Stacks using it" tab — no data source exists for it yet.
+		?>
+		<div class="tdt-tabs" role="tablist" aria-label="About <?php echo esc_attr( get_the_title( $id ) ); ?>" hidden>
+			<button type="button" class="tdt-tab is-active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+			<button type="button" class="tdt-tab" role="tab" aria-selected="false" data-tab="pricing">Pricing</button>
+			<button type="button" class="tdt-tab" role="tab" aria-selected="false" data-tab="alternatives">Alternatives</button>
+		</div>
+		<div class="tdt-tabpanel" data-panel="overview">
+		<?php if ( $why_is_new ) : ?>
+			<h2><?php echo $tdt_fast ? 'What it is for' : 'Why we recommend it'; ?></h2>
 			<p><?php echo esc_html( $why ); ?></p>
 		<?php endif; ?>
 
@@ -941,14 +1918,45 @@ add_filter( 'the_content', function ( $content ) {
 				<?php endif; ?>
 				<?php if ( $drawbacks ) : ?>
 					<div class="tdt-cons">
-						<h3>Drawbacks</h3>
+						<?php /* "Drawbacks" → "Keep in mind" 16 Sep 2026: same honest content
+						   (tool_drawbacks is untouched), softer first impression for the tool
+						   makers who read their own page — see 2-BUSINESS-PLAN.md ("the moat")
+						   for why the substance itself didn't change, only the framing. */ ?>
+						<h3>Keep in mind</h3>
 						<ul><?php foreach ( $drawbacks as $d ) { echo '<li>' . esc_html( $d ) . '</li>'; } ?></ul>
+						<?php if ( function_exists( 'tdt_mk_reply_html' ) ) { echo tdt_mk_reply_html( $id ); } // phpcs:ignore -- maker's own reply (snippet 438), escaped there ?>
 					</div>
 				<?php endif; ?>
 			</div>
 		<?php endif; ?>
 
 		<?php echo $content ? '<div class="tdt-tool__extra">' . $content . '</div>' : ''; // phpcs:ignore ?>
+		</div><?php /* /.tdt-tabpanel overview */ ?>
+		<div class="tdt-tabpanel" data-panel="pricing">
+
+		<?php
+		/* The price was only ever shown as a badge in the spec row, which is
+		   not something a search engine can read as an answer and not where a
+		   reader looks for one. This states it under a heading that matches
+		   what people actually type. */
+		if ( $price ) :
+			$model_label = array(
+				'free'         => 'Free',
+				'freemium'     => 'Free tier, with paid plans',
+				'subscription' => 'Subscription',
+				'one-time'     => 'One-time purchase',
+				'paid'         => 'Paid',
+				'quote'        => 'Quote only',
+			);
+			?>
+			<h2>How much does <?php echo esc_html( get_the_title( $id ) ); ?> cost?</h2>
+			<p class="tdt-tool__price-answer"><strong><?php echo esc_html( $price ); ?></strong><?php
+				if ( $model && isset( $model_label[ $model ] ) ) {
+					echo ' &mdash; ' . esc_html( $model_label[ $model ] );
+				}
+			?>.</p>
+			<p class="tdt-tool__price-note">List price, excluding tax. <a href="/design-tool-pricing/">Compare prices across the directory</a>.</p>
+		<?php endif; ?>
 
 		<?php $faq_items = tdt_tool_faq_items( $id ); ?>
 		<?php if ( $faq_items ) : ?>
@@ -977,21 +1985,61 @@ add_filter( 'the_content', function ( $content ) {
 			</script>
 		<?php endif; ?>
 
+		</div><?php /* /.tdt-tabpanel pricing */ ?>
+		<div class="tdt-tabpanel" data-panel="alternatives">
 		<?php
 		$disc = tdt_discipline_slug( $id );
 		if ( $disc ) :
-			$rel = new WP_Query( array(
+			/* This used to be one random draw from the whole discipline, which
+			   in a 50-tool discipline like Digital Product Design put analytics
+			   tools under Figma — a section headed "alternatives" showing
+			   things that are not alternatives reads as broken, not curated.
+			   Match the narrow subcategory first (Figma's "Wireframing &
+			   Prototyping"), fall back to the discipline only to fill the row,
+			   and order deterministically so the same page does not show a
+			   different set on every load. */
+			$rel_terms  = get_the_terms( $id, 'tool_category' );
+			$rel_narrow = array();
+			if ( $rel_terms && ! is_wp_error( $rel_terms ) ) {
+				foreach ( $rel_terms as $rel_term ) {
+					if ( $rel_term->slug !== $disc ) {
+						$rel_narrow[] = $rel_term->slug;
+					}
+				}
+			}
+			// Step 1: three competitors from the same (sub)discipline.
+			$rel_base = array(
 				'post_type'      => 'tool',
-				'posts_per_page' => 4,
+				'post_status'    => 'publish',
+				'posts_per_page' => 3,
 				'post__not_in'   => array( $id ),
-				'orderby'        => 'rand',
-				'tax_query'      => array( array(
-					'taxonomy' => 'tool_category',
-					'field'    => 'slug',
-					'terms'    => $disc,
-				) ),
-			) );
-			if ( $rel->have_posts() ) : ?>
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+			);
+			$rel_ids = array();
+			if ( $rel_narrow ) {
+				$rel_ids = get_posts( array_merge( $rel_base, array(
+					'tax_query' => array( array(
+						'taxonomy' => 'tool_category',
+						'field'    => 'slug',
+						'terms'    => $rel_narrow,
+					) ),
+				) ) );
+			}
+			if ( count( $rel_ids ) < 3 ) {
+				$rel_ids = array_merge( $rel_ids, get_posts( array_merge( $rel_base, array(
+					'posts_per_page' => 3 - count( $rel_ids ),
+					'post__not_in'   => array_merge( array( $id ), $rel_ids ),
+					'tax_query'      => array( array(
+						'taxonomy' => 'tool_category',
+						'field'    => 'slug',
+						'terms'    => $disc,
+					) ),
+				) ) ) );
+			}
+			if ( $rel_ids ) : ?>
 				<?php /* "Figma alternatives" is a real, high-intent query with far
 				   more volume than "Figma related tools" — nobody searches the
 				   latter. Naming the tool in the heading also makes the section
@@ -1025,14 +2073,15 @@ add_filter( 'the_content', function ( $content ) {
 					</p>
 				<?php endif; ?>
 				<div class="tdt-grid">
-					<?php while ( $rel->have_posts() ) { $rel->the_post(); echo tdt_tool_card( get_the_ID() ); } wp_reset_postdata(); ?>
+					<?php foreach ( $rel_ids as $rel_id ) { echo tdt_tool_card( $rel_id ); } ?>
 				</div>
 			<?php endif;
 		endif; ?>
+		</div><?php /* /.tdt-tabpanel alternatives */ ?>
 
 		<?php if ( $target ) : ?>
 			<div class="tdt-tool__cta">
-				<a class="tdt-btn tdt-btn--lg" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="noopener nofollow sponsored">
+				<a class="tdt-btn tdt-btn--lg" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="<?php echo esc_attr( function_exists( 'tdt_mk_link_rel' ) ? tdt_mk_link_rel( $id, (bool) $aff ) : 'noopener nofollow sponsored' ); ?>">
 					Visit <?php echo esc_html( get_the_title() ); ?> &nbsp;&rarr;
 				</a>
 				<?php echo tdt_affiliate_notice( (bool) $aff ); // phpcs:ignore ?>
@@ -1044,6 +2093,53 @@ add_filter( 'the_content', function ( $content ) {
 	<?php
 	return ob_get_clean();
 }, 20 );
+
+/* Step 1 tabs behaviour: footer script (never inside the template output —
+   gotcha #1). All panels are in the DOM for SEO/no-JS; this hides the
+   inactive ones, unhides the nav, and honours #overview/#pricing/
+   #alternatives deep links. */
+add_action( 'wp_footer', function () {
+	if ( ! is_singular( 'tool' ) ) { return; }
+	?>
+<script id="tdt-tool-tabs-js">
+(function(){
+	var root = document.querySelector('.tdt-tool');
+	if (!root) { return; }
+	var nav = root.querySelector('.tdt-tabs');
+	var tabs = Array.prototype.slice.call(root.querySelectorAll('.tdt-tab'));
+	var panels = Array.prototype.slice.call(root.querySelectorAll('.tdt-tabpanel'));
+	if (!nav || !tabs.length || !panels.length) { return; }
+	root.classList.add('is-tabs');
+	nav.hidden = false;
+	function show(name, push){
+		var found = false;
+		tabs.forEach(function(t){
+			var on = t.getAttribute('data-tab') === name;
+			if (on) { found = true; }
+			t.classList.toggle('is-active', on);
+			t.setAttribute('aria-selected', on ? 'true' : 'false');
+		});
+		if (!found) { name = 'overview'; }
+		panels.forEach(function(p){
+			var on = p.getAttribute('data-panel') === name;
+			p.classList.toggle('is-active', on);
+			if (on) { p.removeAttribute('hidden'); } else { p.setAttribute('hidden', ''); }
+		});
+		if (push !== false && window.history && window.history.replaceState) {
+			var url = window.location.pathname + ('overview' === name ? '' : '#' + name);
+			window.history.replaceState(null, '', url);
+		}
+	}
+	tabs.forEach(function(t){
+		t.addEventListener('click', function(){ show(t.getAttribute('data-tab')); });
+	});
+	var initial = (window.location.hash || '').replace('#', '');
+	if ('pricing' !== initial && 'alternatives' !== initial) { initial = 'overview'; }
+	show(initial, false);
+})();
+</script>
+	<?php
+}, 99 );
 
 /* ------------------------------------- archive listing for tool taxonomies */
 
@@ -1090,16 +2186,39 @@ add_shortcode( 'tools_subnav', function () {
 	) );
 	if ( is_wp_error( $children ) || ! $children ) { return ''; }
 
-	$parent = get_term( $parent_id, 'tool_category' );
-	$out    = '<div class="tdt-filters">';
-	$out   .= '<a class="tdt-chip' . ( $term->term_id === $parent_id ? ' is-active' : '' ) . '" href="'
-		. esc_url( get_term_link( $parent ) ) . '">All ' . esc_html( $parent->name ) . '</a>';
+	// Counts on every chip (19 Sep 2026) so a 4-tool category is not a
+	// surprise after the click. Same counter as the tiles and archive headers.
+	$parent   = get_term( $parent_id, 'tool_category' );
+	$on_child = ( (int) $term->term_id !== (int) $parent_id );
+	$chip     = function ( $t, $label, $active ) {
+		$n = function_exists( 'tdt_discipline_tool_count' ) ? (int) tdt_discipline_tool_count( $t ) : 0;
+		return '<a class="tdt-chip' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( get_term_link( $t ) ) . '"'
+			. ( $active ? ' aria-current="page"' : '' ) . '>' . esc_html( $label )
+			. ( $n ? '<span class="tdt-chip__count">' . $n . '</span>' : '' ) . '</a>';
+	};
+	$out  = '<nav class="tdt-subnav" aria-label="' . esc_attr( 'Categories in ' . $parent->name ) . '"><div class="tdt-filters">';
+	$out .= $chip( $parent, $on_child ? 'All ' . $parent->name : 'All', ! $on_child );
 	foreach ( $children as $c ) {
-		$active = ( $c->term_id === $term->term_id ) ? ' is-active' : '';
-		$out   .= '<a class="tdt-chip' . $active . '" href="' . esc_url( get_term_link( $c ) ) . '">'
-			. esc_html( $c->name ) . '</a>';
+		$out .= $chip( $c, $c->name, (int) $c->term_id === (int) $term->term_id );
 	}
-	return $out . '</div>';
+	$out .= '</div>';
+
+	// Open jobs for this discipline: moved here from inside the filter panel,
+	// where it read as a filter. Hidden at 0 and if the Job Board is off.
+	if ( ! $on_child && function_exists( 'tdt_jobs_get_facets' ) ) {
+		$jf = tdt_jobs_get_facets();
+		$jn = (int) ( $jf['disciplines'][ $term->slug ]['count'] ?? 0 );
+		if ( $jn > 0 ) {
+			$out .= '<a class="tdt-subnav__jobs" href="' . esc_url( home_url( '/jobs/?discipline=' . $term->slug ) ) . '">'
+				. (int) $jn . ' ' . esc_html( $term->name ) . ' job' . ( 1 === $jn ? '' : 's' ) . ' open &rarr;</a>';
+		}
+	}
+	$out .= '</nav>';
+	$out .= '<style id="tdt-subnav-css">.tdt-subnav{display:flex;flex-direction:column;gap:10px}'
+		. '.tdt-subnav .tdt-chip__count{margin-left:6px;font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}'
+		. '.tdt-subnav__jobs{align-self:flex-start;font-size:13px;color:var(--accent);text-decoration:underline;text-underline-offset:2px}'
+		. '</style>';
+	return $out;
 } );
 
 // Show more tools per page on tool archives.
@@ -1255,11 +2374,16 @@ add_shortcode( 'curated_note', function ( $atts ) {
 const TDT_ADS_OPTION = 'tdt_ad_slots';
 
 /* Read the sponsored-slot configuration. Shape (JSON option):
-   { "show_featured":     { "tool_id": 123, "show_open": false },
-     "show_essential_ai": { "tool_id": 0,   "show_open": true  } } */
-function tdt_ad_slots() {
+   { "show_featured":     { "tool_id": 123, "show_open": false, "expires": 0 },
+     "show_essential_ai": { "tool_id": 0,   "show_open": true,  "expires": 0 } }
+   "expires" is a unix timestamp, only ever set by a paid placement (see
+   tdt_ad_slots_set() / snippet_vendor_accounts.php) — 0 means "no expiry",
+   which is what every manually-picked slot has, same as before this field
+   existed. Saving the admin form below always clears it: a manual choice in
+   wp-admin is a deliberate, standing choice, not a timed one. */
+function tdt_ad_slots( $bypass_cache = false ) {
 	static $cache = null;
-	if ( null !== $cache ) { return $cache; }
+	if ( null !== $cache && ! $bypass_cache ) { return $cache; }
 
 	$raw   = (string) get_option( TDT_ADS_OPTION, '' );
 	$slots = $raw ? json_decode( $raw, true ) : array();
@@ -1267,25 +2391,53 @@ function tdt_ad_slots() {
 
 	foreach ( array( 'show_featured', 'show_essential_ai' ) as $key ) {
 		if ( ! isset( $slots[ $key ] ) || ! is_array( $slots[ $key ] ) ) {
-			$slots[ $key ] = array( 'tool_id' => 0, 'show_open' => false );
+			$slots[ $key ] = array( 'tool_id' => 0, 'show_open' => false, 'expires' => 0 );
 		} else {
 			$slots[ $key ]['tool_id']   = (int) ( $slots[ $key ]['tool_id'] ?? 0 );
 			$slots[ $key ]['show_open'] = ! empty( $slots[ $key ]['show_open'] );
+			$slots[ $key ]['expires']   = (int) ( $slots[ $key ]['expires'] ?? 0 );
 		}
 	}
 	$cache = $slots;
 	return $slots;
 }
 
-/* The published tool ID sponsoring this section, or 0 when there is none. */
+/* The published tool ID sponsoring this section, or 0 when there is none
+   (including a paid placement whose "expires" timestamp has passed). */
 function tdt_ad_tool_for( $meta_key ) {
 	$slots = tdt_ad_slots();
 	if ( ! isset( $slots[ $meta_key ] ) ) { return 0; }
+	if ( $slots[ $meta_key ]['expires'] && $slots[ $meta_key ]['expires'] < time() ) { return 0; }
 	$id = (int) $slots[ $meta_key ]['tool_id'];
 	if ( $id <= 0 ) { return 0; }
 	$post = get_post( $id );
 	if ( ! $post || 'publish' !== $post->post_status || 'tool' !== $post->post_type ) { return 0; }
 	return $id;
+}
+
+/* The first homepage slot that's empty or has expired, or '' if both are
+   taken by a live placement. Used by snippet_vendor_accounts.php to place a
+   just-purchased homepage feature without displacing an existing sponsor. */
+function tdt_ad_slots_next_free() {
+	$slots = tdt_ad_slots();
+	foreach ( array( 'show_featured', 'show_essential_ai' ) as $key ) {
+		$expired = $slots[ $key ]['expires'] && $slots[ $key ]['expires'] < time();
+		if ( ! $slots[ $key ]['tool_id'] || $expired ) { return $key; }
+	}
+	return '';
+}
+
+/* Set a slot to a tool with an expiry timestamp (0 = never). Used for paid
+   placements; the admin screen below never calls this — it saves without an
+   expiry, which is the "no timer, my deliberate choice" case. */
+function tdt_ad_slots_set( $key, $tool_id, $expires = 0 ) {
+	if ( ! in_array( $key, array( 'show_featured', 'show_essential_ai' ), true ) ) { return false; }
+	$slots = tdt_ad_slots();
+	$slots[ $key ] = array( 'tool_id' => (int) $tool_id, 'show_open' => $slots[ $key ]['show_open'], 'expires' => (int) $expires );
+	update_option( TDT_ADS_OPTION, wp_json_encode( $slots ) );
+	wp_cache_flush();
+	tdt_ad_slots( true ); // refresh this request's static cache so any later read in the same request sees it
+	return true;
 }
 
 /* --------------------------------------------------- admin screen */
@@ -1476,7 +2628,7 @@ add_shortcode( 'deals_section', function ( $atts ) {
 	// better than three fake shelves. Placeholders still pad a PARTIALLY
 	// filled row, where they read as "more to come" rather than as an offer.
 	if ( 0 === $found ) {
-		$out .= '</div><p class="tdt-deals-empty">No partner discounts are live right now. '
+		$out .= '</div><p class="tdt-deals-empty">No exclusive discount codes are live right now. '
 			. 'When one is, it will be here &mdash; and not before. In the meantime the '
 			. '<a href="/free-tools/">tools we built</a> and the '
 			. '<a href="/open-source/">open-source options</a> are free anyway.</p>';
@@ -1498,11 +2650,19 @@ add_shortcode( 'deals_section', function ( $atts ) {
 // to be remembered per-page: FTC/EU rules require the disclosure to sit near
 // the link, not just once somewhere on the site.
 
+/* Published, and either evergreen (no partner_expires) or still inside it. */
+function tdt_partner_is_live( $post_id ) {
+	if ( 'publish' !== get_post_status( $post_id ) ) { return false; }
+	$expires = (string) get_post_meta( $post_id, 'partner_expires', true );
+	return ! $expires || $expires >= current_time( 'Y-m-d' );
+}
+
 function tdt_partner_card( $post_id ) {
 	$title   = get_the_title( $post_id );
 	$tagline = get_post_meta( $post_id, 'partner_tagline', true );
 	$url     = get_post_meta( $post_id, 'partner_url', true );
 	$cta     = get_post_meta( $post_id, 'partner_cta', true );
+	$code    = get_post_meta( $post_id, 'partner_discount_code', true );
 	if ( ! $cta ) { $cta = 'Get started'; }
 	// A Featured Image, if set, is a real banner and can fill the frame.
 	// Otherwise we fall back to the site's favicon, which is typically 32px —
@@ -1532,6 +2692,9 @@ function tdt_partner_card( $post_id ) {
 		<div class="tdt-deal-card__body">
 			<h3><?php echo esc_html( $title ); ?></h3>
 			<p><?php echo esc_html( $tagline ); ?></p>
+			<?php if ( $code ) : ?>
+				<span class="tdt-code-chip"><?php echo esc_html( $code ); ?></span>
+			<?php endif; ?>
 			<span class="tdt-code-chip tdt-code-chip--link"><?php echo esc_html( $cta ); ?> &rarr;</span>
 		</div>
 	</a>
@@ -1541,22 +2704,29 @@ function tdt_partner_card( $post_id ) {
 
 add_shortcode( 'partner_offers', function ( $atts ) {
 	$a = shortcode_atts( array( 'limit' => 6 ), $atts );
+	// posts_per_page is padded and filtered in PHP rather than trusted
+	// straight from the query, because an expired-but-still-published offer
+	// (partner_expires in the past) must not count toward or fill a slot.
 	$q = new WP_Query( array(
 		'post_type'      => 'tdt_partner',
 		'post_status'    => 'publish',
-		'posts_per_page' => (int) $a['limit'],
+		'posts_per_page' => max( 20, (int) $a['limit'] * 3 ),
 		'meta_key'       => 'partner_order',
 		'orderby'        => 'meta_value_num',
 		'order'          => 'ASC',
 	) );
 	if ( ! $q->have_posts() ) { wp_reset_postdata(); return ''; }
 
-	$out = '<div class="tdt-grid tdt-deal-grid">';
-	while ( $q->have_posts() ) {
+	$shown = 0;
+	$out   = '<div class="tdt-grid tdt-deal-grid">';
+	while ( $q->have_posts() && $shown < (int) $a['limit'] ) {
 		$q->the_post();
+		if ( ! tdt_partner_is_live( get_the_ID() ) ) { continue; }
 		$out .= tdt_partner_card( get_the_ID() );
+		$shown++;
 	}
 	wp_reset_postdata();
+	if ( ! $shown ) { return ''; }
 	$out .= '</div>';
 	$out .= '<p class="tdt-partner-disclosure">Referral links: if you sign up through one of these, '
 		. 'thedesigntools.site may earn a commission at no extra cost to you. '
@@ -1714,11 +2884,56 @@ add_shortcode( 'discipline_grid', function () {
 } );
 
 function tdt_discipline_tool_count( $term ) {
-	// Every tool is tagged with both its parent discipline and its
-	// subcategory, so the parent's own term count already reflects the
-	// full total — adding children on top would double-count.
-	return (int) $term->count;
+	// The parent term's own count is NOT the full total, and the comment that
+	// used to sit here claiming otherwise was measurably wrong. Some tools
+	// carry only a subcategory term and never had the parent added, so
+	// $term->count undercounts: on 11 Sep 2026 the Graphic Design homepage
+	// tile read 102 while its own archive header read 129, because the
+	// archive query uses include_children and a term count does not. A
+	// visitor sees both numbers within one click of each other.
+	//
+	// Every surface now counts the way the archive counts, so the two can
+	// never disagree again — and no tool data has to be corrected for the
+	// numbers to be true. Cached for an hour because the homepage calls this
+	// nine times; tdt_flush_discipline_counts() clears it whenever a tool is
+	// saved or deleted.
+	$term = is_object( $term ) ? $term : get_term( $term, 'tool_category' );
+	if ( ! $term || is_wp_error( $term ) ) { return 0; }
+
+	$key    = 'tdt_disc_count_' . (int) $term->term_id;
+	$cached = get_transient( $key );
+	if ( false !== $cached ) { return (int) $cached; }
+
+	$q = new WP_Query( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => 1,
+		'fields'         => 'ids',
+		'tax_query'      => array( array(
+			'taxonomy'         => 'tool_category',
+			'field'            => 'term_id',
+			'terms'            => (int) $term->term_id,
+			'include_children' => true,
+		) ),
+	) );
+	$n = (int) $q->found_posts;
+	wp_reset_postdata();
+
+	set_transient( $key, $n, HOUR_IN_SECONDS );
+	return $n;
 }
+
+function tdt_flush_discipline_counts() {
+	$ids = get_terms( array( 'taxonomy' => 'tool_category', 'hide_empty' => false, 'fields' => 'ids' ) );
+	if ( is_wp_error( $ids ) ) { return; }
+	foreach ( (array) $ids as $id ) { delete_transient( 'tdt_disc_count_' . (int) $id ); }
+	// Step 1: the /tools/ ItemList schema (snippet_seo.php) caches the first
+	// 20 tools — a new/renamed tool must invalidate it too.
+	delete_transient( 'tdt_tools_index_itemlist' );
+}
+add_action( 'save_post_tool', 'tdt_flush_discipline_counts' );
+add_action( 'deleted_post', 'tdt_flush_discipline_counts' );
+add_action( 'set_object_terms', 'tdt_flush_discipline_counts' );
 
 function tdt_no_autop( $html ) {
 	// The old version only collapsed whitespace strictly BETWEEN two tags
@@ -1916,11 +3131,79 @@ add_shortcode( 'no_signup_stats', function () {
 } );
 
 add_shortcode( 'no_signup_explainer', function () {
+	/* The count was hardcoded as "Five" while the stat block directly above
+	   it counted the same tools live and said ten. Two different numbers for
+	   one fact, on one page, is exactly the kind of thing that makes a
+	   directory look unmaintained — so read it from the same meta the badge
+	   and the stat already use. */
+	$in_house = count( get_posts( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+		'meta_query'     => array(
+			'relation' => 'AND',
+			array( 'key' => 'tool_no_signup', 'value' => '1' ),
+			array( 'key' => 'tool_in_house', 'value' => '1' ),
+		),
+	) ) );
+	$words = array( 1 => 'One', 2 => 'Two', 3 => 'Three', 4 => 'Four', 5 => 'Five', 6 => 'Six', 7 => 'Seven', 8 => 'Eight', 9 => 'Nine', 10 => 'Ten', 11 => 'Eleven', 12 => 'Twelve' );
+	$count_word = isset( $words[ $in_house ] ) ? $words[ $in_house ] : (string) $in_house;
 	ob_start(); ?>
 	<div class="tdt-section-head"><div><h2>What makes this list different</h2><p class="tdt-section-note">Not just a list of links.</p></div></div>
-	<p>Most no-sign-up tool lists stop at the link. Every tool here is reviewed individually &mdash; strengths and drawbacks both &mdash; the same editorial standard as the rest of this directory. Five of these tools are ours: built, hosted and maintained by The Design Tools, marked with an <strong>In-House</strong> badge so you always know exactly who is behind the tool you are about to use.</p>
+	<p>Most no-sign-up tool lists stop at the link. Every tool here is reviewed individually &mdash; strengths and drawbacks both &mdash; the same editorial standard as the rest of this directory.<?php if ( $in_house ) : ?> <?php echo esc_html( $count_word ); ?> of these tools are ours: built, hosted and maintained by The Design Tools, marked with an <strong>In-House</strong> badge so you always know exactly who is behind the tool you are about to use.<?php endif; ?></p>
 	<?php
 	return tdt_no_autop( ob_get_clean() );
+} );
+
+/* ---------------------------------------------- the tools we built ------
+
+   /free-tools/ used to carry a hand-written <ul> of the in-house tools. It
+   drifted the way hand-written lists do: the intro said "Ten tools" above a
+   list of eleven, and the page that sells the site's only original software
+   was plain blue text links while every third-party tool in the directory
+   got a logo, a pricing badge and a tinted card. The hub for what we
+   actually built looked less finished than the listings for things we did
+   not.
+
+   This renders the same tdt_tool_card() the directory uses, from the same
+   tool posts, so the set is edited where every other tool is edited (set
+   "In-house" on the tool) and the count can never contradict the list. */
+
+add_shortcode( 'tdt_in_house_tools', function ( $atts ) {
+	$q = new WP_Query( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+		'no_found_rows'  => true,
+		'meta_query'     => array( array( 'key' => 'tool_in_house', 'value' => '1' ) ),
+	) );
+	if ( ! $q->have_posts() ) { wp_reset_postdata(); return ''; }
+
+	$out = '<div class="tdt-grid tdt-grid--in-house">';
+	while ( $q->have_posts() ) { $q->the_post(); $out .= tdt_tool_card( get_the_ID(), false ); }
+	wp_reset_postdata();
+	$out .= '</div>';
+	return $out;
+} );
+
+/* The same set, counted. Lets the page's prose say how many there are
+   without anyone having to remember to update it. */
+add_shortcode( 'tdt_in_house_count', function () {
+	$ids = get_posts( array(
+		'post_type'      => 'tool',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+		'meta_query'     => array( array( 'key' => 'tool_in_house', 'value' => '1' ) ),
+	) );
+	$n     = count( $ids );
+	$words = array( 1 => 'One', 2 => 'Two', 3 => 'Three', 4 => 'Four', 5 => 'Five', 6 => 'Six', 7 => 'Seven', 8 => 'Eight', 9 => 'Nine', 10 => 'Ten', 11 => 'Eleven', 12 => 'Twelve' );
+	return isset( $words[ $n ] ) ? $words[ $n ] : (string) $n;
 } );
 
 /* ------------------------------------------------ trademark attribution */
@@ -1931,6 +3214,9 @@ add_shortcode( 'no_signup_explainer', function () {
 // than full brand artwork. This notice addresses the third: making explicit
 // that no endorsement or affiliation is claimed.
 add_shortcode( 'trademark_notice', function () {
+	/* The footer carries the same notice on every page, so on tool pages this
+	   was the same 50 words twice (13 Sep 2026). Kept elsewhere. */
+	if ( is_singular( 'tool' ) ) { return ''; }
 	return '<p class="tdt-tm-notice">'
 		. 'All product names, logos and brands referenced on this site are the property of '
 		. 'their respective owners. They are used here for identification purposes only, to '
@@ -1998,6 +3284,13 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
 		'intro' => 'Tell us about a tool that belongs in the directory. We read every submission by hand — there is no pay-to-list option and no automatic acceptance.',
 	), $atts );
 	$cats = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => 0, 'hide_empty' => false, 'orderby' => 'name' ) );
+	// Review time and the confirmation line follow the auto-reply settings
+	// (snippet 424, TDT Dashboard -> Auto-reply to new tools) when it is on.
+	$tdt_sar_s       = function_exists( 'tdt_sar_settings' ) ? tdt_sar_settings() : array();
+	$tdt_review_days = (int) ( $tdt_sar_s['review_days'] ?? 7 ) ?: 7;
+	$tdt_ack_line    = ! empty( $tdt_sar_s['enabled'] )
+		? 'We have just emailed you a confirmation from hello@thedesigntools.site (check your spam folder if you cannot see it). We will email you again with our decision within ' . $tdt_review_days . ' days.'
+		: 'We will email you either way if you left an address. Look out for a message from hello@thedesigntools.site, and check your spam folder if it stays quiet.';
 
 	ob_start(); ?>
 	<div class="tdt-form-section">
@@ -2033,36 +3326,150 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
 				<option value="freemium">Freemium</option>
 				<option value="subscription">Paid / Subscription</option>
 				<option value="one-time">One-time purchase</option>
+				<option value="quote">Quote / custom pricing</option>
 			</select>
 		</div>
+		<?php
+		// Step 1 extras: everything here is optional and only helps the
+		// reviewer — starting price powers the directory's price slider,
+		// platforms power its platform filter. Left empty, both get filled
+		// during review (or guessed by the directory's own helpers).
+		$tsf_platforms = function_exists( 'tdt_platform_choices' ) ? tdt_platform_choices() : array();
+		?>
+		<div class="tdt-form-group">
+			<label for="tsf-starting">Starting price <span class="tdt-form-hint">(optional — USD per month, 0 = free)</span></label>
+			<input type="number" id="tsf-starting" name="tool_starting_price" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 12">
+		</div>
+		<div class="tdt-form-group tdt-form-checks">
+			<label class="tdt-check" for="tsf-freeplan">
+				<input type="checkbox" id="tsf-freeplan" name="tool_free_plan" value="1">
+				<span>It has a free plan <span class="tdt-form-hint">(tick if any free tier exists)</span></span>
+			</label>
+		</div>
+		<?php if ( $tsf_platforms ) : ?>
+		<div class="tdt-form-group">
+			<span class="tdt-form-label">Where does it run? <span class="tdt-form-hint">(optional — tick all that apply)</span></span>
+			<div class="tdt-form-platforms">
+				<?php foreach ( $tsf_platforms as $slug => $label ) : ?>
+					<label class="tdt-check" for="tsf-plat-<?php echo esc_attr( sanitize_title( $slug ) ); ?>">
+						<input type="checkbox" id="tsf-plat-<?php echo esc_attr( sanitize_title( $slug ) ); ?>" name="tool_platforms[]" value="<?php echo esc_attr( $slug ); ?>">
+						<span><?php echo esc_html( $label ); ?></span>
+					</label>
+				<?php endforeach; ?>
+			</div>
+		</div>
+		<?php endif; ?>
 		<div class="tdt-form-group">
 			<label for="tsf-why">Why it deserves a listing <span class="req">*</span></label>
 			<textarea id="tsf-why" name="tool_why" rows="3" required
 				placeholder="What makes it worth including?"></textarea>
 		</div>
 		<div class="tdt-form-group">
-			<label for="tsf-email">Your email <span class="tdt-form-hint">(optional — in case we have questions)</span></label>
+			<label for="tsf-email">Your email <span class="tdt-form-hint">(recommended — it's how we tell you when it's live)</span></label>
 			<input type="email" id="tsf-email" name="submitter_email" autocomplete="off">
+		</div>
+		<div class="tdt-form-group tdt-form-checks">
+			<label class="tdt-check" for="tsf-terms">
+				<input type="checkbox" id="tsf-terms" name="tsf_terms" value="1">
+				<span>I have read the <a href="#tdt-submit-terms">submission terms</a> and confirm this is a real, working tool I have the right to submit &mdash; no malware, scams, pirated software, adult or illegal content. <span class="req">*</span></span>
+			</label>
+			<p class="tdt-form-hint" style="margin:6px 0 0">Want extra visibility as well? <a href="/advertise/">See sponsored placements</a> (separate from your submission, and it never affects whether your tool is accepted).</p>
 		</div>
 		<input type="text" name="tsf_hp" class="tdt-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 		<button type="submit" class="tdt-form-submit">Submit for review</button>
-		<p class="tdt-form-note">We read every submission by hand and reply only if it's a fit.</p>
+		<p class="tdt-form-note">We read every submission by hand and email you either way if you leave an address &mdash; within <?php echo (int) $tdt_review_days; ?> days.</p>
+		<details class="tdt-submit-terms" id="tdt-submit-terms">
+			<summary>Submission terms</summary>
+			<p>By submitting you confirm that you have the right to share this tool and the information you provide, and that the tool contains no malware, spyware, cryptominers, pirated or cracked software, adult content, or anything unlawful.</p>
+			<p>Submitting does not guarantee a listing. Every submission is reviewed by hand, nothing is published automatically, and we may decline, edit, or later remove any entry for any reason. Listings are editorial: they cannot be bought, and a submission is not an advertisement.</p>
+		</details>
 		<div class="tdt-form-msg" id="tdt-form-msg" hidden></div>
 	</form>
 	</div>
+	<style>
+	.tdt-form-checks label.tdt-check{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-sm,13px);line-height:1.5;color:var(--ink-2,#3F3F42);cursor:pointer}
+	.tdt-form-checks label.tdt-check input{margin:2px 0 0;flex:0 0 auto;width:16px;height:16px;accent-color:var(--accent,#2454FF);cursor:pointer}
+	.tdt-form-checks label.tdt-check a{color:var(--accent,#2454FF)}
+	.tdt-form-checks.is-missing label.tdt-check span{color:var(--deal,#9A4708)}
+	.tdt-submit-terms{margin-top:14px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-sm,8px);padding:10px 14px;font-size:var(--fs-sm,13px);color:var(--ink-2,#3F3F42);background:var(--wash,#FAFAFB)}
+	.tdt-submit-terms summary{cursor:pointer;font-weight:var(--fw-semi,600);color:var(--ink,#171717)}
+	.tdt-submit-terms p{margin:10px 0 0;line-height:1.55}
+	.tdt-success{text-align:center;padding:28px 20px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-lg,16px);background:var(--paper,#fff)}
+	.tdt-success__mark{width:56px;height:56px;margin:0 auto 14px;display:block}
+	.tdt-success__circle{stroke:var(--accent,#2454FF);stroke-width:2;stroke-dasharray:151;stroke-dashoffset:151;animation:tdt-draw .55s cubic-bezier(.16,1,.3,1) forwards}
+	.tdt-success__check{stroke:var(--accent,#2454FF);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:36;animation:tdt-draw .3s ease-out .42s forwards}
+	@keyframes tdt-draw{to{stroke-dashoffset:0}}
+	.tdt-success__body>*{opacity:0;animation:tdt-rise .35s cubic-bezier(.16,1,.3,1) forwards}
+	.tdt-success__body>*:nth-child(1){animation-delay:.30s}
+	.tdt-success__body>*:nth-child(2){animation-delay:.38s}
+	.tdt-success__body>*:nth-child(3){animation-delay:.46s}
+	.tdt-success__body>*:nth-child(4){animation-delay:.54s}
+	@keyframes tdt-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+	.tdt-success h3{font-family:var(--font-display,inherit);font-size:var(--fs-xl,22px);margin:0 0 8px;color:var(--ink,#171717)}
+	.tdt-success p{margin:0 auto 10px;max-width:46ch;font-size:var(--fs-base,15px);line-height:1.55;color:var(--ink-2,#3F3F42)}
+	.tdt-success__meta{font-size:var(--fs-sm,13px);color:var(--sub,#71717A)}
+	.tdt-success__actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+	.tdt-success__actions .tdt-success__action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 24px;border-radius:999px;font:inherit;font-size:14px;font-weight:650;line-height:1.2;text-decoration:none;cursor:pointer;transition:transform .28s var(--ease-spring,cubic-bezier(.16,1,.3,1)),background .16s,box-shadow .16s,border-color .16s,color .16s}
+	.tdt-success__actions .tdt-success__action--primary{background:var(--solid,#171717);border:1px solid var(--solid,#171717);color:var(--solid-ink,#fff)}
+	.tdt-success__actions .tdt-success__action--primary:hover{background:var(--accent,#2454FF);border-color:var(--accent,#2454FF);color:var(--accent-ink,#fff);transform:translateY(-1px);box-shadow:0 8px 20px rgba(23,23,23,.16)}
+	.tdt-success__actions .tdt-success__action--primary:active{transform:translateY(0) scale(.985)}
+	.tdt-success__actions .tdt-success__action--secondary{background:transparent;border:1px solid var(--control-line,#8A8A94);color:var(--ink,#171717)}
+	.tdt-success__actions .tdt-success__action--secondary:hover{border-color:var(--accent,#2454FF);color:var(--accent,#2454FF)}
+	.tdt-success__actions .tdt-success__action:focus-visible{outline:2px solid var(--accent,#2454FF);outline-offset:3px}
+	/* Anchors acting as buttons must never inherit prose link styling: the
+	   theme's .page .wp-block-post-content p a rule (0,2,2) outranks the
+	   classes above and turned the primary label blue + underlined on a black
+	   background. Pinned with !important — same guard pattern as the nav. */
+	.tdt-success__actions a.tdt-success__action--primary,.tdt-success__actions a.tdt-success__action--primary:link,.tdt-success__actions a.tdt-success__action--primary:visited{color:var(--solid-ink,#fff)!important;text-decoration:none!important}
+	.tdt-success__actions a.tdt-success__action--primary:hover,.tdt-success__actions a.tdt-success__action--primary:active{color:var(--accent-ink,#fff)!important;text-decoration:none!important}
+	.tdt-success__actions a.tdt-success__action--secondary,.tdt-success__actions a.tdt-success__action--secondary:link,.tdt-success__actions a.tdt-success__action--secondary:visited{color:var(--ink,#171717)!important;text-decoration:none!important}
+	.tdt-success__actions a.tdt-success__action--secondary:hover,.tdt-success__actions a.tdt-success__action--secondary:active{color:var(--accent,#2454FF)!important;text-decoration:none!important}
+	@media (prefers-reduced-motion:reduce){
+	.tdt-success__circle,.tdt-success__check,.tdt-success__body>*{animation:none;opacity:1;stroke-dashoffset:0;transform:none}
+	}
+	</style>
 	<script>
 	(function(){
 		var form = document.getElementById('tdt-submit-form');
 		if (!form) return;
 		var msg = document.getElementById('tdt-form-msg');
+		// A search that found nothing in the directory (Compare's tool
+		// picker, currently) can link here with ?suggest=<what they typed>
+		// so the form doesn't ask them to type it twice. Deliberately not
+		// called "name" — that collides with WordPress's own reserved
+		// "name" query var (post-slug lookup) and 404s the page. Only fills
+		// an empty box — if 391's sessionStorage draft-restore already put
+		// something there (whichever of the two footer scripts happens to
+		// run first), that wins.
+		try {
+			var presetName = new URLSearchParams(window.location.search).get('suggest');
+			if (presetName && form.tool_name && !form.tool_name.value) { form.tool_name.value = presetName.slice(0, 200); }
+		} catch (err) {}
 		form.addEventListener('submit', function(e){
 			e.preventDefault();
 			if (form.tsf_hp.value) return; // honeypot tripped, silently drop
+			var msgEl = document.getElementById('tdt-form-msg');
+			if (form.tsf_terms && !form.tsf_terms.checked) {
+				msgEl.hidden = false;
+				msgEl.className = 'tdt-form-msg tdt-form-msg--err';
+				msgEl.textContent = 'Please confirm the submission terms before sending.';
+				var box = form.querySelector('.tdt-form-checks');
+				if (box) { box.classList.add('is-missing'); }
+				if (form.tsf_terms.focus) { form.tsf_terms.focus(); }
+				return;
+			}
 			var btn = form.querySelector('.tdt-form-submit');
 			btn.disabled = true; btn.textContent = 'Sending…';
+			var toolName = (form.tool_name.value || '').trim();
 			var body = new URLSearchParams();
 			body.set('action', 'tdt_submit_tool');
-			new FormData(form).forEach(function(v,k){ body.set(k, v); });
+			// FormData.forEach + set() keeps only the LAST value of a repeated
+			// key — the platform checkboxes (tool_platforms[]) would arrive as
+			// one platform instead of all ticked ones. Collect those first.
+			var fd = new FormData(form);
+			var plats = fd.getAll('tool_platforms[]');
+			fd.forEach(function(v,k){ if (k !== 'tool_platforms[]') { body.set(k, v); } });
+			plats.forEach(function(v){ body.append('tool_platforms[]', v); });
 			fetch('<?php echo esc_url( admin_url( "admin-ajax.php" ) ); ?>', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -2070,10 +3477,34 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
 			}).then(function(r){ return r.json(); }).then(function(d){
 				msg.hidden = false;
 				if (d && d.success) {
-					msg.className = 'tdt-form-msg tdt-form-msg--ok';
-					msg.textContent = "Thanks — we'll take a look and follow up if it's a fit.";
+					msg.className = 'tdt-form-msg';
+					msg.innerHTML =
+						'<div class="tdt-success">' +
+						'<svg class="tdt-success__mark" viewBox="0 0 52 52" aria-hidden="true">' +
+						'<circle class="tdt-success__circle" cx="26" cy="26" r="24" fill="none"/>' +
+						'<path class="tdt-success__check" fill="none" d="M15 27l7.5 7.5L37 20"/>' +
+						'</svg>' +
+						'<div class="tdt-success__body">' +
+						'<h3>Submission received</h3>' +
+						'<p>Thanks for sending' + (toolName ? ' <strong>' + toolName.replace(/</g,'&lt;') + '</strong>' : ' that') + '. A person reads every submission &mdash; there is no automatic acceptance.</p>' +
+						'<p class="tdt-success__meta"><?php echo esc_js( $tdt_ack_line ); ?></p>' +
+						'<div class="tdt-success__actions">' +
+						'<a class="tdt-success__action tdt-success__action--primary" href="/tools/">Browse the directory</a>' +
+						'<button type="button" class="tdt-success__action tdt-success__action--secondary" data-tdt-again>Submit another</button>' +
+						'</div></div></div>';
+					var again = msg.querySelector('[data-tdt-again]');
+					if (again) { again.addEventListener('click', function(){
+						form.reset(); form.hidden = false; msg.hidden = true; msg.innerHTML = '';
+						form.appendChild(msg);
+						btn.disabled = false; btn.textContent = 'Submit for review';
+						form.scrollIntoView({behavior:'smooth', block:'center'});
+					}); }
 					form.reset();
+					// The message box lives inside the form; hiding the form
+					// hid the success card with it (19 Sep 2026). Lift it out.
+					if (msg.parentNode === form) { form.parentNode.insertBefore(msg, form); }
 					form.hidden = true;
+					msg.scrollIntoView({behavior:'smooth', block:'center'});
 				} else {
 					msg.className = 'tdt-form-msg tdt-form-msg--err';
 					msg.textContent = (d && d.data) ? d.data : 'Something went wrong — please try again.';
@@ -2098,10 +3529,10 @@ function tdt_handle_tool_submission() {
 	if ( ! empty( $_POST['tsf_hp'] ) ) {
 		wp_send_json_error( 'Rejected', 400 );
 	}
-	// Rate limit: 3 tool submissions per IP per hour. Submissions are
-	// reviewed by hand, so there is no legitimate reason to send more than
-	// a handful — but without this, one script could flood the inbox.
-	if ( function_exists( 'tdt_rate_limit_ok' ) && ! tdt_rate_limit_ok( 'submit_tool', 3, HOUR_IN_SECONDS ) ) {
+	// Rate limit: 8 tool submissions per IP per hour (relaxed Sep 2026 — 3
+	// blocked legitimate re-tests from shared IPs). Submissions are reviewed
+	// by hand, and the honeypot still catches naive bots.
+	if ( function_exists( 'tdt_rate_limit_ok' ) && ! tdt_rate_limit_ok( 'submit_tool', 8, HOUR_IN_SECONDS ) ) {
 		wp_send_json_error( 'Too many submissions from this connection. Please try again later.', 429 );
 	}
 	$name  = sanitize_text_field( wp_unslash( $_POST['tool_name'] ?? '' ) );
@@ -2111,15 +3542,73 @@ function tdt_handle_tool_submission() {
 	$price = sanitize_text_field( wp_unslash( $_POST['tool_price'] ?? '' ) );
 	$why   = sanitize_textarea_field( wp_unslash( $_POST['tool_why'] ?? '' ) );
 	$email = sanitize_email( wp_unslash( $_POST['submitter_email'] ?? '' ) );
+	// Step 1 extras: all optional. Starting price must be numeric >= 0;
+	// anything else is treated as "not provided" rather than an error.
+	$starting_raw = trim( (string) wp_unslash( $_POST['tool_starting_price'] ?? '' ) );
+	$starting = ( '' !== $starting_raw && is_numeric( $starting_raw ) && (float) $starting_raw >= 0 )
+		? (string) (float) $starting_raw : '';
+	$free_plan = ! empty( $_POST['tool_free_plan'] ) ? '1' : '';
+	$plat_choices = function_exists( 'tdt_platform_choices' ) ? array_keys( tdt_platform_choices() ) : array();
+	$plats_in = isset( $_POST['tool_platforms'] ) ? (array) wp_unslash( $_POST['tool_platforms'] ) : array();
+	$plats = array();
+	foreach ( $plats_in as $p ) {
+		$p = sanitize_text_field( $p );
+		if ( in_array( $p, $plat_choices, true ) && ! in_array( $p, $plats, true ) ) { $plats[] = $p; }
+	}
+	$plats_str = implode( ', ', $plats );
 
 	if ( ! $name || ! $url || ! $cat || ! $desc || ! $price || ! $why ) {
 		wp_send_json_error( 'Please fill in all the required fields.', 400 );
 	}
 
 	$body = "New tool submission for thedesigntools.site\n\n"
-		. "Tool: {$name}\nWebsite: {$url}\nCategory: {$cat}\nPricing: {$price}\n\n"
+		. "Tool: {$name}\nWebsite: {$url}\nCategory: {$cat}\nPricing: {$price}\n"
+		. 'Starting price: ' . ( '' !== $starting ? '$' . $starting . '/mo' : '(not provided)' ) . "\n"
+		. 'Free plan: ' . ( $free_plan ? 'yes' : '(not stated)' ) . "\n"
+		. 'Platforms: ' . ( $plats_str ?: '(not provided)' ) . "\n\n"
 		. "Description:\n{$desc}\n\nWhy it deserves a listing:\n{$why}\n\n"
 		. 'Submitter email: ' . ( $email ?: '(not provided)' );
+
+	/* This used to be the entire submission: an email and nothing else — no
+	   record, no review queue, no Approve/Deny, no notification back to the
+	   submitter. snippet_tool_submissions.php (id 340) already fully supports
+	   kind=tool (admin columns, meta box, approve/deny, drafts), it just never
+	   received data from this form until now — the prompt and trend-image
+	   forms were already wired to it, tool was the one left behind. */
+	if ( function_exists( 'tdt_sub_store' ) ) {
+		tdt_sub_store( array(
+			'kind'           => 'tool',
+			'name'           => $name,
+			'url'            => $url,
+			'category'       => $cat,
+			'desc'           => $desc,
+			'price'          => $price,
+			'starting_price' => $starting,
+			'free_plan'      => $free_plan,
+			'platforms'      => $plats_str,
+			'why'            => $why,
+			'email'          => $email,
+			'ip'         => sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
+			'ua'         => sanitize_text_field( mb_substr( (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ), 0, 200 ) ),
+			'consent_at' => current_time( 'mysql' ),
+		) );
+	}
+
+	// A submitter ticking "also interested in paid Sponsored placement" never
+	// affects whether the tool gets in — that decision stays entirely with
+	// the review queue above. This just drops a lead into the exact same
+	// Ad Inquiries pipeline the /advertise/ form already feeds, so it shows
+	// up alongside every other Sponsor Slots lead for manual follow-up.
+	if ( ! empty( $_POST['tsf_priority'] ) && function_exists( 'tdt_adv_store' ) ) {
+		tdt_adv_store(
+			$name ?: 'Tool submitter',
+			$email,
+			$url,
+			'tool_submission',
+			'Sponsored placement interest (from tool submission)',
+			"Flagged interest in paid Sponsored placement while submitting \"{$name}\" to the directory."
+		);
+	}
 
 	wp_mail( 'hello@thedesigntools.site', 'Tool submission: ' . $name, $body );
 
@@ -2372,6 +3861,91 @@ add_shortcode( 'tools_index', function () {
 } );
 
 
+/* ------------------------------------------------------ pricing comparison
+
+   "How much is X" is the single largest coherent query family arriving at
+   this site and, before this, nothing answered it in one place: the price
+   lived in a badge on 565 separate pages. This renders it as one sortable
+   table built from the same tool_price meta those badges use, so it can
+   never drift out of step with them, and so a price correction on a tool
+   updates here without anyone remembering to. */
+add_shortcode( 'tools_pricing', function ( $atts ) {
+	$a = shortcode_atts( array( 'discipline' => '' ), $atts, 'tools_pricing' );
+
+	$terms = get_terms( array(
+		'taxonomy'   => 'tool_category',
+		'parent'     => 0,
+		'hide_empty' => true,
+		'orderby'    => 'name',
+		'order'      => 'ASC',
+	) );
+	if ( is_wp_error( $terms ) || ! $terms ) { return ''; }
+	if ( $a['discipline'] ) {
+		$terms = array_filter( $terms, function ( $t ) use ( $a ) { return $t->slug === $a['discipline']; } );
+	}
+
+	$labels = array(
+		'free'         => 'Free',
+		'freemium'     => 'Free tier',
+		'subscription' => 'Subscription',
+		'one-time'     => 'One-time',
+		'paid'         => 'Paid',
+		'quote'        => 'Quote',
+	);
+
+	$out  = '';
+	$seen = array();
+	$free = 0;
+
+	foreach ( $terms as $t ) {
+		$q = new WP_Query( array(
+			'post_type'      => 'tool',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+			'tax_query'      => array( array(
+				'taxonomy'         => 'tool_category',
+				'field'            => 'term_id',
+				'terms'            => $t->term_id,
+				'include_children' => true,
+			) ),
+		) );
+		if ( ! $q->have_posts() ) { wp_reset_postdata(); continue; }
+
+		$rows = '';
+		while ( $q->have_posts() ) {
+			$q->the_post();
+			$id    = get_the_ID();
+			$price = trim( (string) get_post_meta( $id, 'tool_price', true ) );
+			if ( '' === $price ) { continue; }
+			$model = (string) get_post_meta( $id, 'tool_pricing_model', true );
+			if ( 'free' === $model || 'freemium' === $model ) { $free++; }
+			$seen[ $id ] = true;
+			$rows .= '<tr><td><a href="' . esc_url( get_permalink() ) . '">' . esc_html( get_the_title() ) . '</a></td>'
+				. '<td>' . esc_html( $price ) . '</td>'
+				. '<td>' . esc_html( isset( $labels[ $model ] ) ? $labels[ $model ] : '&mdash;' ) . '</td></tr>';
+		}
+		wp_reset_postdata();
+		if ( '' === $rows ) { continue; }
+
+		$out .= '<section class="tdt-pricing__group">'
+			. '<h2><a href="' . esc_url( get_term_link( $t ) ) . '">' . esc_html( $t->name ) . '</a></h2>'
+			. '<div class="tdt-pricing__scroll"><table class="tdt-pricing__table">'
+			. '<thead><tr><th>Tool</th><th>Price</th><th>Model</th></tr></thead><tbody>'
+			. $rows . '</tbody></table></div></section>';
+	}
+
+	if ( '' === $out ) { return ''; }
+
+	$intro = '<p class="tdt-pricing__count">' . count( $seen ) . ' tools with a published price, '
+		. $free . ' of which are free or have a free tier. Vendor list prices, excluding tax.</p>';
+
+	return '<div class="tdt-pricing">' . $intro . $out . '</div>';
+} );
+
+
 /* --------------------------------------------------------- share the post */
 /* Appended to every single post, so there is nothing to remember at publish
    time and the wording lives in one place.
@@ -2525,6 +4099,175 @@ add_action( 'wp_footer', function () {
     h1.textContent = q ? 'Search results for ‘' + q + '’' : 'Search results';
   }
   document.title = (q ? 'Search results for ‘' + q + '’' : 'Search results') + ' – The Design Tools';
+})();
+</script>
+	<?php
+}, 99 );
+
+/* ==================== SEARCH RESULTS: SAY WHAT EACH RESULT IS ====================
+   The search page reuses the blog archive's query loop, so a tool listing, an
+   AI prompt and a news post all render as the same card: title, date, excerpt,
+   "Read more". Searching "figma" returned the Figma listing first and then
+   seven articles about Figma's share price, every one of them looking exactly
+   like the listing. Nothing on the page said which result was the tool.
+
+   Worse, the tool carried a publish date — the day the row was created, not
+   anything a searcher wants — so the directory's own entry read as the oldest,
+   stalest item on the page.
+
+   post_class() already puts type-tool / type-prompt / type-post on every <li>,
+   so the type is in the DOM; it was simply never shown. A badge is added from
+   that class, and the date is dropped from anything that is not an article.
+   Gated to is_search() so the blog archive keeps its dates. */
+add_action( 'wp_footer', function () {
+	if ( ! is_search() ) { return; }
+	?>
+<script id="tdt-search-result-types-js">
+(function(){
+  var LABELS = { tool: 'Tool', prompt: 'Prompt', post: 'Article' };
+  document.querySelectorAll('.wp-block-post').forEach(function(item){
+    if (item.querySelector('.tdt-restype')) { return; }
+
+    var type = '';
+    Array.prototype.forEach.call(item.classList, function(cls){
+      if (0 === cls.indexOf('type-')) { type = cls.slice(5); }
+    });
+    var label = LABELS[type];
+    if (!label) { return; }
+
+    var title = item.querySelector('.wp-block-post-title');
+    if (!title) { return; }
+
+    var badge = document.createElement('span');
+    badge.className = 'tdt-restype tdt-restype--' + type;
+    badge.textContent = label;
+    title.parentNode.insertBefore(badge, title);
+
+    if ('post' !== type) {
+      var date = item.querySelector('.wp-block-post-date');
+      if (date) {
+        // The date sits inside a wrapper group of its own. Remove the wrapper
+        // when that is all it holds, so no empty flex row is left behind.
+        var group = date.closest('.wp-block-group');
+        var kill  = (group && group.parentNode === item && !group.querySelector('a')) ? group : date;
+        kill.remove();
+      }
+    }
+  });
+})();
+</script>
+	<?php
+}, 99 );
+
+/* ==================== SEARCH RESULTS: FILTER BY TYPE + DISCIPLINE ====================
+   Search had no way to narrow "post" vs "tool" results, and with roughly
+   ten times as many blog posts (including auto-published stock-market
+   articles about companies that happen to make design tools) as tool
+   listings, a search for a tool name got buried under unrelated posts --
+   e.g. "figma" surfaced eight stock-news posts before either Figma tool
+   page. WordPress's own search already includes the 'tool' CPT (it is
+   registered public with no exclude_from_search override), so this is a
+   filtering-UI gap, not a missing-data one.
+
+   post_type is whitelisted server-side to ('post','tool') only -- never
+   trust the raw querystring value, since an unfiltered post_type could be
+   used to search non-public CPTs (e.g. tdt_subscriber) through the search
+   template. A tool_category value implies post_type=tool, since the
+   taxonomy only ever applies to tools. */
+add_action( 'pre_get_posts', function ( $q ) {
+	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() ) { return; }
+
+	$allowed_types = array( 'post', 'tool', 'prompt' );
+	$req_type      = isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( $_GET['post_type'] ) ) : '';
+	$cat_slug      = isset( $_GET['tool_category'] ) ? sanitize_title( wp_unslash( $_GET['tool_category'] ) ) : '';
+
+	if ( $cat_slug ) {
+		$q->set( 'post_type', 'tool' );
+		$q->set( 'tax_query', array( array(
+			'taxonomy' => 'tool_category',
+			'field'    => 'slug',
+			'terms'    => $cat_slug,
+		) ) );
+	} elseif ( in_array( $req_type, $allowed_types, true ) ) {
+		$q->set( 'post_type', $req_type );
+	} else {
+		$q->set( 'post_type', $allowed_types );
+	}
+} );
+
+/* Same no-server-template-access constraint as the heading fix above: the
+   filter bar is inserted client-side, right after the H1, using the query
+   loop's own reused-homepage markup as the anchor point. Reads state from
+   the URL rather than tracking it separately, so a shared/bookmarked
+   search+filter link renders with the right chips already active. */
+add_action( 'wp_footer', function () {
+	if ( ! is_search() ) { return; }
+
+	$disciplines = array();
+	$terms       = get_terms( array(
+		'taxonomy'   => 'tool_category',
+		'parent'     => 0,
+		'hide_empty' => true,
+		'orderby'    => 'name',
+	) );
+	if ( ! is_wp_error( $terms ) ) {
+		foreach ( $terms as $t ) {
+			// Term names are stored HTML-entity-encoded ("AI &amp; Vibe Coding")
+			// — that's correct for direct HTML output, but this value goes into
+			// a JS string via wp_json_encode() and is rendered as plain text
+			// there, so left encoded it showed a literal "&amp;" on screen.
+			$disciplines[] = array( 'slug' => $t->slug, 'name' => wp_specialchars_decode( $t->name, ENT_QUOTES ) );
+		}
+	}
+	?>
+<script id="tdt-search-filters-js">
+(function(){
+  var params = new URLSearchParams(location.search);
+  var s = params.get('s') || '';
+  var activeType = params.get('post_type') || '';
+  var activeCat  = params.get('tool_category') || '';
+  var disciplines = <?php echo wp_json_encode( $disciplines ); ?>;
+
+  function link(extra) {
+    var p = new URLSearchParams();
+    p.set('s', s);
+    Object.keys(extra).forEach(function(k){ if (extra[k]) { p.set(k, extra[k]); } });
+    return '/?' + p.toString();
+  }
+
+  function chip(label, href, active) {
+    var a = document.createElement('a');
+    a.className = 'tdt-chip' + (active ? ' is-active' : '');
+    a.href = href;
+    a.textContent = label;
+    return a;
+  }
+
+  var wrap = document.createElement('div');
+  wrap.className = 'tdt-filters tdt-search-filters';
+
+  var typeRow = document.createElement('div');
+  typeRow.className = 'tdt-filters';
+  typeRow.appendChild(chip('All', link({}), !activeType && !activeCat));
+  typeRow.appendChild(chip('Tools', link({post_type: 'tool'}), activeType === 'tool' && !activeCat));
+  typeRow.appendChild(chip('Prompts', link({post_type: 'prompt'}), activeType === 'prompt'));
+  typeRow.appendChild(chip('Posts', link({post_type: 'post'}), activeType === 'post'));
+  wrap.appendChild(typeRow);
+
+  if (disciplines.length) {
+    var catRow = document.createElement('div');
+    catRow.className = 'tdt-filters';
+    catRow.appendChild(chip('All disciplines', link({post_type: 'tool'}), activeType === 'tool' && !activeCat));
+    disciplines.forEach(function(d){
+      catRow.appendChild(chip(d.name, link({tool_category: d.slug}), activeCat === d.slug));
+    });
+    wrap.appendChild(catRow);
+  }
+
+  var h1 = document.querySelector('h1.wp-block-heading');
+  if (h1 && h1.parentNode) {
+    h1.parentNode.insertBefore(wrap, h1.nextSibling);
+  }
 })();
 </script>
 	<?php
@@ -2729,4 +4472,452 @@ add_filter( 'the_content', function ( $content ) {
 	$out .= '</div></aside>';
 	return $content . $out;
 }, 18 );
+
+
+/* ------------------------------------------------ advertise inquiries CPT
+   Before this, an advertise inquiry was an email to hello@ and nothing else:
+   no record, no queue, no dashboard row. If Brevo was unconfigured or the
+   mail was swallowed by the receiver, the lead vanished silently with
+   wp_mail() still returning true. Same lesson as tool submissions: store
+   first, email second, surface in TDT Dashboard. Private CPT, state in meta
+   (_tdt_adv_state: new/contacted/closed), default new. */
+
+if ( ! defined( 'TDT_ADV_CPT' ) ) { define( 'TDT_ADV_CPT', 'tdt_adv_inquiry' ); }
+
+add_action( 'init', function () {
+	register_post_type( TDT_ADV_CPT, array(
+		'labels' => array(
+			'name'          => 'Ad Inquiries',
+			'singular_name' => 'Ad Inquiry',
+			'menu_name'     => 'Ad Inquiries',
+			'edit_item'     => 'Review Inquiry',
+			'all_items'     => 'All Inquiries',
+			'not_found'     => 'No inquiries yet.',
+		),
+		'public'              => false,
+		'show_ui'             => true,
+		'show_in_menu'        => 'edit.php?post_type=tool',
+		'menu_position'       => 28,
+		'capability_type'     => 'post',
+		'capabilities'        => array( 'create_posts' => 'do_not_allow' ),
+		'map_meta_cap'        => true,
+		'supports'            => array( 'title', 'editor', 'custom-fields' ),
+		'has_archive'         => false,
+		'publicly_queryable'  => false,
+		'exclude_from_search' => true,
+		'show_in_rest'        => false,
+	) );
+} );
+
+/* Store one inquiry. Returns post ID or 0 — the caller keeps emailing either
+   way, so a storage problem never loses a lead. */
+function tdt_adv_store( $name, $email, $product, $placement, $placement_label, $message ) {
+	$post_id = wp_insert_post( array(
+		'post_type'    => TDT_ADV_CPT,
+		// Title carries who + what so the list screen reads without opening.
+		'post_title'   => sanitize_text_field( $name . ' — ' . $placement_label ),
+		'post_content' => $message ? sanitize_textarea_field( $message ) : '',
+		'post_status'  => 'publish', // CPT is private; this just means "recorded"
+		'meta_input'   => array(
+			'_tdt_adv_state'     => 'new',
+			'_tdt_adv_name'      => sanitize_text_field( $name ),
+			'_tdt_adv_email'     => sanitize_email( $email ),
+			'_tdt_adv_product'   => esc_url_raw( $product ),
+			'_tdt_adv_placement' => sanitize_text_field( $placement ),
+			'_tdt_adv_ip'        => sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
+		),
+	), true );
+	if ( is_wp_error( $post_id ) || ! $post_id ) { return 0; }
+	// Dashboard stats are cached for an hour — a new lead must show now.
+	delete_transient( 'tdt_dash_stats' );
+	if ( defined( 'TDT_DASH_CACHE' ) ) { delete_transient( TDT_DASH_CACHE ); }
+	return (int) $post_id;
+}
+
+function tdt_adv_state_label( $state ) {
+	$map = array( 'new' => 'New', 'contacted' => 'Contacted', 'closed' => 'Closed' );
+	return $map[ $state ] ?? ucfirst( (string) $state );
+}
+
+/* List-screen columns: who, where, what — no need to open each row. */
+add_filter( 'manage_' . 'tdt_adv_inquiry' . '_posts_columns', function ( $cols ) {
+	return array(
+		'cb'        => $cols['cb'] ?? '<input type="checkbox" />',
+		'title'     => 'Inquiry',
+		'adv_email' => 'Email',
+		'adv_prod'  => 'Product',
+		'adv_place' => 'Placement',
+		'adv_state' => 'Status',
+		'date'      => 'Date',
+	);
+} );
+
+add_action( 'manage_tdt_adv_inquiry_posts_custom_column', function ( $col, $post_id ) {
+	if ( 'adv_email' === $col ) {
+		$e = (string) get_post_meta( $post_id, '_tdt_adv_email', true );
+		echo $e ? '<a href="mailto:' . esc_attr( $e ) . '">' . esc_html( $e ) . '</a>' : '—';
+	} elseif ( 'adv_prod' === $col ) {
+		$u = (string) get_post_meta( $post_id, '_tdt_adv_product', true );
+		echo $u ? '<a href="' . esc_url( $u ) . '" target="_blank" rel="noopener">' . esc_html( wp_parse_url( $u, PHP_URL_HOST ) ?: $u ) . '</a>' : '—';
+	} elseif ( 'adv_place' === $col ) {
+		echo esc_html( (string) get_post_meta( $post_id, '_tdt_adv_placement', true ) );
+	} elseif ( 'adv_state' === $col ) {
+		$st = (string) get_post_meta( $post_id, '_tdt_adv_state', true ) ?: 'new';
+		$colors = array( 'new' => '#2454FF', 'contacted' => '#d97706', 'closed' => '#059669' );
+		$c = $colors[ $st ] ?? '#475569';
+		echo '<span style="display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;background:' . esc_attr( $c ) . '">' . esc_html( tdt_adv_state_label( $st ) ) . '</span>';
+	}
+}, 10, 2 );
+
+/* Status quick links (All / New / Contacted / Closed) — the CPT review state
+   lives in meta, not post_status, so core's own views are meaningless here. */
+add_filter( 'views_edit-tdt_adv_inquiry', function ( $views ) {
+	unset( $views['all'], $views['publish'] );
+	$counts = array( 'new' => 0, 'contacted' => 0, 'closed' => 0 );
+	$ids = get_posts( array( 'post_type' => TDT_ADV_CPT, 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids' ) );
+	foreach ( (array) $ids as $pid ) {
+		$s = (string) get_post_meta( $pid, '_tdt_adv_state', true ) ?: 'new';
+		if ( isset( $counts[ $s ] ) ) { $counts[ $s ]++; }
+	}
+	$base = admin_url( 'edit.php?post_type=' . TDT_ADV_CPT );
+	$current = sanitize_key( $_GET['tdt_adv_state'] ?? '' );
+	$new = array();
+	$new['tdt_all'] = sprintf( '<a href="%s"%s>All <span class="count">(%d)</span></a>', esc_url( $base ), $current ? '' : ' class="current"', array_sum( $counts ) );
+	foreach ( array( 'new' => 'New', 'contacted' => 'Contacted', 'closed' => 'Closed' ) as $key => $label ) {
+		$new[ 'tdt_' . $key ] = sprintf( '<a href="%s"%s>%s <span class="count">(%d)</span></a>', esc_url( add_query_arg( 'tdt_adv_state', $key, $base ) ), $current === $key ? ' class="current"' : '', esc_html( $label ), (int) $counts[ $key ] );
+	}
+	return $new;
+} );
+
+add_action( 'pre_get_posts', function ( $q ) {
+	if ( ! is_admin() || ! $q->is_main_query() || TDT_ADV_CPT !== $q->get( 'post_type' ) ) { return; }
+	$st = sanitize_key( $_GET['tdt_adv_state'] ?? '' );
+	if ( in_array( $st, array( 'new', 'contacted', 'closed' ), true ) ) {
+		$q->set( 'meta_key', '_tdt_adv_state' );
+		$q->set( 'meta_value', $st );
+	}
+} );
+
+/* Detail box on the edit screen + one-click state changes. */
+add_action( 'add_meta_boxes_' . 'tdt_adv_inquiry', function () {
+	add_meta_box( 'tdt_adv_box', 'Inquiry details', function ( $post ) {
+		$name = (string) get_post_meta( $post->ID, '_tdt_adv_name', true );
+		$email = (string) get_post_meta( $post->ID, '_tdt_adv_email', true );
+		$prod = (string) get_post_meta( $post->ID, '_tdt_adv_product', true );
+		$place = (string) get_post_meta( $post->ID, '_tdt_adv_placement', true );
+		$st = (string) get_post_meta( $post->ID, '_tdt_adv_state', true ) ?: 'new';
+		echo '<p><strong>From:</strong> ' . esc_html( $name ) . ' &lt;<a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a>&gt;</p>';
+		echo '<p><strong>Product:</strong> <a href="' . esc_url( $prod ) . '" target="_blank" rel="noopener">' . esc_html( $prod ) . '</a></p>';
+		echo '<p><strong>Placement key:</strong> ' . esc_html( $place ) . '</p>';
+		echo '<p><strong>Status:</strong> ' . esc_html( tdt_adv_state_label( $st ) ) . '</p>';
+		foreach ( array( 'contacted', 'closed', 'new' ) as $target ) {
+			if ( $target === $st ) { continue; }
+			$url = wp_nonce_url( admin_url( 'admin-post.php?action=tdt_adv_state&id=' . (int) $post->ID . '&to=' . $target ), 'tdt_adv_state_' . (int) $post->ID );
+			echo '<a class="button" style="margin-right:8px" href="' . esc_url( $url ) . '">Mark ' . esc_html( tdt_adv_state_label( $target ) ) . '</a>';
+		}
+	}, TDT_ADV_CPT, 'normal', 'high' );
+} );
+
+add_action( 'admin_post_tdt_adv_state', function () {
+	if ( ! current_user_can( 'edit_posts' ) ) { wp_die( 'Permission denied.' ); }
+	$id = (int) ($_GET['id'] ?? 0);
+	check_admin_referer( 'tdt_adv_state_' . $id );
+	$to = sanitize_key( $_GET['to'] ?? '' );
+	if ( $id && in_array( $to, array( 'new', 'contacted', 'closed' ), true ) && TDT_ADV_CPT === get_post_type( $id ) ) {
+		update_post_meta( $id, '_tdt_adv_state', $to );
+		delete_transient( 'tdt_dash_stats' );
+		if ( defined( 'TDT_DASH_CACHE' ) ) { delete_transient( TDT_DASH_CACHE ); }
+	}
+	wp_safe_redirect( admin_url( 'edit.php?post_type=' . TDT_ADV_CPT ) );
+	exit;
+} );
+
+/* Counts for the dashboard. function_exists-guarded on the dashboard side so
+   either snippet can be off without fataling the other. */
+function tdt_adv_summary() {
+	$out = array( 'new' => 0, 'contacted' => 0, 'closed' => 0, 'total' => 0 );
+	if ( ! post_type_exists( TDT_ADV_CPT ) ) { return $out; }
+	$ids = get_posts( array( 'post_type' => TDT_ADV_CPT, 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids' ) );
+	foreach ( (array) $ids as $pid ) {
+		$s = (string) get_post_meta( $pid, '_tdt_adv_state', true ) ?: 'new';
+		if ( ! isset( $out[ $s ] ) ) { $out[ $s ] = 0; }
+		$out[ $s ]++;
+		$out['total']++;
+	}
+	return $out;
+}
+
+
+/* ------------------------------------------------ advertise contact form
+
+
+/* ------------------------------------------------ advertise contact form
+   Replaces the mailto: link on /advertise/ with a real form. Includes a
+   hidden honeypot field and server-side validation to block spam bots. */
+
+add_shortcode( 'tdt_advertise_form', function () {
+	ob_start(); ?>
+	<div class="tdt-adv-contact" id="tdt-adv-contact">
+		<form class="tdt-adv-form" id="tdt-adv-form">
+			<div class="tdt-adv-form__row tdt-adv-form__row--2col">
+				<div class="tdt-form-group">
+					<label for="adv-name">Your name</label>
+					<input type="text" id="adv-name" name="adv_name" required placeholder="Jane Smith" autocomplete="name">
+				</div>
+				<div class="tdt-form-group">
+					<label for="adv-email">Email address</label>
+					<input type="email" id="adv-email" name="adv_email" required placeholder="jane@studio.com" autocomplete="email">
+				</div>
+			</div>
+			<div class="tdt-form-group">
+				<label for="adv-product">Product URL</label>
+				<input type="url" id="adv-product" name="adv_product" required placeholder="https://yourproduct.com">
+			</div>
+			<div class="tdt-form-group">
+				<label for="adv-placement">Placement you're interested in</label>
+				<select id="adv-placement" name="adv_placement" required>
+					<option value="" disabled selected>Select a placement&hellip;</option>
+					<?php if ( function_exists( 'tdt_adv_catalog' ) ) : // same names, prices and units as the booking page
+						foreach ( tdt_adv_catalog() as $pk => $pp ) : ?>
+					<option value="<?php echo esc_attr( $pk ); ?>"><?php echo esc_html( $pp['label'] . ' ($' . (int) $pp['price'] . ' ' . $pp['unit'] . ')' ); ?></option>
+					<?php endforeach; else : ?>
+					<option value="launch">Launch package ($199 one 4-week run)</option>
+					<option value="slot">Sitewide sponsor slot ($79 per 4 weeks)</option>
+					<option value="homepage">Homepage featured placement ($59 per 4 weeks)</option>
+					<option value="blog">Blog article sponsorship ($39 per article)</option>
+					<option value="discipline">Discipline page sponsorship ($29 per 4 weeks)</option>
+					<option value="deals">Partner Discounts card ($29 per 4 weeks)</option>
+					<option value="newsletter">Newsletter spotlight ($19 per send)</option>
+					<?php endif; ?>
+					<option value="bespoke">Bespoke / custom</option>
+				</select>
+			</div>
+			<div class="tdt-form-group">
+				<label for="adv-message">Anything else?</label>
+				<textarea id="adv-message" name="adv_message" rows="3" optional placeholder="Tell us about your product or any questions."></textarea>
+			</div>
+			<!-- Honeypot: hidden from humans, visible to bots -->
+			<input type="text" name="adv_hp" class="tdt-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+			<?php wp_nonce_field( 'tdt_adv_contact', 'tdt_adv_nonce' ); ?>
+			<button type="submit" class="tdt-adv-form__submit tdt-form-submit">Send inquiry</button>
+		</form>
+		<p class="tdt-adv-form__msg" role="status"></p>
+	</div>
+	<style>
+	/* Same confirmation-card pattern as Submit a Prompt — a plain text line
+	   here left "did this actually go through?" unclear, especially since
+	   this form asks about a paid placement rather than a free listing. */
+	.tdt-success{text-align:center;padding:28px 20px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-lg,16px);background:var(--paper,#fff)}
+	.tdt-success__mark{width:56px;height:56px;margin:0 auto 14px;display:block}
+	.tdt-success__circle{stroke:var(--accent,#2454FF);stroke-width:2;stroke-dasharray:151;stroke-dashoffset:151;animation:tdt-draw .55s cubic-bezier(.16,1,.3,1) forwards}
+	.tdt-success__check{stroke:var(--accent,#2454FF);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:36;animation:tdt-draw .3s ease-out .42s forwards}
+	@keyframes tdt-draw{to{stroke-dashoffset:0}}
+	.tdt-success__body>*{opacity:0;animation:tdt-rise .35s cubic-bezier(.16,1,.3,1) forwards}
+	.tdt-success__body>*:nth-child(1){animation-delay:.30s}
+	.tdt-success__body>*:nth-child(2){animation-delay:.38s}
+	.tdt-success__body>*:nth-child(3){animation-delay:.46s}
+	.tdt-success__body>*:nth-child(4){animation-delay:.54s}
+	@keyframes tdt-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+	.tdt-success h3{font-family:var(--font-display,inherit);font-size:var(--fs-xl,22px);margin:0 0 8px;color:var(--ink,#171717)}
+	.tdt-success p{margin:0 auto 10px;max-width:46ch;font-size:var(--fs-base,15px);line-height:1.55;color:var(--ink-2,#3F3F42)}
+	.tdt-success__meta{font-size:var(--fs-sm,13px);color:var(--sub,#71717A)}
+	.tdt-success__actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+	.tdt-success__actions .tdt-success__action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 24px;border-radius:999px;font:inherit;font-size:14px;font-weight:650;line-height:1.2;text-decoration:none;cursor:pointer;transition:transform .28s var(--ease-spring,cubic-bezier(.16,1,.3,1)),background .16s,box-shadow .16s,border-color .16s,color .16s}
+	.tdt-success__actions .tdt-success__action--primary{background:var(--solid,#171717);border:1px solid var(--solid,#171717);color:var(--solid-ink,#fff)}
+	.tdt-success__actions .tdt-success__action--primary:hover{background:var(--accent,#2454FF);border-color:var(--accent,#2454FF);color:var(--accent-ink,#fff);transform:translateY(-1px);box-shadow:0 8px 20px rgba(23,23,23,.16)}
+	.tdt-success__actions .tdt-success__action--primary:active{transform:translateY(0) scale(.985)}
+	.tdt-success__actions .tdt-success__action--secondary{background:transparent;border:1px solid var(--control-line,#8A8A94);color:var(--ink,#171717)}
+	.tdt-success__actions .tdt-success__action--secondary:hover{border-color:var(--accent,#2454FF);color:var(--accent,#2454FF)}
+	.tdt-success__actions .tdt-success__action:focus-visible{outline:2px solid var(--accent,#2454FF);outline-offset:3px}
+	/* Anchors acting as buttons must never inherit prose link styling: the
+	   theme's .page .wp-block-post-content p a rule (0,2,2) outranks the
+	   classes above and turned the primary label blue + underlined on a black
+	   background. Pinned with !important — same guard pattern as the nav. */
+	.tdt-success__actions a.tdt-success__action--primary,.tdt-success__actions a.tdt-success__action--primary:link,.tdt-success__actions a.tdt-success__action--primary:visited{color:var(--solid-ink,#fff)!important;text-decoration:none!important}
+	.tdt-success__actions a.tdt-success__action--primary:hover,.tdt-success__actions a.tdt-success__action--primary:active{color:var(--accent-ink,#fff)!important;text-decoration:none!important}
+	.tdt-success__actions a.tdt-success__action--secondary,.tdt-success__actions a.tdt-success__action--secondary:link,.tdt-success__actions a.tdt-success__action--secondary:visited{color:var(--ink,#171717)!important;text-decoration:none!important}
+	.tdt-success__actions a.tdt-success__action--secondary:hover,.tdt-success__actions a.tdt-success__action--secondary:active{color:var(--accent,#2454FF)!important;text-decoration:none!important}
+	@media (prefers-reduced-motion:reduce){
+	.tdt-success__circle,.tdt-success__check,.tdt-success__body>*{animation:none;opacity:1;stroke-dashoffset:0;transform:none}
+	}
+	</style>
+	<script>
+	(function(){
+		var form = document.getElementById('tdt-adv-form');
+		if (!form) return;
+		var msg = document.querySelector('.tdt-adv-form__msg');
+		var placementSelect = document.getElementById('adv-placement');
+		form.addEventListener('submit', function(e){
+			e.preventDefault();
+			if (form.adv_hp.value) return;
+			var btn = form.querySelector('.tdt-adv-form__submit');
+			btn.disabled = true; btn.textContent = 'Sending\u2026';
+			// Read the chosen placement's visible label before the form resets \u2014
+			// it's gone from the DOM the moment form.reset() runs below.
+			var placementLabel = (placementSelect && placementSelect.selectedIndex > 0)
+				? placementSelect.options[placementSelect.selectedIndex].text
+				: '';
+			var body = new URLSearchParams();
+			body.set('action', 'tdt_adv_contact');
+			new FormData(form).forEach(function(v,k){ body.set(k, v); });
+			fetch('<?php echo esc_url( admin_url( "admin-ajax.php" ) ); ?>', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: body.toString()
+			}).then(function(r){ return r.json(); }).then(function(d){
+				msg.hidden = false;
+				if (d && d.success) {
+					msg.className = 'tdt-adv-form__msg';
+					msg.innerHTML =
+						'<div class="tdt-success">' +
+						'<svg class="tdt-success__mark" viewBox="0 0 52 52" aria-hidden="true">' +
+						'<circle class="tdt-success__circle" cx="26" cy="26" r="24" fill="none"/>' +
+						'<path class="tdt-success__check" fill="none" d="M15 27l7.5 7.5L37 20"/>' +
+						'</svg>' +
+						'<div class="tdt-success__body">' +
+						'<h3>Inquiry sent</h3>' +
+						'<p>' + (placementLabel ? 'You requested: <strong>' + placementLabel.replace(/</g,'&lt;') + '</strong>.' : 'Your inquiry is in.') + '</p>' +
+						'<p class="tdt-success__meta">We reply within 24 hours with availability. Look out for a message from hello@thedesigntools.site, and check your spam folder if it stays quiet.</p>' +
+						'<div class="tdt-success__actions">' +
+						'<a class="tdt-success__action tdt-success__action--primary" href="/tools/">Browse the directory</a>' +
+						'<button type="button" class="tdt-success__action tdt-success__action--secondary" data-tdt-again>Send another inquiry</button>' +
+						'</div></div></div>';
+					var again = msg.querySelector('[data-tdt-again]');
+					if (again) { again.addEventListener('click', function(){
+						form.reset(); form.hidden = false; msg.hidden = true; msg.innerHTML = '';
+						btn.disabled = false; btn.textContent = 'Send inquiry';
+						form.scrollIntoView({behavior:'smooth', block:'center'});
+					}); }
+					form.reset();
+					form.hidden = true;
+					msg.scrollIntoView({behavior:'smooth', block:'center'});
+				} else {
+					msg.className = 'tdt-adv-form__msg tdt-adv-form__msg--err';
+					msg.textContent = (d && d.data) ? d.data : 'Something went wrong — please try again.';
+					btn.disabled = false; btn.textContent = 'Send inquiry';
+				}
+			}).catch(function(){
+				msg.hidden = false;
+				msg.className = 'tdt-adv-form__msg tdt-adv-form__msg--err';
+				msg.textContent = 'Network error — please try again.';
+				btn.disabled = false; btn.textContent = 'Send inquiry';
+			});
+		});
+	})();
+	</script>
+	<?php
+	return tdt_no_autop( ob_get_clean() );
+} );
+
+/* wp_mail() on this host is plain PHP mail() with no authenticated relay —
+   see scripts-wp/snippet_mail_identity.php's own comment: header alignment
+   is not the same as authentication, and mail this route sends can be
+   silently swallowed by the receiving server with wp_mail() still
+   returning true. Brevo is already configured for the newsletter
+   (tdt_brevo_api_key), so transactional mail reuses that same authenticated
+   account instead of the host's bare mail(). Falls back to wp_mail() if no
+   key is set or the API call fails, so a misconfigured key never means a
+   dropped inquiry. */
+function tdt_send_via_brevo( $to, $subject, $text_body, $reply_to_email = '', $reply_to_name = '' ) {
+	$api_key = get_option( 'tdt_brevo_api_key' );
+	if ( ! $api_key ) {
+		return false;
+	}
+	$from_email = defined( 'TDT_MAIL_FROM' ) ? TDT_MAIL_FROM : 'hello@thedesigntools.site';
+	$from_name  = defined( 'TDT_MAIL_FROM_NAME' ) ? TDT_MAIL_FROM_NAME : 'The Design Tools';
+	$payload    = array(
+		'sender'      => array( 'name' => $from_name, 'email' => $from_email ),
+		'to'          => array( array( 'email' => $to ) ),
+		'subject'     => $subject,
+		'textContent' => $text_body,
+	);
+	if ( $reply_to_email && is_email( $reply_to_email ) ) {
+		$payload['replyTo'] = array( 'email' => $reply_to_email, 'name' => $reply_to_name ?: $reply_to_email );
+	}
+	$resp = wp_remote_post( 'https://api.brevo.com/v3/smtp/email', array(
+		'headers' => array(
+			'api-key'      => $api_key,
+			'Content-Type' => 'application/json',
+			'Accept'       => 'application/json',
+		),
+		'body'    => wp_json_encode( $payload ),
+		'timeout' => 15,
+	) );
+	if ( is_wp_error( $resp ) ) {
+		return false;
+	}
+	$code = (int) wp_remote_retrieve_response_code( $resp );
+	return $code >= 200 && $code < 300;
+}
+
+add_action( 'wp_ajax_tdt_adv_contact', 'tdt_handle_adv_contact' );
+add_action( 'wp_ajax_nopriv_tdt_adv_contact', 'tdt_handle_adv_contact' );
+function tdt_handle_adv_contact() {
+	if ( ! empty( $_POST['adv_hp'] ) ) {
+		wp_send_json_error( 'Rejected', 400 );
+	}
+	if ( ! isset( $_POST['tdt_adv_nonce'] ) || ! wp_verify_nonce( $_POST['tdt_adv_nonce'], 'tdt_adv_contact' ) ) {
+		wp_send_json_error( 'Security check failed — please refresh the page and try again.', 403 );
+	}
+	// Relaxed Sep 2026: was 3/hour, which blocked legitimate re-tests and
+	// shared-office IPs. Honeypot + manual review remain the real defences.
+	if ( function_exists( 'tdt_rate_limit_ok' ) && ! tdt_rate_limit_ok( 'adv_contact', 10, HOUR_IN_SECONDS ) ) {
+		wp_send_json_error( 'Too many submissions from this connection. Please try again later.', 429 );
+	}
+	$name     = sanitize_text_field( wp_unslash( $_POST['adv_name'] ?? '' ) );
+	$email    = sanitize_email( wp_unslash( $_POST['adv_email'] ?? '' ) );
+	$product  = esc_url_raw( wp_unslash( $_POST['adv_product'] ?? '' ) );
+	$placement = sanitize_text_field( wp_unslash( $_POST['adv_placement'] ?? '' ) );
+	$message  = sanitize_textarea_field( wp_unslash( $_POST['adv_message'] ?? '' ) );
+
+	if ( ! $name || ! $email || ! $product || ! $placement ) {
+		wp_send_json_error( 'Please fill in all required fields.', 400 );
+	}
+	if ( ! is_email( $email ) ) {
+		wp_send_json_error( 'Please enter a valid email address.', 400 );
+	}
+
+	$placement_labels = array(
+		'launch'     => 'Launch package — everything, one 4-week run ($199)',
+		'slot'       => 'Sitewide sponsor slot (rotating rail, every page)',
+		'homepage'   => 'Homepage featured placement',
+		'deals'      => 'Partner Discounts card',
+		'discipline' => 'Discipline page sponsorship',
+		'blog'       => 'Blog article sponsorship',
+		'newsletter' => 'Newsletter spotlight',
+		'bespoke'    => 'Bespoke / custom',
+	);
+	$placement_label = $placement_labels[ $placement ] ?? $placement;
+
+	$subject = 'Advertise inquiry — ' . $name;
+	$body    = "New advertising inquiry from thedesigntools.site/advertise/\n\n"
+		. "Name: {$name}\n"
+		. "Email: {$email}\n"
+		. "Product: {$product}\n"
+		. "Placement: {$placement_label}\n";
+	if ( $message ) {
+		$body .= "\nMessage:\n{$message}\n";
+	}
+	$body .= "\n---\nSent from the advertise page contact form.";
+
+	// Store first so the lead survives even if mail fails — this is what
+	// puts it in Tools → Ad Inquiries and on the TDT Dashboard.
+	if ( function_exists( 'tdt_adv_store' ) ) {
+		tdt_adv_store( $name, $email, $product, $placement, $placement_label, $message );
+	}
+
+	$sent = tdt_send_via_brevo( 'hello@thedesigntools.site', $subject, $body, $email, $name );
+	if ( ! $sent ) {
+		// Brevo not configured or the API call failed — fall back to the
+		// host's own mail() rather than dropping the inquiry entirely.
+		$headers = array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $name . ' <' . $email . '>' );
+		$sent    = wp_mail( 'hello@thedesigntools.site', $subject, $body, $headers );
+	}
+
+	if ( $sent ) {
+		wp_send_json_success();
+	} else {
+		wp_send_json_error( 'Email failed to send — please email us directly at hello@thedesigntools.site.', 500 );
+	}
+}
 

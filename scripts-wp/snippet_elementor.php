@@ -161,9 +161,19 @@ One place.",
 					}
 					$text = str_replace( '{count}', (string) $n, $text );
 					$ext  = is_array( $v ) && ! empty( $v['is_external'] );
-					$ctas[] = '<a class="tdt-btn tdt-btn--lg" href="' . esc_url( $url ) . '"'
+					// The three buttons used to render identically — same solid
+					// fill, same size, same arrow — so the row offered three
+					// equal choices and pointed at none. Stacked on a phone they
+					// filled the screen. The first button set here is the
+					// primary one and keeps the fill and the arrow; the rest
+					// drop to the ghost style, which still reads as a button but
+					// stops competing. $ctas is empty only on the first one that
+					// actually renders, so a blank Button 1 promotes Button 2
+					// rather than leaving the row with no primary.
+					$primary = empty( $ctas );
+					$ctas[]  = '<a class="tdt-btn tdt-btn--lg' . ( $primary ? '' : ' tdt-btn--ghost' ) . '" href="' . esc_url( $url ) . '"'
 						. ( $ext ? ' target="_blank" rel="noopener"' : '' ) . '>'
-						. esc_html( $text ) . ' &rarr;</a>';
+						. esc_html( $text ) . ( $primary ? ' &rarr;' : '' ) . '</a>';
 				}
 				if ( ! empty( $ctas ) ) {
 									// Inline styles: the design-system rule (.tdt-hero__ctas) can lag
@@ -253,7 +263,14 @@ One place.",
 			protected function render() {
 				$s = $this->get_settings_for_display();
 				$limit = (int) ( $s['limit'] ?? 12 );
-				$cats = get_terms( array( 'taxonomy' => 'tool_category', 'hide_empty' => true, 'number' => $limit, 'orderby' => 'count', 'order' => 'DESC' ) );
+				/* Without parent => 0 this pulled the twelve biggest terms at any
+				   level, so the homepage's main browse grid mixed disciplines
+				   with subcategories: "3D CAD & Modeling" sat beside
+				   "Architecture" as if they were peers, and three tiles led to
+				   categories that appear nowhere in the nav, the footer or the
+				   browse filter. Top-level only, so every surface offers the
+				   same set. */
+				$cats = get_terms( array( 'taxonomy' => 'tool_category', 'parent' => 0, 'hide_empty' => true, 'number' => $limit, 'orderby' => 'count', 'order' => 'DESC' ) );
 				if ( ! $cats || is_wp_error( $cats ) ) { return; }
 				$icons = array(
 					'graphic-design' => '✦', 'web-builders-no-code' => '◆', 'digital-product-design' => '◈',
@@ -273,7 +290,13 @@ One place.",
 					$icon = function_exists( 'tdt_cat_icon_svg' ) ? tdt_cat_icon_svg( $t->slug ) : ( $icons[ $t->slug ] ?? '●' );
 					echo '<span class="tdt-cat-tile__icon" aria-hidden="true">' . $icon . '</span>';
 					echo '<span class="tdt-cat-tile__label">' . esc_html( $t->name ) . '</span>';
-					echo '<span class="tdt-cat-tile__count">' . (int) $t->count . ' tools</span></a>';
+					// $t->count is the term's own count, which undercuts any
+					// discipline whose tools were only ever tagged with a
+					// subcategory. The shared helper in snippet 329 counts the
+					// way the discipline archive counts, so this tile and the
+					// page it links to always agree.
+					$tile_count = function_exists( 'tdt_discipline_tool_count' ) ? tdt_discipline_tool_count( $t ) : (int) $t->count;
+					echo '<span class="tdt-cat-tile__count">' . (int) $tile_count . ' tools</span></a>';
 					$i++;
 				}
 				echo '</div>';
@@ -347,6 +370,35 @@ One place.",
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Curated() );
+	}
+
+	/* ---------------------------------------------- 2b. Latest Jobs */
+	if ( ! class_exists( 'TDT_Widget_Jobs_Preview' ) ) {
+		class TDT_Widget_Jobs_Preview extends \Elementor\Widget_Base {
+			public function get_name() { return 'tdt_jobs_preview'; }
+			public function get_title() { return 'Latest Jobs'; }
+			public function get_icon() { return 'eicon-person'; }
+			public function get_categories() { return array( 'tdt' ); }
+			public function get_keywords() { return array( 'jobs', 'careers', 'hiring' ); }
+
+			protected function register_controls() {
+				$this->start_controls_section( 'content', array( 'label' => 'Jobs' ) );
+				$this->add_control( 'limit', array(
+					'label'   => 'Maximum jobs',
+					'type'    => \Elementor\Controls_Manager::SLIDER,
+					'range'   => array( 'px' => array( 'min' => 1, 'max' => 12, 'step' => 1 ) ),
+					'default' => array( 'size' => 6 ),
+				) );
+				$this->end_controls_section();
+			}
+
+			protected function render() {
+				$s     = $this->get_settings_for_display();
+				$limit = isset( $s['limit']['size'] ) ? (int) $s['limit']['size'] : 6;
+				echo tdt_widget_shortcode( 'tdt_jobs_preview', sprintf( '[tdt_jobs_preview limit="%d"]', $limit ) );
+			}
+		}
+		$widgets_manager->register( new TDT_Widget_Jobs_Preview() );
 	}
 
 	/* ---------------------------------------------- 3. Section Heading */
@@ -645,7 +697,7 @@ One place.",
 					'label'   => 'Intro paragraph',
 					'type'    => \Elementor\Controls_Manager::TEXTAREA,
 					'rows'    => 3,
-					'default' => 'Tell us about a tool that belongs in the directory. We read every submission by hand — there is no pay-to-list option and no automatic acceptance.',
+					'default' => 'Tell us about a tool that belongs in the directory. Free submissions are read by a person, with no automatic acceptance. Prefer to skip the queue? Choose a paid Maker Verified listing.',
 				) );
 				$this->end_controls_section();
 			}
@@ -774,11 +826,25 @@ One place.",
 					'raw'  => 'The full directory with a live search box and discipline filter chips. Best used on its own page — it already lists every tool.',
 					'content_classes' => 'elementor-descriptor',
 				) );
+				$this->add_control( 'only', array(
+					'label'   => 'Show only',
+					'type'    => \Elementor\Controls_Manager::SELECT,
+					'default' => '',
+					'options' => array(
+						''            => 'All tools',
+						'open_source' => 'Open-source tools',
+						'no_signup'   => 'No sign-up tools',
+					),
+				) );
 				$this->end_controls_section();
 			}
 
 			protected function render() {
-				echo tdt_widget_shortcode( 'tools_browse', '[tools_browse]' );
+				$only = (string) ( $this->get_settings_for_display( 'only' ) ?? '' );
+				$sc   = '[tools_browse]';
+				if ( 'open_source' === $only ) { $sc = '[tools_browse open_source="1"]'; }
+				elseif ( 'no_signup' === $only ) { $sc = '[tools_browse no_signup="1"]'; }
+				echo tdt_widget_shortcode( 'tools_browse', $sc );
 			}
 		}
 		$widgets_manager->register( new TDT_Widget_Browse() );
@@ -1177,6 +1243,7 @@ function tdt_render_tool_spotlight( $id, $settings = array() ) {
 					Visit <?php echo esc_html( get_the_title( $id ) ); ?> &nbsp;&rarr;
 				</a>
 			<?php endif; ?>
+			<?php if ( function_exists( 'tdt_tc_button' ) ) { tdt_tc_button( $id ); } ?>
 		</div>
 
 		<?php if ( $oss ) : ?>
@@ -1221,7 +1288,8 @@ function tdt_render_tool_spotlight( $id, $settings = array() ) {
 					<div class="tdt-pros"><h3>Strengths</h3><ul><?php foreach ( $strengths as $s ) { echo '<li>' . esc_html( $s ) . '</li>'; } ?></ul></div>
 				<?php endif; ?>
 				<?php if ( $drawbacks ) : ?>
-					<div class="tdt-cons"><h3>Drawbacks</h3><ul><?php foreach ( $drawbacks as $d ) { echo '<li>' . esc_html( $d ) . '</li>'; } ?></ul></div>
+					<?php // "Drawbacks" → "Keep in mind" 16 Sep 2026, matching snippet_ui.php (329) — see that file's comment. ?>
+					<div class="tdt-cons"><h3>Keep in mind</h3><ul><?php foreach ( $drawbacks as $d ) { echo '<li>' . esc_html( $d ) . '</li>'; } ?></ul></div>
 				<?php endif; ?>
 			</div>
 		<?php endif; ?>

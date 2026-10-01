@@ -18,6 +18,7 @@ PROBES = [
     ("browse", "https://thedesigntools.site/tools/"),
     ("altpage", "https://thedesigntools.site/solidworks-alternatives/"),
     ("post", "https://thedesigntools.site/mcp-servers-designers-engineers-cad/"),
+    ("freetool", "https://thedesigntools.site/design-system-generator/"),
 ]
 
 
@@ -85,11 +86,26 @@ def deploy(sid, path, label):
     print(f"  backed up {len(backup)} bytes -> backup_{sid}.php")
 
     new = open(path).read()
-    res = api("POST", f"/snippets/{sid}", {"code": new})
+    res = api("POST", f"/snippets/{sid}", {"code": new, "active": True})
     if not res.get("id"):
         print("  PUSH FAILED:", str(res)[:250])
         return False
     print(f"  pushed {len(new)} bytes")
+
+    # The REST API silently sets active=false on any update that omits
+    # "active" from the payload — this doesn't 500, doesn't 4xx, and the
+    # page-level health probes below still all return 200 because the page
+    # just renders without that snippet's output. A real fatal DOES show up
+    # here as a populated code_error even though "active" was requested,
+    # because Code Snippets refuses to activate broken code. Either case
+    # means the deploy didn't actually take and must roll back — checking
+    # this response is the only way to catch it; HTTP status can't.
+    if res.get("code_error") or not res.get("active"):
+        print("  PUSH REJECTED (code_error or not active):", str(res.get("code_error"))[:250])
+        api("POST", f"/snippets/{sid}", {"code": backup, "active": True})
+        time.sleep(2)
+        print("  after rollback:", health())
+        return False
 
     time.sleep(2)
     h = health()
@@ -101,7 +117,7 @@ def deploy(sid, path, label):
         return True
 
     print("  !! UNHEALTHY — restoring backup")
-    api("POST", f"/snippets/{sid}", {"code": backup})
+    api("POST", f"/snippets/{sid}", {"code": backup, "active": True})
     time.sleep(2)
     print("  after rollback:", health())
     return False
@@ -120,6 +136,15 @@ if __name__ == "__main__":
         ok = deploy(sid, path, label)
         print("final health:", health())
         sys.exit(0 if ok else 1)
+
+    # Guard: an unrecognized CLI shape falls through to the default jobs list
+    # below, which can push stale local copies of unrelated snippets (that is
+    # exactly how 329/322 were briefly regressed on 1 Oct 2026). Require an
+    # explicit --jobs flag for the batch path.
+    if len(sys.argv) > 1 and sys.argv[1] != "--jobs":
+        print(f"Usage: {sys.argv[0]} --snippet <id> <file> [label]\n"
+              f"       {sys.argv[0]} --jobs   (runs the fixed default list below)")
+        sys.exit(2)
 
     # NOTE: the live site keeps NEWER snippet copies under different ids
     # (the old ids 7/9/11 are inactive leftovers). Always deploy to the ACTIVE
