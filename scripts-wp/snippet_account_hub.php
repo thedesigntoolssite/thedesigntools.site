@@ -30,6 +30,9 @@
  * Deploy: python3 scripts-wp/deploy_new_snippet.py --name "Account Hub" \
  *   --file scripts-wp/snippet_account_hub.php --scope global
  * Then purge twice and verify plain URLs (7-DESIGN-SYSTEM.md s7).
+ *
+ * Live: Code Snippets id 466 ("Account Hub", scope global), active since
+ * 2026-10-10. [tdt_account_hub] appended to page 11450 (/en/account/).
  */
 
 if ( ! defined( 'ABSPATH' ) ) { return; }
