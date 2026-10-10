@@ -331,7 +331,8 @@ function tdt_acct_counts_for( $uid ) {
 	foreach ( $tools as $t ) {
 		if ( in_array( $t['status'], array( 'Pending review', 'In review', 'Accepted' ), true ) ) { $c['pending']++; }
 		elseif ( in_array( $t['status'], array( 'Published', 'Maker verified' ), true ) ) { $c['published']++; }
-		else { $c['attention']++; }
+		elseif ( in_array( $t['status'], array( 'Rejected', 'Needs changes' ), true ) ) { $c['attention']++; }
+		/* Withdrawn / cancelled rows count toward Submitted only — they need nothing. */
 	}
 	$reqs = get_posts( array(
 		'post_type' => TDT_REQ_CPT, 'post_status' => 'any', 'posts_per_page' => 200,
@@ -572,7 +573,8 @@ add_action( 'wp_footer', function () {
 	.tdt-profile .tdt-menu a:hover{background:var(--wash,#FAFAFB)}
 	.tdt-profile .tdt-menu hr{border:0;border-top:1px solid var(--line,#E6E6E6);margin:6px 4px}
 	.tdt-profile .tdt-menu .tdt-menu-h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--sub,#5A5A63);padding:8px 12px 2px}
-	.tdt-bell{position:relative;border:1px solid var(--control-line,#C9C9CF);background:var(--paper,#fff);border-radius:999px;width:32px;height:32px;cursor:pointer;color:var(--ink,#171717);font-size:15px;line-height:1}
+	.tdt-bell{position:relative;border:1px solid var(--control-line,#C9C9CF);background:var(--paper,#fff);border-radius:999px;width:32px;height:32px;cursor:pointer;color:var(--ink,#171717);display:inline-flex;align-items:center;justify-content:center}
+	.tdt-bell svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 	.tdt-bell .tdt-count{position:absolute;top:-6px;right:-6px;background:#B42318;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 	/* Injected panels reuse the dashboard's own td-* classes. Only the bits
 	   the shell does not define (our form + action cluster + timeline) need
@@ -584,6 +586,7 @@ add_action( 'wp_footer', function () {
 	[data-tdt-panel] .tdt-form input:focus-visible,[data-tdt-panel] .tdt-form textarea:focus-visible,[data-tdt-panel] .tdt-form select:focus-visible{outline:2px solid var(--accent,#2454FF);outline-offset:2px}
 	[data-tdt-panel] .tdt-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;flex:none}
 	[data-tdt-panel] .tdt-timeline{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--sub,#5A5A63)}
+	[data-tdt-panel] [data-tdtfilter][aria-pressed="true"]{border-color:var(--accent,#2454FF);box-shadow:0 0 0 1px var(--accent,#2454FF);}
 	[data-tdt-panel] .tdt-timeline li{margin:3px 0}
 	[data-tdt-panel] .tdt-filterbar{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line-2,#EFEFEF)}
 	[data-tdt-panel] .tdt-filterbar input,[data-tdt-panel] .tdt-filterbar select{padding:9px 12px;border:1px solid var(--control-line,#C9C9CF);border-radius:10px;font-size:14px;background:var(--paper,#fff);color:var(--ink,#171717);font:inherit}
@@ -628,7 +631,8 @@ add_action( 'wp_footer', function () {
 			notifications:{label:'Notifications',icon:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>'}
 		};
 		var ORDER=['submissions','requests','notifications'];
-		var state={me:null,counts:null,unread:0,tools:null,reqs:null,notes:null,gotoTheirs:'',filter:'',q:'',painted:''};
+		var state={me:null,counts:null,unread:0,tools:null,reqs:null,notes:null,gotoTheirs:'',filter:'',q:'',painted:'',drafts:{}};
+		var BELL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>';
 		function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 		function icon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+MY[k].icon+'</svg>';}
 		function dash(){return document.getElementById('tdt-dash');}
@@ -671,7 +675,7 @@ add_action( 'wp_footer', function () {
 			document.addEventListener('keydown',function(e){if(e.key==='Escape'){close();}});
 			var bell=document.createElement('button');
 			bell.className='tdt-bell';bell.setAttribute('aria-label','Notifications'+(me.unread?', '+me.unread+' unread':''));
-			bell.innerHTML='&#128276;'+(me.unread?'<span class="tdt-count">'+me.unread+'</span>':'');
+			bell.innerHTML=BELL_SVG+(me.unread?'<span class="tdt-count">'+me.unread+'</span>':'');
 			bell.addEventListener('click',function(){location.hash='#notifications';});
 			wrap.parentNode.insertBefore(bell,wrap.nextSibling);
 			wrap.querySelector('[data-tdt-logout]').addEventListener('click',function(e){e.preventDefault();
@@ -680,6 +684,22 @@ add_action( 'wp_footer', function () {
 					location.hash='';location.href='/';
 				});
 			});
+		}
+		/* Bell + menu counts stay live without a reload. */
+		function updateHeaderCounts(){
+			if(!state.me||!state.me.signed_in){return;}
+			var bell=document.querySelector('.tdt-bell');
+			if(bell){
+				bell.setAttribute('aria-label','Notifications'+(state.unread?', '+state.unread+' unread':''));
+				var c=bell.querySelector('.tdt-count');
+				if(state.unread>0){if(!c){c=document.createElement('span');c.className='tdt-count';bell.appendChild(c);}c.textContent=state.unread;}
+				else if(c){c.remove();}
+			}
+			var menu=document.querySelector('[data-tdt-profile] .tdt-menu');
+			if(menu){
+				var nl=menu.querySelector('a[href$="#notifications"]');
+				if(nl){nl.textContent='Notifications'+(state.unread?' ('+state.unread+')':'');}
+			}
 		}
 		/* ---------- dashboard injection ---------- */
 		function badgeFor(k){
@@ -714,17 +734,30 @@ add_action( 'wp_footer', function () {
 			return true;
 		}
 		function stashInputs(main){var s={};main.querySelectorAll('input,textarea,select').forEach(function(el){if(el.id){s[el.id]=el.type==='checkbox'?el.checked:el.value;}});return s;}
-		function restoreInputs(main,s){Object.keys(s).forEach(function(id){try{var el=main.querySelector('#'+CSS.escape(id));if(el){if(el.type==='checkbox'){el.checked=!!s[id];}else{el.value=s[id];}}}catch(e){}});}
+		function restoreInputs(main,s){
+			/* Their redraws (e.g. the drafting poll) wipe our panel without
+			   warning; the live draft cache below survives those, the stash
+			   wins when both have a value. */
+			var merged={};Object.keys(state.drafts).forEach(function(k){merged[k]=state.drafts[k];});Object.keys(s||{}).forEach(function(k){merged[k]=s[k];});
+			Object.keys(merged).forEach(function(id){if(id==='tdt-q'||id==='tdt-fstatus'){return;}try{var el=main.querySelector('#'+CSS.escape(id));if(el){if(el.type==='checkbox'){el.checked=!!merged[id];}else{el.value=merged[id];}}}catch(e){}});
+		}
+		/* Cache keystrokes as they happen so an async wipe never eats a reply. */
+		document.addEventListener('input',function(e){
+			var t=e.target;
+			if(!t||!t.id||t.id==='tdt-q'||t.id==='tdt-fstatus'){return;}
+			if(!t.closest||!t.closest('[data-tdt-panel]')){return;}
+			state.drafts[t.id]=t.type==='checkbox'?t.checked:t.value;
+		});
 		function loading(){return '<p class="td-muted td-loading">Loading…</p>';}
 		function errBox(){return '<div class="td-card"><p><strong>Something did not load.</strong></p><p class="td-muted">Please reload the page — and if it keeps happening, write to <a href="mailto:hello@thedesigntools.site">hello@thedesigntools.site</a>.</p></div>';}
 		function viewSubmissions(){
 			var c=state.counts||{submitted:0,pending:0,published:0,attention:0};
 			var h='<div class="td-pagehead"><div><h3>Your submissions</h3><p class="td-muted">Every tool you have submitted and its review status. Pages you manage live under <a href="#tools">Tool pages</a>.</p></div><div class="td-row" style="margin-top:0"><a class="td-btn td-btn--go" href="/submit-tool/">Submit a tool</a></div></div>';
 			h+='<div class="td-stats">'
-				+'<button class="td-stat" type="button" data-tdtfilter=""><span>Submitted</span><strong>'+c.submitted+'</strong><small>all tools</small></button>'
-				+'<button class="td-stat" type="button" data-tdtfilter="pending"><span>Pending review</span><strong>'+c.pending+'</strong><small>waiting on us</small></button>'
-				+'<button class="td-stat" type="button" data-tdtfilter="published"><span>Published</span><strong>'+c.published+'</strong><small>live in the directory</small></button>'
-				+'<button class="td-stat" type="button" data-tdtfilter="attention"><span>Needs attention</span><strong>'+c.attention+'</strong><small>rejected or changes asked</small></button></div>';
+				+'<button class="td-stat" type="button" data-tdtfilter=""'+(state.filter===''?' aria-pressed="true"':'')+'><span>Submitted</span><strong>'+c.submitted+'</strong><small>all tools</small></button>'
+				+'<button class="td-stat" type="button" data-tdtfilter="pending"'+(state.filter==='pending'?' aria-pressed="true"':'')+'><span>Pending review</span><strong>'+c.pending+'</strong><small>waiting on us</small></button>'
+				+'<button class="td-stat" type="button" data-tdtfilter="published"'+(state.filter==='published'?' aria-pressed="true"':'')+'><span>Published</span><strong>'+c.published+'</strong><small>live in the directory</small></button>'
+				+'<button class="td-stat" type="button" data-tdtfilter="attention"'+(state.filter==='attention'?' aria-pressed="true"':'')+'><span>Needs attention</span><strong>'+c.attention+'</strong><small>rejected or changes asked</small></button></div>';
 			h+='<section class="td-card td-card--flush"><div class="td-cardtitle">All submissions</div><div class="tdt-filterbar"><input id="tdt-q" type="search" placeholder="Search your tools…" aria-label="Search your tools" value="'+esc(state.q)+'"><select id="tdt-fstatus" aria-label="Filter by status"><option value="">All statuses</option><option value="pending"'+(state.filter==='pending'?' selected':'')+'>Pending review</option><option value="published"'+(state.filter==='published'?' selected':'')+'>Published</option><option value="attention"'+(state.filter==='attention'?' selected':'')+'>Needs attention</option></select></div><div id="tdt-tools">'+toolsList()+'</div></section>';
 			return h;
 		}
@@ -736,7 +769,7 @@ add_action( 'wp_footer', function () {
 				var acts='';
 				if(r.link){acts+='<a class="td-btn td-btn--sm" href="'+esc(r.link)+'" target="_blank" rel="noopener">View</a>';}
 				if(r.managed){acts+='<a class="td-btn td-btn--sm" href="#tools">Manage</a>';}
-				else{acts+='<button class="td-btn td-btn--sm" type="button" data-tdtedit="'+r.tool_id+'">Request edit</button>';}
+				else if(r.tool_id>0){acts+='<button class="td-btn td-btn--sm" type="button" data-tdtedit="'+r.tool_id+'">Request edit</button>';}
 				if(r.source==='submission'&&r.state==='pending'){acts+='<button class="td-btn td-btn--sm" type="button" data-tdtwd="'+r.id+'">Withdraw</button>';}
 				return '<li><div><b>'+esc(r.name)+' '+toolChip(r)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')+(r.managed?'<span>Managed page — facts and replies under <a href="#tools">Tool pages</a></span>':'')+'</div><div class="tdt-acts">'+acts+'</div></li>';
 			}).join('')+'</ul>';
@@ -780,13 +813,13 @@ add_action( 'wp_footer', function () {
 		function refreshTools(){
 			var url='/tools?q='+encodeURIComponent(state.q)+'&status='+encodeURIComponent(state.filter);
 			call(url).then(function(d){
-				if(d&&d.items){state.tools=d.items;var el=document.getElementById('tdt-tools');if(el){el.innerHTML=toolsList();bindPanel(el,'submissions');}}
+				if(d&&d.items){state.drafts={};state.tools=d.items;var el=document.getElementById('tdt-tools');if(el){el.innerHTML=toolsList();bindPanel(el,'submissions');}}
 				else{var el2=document.getElementById('tdt-tools');if(el2){el2.innerHTML=errBox();}}
 			}).catch(function(){var el3=document.getElementById('tdt-tools');if(el3){el3.innerHTML=errBox();}});
 		}
 		function refreshReqs(){
 			call('/requests').then(function(d){
-				if(d&&d.items){state.reqs=d.items;var el=document.getElementById('tdt-reqs');if(el){el.innerHTML=reqsList();bindPanel(el,'requests');}refreshCounts();}
+				if(d&&d.items){state.drafts={};state.reqs=d.items;var el=document.getElementById('tdt-reqs');if(el){el.innerHTML=reqsList();bindPanel(el,'requests');}refreshCounts();}
 				else{var el2=document.getElementById('tdt-reqs');if(el2){el2.innerHTML=errBox();}}
 			}).catch(function(){var el3=document.getElementById('tdt-reqs');if(el3){el3.innerHTML=errBox();}});
 		}
@@ -798,11 +831,11 @@ add_action( 'wp_footer', function () {
 		}
 		function refreshCounts(){
 			call('/me').then(function(me){
-				if(me&&me.signed_in){state.me=me;state.counts=me.counts;state.unread=me.unread;upgradeHeader(me);ensureNav();}
+				if(me&&me.signed_in){state.me=me;state.counts=me.counts;state.unread=me.unread;upgradeHeader(me);updateHeaderCounts();ensureNav();}
 			}).catch(function(){});
 		}
 		function bindPanel(scope,tab){
-			scope.querySelectorAll('[data-tdtfilter]').forEach(function(b){b.addEventListener('click',function(){state.filter=b.getAttribute('data-tdtfilter');paint(true);});});
+			scope.querySelectorAll('[data-tdtfilter]').forEach(function(b){b.addEventListener('click',function(){var qi=scope.querySelector('#tdt-q');if(qi){state.q=qi.value;}state.filter=b.getAttribute('data-tdtfilter');paint(true);});});
 			var q=scope.querySelector('#tdt-q');
 			if(q){var t; q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){state.q=q.value;refreshTools();},250);});}
 			var fs=scope.querySelector('#tdt-fstatus');
@@ -859,13 +892,21 @@ add_action( 'wp_footer', function () {
 			var root=dash();if(!root){fallback();return;}
 			var main=root.querySelector('.td-main');if(!main){return;}
 			var t=myTab();if(!t){return;}
+			/* Signed-out visitors get the shell's own sign-in card — never paint
+			   our panels (their fetches would 401 into error boxes). */
+			if(!state.me||!state.me.signed_in){return;}
 			if(!force&&main.querySelector('[data-tdt-panel="'+t+'"]')){return;}
 			var stash=stashInputs(main);
+			var changed=state.painted!==t;
 			var html=t==='submissions'?viewSubmissions():(t==='requests'?viewRequests():viewNotifications());
-			main.innerHTML='<div data-tdt-panel="'+t+'">'+html+'</div>';
+			main.innerHTML='<div data-tdt-panel="'+t+'" aria-live="polite">'+html+'</div>';
 			restoreInputs(main,stash);
 			bindPanel(main,t);
-			if(state.painted!==t){state.painted=t;try{var y=root.getBoundingClientRect().top+window.scrollY-100;if(window.scrollY>y){window.scrollTo({top:y,behavior:'smooth'});}}catch(e){}}
+			if(changed){
+				state.painted=t;
+				try{var y=root.getBoundingClientRect().top+window.scrollY-100;if(window.scrollY>y){window.scrollTo({top:y,behavior:'smooth'});}}catch(e){}
+				try{var h3=main.querySelector('h3');if(h3){h3.setAttribute('tabindex','-1');h3.focus({preventScroll:true});}}catch(e2){}
+			}
 		}
 		function fallback(){
 			/* No #tdt-dash shell (signed out, or its shortcode off): only render
