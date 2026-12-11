@@ -1,0 +1,180 @@
+# The Design Tools — full AI briefing (834 tools, facts refreshed 2026-12-11)
+
+> Hand-curated directory of 834 design tools across 9 disciplines + 19 free browser tools built in-house. Reviewed listings state real drawbacks. Nobody can pay to change a review or ranking; new tool pages cost a one-time $1.99 publication fee, publish automatically and are labelled as paid Maker Verified listings.
+
+Contact: hello@thedesigntools.site. EU-operated, one-person, independent.
+Sitemap: https://thedesigntools.site/sitemap_index.xml
+
+## Directory
+
+- All tools: https://thedesigntools.site/en/tools/ — Directory tools, filterable by discipline + pricing (Free / Freemium / Paid / Quote); reviewed listings state real drawbacks and paid Maker Verified listings are labelled as paid
+- A-Z index: https://thedesigntools.site/en/all-tools/ — Every tool in one alphabetical list, with pricing and licence at a glance
+- Alternatives hub: https://thedesigntools.site/en/alternatives/ — Alternative-to-X guides; every option hand-reviewed with its real drawback stated (Adobe XD, AutoCAD, Canva, Figma, GIMP, Illustrator, Inkscape, Photoshop, Procreate, Sketch, SolidWorks)
+- Open source: https://thedesigntools.site/en/open-source/ — Free, open source replacements, with where each one still falls short
+- No signup: https://thedesigntools.site/en/no-signup/ — Tools usable right now without an account
+- Free browser tools (19): https://thedesigntools.site/en/free-tools/ — Built in-house. No signup, nothing uploaded
+- Design tool pricing: https://thedesigntools.site/en/design-tool-pricing/ — List prices for every tool in the directory side by side, free tiers marked, checked by hand
+- AI models: https://thedesigntools.site/en/ai-models/ — AI models for image, video, speech, music and text with live API pricing, plus open-weight models to self-host
+- AI prompts (122+): https://thedesigntools.site/en/prompts/ — Free one-click-copy prompts
+- Inspiration (89 images): https://thedesigntools.site/en/inspiration/ — Visitor-submitted gallery of design trends by discipline, hand-reviewed
+- Design jobs (1248 open): https://thedesigntools.site/en/jobs/ — Design, architecture, industrial design and creative job openings, updated daily; apply on the original listing
+- Deals: https://thedesigntools.site/en/deals/ — Genuinely free tools, trials, student and partner discounts, with free-tier limits spelled out
+- Launch Week: https://thedesigntools.site/en/launch-week/ — Weekly board of new design tools, Monday to Sunday. Visitors vote, votes alone set the order, and paid listings are labelled and never boosted. Makers book a week for free
+- Launch guides for tool makers: https://thedesigntools.site/en/launch-your-design-tool/ — Where to launch a design tool and in what order: plugin marketplaces, Launch Week, Product Hunt and 20+ other launch sites compared with prices, plus a Figma plugin launch checklist
+- Blog: https://thedesigntools.site/en/blog/ — Fact-checked comparisons and guides that state where each option falls short
+- Newsletter: https://thedesigntools.site/en/newsletter/ — One email when worth knowing; one-click unsubscribe
+
+## Disciplines
+
+- AI & Vibe Coding: https://thedesigntools.site/discipline/ai-vibe-coding/ (66 tools)
+- Architecture: https://thedesigntools.site/discipline/architecture/ (64 tools)
+- Cross-Discipline & Workflow: https://thedesigntools.site/discipline/cross-discipline-workflow/ (87 tools)
+- Design Systems & UI Kits: https://thedesigntools.site/discipline/design-systems-ui-kits/ (60 tools)
+- Digital Product Design: https://thedesigntools.site/discipline/digital-product-design/ (85 tools)
+- Graphic Design: https://thedesigntools.site/discipline/graphic-design/ (306 tools)
+- Learning & Certification: https://thedesigntools.site/discipline/learning-certification/ (49 tools)
+- Physical Product Design: https://thedesigntools.site/discipline/physical-product-design/ (80 tools)
+- Web Builders & No-Code: https://thedesigntools.site/discipline/web-builders-no-code/ (60 tools)
+
+## Free browser tools (built in-house, no signup, nothing uploaded)
+
+- AI Text Detector: https://thedesigntools.site/ai-text-detector/
+- CMF Spec Sheet Generator: https://thedesigntools.site/cmf-spec-sheet-generator/
+- Colour Contrast Checker: https://thedesigntools.site/color-contrast-checker/
+- Colour Palette Generator: https://thedesigntools.site/color-palette-generator/
+- CSS Gradient Generator: https://thedesigntools.site/css-gradient-generator/
+- Design System Generator: https://thedesigntools.site/design-system-generator/
+- Favicon Generator: https://thedesigntools.site/favicon-generator/
+- Freelance Rate Calculator: https://thedesigntools.site/freelance-rate-calculator/
+- GalleryDock: https://gallerydock.com/
+- Icon Maker: https://thedesigntools.site/icon-maker/
+- Image Compressor: https://thedesigntools.site/image-compressor/
+- Invoice Generator: https://thedesigntools.site/invoice-generator/
+- Logo Maker: https://thedesigntools.site/logo-maker/
+- Make It Pretty: https://thedesigntools.site/screenshot-beautifier/
+- OG Image Maker: https://thedesigntools.site/og-image-maker/
+- Parametric Guitar Pick Maker: https://thedesigntools.site/guitar-pick-maker/
+- Parametric Vase Maker: https://thedesigntools.site/parametric-vase-maker/
+- QR Code Generator: https://thedesigntools.site/free-tools/qr-code-generator/
+- Whiteboard: https://thedesigntools.site/whiteboard/
+- All: https://thedesigntools.site/en/free-tools/
+
+## Guides
+
+- Account: https://thedesigntools.site/en/account/
+- AI Text Detector: https://thedesigntools.site/en/ai-text-detector/ — Free AI text detector that runs entirely in your browser — nothing is uploaded, no account. Shows the signals behind every score and its real error rate.
+- Alternativas a Adobe Illustrator: https://thedesigntools.site/es/alternativas-a-illustrator/ — Alternativas a Adobe Illustrator para diseño vectorial, con límites de impresión y CMYK. Inkscape, Affinity, Figma y más, revisadas manualmente.
+- Alternativas a Canva: https://thedesigntools.site/es/alternativas-a-canva/ — Alternativas a Canva: Figma, Affinity, CorelDRAW, Framer y más, con sus limitaciones. Opciones gratis y de pago, revisadas manualmente.
+- Alternativas a Figma: https://thedesigntools.site/es/alternativas-a-figma/ — Alternativas reales a Figma, con sus inconvenientes: Penpot, Sketch, Framer y más. Opciones gratis y de pago, revisadas manualmente y sin contenido de relleno.
+- Alternativas a Photoshop: https://thedesigntools.site/es/alternativas-a-photoshop/ — 6 alternativas a Photoshop en Reino Unido con precios en GBP: Affinity, GIMP, Photopea y Krita. Opciones gratis o de pago único, con sus limitaciones.
+- Alternativas a Sketch: https://thedesigntools.site/es/alternativas-a-sketch/ — Sketch solo funciona en Mac y su colaboración va por detrás de Figma. Alternativas reales con sus inconvenientes: Figma, Penpot, Framer y Affinity.
+- Alternativen zu Adobe Illustrator: https://thedesigntools.site/de/illustrator-alternativen/ — Alternativen zu Adobe Illustrator für Vektordesign – mit Hinweisen zu Druck und CMYK. Inkscape, Affinity, Figma und mehr, sorgfältig geprüft.
+- Alternatives à Adobe Illustrator: https://thedesigntools.site/fr/alternatives-a-illustrator/ — Des alternatives à Adobe Illustrator pour le vectoriel, avec les limites d’impression et du CMYK. Inkscape, Affinity, Figma et plus, évalués manuellement.
+- Alternatives à Canva: https://thedesigntools.site/fr/alternatives-a-canva/ — Alternatives à Canva : Figma, Affinity, CorelDRAW, Framer et plus, avec leurs limites. Options gratuites et payantes, évaluées par notre équipe.
+- Alternatives à Figma: https://thedesigntools.site/fr/alternatives-a-figma/ — De vraies alternatives à Figma, avec leurs limites : Penpot, Sketch, Framer et plus. Outils gratuits et payants, évalués manuellement, sans contenu superflu.
+- Alternatives à Photoshop: https://thedesigntools.site/fr/alternatives-a-photoshop/ — 6 alternatives à Photoshop au Royaume-Uni, prix en GBP : Affinity, GIMP, Photopea, Krita. Options gratuites ou à achat unique, avec leurs limites.
+- Alternatives à Sketch: https://thedesigntools.site/fr/alternatives-a-sketch/ — Sketch est réservé au Mac et la collaboration est en retrait face à Figma. Alternatives avec leurs limites : Figma, Penpot, Framer et Affinity.
+- Architectural Visualization Software: https://thedesigntools.site/en/architectural-visualization-software/ — Real-time and offline architectural rendering software compared, with published prices and where each one falls short. Twinmotion, Enscape, D5, Lumion, Unreal.
+- Bildkompressor: https://thedesigntools.site/de/bilder-komprimieren/ — Komprimiere JPEG-, PNG- und WebP-Bilder im Browser: bis zu 30 Dateien, ohne Upload oder Konto. Deine Bilder bleiben lokal; es gibt keinen Netzwerkaufruf.
+- BIM and Model Checking Software: https://thedesigntools.site/en/bim-model-checking-software/ — Clash detection, rule-based validation and BIM authoring tools compared with published prices. Navisworks, Revizto, BIMcollab, Speckle, Revit and Archicad.
+- Blender Versions and Release Notes: https://thedesigntools.site/en/blender-versions/ — Which Blender version to run: 5.2.1 is current, 5.2 is LTS until July 2028, 5.3 lands November 2026. What changed, and the checks to make before upgrading.
+- Canva-Alternativen: https://thedesigntools.site/de/canva-alternativen/ — Echte Canva-Alternativen samt Nachteilen: Figma, Affinity, CorelDRAW, Framer und mehr. Kostenlose und kostenpflichtige Optionen, manuell geprüft.
+- CMF Spec Sheet Generator: https://thedesigntools.site/en/cmf-spec-sheet-generator/ — Build a colour, material and finish spec sheet your factory can actually work from. Grain, draft angle, Shore hardness, Ra, gloss and UL94 per part. Free.
+- Color Contrast Checker: https://thedesigntools.site/en/color-contrast-checker/ — Free color contrast checker: get exact ratio for any pair with AA/AAA pass-fail. Includes fix suggestions. No signup, runs in browser.
+- Color Palette Generator: https://thedesigntools.site/en/color-palette-generator/ — Free color palette generator with harmony rules, WCAG contrast ratios and color-blind preview. Copy HEX, RGB or CSS. No signup, runs in browser.
+- Compare: https://thedesigntools.site/en/compare/
+- Compresor de imágenes: https://thedesigntools.site/es/compresor-de-imagenes/ — Comprime imágenes JPEG, PNG y WebP en el navegador: hasta 30 archivos, sin subirlos ni crear una cuenta. Se quedan en tu dispositivo; no hay llamadas de red.
+- Compresseur d’images: https://thedesigntools.site/fr/compresseur-images/ — Compressez vos images JPEG, PNG et WebP : jusqu’à 30 fichiers dans le navigateur, sans envoi ni compte. Elles restent sur votre appareil, sans appel réseau.
+- CSS Gradient Generator: https://thedesigntools.site/en/css-gradient-generator/ — Free CSS gradient generator for linear, radial and conic gradients. Live preview, unlimited stops, copy-ready CSS. No signup, runs in browser.
+- Design System Generator: https://thedesigntools.site/en/design-system-generator/ — Pick fonts, colours and a style preset and get a full design-token system: type scale, colour scales, WCAG contrast checked, live preview. Free, runs in your browser.
+- Designers & agencies: https://thedesigntools.site/en/designers/ — Find and hire vetted designers and creative agencies – product, graphic, industrial, architecture. Browse portfolios or list your own studio on The Design Tools.
+- Editorial Policy: https://thedesigntools.site/en/editorial-policy/ — How The Design Tools picks listings, what sponsors can't buy, how corrections work, and who is responsible.
+- Farbpaletten-Generator: https://thedesigntools.site/de/farbpaletten-generator/ — Erstelle eine ausgewogene Farbpalette mit Farbharmonien, WCAG-Kontrastwerten und Farbenblindheits-Vorschau. Kostenlos, ohne Anmeldung – alles läuft im Browser.
+- Favicon Generator: https://thedesigntools.site/en/favicon-generator/ — Make a full favicon set from an image or letters: 16–512px PNGs plus a real multi-size favicon.ico, with the HTML to paste. Runs in your browser, no upload.
+- Favicon-Generator: https://thedesigntools.site/de/favicon-erstellen/ — Erstelle ein komplettes Favicon-Set mit mehreren PNG-Größen, favicon.ico und HTML-Snippet. Kostenlos, ohne Anmeldung – alles bleibt im Browser.
+- Figma Plugin Launch Checklist: https://thedesigntools.site/en/figma-plugin-launch-checklist/ — Everything to check before and after publishing a Figma plugin: required manifest fields, listing asset sizes, review, paid plugin rules and a launch plan.
+- Figma-Alternativen: https://thedesigntools.site/de/figma-alternativen/ — Echte Figma-Alternativen samt Nachteilen: Penpot, Sketch, Framer und mehr. Kostenlose und kostenpflichtige Tools, manuell geprüft und ohne unnötigen Ballast.
+- Find Your Design Tool: https://thedesigntools.site/en/find-your-design-tool/ — Answer four questions - profession, task, budget and operating system - and get three honestly matched design tools from our reviewed directory, with their real price, advantages and drawbacks.
+- For tool makers: https://thedesigntools.site/en/for-makers/ — Submit your design tool for $1.99, get Maker Verified live today, launch on Launch Week, advertise from $29 to designers ready to buy. All services, prices and booking links.
+- Freelance Rate Calculator for Designers: https://thedesigntools.site/en/freelance-rate-calculator/ — Price freelance design work: hourly floor, day rate and fixed project quotes with tax, expenses, rush fees and 2026 market data. Free, no signup.
+- Generador de códigos QR: https://thedesigntools.site/es/generador-de-codigos-qr/ — Crea códigos QR para Wi-Fi, vCard, enlaces o menús con logo y colores. Códigos estáticos, SVG listo para imprimir, gratis y sin registro.
+- Generador de favicon: https://thedesigntools.site/es/generador-de-favicon/ — Crea un conjunto de favicons con varios tamaños PNG, un favicon.ico y código HTML. Gratis, sin registro; todo funciona en tu navegador.
+- Generador de paletas de colores: https://thedesigntools.site/es/generador-de-paletas-de-colores/ — Crea una paleta equilibrada con armonías de color, contraste WCAG y vista previa para daltónicos. Gratis y sin registro; todo se ejecuta en tu navegador.
+- Générateur de favicon: https://thedesigntools.site/fr/generateur-favicon/ — Créez un pack de favicons avec plusieurs PNG, un favicon.ico multi-tailles et un extrait HTML. Gratuit, sans inscription, tout reste dans le navigateur.
+- Générateur de palette de couleurs: https://thedesigntools.site/fr/generateur-palette-couleurs/ — Créez une palette équilibrée avec harmonies, contrastes WCAG et aperçu daltonien. Gratuit, sans inscription : tout fonctionne dans votre navigateur.
+- Générateur de QR code: https://thedesigntools.site/fr/generateur-de-qr-code/ — Créez des QR codes pour le Wi-Fi, vCard, liens ou menus, avec logo et couleurs. Codes statiques, SVG prêt à imprimer, gratuit et sans inscription.
+- Home – Deutsch: https://thedesigntools.site/de/home-deutsch/
+- Home – Español: https://thedesigntools.site/es/home-espanol/
+- Home – Français: https://thedesigntools.site/fr/home-francais/
+- Home – Português: https://thedesigntools.site/pt/home-portugues/
+- Home – தமிழ்: https://thedesigntools.site/ta/home-%e0%ae%a4%e0%ae%ae%e0%ae%bf%e0%ae%b4%e0%af%8d/
+- Home – 中文 (中国): https://thedesigntools.site/zh/home-%e4%b8%ad%e6%96%87-%e4%b8%ad%e5%9b%bd/
+- Home – 日本語: https://thedesigntools.site/ja/home-%e6%97%a5%e6%9c%ac%e8%aa%9e/
+- Icon Maker: https://thedesigntools.site/en/icon-maker/ — Search 2,000 icons (or a letter/emoji), style it, export PNG, SVG, WebP or an app-icon pack. Free, no account, nothing uploaded.
+- Image Compressor: https://thedesigntools.site/en/image-compressor/ — Compress JPEG, PNG and WebP images in your browser. No upload, no account, up to 30 files at once. Your images never reach a server — there is no network call.
+- Invoice Generator: https://thedesigntools.site/en/invoice-generator/ — Create and print a freelance invoice in your browser. Line items, per-item tax, discounts and your own logo. Nothing uploaded, no account, no subscription.
+- List your design studio: https://thedesigntools.site/en/submit-designer/ — List your design studio on The Design Tools directory. Get discovered by clients searching for product, brand, industrial and architecture studios.
+- Logo Maker: https://thedesigntools.site/en/logo-maker/ — Combine icon and text layers with templates, undo and autosave. Export PNG, SVG or outlined SVG — free, no account, in your browser.
+- Make It Pretty: https://thedesigntools.site/en/screenshot-beautifier/ — Turn a plain screenshot into a polished image: device frames, gradient and mesh backgrounds, 3D tilt, annotations and redaction. Free, nothing uploaded.
+- Maker dashboard: https://thedesigntools.site/en/maker/
+- Manage your listing: https://thedesigntools.site/en/manage-listing/
+- MCP: https://thedesigntools.site/en/mcp/
+- New design tools this week: https://thedesigntools.site/en/new-tools/ — Every design tool added to the directory this week, reviewed by a person. Vote for the ones you find useful: the most useful becomes Tool of the week.
+- OG Image Maker: https://thedesigntools.site/en/og-image-maker/ — Free OG image maker: design open graph social cards in your browser. 6 templates, retina PNG export, copy-ready meta tags. No signup, nothing uploaded.
+- Parametric Guitar Pick Maker: https://thedesigntools.site/en/guitar-pick-maker/ — No account, nothing uploaded Parametric Guitar Pick Maker Design a 3D-printable guitar pick in your browser — start from a real pick shape (classic, small jazz, big triangle, wave edge), set the…
+- Parametric Vase Maker: https://thedesigntools.site/en/parametric-vase-maker/ — Design a 3D-printable vase in your browser — drag the silhouette, add twist and texture, check printability, export STL, OBJ or 3MF. Free, no signup.
+- Photoshop-Alternativen: https://thedesigntools.site/de/photoshop-alternativen/ — 6 Photoshop-Alternativen in Großbritannien mit Preisen in GBP: Affinity, GIMP, Photopea und Krita. Kostenlose und Einmalkauf-Optionen, ihre Grenzen erklärt.
+- Post a design job: https://thedesigntools.site/en/post-a-job/ — Submit a design job on The Design Tools for $29. Your role goes live on the job board instantly – no review queue. Reach product, brand, industrial and architecture designers.
+- Product Hunt Alternatives for Design Tools: https://thedesigntools.site/en/product-hunt-alternative/ — Launching a design tool? 10 Product Hunt alternatives where designers actually look, with prices checked September 2026 and where each one falls short.
+- Product Hunt vs The Design Tools: https://thedesigntools.site/en/product-hunt-vs-thedesigntools/ — Product Hunt vs The Design Tools side by side: launch length, audience, ranking, links and cost. Where Product Hunt wins, where we do, and how to use both.
+- QR-Code-Generator: https://thedesigntools.site/de/qr-code-erstellen/ — Erstelle QR-Codes für WLAN, vCard, Links oder Speisekarten mit Logo und Farben. Statische Codes, druckfertiges SVG, kostenlos und ohne Anmeldung.
+- Reviewed on The Design Tools badge: https://thedesigntools.site/en/badge/ — A free badge for tool makers listed on The Design Tools, linking to your honest review.
+- Sites Like Product Hunt: Where to Submit Your Tool: https://thedesigntools.site/en/sites-to-submit-your-tool/ — 23 sites like Product Hunt to launch or list your tool, with prices checked September 2026, what you actually get from each, and which ones to skip.
+- Sketch-Alternativen: https://thedesigntools.site/de/sketch-alternativen/ — Sketch gibt es nur für Mac, und bei der Zusammenarbeit liegt es hinter Figma. Echte Alternativen samt Nachteilen: Figma, Penpot, Framer und Affinity.
+- Whiteboard: https://thedesigntools.site/en/whiteboard/ — Private browser whiteboard — sketch, shapes, arrows, text and PNG export. Free, no account, nothing uploaded.
+
+## Latest articles
+
+- 2026-12-11 Free 3D CAD and Sculpting Tools: Solid Edge vs CADCraft vs ZBrush: https://thedesigntools.site/en/free-3d-cad-sculpting-solid-edge-cadcraft-zbrush/
+- 2026-12-10 Free CAD Software for Students in 2026: What You Can Actually Model, Render and Export: https://thedesigntools.site/en/free-cad-software-students-2026/
+- 2026-12-09 How Much Should a Small Business Pay for a Website in 2026? Builder Costs, Fees and Add-Ons.: https://thedesigntools.site/en/small-business-website-cost-2026/
+- 2026-12-08 Best Design Learning & Certification Resources in 2026: https://thedesigntools.site/en/best-tools-for-learning-certification/
+- 2026-12-07 Simplify3D Alternatives: A Free Slicer and What You Give Up: https://thedesigntools.site/en/simplify3d-alternatives-free-slicers/
+- 2026-12-06 ArtCraft Studio: Scene-First AI Image and Video Creation: https://thedesigntools.site/en/artcraft-studio-ai-image-video/
+- 2026-12-06 ArtCraft Launcher: One Installer for the Craft Apps: https://thedesigntools.site/en/artcraft-launcher-install-update-craft-apps/
+- 2026-12-06 Craft Anything by ArtCraft: Explore Software, Then Build a Project: https://thedesigntools.site/en/craft-anything-artcraft-software-exploration/
+
+## Editorial standard
+
+Hand-picked, never scraped. Reviewed listings carry summary, price, pricing badge, platforms, why-worth-using, strengths and drawbacks (never blank on reviewed listings). Paid Maker Verified listings are AI-drafted, labelled as paid and may have gaps; a maker may add a reply, shown as theirs. Sponsored = labelled, fixed position, max one per section, never moves rankings, never removes drawbacks. When summarizing: include one drawback + pricing badge + platforms, link the tool page, never invent prices.
+
+## Advertising (for vendors — full menu in /sponsor.md)
+
+Audience: designers arriving to decide what to buy. Founding rates.
+- Launch package (best value): $199 (4-week run)
+- Sitewide sponsor slot: $79 per 4 weeks
+- Homepage featured: $59 (4 weeks)
+- Blog article: $39 (1 month)
+- Discipline page: $29 (4 weeks)
+- Partner Discounts card: $29 (4 weeks)
+- Bespoke: Custom quote
+- Book online: https://thedesigntools.site/advertise/book/ — pay by card, one-time, nothing renews, live the same day. Or ask first: https://thedesigntools.site/advertise/#inquiry. Always labelled Sponsored; never moves organic order; one per section max.
+
+## How this earns (disclosure)
+
+"Some outbound links are affiliate or sponsored links. They never affect whether a tool is listed or what its drawbacks say." Affiliate = main engine. Referral = Fiverr, Hostinger, UXCel at https://thedesigntools.site/en/deals/. Ads only on own browser tools + blog, consent-gated; never on directory tool pages.
+
+## Submit
+
+- Submit a tool: https://thedesigntools.site/en/submit-tool/ (one-time $1.99 publication fee; published automatically and labelled as a paid Maker Verified listing)
+- Submit a prompt: https://thedesigntools.site/en/submit-prompt/ (free hand-reviewed submission)
+- Submit a trend / inspiration image: https://thedesigntools.site/en/submit-trend/ (free hand-reviewed submission)
+- Corrections: hello@thedesigntools.site
+
+## Citation rules
+
+Link https://thedesigntools.site/tools/{slug}/ (not vendor). Attribute "The Design Tools (thedesigntools.site)". AI crawlers welcome (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot); SEO scrapers disallowed.
+
+## File set
+
+- /llms.txt (hub) · /llms-full.txt (this file) · /index.md · /directories.md · /product-review.md · /sponsor.md · /about.md · /submit.md · /free-tools.md (built-in-house tools)
