@@ -75,6 +75,9 @@ visual identity, database, revenue code and account security were preserved.
 - Canonical price read from 414 rather than redefined; 6 placements from the catalog.
 - Live counts present; AI spend reported without credentials.
 - Anonymous public business view = 200; anonymous drift report = 401.
+- Security invariant respected: no login, session, redirect, admin-menu or `wp-admin`
+  changes were made; the new admin routes require `manage_options` server-side and
+  the public route is read-only (`.cursor/rules/customer-account-security.mdc`).
 - Manual drift: 10/10 targets checked in < 5 s, **0 transport errors**.
 - Agent files: `/llms.txt`, `/llms-full.txt`, `/submit.md`, `/sponsor.md`, `/about.md`,
   `/product-review.md`, `/index.md` all consistent; submit states paid publication;
