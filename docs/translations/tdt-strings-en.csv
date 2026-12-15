@@ -1,0 +1,127 @@
+key,context,english,status
+relationship_label,journey-copy,Your connection to this tool,source
+relationship_help,journey-copy,This decides how we write back. Pick the one that fits.,source
+relationship_maker,journey-copy,I make this tool,source
+relationship_iuse,journey-copy,I use it,source
+relationship_agent,journey-copy,I'm suggesting for the maker,source
+relationship_unknown,journey-copy,Not sure,source
+receipt_subject,journey-copy,We received your suggestion: {tool} ({ref}),source
+receipt_body,journey-copy,"Hi,\n\nWe received your suggestion for {tool}. Your reference is {ref}.\n\nWe check every suggestion against our curation standards and email the decision to the address you gave, typically within 5 days. A suggestion is free and creates no listing.\n\nNot you? Ignore this email.\n\n— The Design Tools\n",source
+success,journey-copy,"Saved. Reference {ref}. Next: we check it against our curation standards, we email the decision to {email}, then an approved tool can be published from a prefilled form.",source
+approve_maker_subject,journey-copy,Good news: {tool} fits The Design Tools,source
+approve_maker_body,journey-copy,"Hi,\n\n{tool} fits The Design Tools. We would like to list it.\n\nA suggestion does not create a listing. You can review the details we already have and publish for a one-time $1.99 if you want to:\n{link}\n\nYour page will be labelled as a paid Maker Verified listing, written by us in our neutral format, and may be published without a drawbacks section.\n\nNot you? Ignore this email.\n\n— The Design Tools\n",source
+approve_agent_subject,journey-copy,Good news: {tool} fits The Design Tools,source
+approve_agent_body,journey-copy,"Hi,\n\nThe tool you suggested, {tool}, fits The Design Tools. You suggested it for the maker — please forward this to them.\n\nA suggestion does not create a listing. The maker can review the details we already have and publish for a one-time $1.99:\n{link}\n\nThe page will be labelled as a paid Maker Verified listing, written by us in our neutral format, and may be published without a drawbacks section.\n\nNot you? Ignore this email.\n\n— The Design Tools\n",source
+approve_iuse_subject,journey-copy,Your suggestion of {tool} fits The Design Tools,source
+approve_iuse_body,journey-copy,"Hi,\n\nThe tool you suggested, {tool}, fits The Design Tools. You said you use it — thank you; this email is only the decision, and it does not create a listing or ask you to pay.\n\nIf you know the maker, you can send them the details we have so they can choose whether to publish:\n{link}\n\nNot you? Ignore this email.\n\n— The Design Tools\n",source
+reject_subject,journey-copy,About your suggestion of {tool},source
+reject_body,journey-copy,"Hi,\n\nThanks for suggesting {tool}. We are not going to take it further this time. {reason}\n\n{change}\n\nA suggestion does not create a listing, and there is nothing to pay.\n\nNot you? Ignore this email.\n\n— The Design Tools\n",source
+correction_reader,journey-copy,Spot something wrong? Submit a correction,source
+correction_mailto,journey-copy,Email us instead,source
+correction_maker,journey-copy,Are you the maker? Claim this page (free),source
+prefill_unavailable,journey-copy,This link has expired or has already been used. You can still publish the tool from the public form.,source
+reason_duplicate,journey-reason,Already listed in the directory — nothing to add.,source
+reason_offtopic,journey-reason,Outside what the directory covers: tools people use to design things.,source
+reason_untestable,journey-reason,"We could not try it properly — unavailable, invite-only, or too early to judge.",source
+reason_quality,journey-reason,"It does not yet meet the bar we hold listings to, though that can change.",source
+eligibility_list_1,journey-eligibility,"A real, working tool with a public website.",source
+eligibility_list_2,journey-eligibility,A clear design use-case and a specific description.,source
+eligibility_list_3,journey-eligibility,Pricing and platforms stated plainly.,source
+eligibility_dont_1,journey-eligibility,Tools already in the directory.,source
+eligibility_dont_2,journey-eligibility,"Malware, spyware, cryptominers, pirated or cracked software.",source
+eligibility_dont_3,journey-eligibility,"Adult content, gambling, essay mills, or anything unlawful.",source
+eligibility_dont_4,journey-eligibility,Link-building or marketing schemes with no product.,source
+eligibility_dont_5,journey-eligibility,Placeholder or dead websites.,source
+sg_label_name,form-suggest-568,Tool name,source
+sg_label_website,form-suggest-568,Website,source
+sg_label_category,form-suggest-568,Category,source
+sg_hint_optional,form-suggest-568,(optional),source
+sg_opt_category_empty,form-suggest-568,Not sure yet,source
+sg_label_desc,form-suggest-568,What does it do?,source
+sg_ph_desc,form-suggest-568,"One or two sentences: what it does, and who it's for.",source
+sg_label_email,form-suggest-568,Your email,source
+sg_hint_email,form-suggest-568,(required — the decision is emailed here),source
+sg_ph_email,form-suggest-568,you@studio.com,source
+sg_label_your_name,form-suggest-568,Your name,source
+sg_hint_your_name,form-suggest-568,"(optional — maker, or the agent suggesting on their behalf)",source
+sg_button_submit,form-suggest-568,Suggest this tool,source
+sg_note_form,form-suggest-568,"A suggestion is free and creates no listing. We check it against our curation standards and email you the decision — if it fits, we'll send the fastest way to get it published. We only use your email to reply about this suggestion. <a href=""/privacy-policy/"">Privacy policy</a>",source
+sg_button_sending,form-suggest-568,Sending…,source
+sg_msg_success_fallback,form-suggest-568,"Thanks — suggestion received. We check every suggestion against our curation standards and email the decision to the address you gave (usually within a few days).",source
+sg_msg_error_fallback,form-suggest-568,Something went wrong — please try again.,source
+sg_msg_network_error,form-suggest-568,Network error — please try again.,source
+sg_err_rejected,form-suggest-568,Rejected.,source
+sg_err_spam,form-suggest-568,Spam check failed — please reload and try again.,source
+sg_err_rate,form-suggest-568,Too many suggestions from this connection. Please try again later.,source
+sg_err_save,form-suggest-568,Could not save your suggestion — please try again.,source
+sg_val_name_required,form-suggest-568,Tool name is required.,source
+sg_val_name_long,form-suggest-568,Tool name is too long (max 120 characters).,source
+sg_val_url_invalid,form-suggest-568,A valid tool website URL (https://…) is required.,source
+sg_val_desc_short,form-suggest-568,Please add a sentence or two on what the tool does (at least a short phrase).,source
+sg_val_desc_long,form-suggest-568,Description is too long (max 2000 characters).,source
+sg_val_email_invalid,form-suggest-568,A valid email address is required — the decision is emailed there.,source
+tsf_intro,form-submit-329,Publish your tool for a one-time $1.99 USD payment.,source
+tsf_entry_suggest_title,form-submit-329,Not sure it fits? Suggest it (free),source
+tsf_entry_suggest_desc,form-submit-329,We check it against our curation standards and email the decision. Nothing is created or paid.,source
+tsf_entry_publish_title,form-submit-329,Ready? Publish for $1.99,source
+tsf_entry_publish_desc,form-submit-329,"Pay once, we write the page and email the live link. You can preview before paying.",source
+tsf_disclosure_title,form-submit-329,What you get,source
+tsf_disclosure_1,form-submit-329,Your page carries a paid <strong>Maker verified</strong> label with a disclosure box.,source
+tsf_disclosure_2,form-submit-329,We write the page in our neutral format; you provide the facts below.,source
+tsf_disclosure_3,form-submit-329,It may be published without a drawbacks section.,source
+tsf_disclosure_4,form-submit-329,You get up to 3 edit requests per month.,source
+tsf_disclosure_5,form-submit-329,"If we cannot publish your tool, we refund the full fee.",source
+tsf_eligibility_list_title,form-submit-329,What we list,source
+tsf_eligibility_dont_title,form-submit-329,What we don't list,source
+tsf_label_name,form-submit-329,Tool name,source
+tsf_label_website,form-submit-329,Website,source
+tsf_label_category,form-submit-329,Category,source
+tsf_opt_category_empty,form-submit-329,Choose a discipline…,source
+tsf_label_desc,form-submit-329,Short description,source
+tsf_ph_desc,form-submit-329,One or two sentences on what it does.,source
+tsf_label_pricing,form-submit-329,Pricing,source
+tsf_opt_pricing_empty,form-submit-329,Choose one…,source
+tsf_opt_price_free,form-submit-329,Free,source
+tsf_opt_price_freemium,form-submit-329,Freemium,source
+tsf_opt_price_subscription,form-submit-329,Paid / Subscription,source
+tsf_opt_price_one_time,form-submit-329,One-time purchase,source
+tsf_opt_price_quote,form-submit-329,Quote / custom pricing,source
+tsf_label_starting,form-submit-329,Starting price,source
+tsf_hint_starting,form-submit-329,"(optional — USD per month, 0 = free)",source
+tsf_ph_starting,form-submit-329,e.g. 12,source
+tsf_label_free_plan,form-submit-329,It has a free plan,source
+tsf_hint_free_plan,form-submit-329,(tick if any free tier exists),source
+tsf_label_platforms,form-submit-329,Where does it run?,source
+tsf_hint_platforms,form-submit-329,(optional — tick all that apply),source
+tsf_label_why,form-submit-329,Why it deserves a listing,source
+tsf_ph_why,form-submit-329,What makes it worth including?,source
+tsf_label_email,form-submit-329,Your email,source
+tsf_hint_email,form-submit-329,(required — your live link is emailed here),source
+tsf_ph_email,form-submit-329,you@studio.com,source
+tsf_button_submit,form-submit-329,Continue to payment ($1.99),source
+tsf_note_form,form-submit-329,"Stripe confirms your payment, then we publish your tool and email you the link.",source
+tsf_summary_terms,form-submit-329,Submission terms,source
+tsf_success_heading,form-submit-329,Submission received,source
+tsf_success_thanks,form-submit-329,"Thanks for sending {tool}. A person reads every submission — there is no automatic acceptance.",source
+tsf_success_browse,form-submit-329,Browse the directory,source
+tsf_success_again,form-submit-329,Submit another,source
+tsf_err_terms,form-submit-329,Please confirm the submission terms before sending.,source
+tsf_err_generic,form-submit-329,Something went wrong — please try again.,source
+ia_checkout_unavailable,form-instant-414,Checkout is temporarily unavailable. Please come back later.,source
+ia_msg_add_email,form-instant-414,Please add your email: your live link and receipt go there.,source
+ia_err_generic,form-instant-414,Something went wrong. Please try again.,source
+ia_err_network,form-instant-414,Network error. Please try again.,source
+ia_success_heading_paid,form-instant-414,Payment received,source
+ia_success_heading_unverified,form-instant-414,Thank you,source
+ia_success_body_paid,form-instant-414,Your listing is being written and published now. Check your email in a few minutes for the link to your live page.,source
+ia_success_body_unverified,form-instant-414,"If your payment went through, your listing is being written and published now, and we email you the live link within a few minutes. Nothing after 30 minutes? Write to hello@thedesigntools.site.",source
+ia_err_unavailable,form-instant-414,Instant listings are temporarily unavailable. Please try again later.,source
+ia_err_spam,form-instant-414,Rejected,source
+ia_err_rate,form-instant-414,Too many submissions from this connection. Please try again later.,source
+ia_err_paused,form-instant-414,"Instant listings are paused for a short while. Please write to hello@thedesigntools.site.",source
+ia_err_required,form-instant-414,Please fill in all the required fields.,source
+ia_err_terms,form-instant-414,Please confirm the submission terms before sending.,source
+ia_err_email,form-instant-414,An email address is required for the instant listing: it is where we send your live link.,source
+ia_err_duplicate,form-instant-414,"This tool is already in the directory ({tool}). If its listing is wrong or out of date, email hello@thedesigntools.site.",source
+ia_err_record,form-instant-414,Could not record the submission. Please try again.,source
+ia_err_payment,form-instant-414,We could not open the payment page just now. Please try again in a minute or write to hello@thedesigntools.site.,source

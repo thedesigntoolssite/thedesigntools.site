@@ -195,6 +195,7 @@ function tdt_sg_validate( $in ) {
 			'category'  => $cat,
 			'submitter' => mb_substr( $who, 0, 120 ),
 			'relationship' => $rel,
+			'lang' => sanitize_key( (string) ( $in['lang'] ?? '' ) ),
 		),
 	);
 }
@@ -237,6 +238,9 @@ function tdt_sg_store( array $data, $source = 'human-form' ) {
 		&& ( tdt_journey_flag( 'receipt_email' ) || tdt_journey_flag( 'relationship_flow' ) || tdt_journey_flag( 'signed_prefill' ) );
 	if ( $journey_on ) {
 		update_post_meta( $post_id, '_tdt_sg_journey_v2', '1' );
+		if ( function_exists( 'tdt_journey_lang_store' ) ) {
+			tdt_journey_lang_store( $post_id, 'suggestion', (string) ( $data['lang'] ?? '' ) );
+		}
 		update_post_meta( $post_id, '_tdt_sg_ref', function_exists( 'tdt_journey_ref' ) ? tdt_journey_ref( $post_id ) : '' );
 		$relationship = sanitize_key( (string) ( $data['relationship'] ?? 'unknown' ) );
 		if ( ! in_array( $relationship, array( 'maker', 'iuse', 'agent', 'unknown' ), true ) ) { $relationship = 'unknown'; }
@@ -389,14 +393,18 @@ function tdt_sg_compose_email( $id, $decision ) {
 		$token = tdt_journey_token( 'approval', array( 'id' => $id ), TDT_JOURNEY_APPROVAL_TTL );
 		$link  = home_url( '/submit-tool/?sg=' . rawurlencode( $token ) );
 	}
-	$ref = function_exists( 'tdt_journey_ref' ) ? tdt_journey_ref( $id ) : '';
+	$ref  = function_exists( 'tdt_journey_ref' ) ? tdt_journey_ref( $id ) : '';
+	$lang = (string) get_post_meta( $id, '_tdt_sg_lang', true );
+	$copy = function ( $key ) use ( $lang ) {
+		return function_exists( 'tdt_journey_email_copy' ) ? tdt_journey_email_copy( $key, $lang ) : tdt_journey_copy_line( $key );
+	};
 
 	if ( 'approve' === $decision ) {
 		$key = 'approve_' . ( 'iuse' === $relationship ? 'iuse' : ( 'agent' === $relationship ? 'agent' : 'maker' ) ) . '_body';
 		$sub = 'approve_' . ( 'iuse' === $relationship ? 'iuse' : ( 'agent' === $relationship ? 'agent' : 'maker' ) ) . '_subject';
 		return array(
-			'subject' => tdt_journey_fill( tdt_journey_copy_line( $sub ), array( 'tool' => $name ) ),
-			'body'    => tdt_journey_fill( tdt_journey_copy_line( $key ), array( 'tool' => $name, 'link' => $link, 'ref' => $ref ) ),
+			'subject' => tdt_journey_fill( $copy( $sub ), array( 'tool' => $name ) ),
+			'body'    => tdt_journey_fill( $copy( $key ), array( 'tool' => $name, 'link' => $link, 'ref' => $ref ) ),
 		);
 	}
 
@@ -413,8 +421,8 @@ function tdt_sg_compose_email( $id, $decision ) {
 		}
 	}
 	return array(
-		'subject' => tdt_journey_fill( tdt_journey_copy_line( 'reject_subject' ), array( 'tool' => $name ) ),
-		'body'    => tdt_journey_fill( tdt_journey_copy_line( 'reject_body' ), array(
+		'subject' => tdt_journey_fill( $copy( 'reject_subject' ), array( 'tool' => $name ) ),
+		'body'    => tdt_journey_fill( $copy( 'reject_body' ), array(
 			'tool' => $name, 'reason' => $line, 'change' => $change, 'ref' => $ref,
 		) ) . ( $explain ? "\n" . $explain . "\n" : '' ),
 	);
@@ -431,8 +439,12 @@ function tdt_sg_receipt( $id ) {
 	$ref  = (string) get_post_meta( $id, '_tdt_sg_ref', true );
 	if ( ! $ref && function_exists( 'tdt_journey_ref' ) ) { $ref = tdt_journey_ref( $id ); }
 	$args = array( 'tool' => $name, 'ref' => $ref, 'email' => $email );
-	$subject = tdt_journey_fill( tdt_journey_copy_line( 'receipt_subject' ), $args );
-	$body    = tdt_journey_fill( tdt_journey_copy_line( 'receipt_body' ), $args );
+	$lang    = (string) get_post_meta( $id, '_tdt_sg_lang', true );
+	$rcopy   = function ( $key ) use ( $lang ) {
+		return function_exists( 'tdt_journey_email_copy' ) ? tdt_journey_email_copy( $key, $lang ) : tdt_journey_copy_line( $key );
+	};
+	$subject = tdt_journey_fill( $rcopy( 'receipt_subject' ), $args );
+	$body    = tdt_journey_fill( $rcopy( 'receipt_body' ), $args );
 	$sent    = tdt_sg_send_mail( $email, $subject, $body );
 	if ( function_exists( 'tdt_sub_log_mail' ) ) {
 		tdt_sub_log_mail( array(
@@ -833,6 +845,9 @@ add_shortcode( 'tdt_suggest_tool_form', function () {
 			var ts = form.querySelector('[name="cf-turnstile-response"]');
 			if (ts && ts.value) { body.set('cf_turnstile_response', ts.value); }
 			body.set('action', 'tdt_suggest_tool');
+			<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'i18n_emails' ) && function_exists( 'tdt_journey_lang_param' ) ) : ?>
+			body.set('lang', <?php echo wp_json_encode( tdt_journey_lang_param() ); ?>);
+			<?php endif; ?>
 			fetch('<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -889,6 +904,7 @@ function tdt_sg_handle_ajax() {
 		'category'  => wp_unslash( $_POST['sug_category'] ?? '' ),
 		'submitter' => wp_unslash( $_POST['sug_submitter'] ?? '' ),
 		'relationship' => wp_unslash( $_POST['sug_relationship'] ?? 'unknown' ),
+		'lang' => wp_unslash( $_POST['lang'] ?? '' ),
 	) );
 	if ( ! $v['ok'] ) {
 		wp_send_json_error( implode( ' ', $v['errors'] ), 400 );

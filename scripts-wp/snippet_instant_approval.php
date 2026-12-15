@@ -251,6 +251,9 @@ add_action( 'wp_footer', function () {
 		var body = new URLSearchParams();
 		body.set( 'action', 'tdt_ia_submit' );
 		new FormData( form ).forEach( function ( v, k ) { body.set( k, v ); } );
+		<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'i18n_emails' ) && function_exists( 'tdt_journey_lang_param' ) ) : ?>
+		body.set( 'lang', <?php echo wp_json_encode( tdt_journey_lang_param() ); ?> );
+		<?php endif; ?>
 
 		fetch( '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>', {
 			method: 'POST',
@@ -477,6 +480,9 @@ function tdt_ia_handle_submit() {
 		if ( is_array( $sg ) && ! empty( $sg['id'] ) && function_exists( 'tdt_journey_link_conversion' ) ) {
 			tdt_journey_link_conversion( (int) $sg['id'], $sub_id );
 		}
+	}
+	if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'i18n_emails' ) && function_exists( 'tdt_journey_lang_store' ) ) {
+		tdt_journey_lang_store( $sub_id, 'submission', (string) wp_unslash( $_POST['lang'] ?? '' ) );
 	}
 	update_post_meta( $sub_id, '_tdt_sub_instant', '1' );
 	update_post_meta( $sub_id, '_tdt_sub_ia_state', 'awaiting_payment' );

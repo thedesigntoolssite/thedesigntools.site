@@ -1,0 +1,299 @@
+# NOT VERIFIED AGAINST LIVE
+# Base: backups/snippets-2026-12-11/0329_Tool_rendering__discipline_switcher_.php (closest local snapshot; live export folder absent)
+# Target: scripts-wp/snippet_tool_rendering_329.php
+
+diff --git a/backups/snippets-2026-12-11/0329_Tool_rendering__discipline_switcher_.php b/scripts-wp/snippet_tool_rendering_329.php
+index 27fcbb9..ffaf7bf 100644
+--- a/backups/snippets-2026-12-11/0329_Tool_rendering__discipline_switcher_.php
++++ b/scripts-wp/snippet_tool_rendering_329.php
+@@ -1879,9 +1879,10 @@ add_filter( 'the_content', function ( $content ) {
+ 
+ 		<?php
+ 		// Step 1: "At a glance" box — one scannable row of the facts a
+-		// comparison shopper wants, plus the correction path. The correction
+-		// reuses the submit form's ?suggest= prefill (it fills the name box)
+-		// so no new infrastructure is needed to receive corrections.
++		// comparison shopper wants, plus the correction path. With the
++		// correction_links flag OFF this is the legacy paid-form link,
++		// byte-for-byte; with it ON, readers use the free Report widget and
++		// makers get a separate free claim link.
+ 		$tdt_votes = (int) get_post_meta( $id, 'tool_votes', true );
+ 		$tdt_model_labels = array(
+ 			'free' => 'Free', 'freemium' => 'Freemium', 'subscription' => 'Paid subscription',
+@@ -1898,7 +1899,25 @@ add_filter( 'the_content', function ( $content ) {
+ 				<?php if ( ! empty( $tdt_ts ) ) : ?><li><span>Link checked</span><b><?php echo esc_html( date_i18n( get_option( 'date_format' ), $tdt_ts ) ); ?></b></li><?php endif; ?>
+ 				<?php if ( $tdt_votes > 0 ) : ?><li><span>Useful votes</span><b><?php echo (int) $tdt_votes; ?></b></li><?php endif; ?>
+ 			</ul>
+-			<a class="tdt-glance__fix" href="<?php echo esc_url( home_url( '/submit-tool/?suggest=' . rawurlencode( get_the_title( $id ) ) ) ); ?>">Spot something wrong? Submit a correction &rarr;</a>
++			<?php
++			$tdt_fix = '<a class="tdt-glance__fix" href="' . esc_url( home_url( '/submit-tool/?suggest=' . rawurlencode( get_the_title( $id ) ) ) ) . '">Spot something wrong? Submit a correction &rarr;</a>';
++			if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'correction_links' ) ) {
++				$tdt_tool_url = (string) get_post_meta( $id, 'tool_url', true );
++				$tdt_mailto   = 'mailto:hello@thedesigntools.site?subject=' . rawurlencode( 'Correction for ' . get_the_title( $id ) . ' — ' . $tdt_tool_url );
++				$tdt_fix = '<button type="button" class="tdt-glance__fix" data-tdt-bug-open>'
++					. esc_html( function_exists( 'tdt_journey_copy_line' ) ? tdt_journey_copy_line( 'correction_reader' ) : 'Spot something wrong? Submit a correction' ) . ' &rarr;</button>'
++					. '<a class="tdt-glance__fix" href="' . esc_url( $tdt_mailto ) . '">'
++					. esc_html( function_exists( 'tdt_journey_copy_line' ) ? tdt_journey_copy_line( 'correction_mailto' ) : 'Email us instead' ) . '</a>';
++				if ( function_exists( 'tdt_mk_is_claimed' ) ) {
++					$tdt_claimed = tdt_mk_is_claimed( $id ) || ( function_exists( 'tdt_mk_is_verified' ) && tdt_mk_is_verified( $id ) );
++					$tdt_fix .= $tdt_claimed
++						? '<a class="tdt-glance__fix" href="' . esc_url( home_url( '/maker/' ) ) . '">Maker sign-in</a>'
++						: '<a class="tdt-glance__fix" href="' . esc_url( home_url( '/maker/?claim=' . (int) $id ) ) . '">'
++							. esc_html( function_exists( 'tdt_journey_copy_line' ) ? tdt_journey_copy_line( 'correction_maker' ) : 'Are you the maker? Claim this page (free)' ) . '</a>';
++				}
++			}
++			echo $tdt_fix; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — assembled from escaped parts above
++			?>
+ 		</aside>
+ 
+ 		<?php
+@@ -3320,7 +3339,43 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
+ 	ob_start(); ?>
+ 	<div class="tdt-form-section">
+ 	<p class="tdt-form-intro"><?php echo esc_html( $a['intro'] ); ?></p>
++	<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
++	<?php
++	$jr = function_exists( 'tdt_journey_copy' ) ? tdt_journey_copy() : array();
++	$eligibility = function_exists( 'tdt_journey_eligibility' ) ? tdt_journey_eligibility() : array();
++	?>
++	<nav class="tdt-journey-entries" aria-label="Choose how to proceed">
++		<a class="tdt-journey-entry" href="<?php echo esc_url( home_url( '/suggest-tool/' ) ); ?>">
++			<strong>Not sure it fits? Suggest it (free)</strong>
++			<span>We check it against our curation standards and email the decision. Nothing is created or paid.</span>
++		</a>
++		<div class="tdt-journey-entry is-current" aria-current="step">
++			<strong>Ready? Publish for $1.99</strong>
++			<span>Pay once, we write the page and email the live link. You can preview before paying.</span>
++		</div>
++	</nav>
++	<section class="tdt-journey-disclosure" aria-label="What you get">
++		<h2>What you get</h2>
++		<ul>
++			<li>Your page carries a paid <strong>Maker verified</strong> label with a disclosure box.</li>
++			<li>We write the page in our neutral format; you provide the facts below.</li>
++			<li>It may be published without a drawbacks section.</li>
++			<li>You get up to 3 edit requests per month.</li>
++			<li>If we cannot publish your tool, we refund the full fee.</li>
++		</ul>
++		<?php if ( $eligibility ) : ?>
++		<div class="tdt-journey-eligibility">
++			<h3>What we list</h3>
++			<ul><?php foreach ( (array) ( $eligibility['list'] ?? array() ) as $line ) : ?><li><?php echo esc_html( $line ); ?></li><?php endforeach; ?></ul>
++			<h3>What we don't list</h3>
++			<ul><?php foreach ( (array) ( $eligibility['dont_list'] ?? array() ) as $line ) : ?><li><?php echo esc_html( $line ); ?></li><?php endforeach; ?></ul>
++		</div>
++		<?php endif; ?>
++	</section>
++	<?php endif; ?>
+ 	<form class="tdt-form" id="tdt-submit-form" novalidate>
++	<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
++	<div class="tdt-step" data-step="1" aria-label="Step 1: the basics">
+ 		<div class="tdt-form-group">
+ 			<label for="tsf-name">Tool name <span class="req">*</span></label>
+ 			<input type="text" id="tsf-name" name="tool_name" required autocomplete="off">
+@@ -3343,6 +3398,13 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
+ 			<textarea id="tsf-desc" name="tool_desc" rows="2" required
+ 				placeholder="One or two sentences on what it does."></textarea>
+ 		</div>
++		<?php endif; // close the step 1 wrapper opened above ?>
++		<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
++		</div>
++		<?php endif; ?>
++		<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
++		<div class="tdt-step" data-step="2" aria-label="Step 2: details" hidden>
++		<?php endif; ?>
+ 		<div class="tdt-form-group">
+ 			<label for="tsf-price">Pricing <span class="req">*</span></label>
+ 			<select id="tsf-price" name="tool_price" required>
+@@ -3386,9 +3448,21 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
+ 		<?php endif; ?>
+ 		<div class="tdt-form-group">
+ 			<label for="tsf-why">Why it deserves a listing <span class="req">*</span></label>
++			<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
++			<span class="tdt-form-hint">Published verbatim on your page under &ldquo;What it is for&rdquo;. Write it for readers, not as a pitch.</span>
++			<?php endif; ?>
+ 			<textarea id="tsf-why" name="tool_why" rows="3" required
+ 				placeholder="What makes it worth including?"></textarea>
+ 		</div>
++		<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
++		</div>
++		<div class="tdt-step" data-step="3" aria-label="Step 3: review and pay" hidden>
++		<div class="tdt-journey-preview" id="tdt-journey-preview" aria-live="polite">
++			<strong>Preview, not live yet</strong>
++			<p>We add our neutral write-up after payment. The page will carry a paid Maker verified label and may have no drawbacks section.</p>
++			<div class="tdt-journey-preview__card" id="tdt-journey-preview-card">Fill the fields to see a preview.</div>
++		</div>
++		<?php endif; ?>
+ 		<div class="tdt-form-group">
+ 			<label for="tsf-email">Your email <span class="req">*</span>&nbsp;<span class="tdt-form-hint">(required &mdash; your live link is emailed here)</span></label>
+ 			<input type="email" id="tsf-email" name="submitter_email" required autocomplete="email" placeholder="you@studio.com">
+@@ -3400,6 +3474,13 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
+ 			</label>
+ 			<p class="tdt-form-hint" style="margin:6px 0 0">Want extra visibility as well? <a href="/advertise/">See sponsored placements</a> (separate from your submission, and it never affects whether your tool is accepted).</p>
+ 		</div>
++		<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
++		</div>
++		<div class="tdt-journey-nav" role="group" aria-label="Form steps">
++			<button type="button" class="tdt-step-back" hidden>Back</button>
++			<button type="button" class="tdt-step-next">Next</button>
++		</div>
++		<?php endif; ?>
+ 		<input type="text" name="tsf_hp" class="tdt-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+ 		<button type="submit" class="tdt-form-submit">Continue to payment ($1.99)</button>
+ 		<p class="tdt-form-note">Stripe confirms your payment, then we publish your tool and email you the link.</p>
+@@ -3429,6 +3510,20 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
+ 	.tdt-submit-terms{margin-top:14px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-sm,8px);padding:10px 14px;font-size:var(--fs-sm,13px);color:var(--ink-2,#3F3F42);background:var(--wash,#FAFAFB)}
+ 	.tdt-submit-terms summary{cursor:pointer;font-weight:var(--fw-semi,600);color:var(--ink,#171717)}
+ 	.tdt-submit-terms p{margin:10px 0 0;line-height:1.55}
++	.tdt-journey-entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 18px}
++	.tdt-journey-entry{display:block;padding:14px 16px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-sm,10px);background:var(--paper,#fff);font-size:13px;line-height:1.5;color:var(--ink-2,#3F3F42);text-decoration:none}
++	.tdt-journey-entry strong{display:block;margin-bottom:4px;color:var(--ink,#171717);font-size:14px}
++	.tdt-journey-entry.is-current{border-color:var(--accent,#2454FF);background:var(--wash,#F5F8FF)}
++	.tdt-journey-disclosure{margin:0 0 22px;padding:16px 18px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-sm,10px);background:var(--wash,#FAFAFB);font-size:13px;line-height:1.55;color:var(--ink-2,#3F3F42)}
++	.tdt-journey-disclosure h2,.tdt-journey-disclosure h3{margin:0 0 8px;font-size:15px;color:var(--ink,#171717)}
++	.tdt-journey-disclosure ul{margin:0 0 12px;padding-left:20px}
++	.tdt-journey-eligibility h3{margin-top:12px;font-size:13px}
++	.tdt-journey-nav{display:flex;justify-content:space-between;gap:12px;margin:16px 0 0}
++	.tdt-journey-nav button{min-height:44px;padding:10px 20px;border-radius:999px;border:1px solid var(--control-line,#8A8A94);background:var(--paper,#fff);color:var(--ink,#171717);font:inherit;font-weight:650;cursor:pointer}
++	.tdt-journey-nav .tdt-step-next{background:var(--solid,#171717);border-color:var(--solid,#171717);color:var(--solid-ink,#fff)}
++	.tdt-journey-preview{margin:0 0 18px;padding:14px 16px;border:1px dashed var(--control-line,#8A8A94);border-radius:var(--r-sm,10px);font-size:13px;color:var(--ink-2,#3F3F42)}
++	.tdt-journey-preview__card{margin-top:10px;font-size:14px}
++	@media (max-width:700px){.tdt-journey-entries{grid-template-columns:1fr}}
+ 	.tdt-success{text-align:center;padding:28px 20px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-lg,16px);background:var(--paper,#fff)}
+ 	.tdt-success__mark{width:56px;height:56px;margin:0 auto 14px;display:block}
+ 	.tdt-success__circle{stroke:var(--accent,#2454FF);stroke-width:2;stroke-dasharray:151;stroke-dashoffset:151;animation:tdt-draw .55s cubic-bezier(.16,1,.3,1) forwards}
+@@ -3554,6 +3649,134 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
+ 		});
+ 	})();
+ 	</script>
++	<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'signed_prefill' ) ) : ?>
++	<script id="tdt-journey-prefill">
++	(function () {
++		var form = document.getElementById('tdt-submit-form');
++		if (!form) return;
++		var token = new URLSearchParams(window.location.search).get('sg');
++		if (!token) return;
++		var hidden = document.createElement('input');
++		hidden.type = 'hidden'; hidden.name = 'sg'; hidden.value = token;
++		form.appendChild(hidden);
++		fetch(<?php echo wp_json_encode( esc_url( rest_url( 'tdt-sub/v1/prefill' ) ) ); ?> + '?sg=' + encodeURIComponent(token), { cache: 'no-store' })
++			.then(function (r) { return r.ok ? r.json() : null; })
++			.then(function (d) {
++				if (!d) return;
++				var map = { tool_name: 'tool_name', tool_url: 'tool_url', tool_category: 'tool_category', tool_desc: 'tool_desc' };
++				Object.keys(map).forEach(function (k) {
++					var el = form.elements[map[k]];
++					if (el && !el.value && d[k]) { el.value = d[k]; }
++				});
++			}).catch(function () {});
++	})();
++	</script>
++	<?php endif; ?>
++	<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'status_tracker' ) ) : ?>
++	<script id="tdt-journey-resume">
++	(function () {
++		var form = document.getElementById('tdt-submit-form');
++		if (!form) return;
++		var rt = new URLSearchParams(window.location.search).get('rt');
++		if (!rt) return;
++		fetch(<?php echo wp_json_encode( esc_url( rest_url( 'tdt-sub/v1/resume' ) ) ); ?> + '?rt=' + encodeURIComponent(rt), { cache: 'no-store' })
++			.then(function (r) { return r.ok ? r.json() : null; })
++			.then(function (d) {
++				if (!d) return;
++				var map = { tool_name: 'tool_name', tool_url: 'tool_url', tool_category: 'tool_category', tool_desc: 'tool_desc', tool_price: 'tool_price', tool_why: 'tool_why' };
++				Object.keys(map).forEach(function (k) { var el = form.elements[map[k]]; if (el && d[k] && !el.value) { el.value = d[k]; } });
++			}).catch(function () {});
++	})();
++	</script>
++	<?php endif; ?>
++	<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
++	<script id="tdt-journey-steps">
++	(function () {
++		var form = document.getElementById('tdt-submit-form');
++		if (!form) return;
++		var steps = Array.prototype.slice.call(form.querySelectorAll('.tdt-step'));
++		if (steps.length < 2) return;
++		var next = form.querySelector('.tdt-step-next');
++		var back = form.querySelector('.tdt-step-back');
++		var submit = form.querySelector('.tdt-form-submit');
++		var live = document.getElementById('tdt-journey-preview-card');
++		var msg = document.getElementById('tdt-form-msg');
++		var fitOn = <?php echo function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'fit_check' ) ? 'true' : 'false'; ?>;
++		var i = 0;
++		function show(n) {
++			i = n;
++			steps.forEach(function (s, k) { s.hidden = k !== n; });
++			if (back) back.hidden = n === 0;
++			if (next) next.hidden = n === steps.length - 1;
++			if (submit) submit.hidden = n !== steps.length - 1;
++			var first = steps[n].querySelector('input:not([type=hidden]),select,textarea');
++			if (first && first.focus) first.focus();
++			if (n === steps.length - 1 && live) preview();
++		}
++		if (next) next.addEventListener('click', function () {
++			if (i >= steps.length - 1) return;
++			if (i === 0 && fitOn) { fitThenNext(); return; }
++			show(i + 1);
++		});
++		function fitThenNext() {
++			var url = form.elements.tool_url ? form.elements.tool_url.value : '';
++			var name = form.elements.tool_name ? form.elements.tool_name.value : '';
++			var desc = form.elements.tool_desc ? form.elements.tool_desc.value : '';
++			fetch(<?php echo wp_json_encode( esc_url( rest_url( 'tdt-sub/v1/form-token' ) ) ); ?> + '?purpose=fit_check', { cache: 'no-store' })
++				.then(function (r) { return r.ok ? r.json() : null; })
++				.then(function (t) {
++					if (!t || !t.token) { show(1); return; }
++					return fetch(<?php echo wp_json_encode( esc_url( rest_url( 'tdt-sub/v1/fit-check' ) ) ); ?>, {
++						method: 'POST',
++						headers: { 'Content-Type': 'application/json', 'X-Journey-Token': t.token },
++						body: JSON.stringify({ tool_name: name, tool_url: url, tool_desc: desc })
++					}).then(function (r) { return r.ok ? r.json() : null; });
++				})
++				.then(function (d) {
++					if (!d) { show(1); return; }
++					if ('blocked' === d.outcome) {
++						if (msg) { msg.hidden = false; msg.className = 'tdt-form-msg tdt-form-msg--err'; msg.textContent = 'We would not list this tool yet. Suggest it free first at /suggest-tool/.'; }
++						return;
++					}
++					if ('borderline' === d.outcome && msg) {
++						msg.hidden = false; msg.className = 'tdt-form-msg'; msg.textContent = 'Borderline fit — suggesting it free first is worth a try. You can still publish below.';
++					}
++					show(1);
++				}).catch(function () { show(1); });
++		}
++		if (back) back.addEventListener('click', function () { if (i > 0) show(i - 1); });
++		form.addEventListener('keydown', function (e) {
++			if (e.key === 'Enter' && i < steps.length - 1 && e.target.tagName !== 'TEXTAREA') {
++				e.preventDefault(); show(i + 1);
++			}
++		});
++		function preview() {
++			var fields = ['tool_name','tool_url','tool_category','tool_desc','tool_price','tool_platforms[]','tool_why'];
++			var data = {};
++			fields.forEach(function (k) {
++				var el = form.elements[k];
++				if (!el) return;
++				if (k === 'tool_platforms[]') {
++					data.platforms = Array.prototype.slice.call(form.querySelectorAll('[name="tool_platforms[]"]:checked')).map(function (x) { return x.value; });
++				} else { data[k] = el.value; }
++			});
++			fetch(<?php echo wp_json_encode( esc_url( rest_url( 'tdt-sub/v1/form-token' ) ) ); ?> + '?purpose=preview', { cache: 'no-store' })
++				.then(function (r) { return r.ok ? r.json() : null; })
++				.then(function (t) {
++					if (!t || !t.token) { return; }
++					return fetch(<?php echo wp_json_encode( esc_url( rest_url( 'tdt-sub/v1/preview' ) ) ); ?>, {
++						method: 'POST',
++						headers: { 'Content-Type': 'application/json', 'X-Journey-Token': t.token },
++						body: JSON.stringify(data)
++					}).then(function (r) { return r.ok ? r.json() : null; });
++				})
++				.then(function (d) { if (d && d.html && live) { live.innerHTML = d.html; } })
++				.catch(function () {});
++		}
++		show(0);
++	})();
++	</script>
++	<?php endif; ?>
+ 	<?php
+ 	return tdt_no_autop( ob_get_clean() );
+ } );

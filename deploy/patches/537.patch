@@ -1,0 +1,30 @@
+# NOT VERIFIED AGAINST LIVE
+# Base: backups/snippets-2026-12-11/0537_Bugs_reported__strategy-page_reports___admin_queue_.php (closest local snapshot; live export folder absent)
+# Target: scripts-wp/snippet_bug_reports.php
+
+diff --git a/backups/snippets-2026-12-11/0537_Bugs_reported__strategy-page_reports___admin_queue_.php b/scripts-wp/snippet_bug_reports.php
+index 95a3dd7..87738ff 100644
+--- a/backups/snippets-2026-12-11/0537_Bugs_reported__strategy-page_reports___admin_queue_.php
++++ b/scripts-wp/snippet_bug_reports.php
+@@ -137,6 +137,9 @@ function tdt_bug_pages() {
+ 
+ function tdt_bug_on_allowed_page() {
+ 	if ( is_admin() || is_feed() || is_404() ) { return false; }
++	// Journey v2: tool pages use this same widget for free corrections.
++	// Gated so a flag-off install behaves exactly as before.
++	if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'correction_links' ) && is_singular( 'tool' ) ) { return true; }
+ 	$path = trim( (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ), '/' );
+ 	if ( '' === $path ) { return false; }
+ 	$segments = explode( '/', $path );
+@@ -683,6 +686,11 @@ body.tdt-bug-consent .tdt-bug-fab{bottom:calc(16px + 150px)}
+ 		if (lastFocus) lastFocus.focus();
+ 	}
+ 	fab.addEventListener('click', openSheet);
++	/* Tool-page correction buttons open the same sheet. Delegated on the
++	   document because the button is server-rendered by snippet 329. */
++	document.addEventListener('click', function (e) {
++		if (e.target && e.target.closest && e.target.closest('[data-tdt-bug-open]')) { openSheet(); }
++	});
+ 	/* Delegated on the FORM, not the button: a successful send rebuilds the
+ 	   form's innerHTML, and a listener bound to the old button node would
+ 	   die with it (Cancel only worked again via Esc after the first report). */

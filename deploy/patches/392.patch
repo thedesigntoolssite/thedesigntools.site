@@ -1,0 +1,104 @@
+# NOT VERIFIED AGAINST LIVE
+# Base: backups/snippets-2026-12-11/0392_Header___footer_links__visual_editor_.php (closest local snapshot; live export folder absent)
+# Target: scripts-wp/snippet_site_links.php
+
+diff --git a/backups/snippets-2026-12-11/0392_Header___footer_links__visual_editor_.php b/scripts-wp/snippet_site_links.php
+index 8830ad1..b9f5669 100644
+--- a/backups/snippets-2026-12-11/0392_Header___footer_links__visual_editor_.php
++++ b/scripts-wp/snippet_site_links.php
+@@ -1,3 +1,4 @@
++
+ /**
+  * Header & footer links — a visual editor for the site menu and footer.
+  *
+@@ -75,6 +76,34 @@ function tdt_sl_get() {
+ 		update_option( TDT_SL_OPTION, $fixed, true );
+ 		$d = $fixed;
+ 	}
++	/* Suggest-a-tool footer link (14 Dec 2026, lead-gen): same render-time
++	   pattern — insert once behind the v13 flag right after "Submit a tool"
++	   in the footer column that carries it. Footer only, deliberately NOT
++	   the header nav; PREV backup + purge like the migrations. */
++	if ( ! get_option( 'tdt_site_links_migrated_v13' ) ) {
++		$orig    = $d;
++		$changed = false;
++		foreach ( (array) ( $d['footer']['columns'] ?? array() ) as $ci => $col ) {
++			$kids = (array) ( $col['children'] ?? array() );
++			$urls = array();
++			foreach ( $kids as $k ) { $urls[] = $k['url'] ?? ''; }
++			if ( in_array( '/suggest-tool/', $urls, true ) ) { continue; }
++			foreach ( $kids as $i => $k ) {
++				if ( '/submit-tool/' === ( $k['url'] ?? '' ) ) {
++					array_splice( $kids, $i + 1, 0, array( array( 'type' => 'link', 'label' => 'Suggest a tool', 'url' => '/suggest-tool/' ) ) );
++					$d['footer']['columns'][ $ci ]['children'] = $kids;
++					$changed = true;
++					break;
++				}
++			}
++		}
++		update_option( 'tdt_site_links_migrated_v13', time(), false );
++		if ( $changed ) {
++			update_option( TDT_SL_PREV, $orig, false );
++			update_option( TDT_SL_OPTION, $d, true );
++			if ( function_exists( 'tdt_sl_purge' ) ) { tdt_sl_purge(); }
++		}
++	}
+ 	return $d;
+ }
+ 
+@@ -297,7 +326,6 @@ add_action( 'init', function () {
+    in tdt_sl_get() above, which runs on every render. */
+ 
+ 
+-
+ /* One-time tidy (19 Sep 2026): Icon Maker and Logo Maker are one family (the
+    Logo Maker is the Icon Maker plus text layers) but sat apart in every tools
+    list, split by Favicon generator, and in Title Case beside sentence-case
+@@ -1093,6 +1121,10 @@ add_action( 'init', function () {
+ 	}
+ }, 24 );
+ 
++/* The suggest-a-tool footer link (14 Dec 2026) lives in tdt_sl_get() at
++   render time, behind the tdt_site_links_migrated_v13 flag — same reason
++   as the label fix above: init callbacks from this snippet don't run. */
++
+ 
+ /* ------------------------------------------------------------ sanitising */
+ 
+@@ -1937,3 +1969,36 @@ function tdt_sl_admin_page() {
+ 	</script>
+ 	<?php
+ }
++
++/**
++ * Journey v2: add "Suggest a tool" to the "Get listed" dropdown group.
++ * One-shot, flag-gated; never touches the intentional top-level CTA.
++ */
++add_action( 'init', function () {
++	if ( ! function_exists( 'tdt_journey_flag' ) || ! tdt_journey_flag( 'three_step_form' ) ) { return; }
++	if ( get_option( 'tdt_journey_nav_v1' ) ) { return; }
++	$d = get_option( TDT_SL_OPTION );
++	if ( ! is_array( $d ) || empty( $d['v'] ) ) { return; }
++	$changed = false;
++	foreach ( array( 'desktop' => 'submit', 'mobile' => 'makers' ) as $surface => $key ) {
++		if ( ! isset( $d[ $surface ] ) || ! is_array( $d[ $surface ] ) ) { continue; }
++		foreach ( $d[ $surface ] as $i => $it ) {
++			if ( 'group' !== ( $it['type'] ?? '' ) || $key !== ( $it['key'] ?? '' ) ) { continue; }
++			$kids = (array) ( $it['children'] ?? array() );
++			foreach ( $kids as $kid ) {
++				if ( '/suggest-tool/' === ( $kid['url'] ?? '' ) ) { continue 2; }
++			}
++			$new = array();
++			foreach ( $kids as $kid ) {
++				$new[] = $kid;
++				if ( '/submit-tool/' === ( $kid['url'] ?? '' ) ) {
++					$new[] = array( 'type' => 'link', 'label' => 'Suggest a tool', 'url' => '/suggest-tool/' );
++				}
++			}
++			$d[ $surface ][ $i ]['children'] = $new;
++			$changed = true;
++		}
++	}
++	if ( $changed ) { update_option( TDT_SL_OPTION, $d, false ); }
++	update_option( 'tdt_journey_nav_v1', time(), false );
++}, 20 );
