@@ -1,6 +1,6 @@
 # Submit
 
-A new tool page is a one-time paid $1.99 publication (see below). Prompts and inspiration images are free hand-reviewed submissions. Sponsorship is separate (see https://thedesigntools.site/sponsor.md).
+A new tool page is a one-time paid $1.99 publication (see below). Suggesting a tool is free (email required, daily AI review, decision typically within 5 days, approval links to the paid form). Prompts and inspiration images are free hand-reviewed submissions. Sponsorship is separate (see https://thedesigntools.site/sponsor.md).
 
 ## Submit a tool
 
@@ -14,9 +14,13 @@ Form: https://thedesigntools.site/en/submit-prompt/ (published free at https://t
 
 Form: https://thedesigntools.site/en/submit-trend/ (upload an image or submit a website; hand-reviewed before it appears on https://thedesigntools.site/en/inspiration/).
 
+## Suggest a tool (free — humans and agents)
+
+Form: https://thedesigntools.site/suggest-tool/. Four fields — tool name, website URL, a sentence or two on what it does, and a REQUIRED contact email (the decision is emailed there). No account, no fee, and a suggestion creates no listing. Suggestions are AI-reviewed daily against our curation standards (the owner can review sooner), and we email the decision typically within 5 days: if it fits, the maker gets an email linking to the paid instant-listing form ($1.99 one-time, publishes in minutes); if not, a polite email explains the specific curation reason.
+
 ## For AI agents (machine-readable, no browser)
 
-Agent submission is disabled: https://thedesigntools.site/wp-json/tdt-agent/v1/spec explains that tool publication requires the one-time $1.99 USD payment, and POST /wp-json/tdt-agent/v1/submit returns HTTP 402. Send agents to the paid form at https://thedesigntools.site/submit-tool/ instead. Prices, counts and commercial rules are also available read-only at https://thedesigntools.site/wp-json/tdt/v1/business.
+Direct agent publication is disabled (https://thedesigntools.site/wp-json/tdt-agent/v1/spec returns the paid-checkout instructions; POST /wp-json/tdt-agent/v1/submit returns HTTP 402). The open agent route is the free suggestion endpoint: GET https://thedesigntools.site/wp-json/tdt-sugg/v1/spec for the schema, then POST JSON {name, url, desc, email} to https://thedesigntools.site/wp-json/tdt-sugg/v1/submit — email is required and must be valid. Approved suggestions are directed to the paid form at https://thedesigntools.site/submit-tool/ for instant listing; nothing is published from a suggestion alone. Prices, counts and commercial rules are also available read-only at https://thedesigntools.site/wp-json/tdt/v1/business.
 
 ## Corrections
 

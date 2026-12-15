@@ -1,0 +1,24 @@
+=== test_tool_suggestions ===
+  PASS  tdt_sg_list shape for TDT Admin screen
+
+ALL PASS
+=== test_customer_admin_guard ===
+PASS keeps customer AJAX endpoint
+PASS keeps customer POST endpoint
+PASS does not block logged-out core login redirect
+=== test_submission_ai_review ===
+  PASS  schedule() clears cron when disabled
+
+ALL PASS
+=== test_mail_menu ===
+OK  case4: plain visit defaults to INBOX
+
+ALL MAIL MENU/SCREEN ASSERTIONS PASSED
+=== test_security_hardening ===
+PASS missing payment status is not paid
+PASS unpaid payment is not paid
+PASS paid payment is accepted
+=== test_mcp_account_contract ===
+PASS valid session cookie restored
+PASS GET and POST require permission callback
+PASS legacy URL points only to retired handler

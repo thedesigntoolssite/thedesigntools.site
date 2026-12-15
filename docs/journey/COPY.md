@@ -1,0 +1,114 @@
+# Journey v2 — editable copy
+
+All new user-facing and email copy is defined in **one constants block** in
+`scripts-wp/snippet_journey_core.php`, function `tdt_journey_copy()`.
+This file is the same list in editable form. Change the source and this file together.
+
+Placeholders: `{tool}`, `{ref}`, `{email}`, `{link}`, `{reason}`, `{change}`.
+
+## Relationship field
+
+- Label: **Your connection to this tool**
+- Help: **This decides how we write back. Pick the one that fits.**
+- Options: **I make this tool** / **I use it** / **I'm suggesting for the maker** / **Not sure** (default `unknown`)
+
+## Receipt email (no action links, no personal details beyond tool name and reference)
+
+- Subject: `We received your suggestion: {tool} ({ref})`
+- Body:
+  ```
+  Hi,
+
+  We received your suggestion for {tool}. Your reference is {ref}.
+
+  We check every suggestion against our curation standards and email the decision to the address you gave, typically within 5 days. A suggestion is free and creates no listing.
+
+  Not you? Ignore this email.
+
+  — The Design Tools
+  ```
+
+## Success message on the form
+
+`Saved. Reference {ref}. Next: we check it against our curation standards, we email the decision to {email}, then an approved tool can be published from a prefilled form.`
+
+## Approval — maker
+
+- Subject: `Good news: {tool} fits The Design Tools`
+- Body:
+  ```
+  Hi,
+
+  {tool} fits The Design Tools. We would like to list it.
+
+  A suggestion does not create a listing. You can review the details we already have and publish for a one-time $1.99 if you want to:
+  {link}
+
+  Your page will be labelled as a paid Maker Verified listing, written by us in our neutral format, and may be published without a drawbacks section.
+
+  Not you? Ignore this email.
+
+  — The Design Tools
+  ```
+
+## Approval — agent (same link, asks to forward)
+
+- Subject: `Good news: {tool} fits The Design Tools`
+- Body:
+  ```
+  Hi,
+
+  The tool you suggested, {tool}, fits The Design Tools. You suggested it for the maker — please forward this to them.
+
+  A suggestion does not create a listing. The maker can review the details we already have and publish for a one-time $1.99:
+  {link}
+
+  The page will be labelled as a paid Maker Verified listing, written by us in our neutral format, and may be published without a drawbacks section.
+
+  Not you? Ignore this email.
+
+  — The Design Tools
+  ```
+
+## Approval — "I use it" (no payment ask; same token link to send to the maker)
+
+- Subject: `Your suggestion of {tool} fits The Design Tools`
+- Body:
+  ```
+  Hi,
+
+  The tool you suggested, {tool}, fits The Design Tools. You said you use it — thank you; this email is only the decision, and it does not create a listing or ask you to pay.
+
+  If you know the maker, you can send them the details we have so they can choose whether to publish:
+  {link}
+
+  Not you? Ignore this email.
+
+  — The Design Tools
+  ```
+
+## Rejection (all relationships)
+
+- Subject: `About your suggestion of {tool}`
+- Body:
+  ```
+  Hi,
+
+  Thanks for suggesting {tool}. We are not going to take it further this time. {reason}
+
+  {change}
+
+  A suggestion does not create a listing, and there is nothing to pay.
+
+  Not you? Ignore this email.
+
+  — The Design Tools
+  ```
+
+`{reason}` comes from the single eligibility/reason list in `tdt_journey_copy()`/`tdt_journey_reasons()`.
+For `duplicate`, `{change}` links to the existing tool page found by `tdt_subx_find_tools()`; other reasons get a plain "you're welcome to suggest it again if it changes" line.
+
+## Corrections (tool pages)
+
+- Reader: **Spot something wrong? Submit a correction** — opens the Report widget; records the page URL. Secondary fallback: **Email us instead** → `mailto:hello@thedesigntools.site` with the tool URL in the subject. Never the paid form.
+- Maker: **Are you the maker? Claim this page (free)** → `/maker/?claim=<post_id>`. Already-claimed pages keep the existing "Maker sign-in" box.
