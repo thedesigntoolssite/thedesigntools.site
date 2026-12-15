@@ -1,0 +1,32 @@
+/* Minimal shell tweaks applied on every admin page in new mode.
+   Scoped to .tdta-new so classic mode and other plugins are untouched. */
+html.tdta-new body {
+	background: #f7f7f7;
+}
+html.tdta-dark.tdta-new body {
+	background: #0f0f11;
+}
+html.tdta-new #adminmenu a.menu-top {
+	min-height: 44px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+html.tdta-new #adminmenu .wp-submenu {
+	display: none !important;
+}
+html.tdta-new #adminmenu li.menu-top.wp-has-submenu > a.menu-top::after {
+	content: none !important;
+}
+html.tdta-new #wpadminbar {
+	position: sticky;
+	top: 0;
+}
+html.tdta-screen #wpfooter {
+	display: none;
+}
+@media (max-width: 782px) {
+	html.tdta-new #wpadminbar {
+		position: relative;
+	}
+}
