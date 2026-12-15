@@ -21,6 +21,10 @@ submit a **free suggestion** via `/wp-json/tdt-sugg/v1/submit`, explaining both
 lanes (free fit check, no listing; $1.99 browser payment to publish) and that
 the agent must not attempt payment. Verified in the live HTML.
 
+## Submit-page UX (live)
+
+The coding-agent feature is now a quiet utility **below the human form**: a one-line explanation and a **"Copy prompt for your agent"** button. The full prompt is held in a JSON block (never displayed), and the three steps plus the free-vs-paid note sit inside a collapsed "How it works" `<details>`. The human form remains the first and primary element. Live HTML ordering and absence of a visible prompt textarea were verified.
+
 ## Build checklist (section 5)
 
 | # | Item | Status | Notes |

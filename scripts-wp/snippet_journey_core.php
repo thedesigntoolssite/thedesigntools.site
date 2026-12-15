@@ -109,7 +109,10 @@ function tdt_journey_copy() {
 		'agent_step1'        => '1. Copy the prompt below.',
 		'agent_step2'        => '2. Paste it into your coding agent and give it the tool URL and your email.',
 		'agent_step3'        => '3. Check your inbox: a free suggestion gets a fit decision; if approved, the email has the link to review and pay ' . $price . ' to publish.',
-		'agent_note'         => 'A free suggestion only checks fit — it does not publish anything. Payment in the browser is what makes a page live. To publish now without waiting, use the paid form above.',
+		'agent_note'         => 'A free suggestion only checks fit — it does not publish anything. Payment in the browser is what makes a page live. To publish now without waiting, use the form above.',
+		'agent_compact_intro' => 'Prefer to let a coding agent draft the details? Copy the prompt and they will submit a free suggestion for you. If it fits, we email you the link to review and pay ' . $price . ' to publish.',
+		'agent_button'        => 'Copy prompt for your agent',
+		'agent_summary'       => 'How it works',
 
 		'approve_maker_subject' => 'Good news: {tool} fits ' . $site,
 		'approve_maker_body'    => "Hi,\n\n{tool} fits {$site}. We would like to list it.\n\n"

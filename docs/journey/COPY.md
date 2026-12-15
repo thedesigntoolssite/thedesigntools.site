@@ -124,8 +124,10 @@ For `duplicate`, `{change}` links to the existing tool page found by `tdt_subx_f
 ## Submit-page "coding agent" panel (flag `agent_prompt`)
 
 - Title: **Use a coding agent (optional)**
-- Intro: **Paste this into your coding agent. It reads our instructions, drafts the submission and sends you a free suggestion you can review. If it is approved, we email you the link to review and pay $1.99 to publish.**
-- Prompt to copy:
+- Compact intro (visible): **Prefer to let a coding agent draft the details? Copy the prompt and they will submit a free suggestion for you. If it fits, we email you the link to review and pay $1.99 to publish.**
+- Visible button: **Copy prompt for your agent** (text becomes "Copied" briefly).
+- Collapsed `<details>` label: **How it works** — contains the three steps and the free-vs-paid note. The full prompt is held in a JSON script block and is not displayed.
+- Prompt text (copied to clipboard, not shown):
   ```
   Read https://thedesigntools.site/submit.md and GET https://thedesigntools.site/wp-json/tdt-sugg/v1/spec first.
   Collect these fields about the tool: name, official URL, a specific description, an optional discipline slug, and the maker's email (required).

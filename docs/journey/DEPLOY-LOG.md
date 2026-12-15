@@ -37,6 +37,12 @@ now? Publish your tool for $1.99 (instant listing)", and the new page intro
 - Enabled `agent_prompt` with one-time setter snippet **575** (deactivated, self-guarded).
 - Live verification: `/en/submit-tool/` now shows "Use a coding agent", the copyable prompt, both lanes (free suggestion / $1.99 paid listing), and the "do not attempt a payment" line. Smoke: SMOKE PASS.
 
+## Follow-up deploy — compact agent utility
+
+- Updated **572** core and **329** submit form; health checks green, cache purged.
+- Agent panel is now **below the human form**, shows only a short line and a **"Copy prompt for your agent"** button; the full prompt lives in a JSON script block and the "How it works" steps are inside a collapsed `<details>`.
+- Live verified: form appears before the agent utility; no visible prompt textarea; smoke SMOKE PASS.
+
 - Page backup and rollback: restore `old_content` from the backup JSON via
   `POST /wp-json/wp/v2/pages/15641`; restore Snippet 568 from the pre-deploy
   mirror `scripts-wp/live_snippets/0568_*`; deactivate snippet 572.
