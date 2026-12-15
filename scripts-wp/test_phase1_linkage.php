@@ -218,6 +218,18 @@ $legacy_mail = tdt_sg_compose_email( $legacy, 'approve' );
 ok( false !== strpos( $legacy_mail['body'], '?suggest=OldTool' ), 'legacy record keeps legacy approve email with flags OFF' );
 ok( false !== strpos( $legacy_mail['subject'], 'publish it in minutes' ), 'legacy wording unchanged with flags OFF' );
 
+echo "== stale approval expiry ==\n";
+flags_on();
+$old = seed( array( '_tdt_sg_state' => 'approved', '_tdt_sg_decided_at' => gmdate( 'Y-m-d H:i:s', time() - 40 * DAY_IN_SECONDS ) ) );
+$legacy_old = seed( array( '_tdt_sg_state' => 'approved', '_tdt_sg_decided_at' => gmdate( 'Y-m-d H:i:s', time() - 40 * DAY_IN_SECONDS ), '_tdt_sg_journey_v2' => '' ) );
+unset( $GLOBALS['meta'][ $legacy_old ]['_tdt_sg_journey_v2'] );
+$GLOBALS['posts_query'] = array( $old ); // stub get_posts cannot evaluate meta_query
+ok( 1 === tdt_journey_expire_stale(), 'stale v2 approval expires' );
+$GLOBALS['posts_query'] = array();
+ok( 'expired' === get_post_meta( $old, '_tdt_sg_state', true ), 'expired state recorded' );
+ok( 'approved' === get_post_meta( $legacy_old, '_tdt_sg_state', true ), 'legacy approval never mutated' );
+ok( ! empty( $GLOBALS['hooks']['tdt_sugg_cron_event'] ), 'expiry hooked to the daily suggestion cron' );
+
 echo "== daily cron and spec ==\n";
 $GLOBALS['scheduled'] = array(); $GLOBALS['cleared'] = array();
 flags_on();

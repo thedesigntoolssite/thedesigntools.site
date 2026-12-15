@@ -306,6 +306,11 @@ function tdt_journey_fit_check( $data, $allow_llm = false ) {
 	return array( 'outcome' => 'pass', 'reasons' => array() );
 }
 
+/** Expire stale approvals on the same daily suggestion cron. */
+add_action( 'tdt_sugg_cron_event', function () {
+	tdt_journey_expire_stale();
+}, 5 );
+
 /** Public token issuer for stateless preview/fit-check. Never cached. */
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'tdt-sub/v1', '/form-token', array(

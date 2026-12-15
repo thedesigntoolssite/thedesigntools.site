@@ -15,7 +15,7 @@ Legend: PASS / FAIL / NOT RUN (with reason). Baseline recorded in `BASELINE.txt`
 | Unit/offline | Phase 2: eligibility array, renderer escaping, SSRF, preview endpoint, flag-off inertness, source contracts | PASS | `php scripts-wp/test_phase2_form.php` |
 | Unit/offline | Phase 3: fit outcomes, LLM cap, endpoint token, status mapping, resume, server re-check | PASS | `php scripts-wp/test_phase3_fit.php` |
 | Unit/offline | Phase 5: fallback, Polylang, locale storage, en/es email copy, flag OFF | PASS | `php scripts-wp/test_i18n.php` |
-| Unit/offline | Phase 4: Pipeline security | PENDING | subagent layer, see PHASE4.md |
+| Unit/offline | Phase 4: Pipeline security (roles, nonce, stages, legacy no-mutation, funnel, redaction, audit, delegation, bulk, resend cap) | PASS | `php scripts-wp/test_pipeline_security.php` — 69 assertions, see PHASE4.md |
 | Integration | local WP REST/AJAX/cron/mail/webhook | NOT RUN | Docker/wp-env unavailable; offline PHP substitutes above |
 | E2E browser | public journey, 375/768/1280, keyboard, axe, Spanish | NOT RUN | Playwright and Docker unavailable |
 | Admin E2E | Pipeline filters/drawer/email preview/audit/funnel | NOT RUN | no local WP |

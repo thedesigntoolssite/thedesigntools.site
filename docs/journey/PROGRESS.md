@@ -14,10 +14,10 @@ Last updated: 2026-12-15.
 - [x] Phase 1: linkage, receipt, timing, relationship, signed prefill, corrections, compare reroute, daily cron, tests (committed)
 - [x] Phase 2: entry cards, disclosure/eligibility, 3-step form, shared renderer + preview, nav, page-copy script diff, tests
 - [x] Phase 3: fit check, checkout resume, status tracker, paid/live timestamps, tests
-- [ ] Phase 4: TDT Admin Pipeline, settings screen, dashboard summary, funnel, audit log, tests (in progress)
-- [ ] Phase 5: i18n helper (delivered), call-site migration + language capture still to integrate
-- [ ] Test program: unit/offline, integration, E2E, admin E2E, security, performance, regression — honest PASS/FAIL/NOT RUN
-- [ ] Deploy kit (`deploy/DEPLOY.md`, patches, smoke script) and `FINAL-REPORT.md`
+- [x] Phase 4: TDT Admin Pipeline, settings screen, dashboard summary, funnel, audit log, tests (committed)
+- [x] Phase 5: i18n helper, call-site migration, language capture, translator CSV, tests (committed)
+- [x] Test program: 11 offline suites PASS; integration/E2E/admin-E2E/performance NOT RUN (no Docker/wp-env/Playwright) — see TEST-MATRIX.md
+- [x] Deploy kit (`deploy/DEPLOY.md`, patches, read-only smoke script) and FINAL-REPORT.md
 
 ## Known issues
 

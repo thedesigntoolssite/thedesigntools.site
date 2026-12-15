@@ -1,6 +1,6 @@
 # 1 — How to Edit The Design Tools
 
-**Last updated:** 14 August 2026
+**Last updated:** 14 September 2026
 **Site:** https://thedesigntools.site
 **Admin:** https://thedesigntools.site/wp-admin
 
@@ -9,7 +9,61 @@
 > This file is the fuller reference and stays with the code.
 
 This is the practical guide. It tells you where every piece of the site lives and
-how to change it **without touching code**. Read section 1 first — it's the map.
+how to change it **without touching code**. Read section 0 first.
+
+---
+
+## 0. Start here: your dashboard
+
+Log in and you land on **Dashboard** (top of the left menu). It has four parts:
+
+1. **"What do you want to do?"** — type a few words (e.g. *sponsor price*,
+   *broken link*, *edit homepage*). The list filters as you type; press Enter to
+   focus the first match, then Enter again to open it. Press `/` anywhere on the page to jump to the box.
+2. **To do** — plain sentences with one button each (advertisers waiting,
+   submissions to review, broken links, empty blog queue…). "All clear" when
+   nothing needs you.
+3. **Edit your site** — every editable thing, grouped: Inbox, Pages & design,
+   Tool directory, Blog & content, Ads & money, Automations, Numbers, Site
+   settings. Rows marked in orange ("ask Claude") have no visual editor yet —
+   that's honest, not broken.
+4. **How the site is doing** — six numbers. Everything else (detailed cards,
+   the AI connection) is folded under **More detail** and **AI connection**.
+
+**The left menu is in simple mode.** It shows only what you edit: Dashboard,
+Inbox, Ads & Money, Posts, Tool Directory, Prompts, Media, Pages, Elementor,
+FAQ, Open-source Swaps, Newsletter Issues, Inspiration Gallery, Job Board.
+Plugin screens (Snippets, Plugins, Settings, LiteSpeed, Rank Math…) are hidden,
+not removed — click **Show every menu** in the black bar at the top to see
+them, and **Simple menu** to hide them again.
+
+| Looking for… | It now lives in |
+|---|---|
+| Submissions, advertiser inquiries, comments, subscribers | **Inbox** |
+| Sponsors, sponsor price, homepage sponsored cards, affiliate links, partner offers, record a payment | **Ads & Money** |
+| Blog autopilot, search ideas, files for AI assistants, visitors | **Dashboard** submenu |
+| Sections on tool / discipline pages | **Tool Directory** and **Pages** |
+
+Old bookmarks still work — every screen kept its address.
+
+### Reviewing submissions (tools, prompts, images)
+
+Open **Inbox → Submissions to review** and click one. On the right, the
+**Decision** box:
+
+- **Approve & create draft** — makes an unpublished draft and emails the
+  submitter "accepted". You land straight on the draft: fill the **Ready to
+  publish?** checklist (summary in your words, strengths, **drawbacks**, price,
+  logo, discipline), then **Publish**. The submitter automatically gets a
+  second email with the live link.
+- **Deny** — pick a reason (already listed, not a fit, couldn't try it, quality)
+  or none; it's added to the email for you.
+- **Move to trash (spam)** — no email is sent.
+
+Orange warnings on a submission mean: it may already be listed, it may be a
+bot (spam check score was low — still read it, real people on VPNs get this
+too), or there's no email so nobody can be told the result. Change the email
+wording under **Inbox → Emails sent to submitters**.
 
 ---
 
@@ -22,7 +76,7 @@ top two, and both are point-and-click.
 |---|---|---|---|
 | **A. Content** | The tool listings, FAQ answers, open-source swaps, subscribers | WordPress admin forms | No |
 | **B. Page layout** | What appears on each page and in what order | Elementor (drag & drop) | No |
-| **C. Design system** | Colours, spacing, fonts, card styles | Code Snippets → "Design system v2" | Yes (CSS) |
+| **C. Design system** | Colours, spacing, fonts, card styles | Code Snippets → "Design system v2", then "Home V4" and "Design language — site-wide reference pass" | Yes (CSS) |
 | **D. Logic** | How tools are queried, filtered, ranked, SEO output | Code Snippets → PHP | Yes (PHP) |
 
 **The rule of thumb:** if you're changing *words, tools, or the order of things
@@ -268,33 +322,169 @@ What makes these posts work, based on the ones already written:
 
 ## 4e. Display ads (Google AdSense)
 
-The AdSense loader is already on the site, but **it shows nothing until you turn
-ads on** — that part happens in Google's dashboard, not here:
+### Where ads can appear
 
-1. Sign in at **adsense.google.com** and finish the site approval if you
-   haven't.
-2. Turn on **Auto ads** (AdSense → Ads → By site). Google then picks where ads
-   appear.
-   - **Watch the directory grids.** Auto ads can inject in-feed/in-article ads
-     into the tool cards. The site's promise is that paid placements are always
-     labelled and never sit inside the editorial listings — if you see an ad
-     inside a tools grid, disable the in-feed and in-article formats in Auto
-     ads settings, or switch to manual ad units placed by you instead.
+**Only on the tools we built and on blog posts.** That is enforced in code
+(snippet 335), not by a setting you have to remember:
+
+| Ads here | No ads here |
+|---|---|
+| The seven browser tools (§7c) | Home page |
+| Blog posts | The 499 directory tool pages |
+| | `/tools/`, `/all-tools/`, category and discipline pages |
+| | The alternatives pages |
+| | `/free-tools/`, `/deals/`, `/advertise/`, legal pages |
+
+The AdSense script is only loaded on the pages in the left column. Everywhere
+else it is never fetched, so **no ad can appear there — including an Auto ad.**
+Auto ads is a single on/off switch in Google's dashboard with no per-page
+control, so pointing at that dashboard would not have been a control at all.
+
+A new tool page picks this up automatically as long as it carries a tool
+shortcode (`[tdt_app …]`, or the tool's own plugin shortcode). If you ever build
+a tool with a brand-new shortcode name, add it to the list at the top of
+snippet 335 or it simply won't show ads.
+
+### Turning ads on
+
+The loader is on the site, but **nothing shows until you turn ads on in
+Google's dashboard**:
+
+1. Sign in at **adsense.google.com** and finish site approval if you haven't.
+2. Turn on **Auto ads** (AdSense → Ads → By site). Google picks the spot
+   *within* the allowed pages.
 3. Or add **manual ad units**: create a unit in AdSense, copy the
-   `<ins class="adsbygoogle">` code, and paste it into the page with
-   Elementor (an HTML block) wherever a labelled placement should sit.
+   `<ins class="adsbygoogle">` code, and paste it into a tool page or post
+   where a placement should sit.
 
-**Nothing loads until a visitor accepts the consent banner.** The banner now
-says analytics *and* clearly-labelled ads; declining shows no ads at all, and
-the privacy policy explains AdSense and its cookies.
+`/ads.txt` is served automatically with your publisher ID. AdSense checks for
+it and warns "earnings at risk" when it is missing, so leave it alone — it is
+generated from the publisher ID in snippet 335, and editing that ID updates the
+file too.
+
+**Nothing loads until a visitor accepts the consent banner.** The banner says
+analytics *and* clearly-labelled ads; declining shows no ads at all, and the
+privacy policy explains AdSense and its cookies.
+
+### What you might earn (TDT Dashboard → Revenue log)
+
+The dashboard shows a **"possible ads / 30d"** figure next to the real revenue
+numbers. Read it as a projection, never as income:
+
+- **Measured here:** how many views the ad-carrying pages got, and how many of
+  those visitors accepted the cookie banner. Only the consented ones can ever
+  show an ad, so only those are counted into the projection.
+- **Guessed by you:** the **RPM** — euros per 1,000 ad views — set on the
+  Revenue log screen. It starts at a cautious €1.50, which is a placeholder and
+  not a forecast.
+
+Possible revenue = consented views ÷ 1,000 × RPM. Once AdSense has reported a
+real RPM for the site (AdSense → Reports), put that number in the RPM box and
+the projection stops being a guess built on a guess.
+
+**What AdSense actually pays still gets recorded by hand**, in the same "Add a
+payment" form as every other source (use *AdSense* as the source). The
+projection is never added into the recorded total — a guess summed into a real
+figure gives a number that is neither.
+
+---
+
+## 4f. Tool maintenance (dead links, moved and parked tools)
+
+**WP Admin → Tools → Tool maintenance**, and the **Link health** card on the TDT
+Dashboard.
+
+Every tool on the site links out to somebody else's product, and those products
+get bought, renamed, parked or shut down without telling you. A dead link is the
+worst kind of problem here: the page keeps ranking, keeps getting visitors, and
+sends every one of them to a 404. The same is true of your affiliate
+destinations, which is money quietly leaking.
+
+This checks them for you. Once a day it takes the links it has not looked at for
+the longest, visits them, and records what it found. Over about five days it
+covers the whole catalogue, then starts again.
+
+**What the statuses mean:**
+
+| Status | What it means | What to do |
+|---|---|---|
+| **Broken** | Failed twice in a row — no response, or a 404/500 | Fix the link, or **remove the tool** |
+| **Parked** | The domain is now a for-sale or expired-domain page | The product is gone. Remove it, or point it at what replaced it |
+| **Moved** | The link now lands on a *different* company's domain | Usually an acquisition or rename. Apply the fix, update the copy, or remove it |
+| **Watch** | Failed once | Nothing. One failure is usually the network, not the tool |
+| **Blocked** | The site refuses robots (403/429) | Nothing, unless you want it gone from the list — see below |
+
+**Removing a tool.** A dead link is worse than no page, so a **Broken** or
+**Parked** tool can be taken off the site right here:
+
+- **Remove from site** moves the tool to the Trash. It disappears from the site
+  at once and can be put back for 30 days from the **Removed** tab. Every
+  removal is logged with its URL, status, who did it and why.
+- **Delete for good** empties it from the Trash early. Even then nothing is
+  really lost: a full snapshot (the post, every field, every category) is kept,
+  and **Rebuild from snapshot** on the Removed tab recreates it with the same id.
+- Tick rows and use **Bulk actions → Remove selected from the site (Trash)** to
+  do a batch; the same dropdown can **Recheck**, **Ignore** or **Delete for good**
+  a batch.
+
+**It never changes the catalogue by itself** unless you switch that on. The only
+automatic path is the opt-in below, it is off out of the box, and it only ever
+trashes — never deletes for good.
+
+**The data set itself** is maintained on the same screen. Under the dead links,
+**Data-set problems** lists published tools with no link, tools still pointing at
+a placeholder (`example.com/…`), and two tools sharing the same address — each
+can be edited or removed from there.
+
+**Buttons per row:**
+
+- **Apply fix** (only on a *Moved* row) — switch the tool to the address it now
+  lands on, in one click, undoable.
+- **Recheck** — try that one link again right now. Use it after you fix a URL.
+- **Edit** — open the tool to fix it.
+- **Ignore** — stop checking and flagging this tool entirely. For the handful of
+  sites that will always look broken to a robot.
+- **Remove from site / Delete for good** — take a dead tool out of the catalogue.
+
+**Settings at the bottom of the screen:**
+
+- **Links per run** — 120 by default. The run still stops after 90 seconds no
+  matter what.
+- **Hosts that block bots** — one domain per line. Those come back as healthy
+  instead of sitting in the Blocked list forever. Udemy and Skillshare are the
+  kind of sites that belong here.
+- **Remove dead tools** (off by default) — when ticked, a tool whose link has
+  been dead for the grace period is moved to the Trash automatically. Only after
+  two failed checks, and only for **Broken** or **Parked** tool links; a link
+  that recovers resets the clock.
+- **Grace period** — days from the first failed check before that happens
+  (default 14). Start long and watch the Removed tab for a month before trusting
+  it.
+
+**Check now** on either screen runs a sweep immediately, about 45 seconds.
 
 ---
 
 ## 5. Editing page layouts (Elementor)
 
-Every page on the site is built in Elementor with **native custom widgets** —
-there are no raw shortcodes to hand-edit anywhere. Open any page with
-**Edit with Elementor** and drag things around.
+**Every page can be edited in Elementor.** Go to **Pages**, hover a page and
+click **Edit visually** (the "How to edit" column says which pages are already
+visual).
+
+About 11 pages were built in Elementor from the start. The others were written
+the older way. The first time you open one of those in Elementor it is
+**converted automatically with all its content kept** — you never get a blank
+canvas. What you'll see inside:
+
+| Block in Elementor | What it is | How to edit |
+|---|---|---|
+| **Text Editor** | Normal text — one per section (each H2) | Click the words and type |
+| **Site Feature** | A form, a free tool, the gallery, the job board… | Pick which one from the dropdown |
+| **Designed Block** | Cards, heroes and embeds designed in code | Move / duplicate / delete freely; change wording carefully, or ask Claude |
+
+Changed your mind? In **Pages**, hover the page → **Undo visual editing** puts
+it back exactly as it was before the conversion (edits made in Elementor since
+then are dropped).
 
 Your custom widgets are in the Elementor sidebar under the category
 **"The Design Tools"**:
@@ -328,18 +518,40 @@ Your custom widgets are in the Elementor sidebar under the category
 /open-source/ Hero · OSS Stats · text · Alternatives table · Searchable Directory · text · Newsletter
 /about/      Hero · text · FAQ Accordion
 /deals/      Hero · Partner Discounts · text
-/submit-tool/ Hero · Submit Form
+/submit-tool/ Hero · "Before you send it" jump bar · Pass/fail rules · Submit Form · FAQ
 /privacy-policy/ Hero · text
 ```
 
 To change wording that isn't inside a widget, look for the plain **Text Editor**
 blocks — those are normal rich-text areas.
 
+**Correction (Dec 2026):** the jump bar and pass/fail blocks described below are **not present on the live page**; `update_submit_tool_page.py` builds only hero → form → FAQ, and snippet 541's JS/CSS loads sitewide with no targets. "What it is for" on paid pages is the maker's `tool_why` field verbatim. The Journey v2 changes live in snippets 329/568/414 and the new snippets in the table above; see `docs/journey/`.
+
+**The submit page (rebuilt 25 Oct 2026).** Two of its blocks are plain Text
+Editor HTML — the "Before you send it" jump bar and the pass/fail rules — so
+the copy stays editable in Elementor. Don't rename the ids `#tdt-accepted` and
+`#tdt-declined`: the jump buttons, the FAQ and shared links all scroll to them.
+Styling plus the smooth-scroll and accordion behaviour live in snippet **541**
+(`scripts-wp/snippet_submit_rules.php`); the FAQ rows (ids, `aria-controls`,
+collapsed `inert`) are generated by `scripts-wp/update_submit_tool_page.py`,
+which is what writes the page — re-run that script rather than hand-editing the
+FAQ. **Email is a required field** on this form (markup, client check and
+server check are all in snippet 329), and the paid Maker Verified path in
+snippet 414 must leave `required` alone when its checkbox is unticked.
+
 ### 5b. Editing tool pages and discipline pages (Elementor sections)
 
 Tool pages (/tools/...) and discipline pages (/discipline/...) are built by PHP,
 so Elementor can't open them directly. You can still drop Elementor sections
 into them without touching code:
+
+**The easy way:** go to **Tool Directory → Sections on tool pages** (also under
+**Pages**) and click **Create in Elementor** next to a spot. Elementor opens with
+an empty section already connected. Design it and press **Publish** — it
+appears on every matching page. Empty sections show nothing, so there's no rush.
+Once a spot has a section, the button becomes **Edit in Elementor**.
+
+The manual way still works:
 
 1. **Build the section once** in Elementor: **Templates -> Add New Template**
    (choose a Section or Container), design it like any page, and Publish.
@@ -363,18 +575,30 @@ existing Elementor templates - pick by name.
 
 ## 6. Editing the header and footer
 
+**WP Admin → Pages → Header & footer** (also on the Dashboard under
+"Pages & design"). One screen, four tabs, no code. Press **Save** once and
+every page updates within a few minutes (the page cache is cleared for you).
+Made a mistake? **Undo my last save** puts everything back.
 
-The header and footer are **raw HTML**, not Elementor. Edit them at
-**Appearance → Editor** (the Site Editor), where they appear as an HTML block.
+| Tab | What you can change |
+|---|---|
+| **Header: logo, bar & search** | Logo words + which word is violet, where the logo links, the announcement bar (text + optional link, on/off), search icon/boxes on/off + search wording, dark-mode button on/off |
+| **Top menu — computers** | Links and dropdowns in the top bar. Drag to reorder, drag into/out of a dropdown. "Pick a page" fills in the address for you |
+| **Top menu — phones** | The slide-out menu on phones. A **separate list** — if you add a link on computers, add it here too, or phone visitors won't see it |
+| **Footer** | Brand name, short description, link columns, bottom line, AI-assistant links, small print |
 
-Local reference copies: `scripts-wp/header_v2.html` and
-`scripts-wp/footer_v2.html`.
+Two tips:
 
-This is the one common edit that isn't fully visual. If you just need to add or
-remove a nav link, it's a single `<a href="/your-page/">Label</a>` line — copy an
-existing one. **Remember there are two nav lists**: the desktop `<nav class="tdt-nav">`
-and the mobile `<nav class="tdt-mobile-nav">`. Change both, or the link will only
-appear on one.
+- In the footer **bottom line**, write `{year}` where the year goes
+  (e.g. *© {year} The Design Tools · …*) and it updates itself every January.
+- The logo, colours and page background themselves never need editing here —
+  they follow the design system automatically, including dark mode.
+
+Behind the scenes this is snippet 392 (`scripts-wp/snippet_site_links.php`).
+The theme template parts still hold the old static HTML as a fallback, so if
+that snippet is ever switched off the site simply shows the previous
+header/footer — never a broken or empty one. You never need
+**Appearance → Editor** for the header or footer.
 
 ---
 
@@ -386,7 +610,7 @@ theme files. This means updating the theme never breaks the site.
 | # | Snippet | What it does |
 |---|---|---|
 | 5 | Tool post type, taxonomies & fields | Defines the Tool CPT and all ACF fields |
-| 7 | Tool rendering (cards, single, shortcodes) | How tools are displayed; the browse/filter endpoint |
+| 7 | Tool rendering (cards, single, shortcodes) | **Inactive** (local copy `scripts-wp/snippet_ui.php`). Do not edit it expecting a live change — the active renderer is **329 "Tool rendering (discipline switcher)"**, local copy `scripts-wp/snippet_tool_rendering_329.php`. |
 | 9 | Design system v2 | **All the CSS.** Colours, spacing, mobile nav |
 | 10 | SEO: meta tags & structured data | Titles, descriptions, schema.org markup |
 | 11 | Elementor widgets + Editable Sections | Registers the 19 widgets listed in §5, plus the Tools → Editable Sections screen from §5b |
@@ -396,12 +620,16 @@ theme files. This means updating the theme never breaks the site.
 | 15 | Editable content (FAQ + OSS alternatives) | Defines the FAQ and OSS Alternatives screens |
 | 29 | Interactive tools | The five free browser tools (see §7c) |
 | 30 | Legal: interactive tools privacy | The privacy section covering those tools |
+| NEW-journey_core | Journey v2 — shared core (placeholder ID) | Kill switches (`tdt_journey_flags`), signed tokens, one timing constant, eligibility/reason list, `/form-token`, `/prefill`, `/fit-check`, `/order-status`, `/resume`. Load FIRST, before 568/329/414/392/537 and the TDT Admin plugin. All flags default OFF. |
+| NEW-journey_preview | Journey v2 — preview (placeholder ID) | One server-side card renderer (`tdt_journey_card_html()`) + stateless, no-store `/preview`. Load after NEW-journey_core, before 329 and TDT Admin. |
+| NEW-i18n | Journey v2 — i18n (placeholder ID) | `tdt_t()` with Polylang fallback, language storage, en/es email copy. Load after NEW-journey_core, before 568/329/414. |
+| 568 | Tool suggestions — lead queue | The free `/suggest-tool/` form (name, URL, description, **email required**) + agent endpoint `POST /wp-json/tdt-sugg/v1/submit` (schema: `GET /wp-json/tdt-sugg/v1/spec`). Suggestions land in **Tool Suggestions** (own queue next to Submissions, with Pending/Approved/Rejected tabs; also embedded in the main TDT Dashboard — todo row, KPI tile, jump link and an inline decisions block with AI-check/Approve/Reject — and in the TDT Admin plugin's Suggestions screen). **Approve** emails the paid-listing link (`/submit-tool/`, $1.99) — it never publishes anything; **Reject** emails the curation reason. AI check (score only) is a per-item button; a WP-Cron run **every 5 days** decides whatever is still pending (next run on the queue bar). Settings under Tool Suggestions → Settings, incl. a **test-email dry-run routing** switch. Local file: `scripts-wp/snippet_tool_suggestions.php`; offline test: `scripts-wp/test_tool_suggestions.php`. |
 
 Local copies of all of these live in `scripts-wp/`. **They are copies, not the
 source of truth** — the live site is. If you edit a snippet in WP Admin, the local
 file goes stale until someone re-syncs it.
 
-### 7c. The five free browser tools
+### 7c. The seven free browser tools
 
 These are the tools we host ourselves, listed under **Free Tools** in the main
 menu and on `/free-tools/`:
@@ -413,6 +641,8 @@ menu and on `/free-tools/`:
 | `/css-gradient-generator/` | CSS gradient generator |
 | `/cmf-spec-sheet-generator/` | CMF spec sheet generator (industrial design) |
 | `/invoice-generator/` | Invoice generator |
+| `/freelance-rate-calculator/` | Freelance rate calculator |
+| `/og-image-maker/` | OG image maker (social cards) |
 
 **Do not edit snippet 29 by hand.** It is *generated*. The real sources are:
 
@@ -555,9 +785,24 @@ type is missing `'custom-fields'` in its `supports` array, *and* each field need
 its own `register_post_meta()` call with `show_in_rest => true`. Both are
 required. Missing either one fails silently.
 
-**3. The cache hides your changes.**
+**3. The cache hides your changes, and two caches fight each other.**
 LiteSpeed Cache serves stale pages. After any change, either use the "Purge All"
-button in the LiteSpeed menu, or hit `POST /wp-json/tdt/v1/purge`.
+button in the LiteSpeed menu, or hit `POST /wp-json/tdt/v1/purge` (twice —
+see `7-DESIGN-SYSTEM.md` §7).
+
+Ownership split (P1 audit, enforced by the "Site guards" snippet, which shows
+an admin notice if this drifts):
+- **LiteSpeed Cache** owns page cache + minify. Its Image Optimisation +
+  Lazy-load stay OFF.
+- **WP-Optimize** owns Images + Database only. Its Page Cache, Minify and
+  Lazy-load stay OFF.
+- One system per job — doubles cause layout shift + slow LCP. Plugin updates
+  can silently re-enable these, so after any plugin update, glance at the
+  admin notices before assuming settings held.
+
+Media rule: new uploads should be WebP (autopilot cards are WebP by default;
+PNG/JPEG over 2 MB is rejected at upload with guidance). A weekly audit logs
+the trailing-7-day PNG vs WebP counts and warns at 3+ PNGs.
 
 **4. Two security plugins are active at once.**
 Wordfence *and* All-In-One Security are both running. They work, but they overlap
@@ -579,7 +824,12 @@ and can double-block legitimate traffic. Worth consolidating to one eventually.
 | Add an open-source swap | OSS Alternatives → Add New |
 | Reorder homepage sections | Home page → Edit with Elementor → drag |
 | Change page wording | That page → Edit with Elementor → Text Editor block |
-| Add a nav link | Appearance → Editor → header HTML (**both** nav lists) |
+| Add a nav link | Pages → Header & footer → Top menu (**both** computers + phones tabs) |
 | Change a colour or spacing | Snippets → Design system v2 → the `--variables` |
 | See who subscribed | Subscribers (14 so far) |
 | Clear the cache | LiteSpeed Cache → Purge All |
+| See or manage the scraped job listings | Job Board → All Jobs |
+| Change how often jobs refresh (1–72h) | TDT Dashboard → Job board card → "Scrape every" |
+| Force a jobs refresh right now | TDT Dashboard → ▶ Job Board |
+| Pause or resume GA4 conversion events | TDT Dashboard → Conversion events card → Pause / Resume |
+| Add a company to the jobs board | Needs code (ask an AI assistant) — it's a list in the Job Board snippet, not a screen |
