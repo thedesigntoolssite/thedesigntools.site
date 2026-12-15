@@ -145,7 +145,7 @@ add_action( 'wp_loaded', function () {
 		'post_status'  => 'publish',
 		'post_title'   => 'Suggest a tool',
 		'post_name'    => 'suggest-tool',
-		'post_content' => "Know a design tool that belongs in the directory? Suggest it below — four fields, under a minute. We review every suggestion against our curation standards and email you the decision. If it fits, we'll send you the fastest way to get it listed.\n\n[tdt_suggest_tool_form]",
+		'post_content' => "Know a design tool that belongs in the directory? Suggest it below — four fields, under a minute.\n\nSuggesting is free and is only a fit check: we review the tool against our curation standards and email the decision. A suggestion never creates a listing. If it fits, publishing is a one-time $1.99 instant listing — we publish the page and email you the live link. Want to skip the check? Publish now for $1.99.\n\n[tdt_suggest_tool_form]",
 	), true );
 } );
 
@@ -760,7 +760,7 @@ add_shortcode( 'tdt_suggest_tool_form', function () {
 
 	ob_start(); ?>
 	<div class="tdt-sg-section">
-	<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
+	<?php if ( function_exists( 'tdt_journey_flag' ) && ( tdt_journey_flag( 'three_step_form' ) || tdt_journey_flag( 'suggest_disclosure' ) ) ) : ?>
 	<nav class="tdt-journey-entries" aria-label="Choose how to proceed">
 		<div class="tdt-journey-entry is-current" aria-current="step">
 			<strong>Not sure it fits? Suggest it (free)</strong>
@@ -771,6 +771,20 @@ add_shortcode( 'tdt_suggest_tool_form', function () {
 			<span>Pay once, we write the page and email the live link. You can preview before paying.</span>
 		</a>
 	</nav>
+	<?php endif; ?>
+	<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'suggest_disclosure' ) ) : ?>
+	<section class="tdt-sg-how" aria-labelledby="tdt-sg-how-title">
+		<h2 id="tdt-sg-how-title"><?php echo esc_html( tdt_journey_copy_line( 'suggest_disclosure_title' ) ); ?></h2>
+		<ol>
+			<li><?php echo esc_html( tdt_journey_copy_line( 'suggest_step1' ) ); ?></li>
+			<li><?php echo esc_html( tdt_journey_copy_line( 'suggest_step2' ) ); ?></li>
+			<li><?php echo esc_html( tdt_journey_copy_line( 'suggest_step3' ) ); ?></li>
+		</ol>
+		<a class="tdt-journey-entry" href="<?php echo esc_url( home_url( '/submit-tool/' ) ); ?>">
+			<strong><?php echo esc_html( tdt_journey_copy_line( 'suggest_now' ) ); ?></strong>
+			<span><?php echo esc_html( tdt_journey_copy_line( 'suggest_now_help' ) ); ?></span>
+		</a>
+	</section>
 	<?php endif; ?>
 	<form class="tdt-form tdt-sg-form" id="tdt-suggest-form" novalidate>
 		<div class="tdt-form-group">
@@ -824,18 +838,26 @@ add_shortcode( 'tdt_suggest_tool_form', function () {
 		<?php endif; ?>
 		<button type="submit" class="tdt-form-submit">Suggest this tool</button>
 		<p class="tdt-form-note">A suggestion is free and creates no listing. We check it against our curation standards and email you the decision — if it fits, we'll send the fastest way to get it published. We only use your email to reply about this suggestion. <a href="/privacy-policy/">Privacy policy</a></p>
+		<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'suggest_disclosure' ) ) : ?>
+		<p class="tdt-form-note"><strong>Suggesting is free; publishing is not.</strong> An approved suggestion does not put your tool on the site. To make a page live you choose the instant listing for a one-time <?php echo esc_html( function_exists( 'tdt_agent_mvp' ) ? tdt_agent_mvp() : '$1.99' ); ?>. <a href="<?php echo esc_url( home_url( '/submit-tool/' ) ); ?>">Publish now instead</a>.</p>
+		<?php endif; ?>
 		<div class="tdt-form-msg" id="tdt-sg-msg" hidden></div>
 	</form>
 	</div>
 	<style>
 	.tdt-sg-form .req{color:var(--accent,#2454FF)}
 	.tdt-sg-form .tdt-form-hint{font-weight:400;color:var(--sub,#71717A);font-size:12px}
+	.tdt-sg-how{margin:0 0 20px;padding:16px 18px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-sm,10px);background:var(--wash,#FAFAFB);font-size:14px;line-height:1.6;color:var(--ink-2,#3F3F42)}
+	.tdt-sg-how h2{margin:0 0 8px;font-size:17px;color:var(--ink,#171717)}
+	.tdt-sg-how ol{margin:0 0 14px;padding-left:22px}
+	.tdt-sg-how li{margin:0 0 6px}
 	</style>
 	<script>
 	(function(){
 		var form = document.getElementById('tdt-suggest-form');
 		if (!form) return;
 		var msg = document.getElementById('tdt-sg-msg');
+		var extra = <?php echo ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'suggest_disclosure' ) ) ? wp_json_encode( tdt_journey_copy_line( 'suggest_success_extra' ) ) : "''"; ?>;
 		form.addEventListener('submit', function(e){
 			e.preventDefault();
 			if (form.sg_hp && form.sg_hp.value) return; // honeypot
@@ -856,7 +878,7 @@ add_shortcode( 'tdt_suggest_tool_form', function () {
 				msg.hidden = false;
 				if (d && d.success) {
 					msg.className = 'tdt-form-msg';
-					msg.textContent = (d.data && d.data.message) ? d.data.message : 'Thanks — suggestion received. We check every suggestion against our curation standards and email the decision to the address you gave (usually within a few days).';
+					msg.textContent = ((d.data && d.data.message) ? d.data.message : 'Thanks — suggestion received. We check every suggestion against our curation standards and email the decision to the address you gave (usually within a few days).') + (extra ? ' ' + extra : '');
 					form.reset();
 					btn.disabled = false; btn.textContent = 'Suggest this tool';
 				} else {

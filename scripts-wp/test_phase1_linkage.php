@@ -246,5 +246,20 @@ $srccompare = file_get_contents( __DIR__ . '/snippet_tool_compare.php' );
 ok( false !== strpos( $src329, 'data-tdt-bug-open' ) && false !== strpos( $src329, '/maker/?claim=' ), '329 has free correction + claim paths' );
 ok( false !== strpos( $srccompare, "home_url( '/suggest-tool/' )" ), 'compare routes to free suggest form' );
 
+echo "== suggest-page disclosure ==\n";
+unset( $GLOBALS['opts'][ TDT_JOURNEY_FLAG_OPTION ] );
+ok( ! tdt_journey_flag( 'suggest_disclosure' ), 'suggest_disclosure defaults OFF' );
+$scb = $GLOBALS['hooks']['shortcode_tdt_suggest_tool_form'][0];
+ob_start(); $off_html = $scb(); ob_get_clean();
+ok( false === strpos( $off_html, 'How this works' ) && false !== strpos( $off_html, 'A suggestion is free and creates no listing' ), 'flags OFF keeps legacy suggest form' );
+$GLOBALS['opts'][ TDT_JOURNEY_FLAG_OPTION ] = array( 'suggest_disclosure' => 1 );
+ob_start(); $on_html = $scb(); ob_get_clean();
+ok( false !== strpos( $on_html, 'How this works' ) && false !== strpos( $on_html, 'A suggestion never creates a listing' ), 'disclosure explains suggestion is only a fit check' );
+ok( false !== strpos( $on_html, 'one-time $1.99' ) && false !== strpos( $on_html, '/submit-tool/' ), 'disclosure states $1.99 and links to instant listing' );
+ok( false !== strpos( $on_html, 'Suggesting is free; publishing is not' ), 'form note makes the paid step explicit' );
+ok( false === strpos( $on_html, '/submit-tool/?suggest=' ), 'disclosure does not send corrections to the paid form' );
+$s568 = file_get_contents( __DIR__ . '/snippet_tool_suggestions.php' );
+ok( false !== strpos( $s568, 'Suggesting is free and is only a fit check' ), 'auto-created page intro updated for fresh installs' );
+
 echo "\n" . ( $fail ? "FAILED: $fail assertion(s)\n" : "ALL PASS\n" );
 exit( $fail ? 1 : 0 );

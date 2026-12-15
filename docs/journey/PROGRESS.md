@@ -18,6 +18,7 @@ Last updated: 2026-12-15.
 - [x] Phase 5: i18n helper, call-site migration, language capture, translator CSV, tests (committed)
 - [x] Test program: 11 offline suites PASS; integration/E2E/admin-E2E/performance NOT RUN (no Docker/wp-env/Playwright) — see TEST-MATRIX.md
 - [x] Deploy kit (`deploy/DEPLOY.md`, patches, read-only smoke script) and FINAL-REPORT.md
+- [x] Suggest-page clarity pass: `suggest_disclosure` flag, 3-step "How this works", explicit $1.99 / approval ≠ listing, instant-listing CTA, manual page-intro find/replace in `SUGGEST-COPY.md`
 
 ## Known issues
 

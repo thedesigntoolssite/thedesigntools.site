@@ -32,6 +32,19 @@ Placeholders: `{tool}`, `{ref}`, `{email}`, `{link}`, `{reason}`, `{change}`.
 
 `Saved. Reference {ref}. Next: we check it against our curation standards, we email the decision to {email}, then an approved tool can be published from a prefilled form.`
 
+Appended when `suggest_disclosure` is on:
+`If approved, publishing is a one-time $1.99 instant listing. This suggestion alone does not create a listing.`
+
+## Suggest-page disclosure (flag `suggest_disclosure`)
+
+- Panel title: **How this works**
+- Step 1: **1. Send a free suggestion. We check whether the tool fits our directory.**
+- Step 2: **2. We email the decision. A suggestion never creates a listing.**
+- Step 3: **3. If it fits, you can publish it yourself for a one-time $1.99 with instant listing. We publish the page and email you the live link.**
+- Paid card: **Ready now? Publish your tool for $1.99 (instant listing)**
+- Paid card help: **Skip the fit check. The page is labelled as a paid Maker Verified listing; payment is what makes it live.**
+- Form note: **Suggesting is free; publishing is not. An approved suggestion does not put your tool on the site. To make a page live you choose the instant listing for a one-time $1.99. Publish now instead.**
+
 ## Approval — maker
 
 - Subject: `Good news: {tool} fits The Design Tools`

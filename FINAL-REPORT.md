@@ -7,7 +7,7 @@ All features ship behind `tdt_journey_flags`, every flag default OFF.
 
 | # | Item | Status | Notes |
 |---|---|---|---|
-| 1 | Suggestion: reference, receipt, relationship, 3-step success, one timing promise, limits, rejection duplicate link, expiry cron, spec/docs | **DONE** | `TDT_JOURNEY_DECISION_DAYS=5` feeds page text, success, receipt, REST, spec, `submit.md`, generated agent docs, cron. Daily cron + hooked expiry. Stale `ui-ux` hint fixed. |
+| 1 | Suggestion: reference, receipt, relationship, 3-step success, one timing promise, limits, rejection duplicate link, expiry cron, spec/docs | **DONE** | `TDT_JOURNEY_DECISION_DAYS=5` feeds page text, success, receipt, REST, spec, `submit.md`, generated agent docs, cron. Daily cron + hooked expiry. Stale `ui-ux` hint fixed. Added `suggest_disclosure` flag: on `/suggest-tool/` it now says plainly that suggesting is a free fit check, that a suggestion never creates a listing, and that publishing is a one-time $1.99 instant listing, with a "Publish now" link. |
 | 2 | Approval: signed expiring token, `/prefill`, 329 JS, two-way linkage, `converted` | **DONE** | Fan path never returns the suggester's email. `?suggest=` kept as legacy prefill. |
 | 3 | Submit page: entry cards, "What you get", eligibility panel, truthful field help, three-step form | **DONE** | `#tdt-submit-form` and every field name preserved; snippets 391/414 paths tested offline. |
 | 4 | One shared renderer replacing three renderers, output-equivalence tests | **PARTIAL** | `tdt_journey_card_html()` is the single renderer for the preview and is exposed to the admin drawer, but the public single-page filter and `tdt_tool_card()` still have their own markup. Output-equivalence against live output could not be tested without WordPress. |

@@ -31,6 +31,7 @@ function tdt_journey_flags() {
 		'fit_check_llm'      => 0,
 		'status_tracker'     => 0,
 		'correction_links'   => 0,
+		'suggest_disclosure' => 0,
 		'pipeline'           => 0,
 		'i18n_emails'        => 0,
 	);
@@ -84,6 +85,15 @@ function tdt_journey_copy() {
 			. "Not you? Ignore this email.\n\n— {$site}\n",
 
 		'success'            => 'Saved. Reference {ref}. Next: we check it against our curation standards, we email the decision to {email}, then an approved tool can be published from a prefilled form.',
+
+		// Suggest-page disclosure — plain and specific, no hype.
+		'suggest_disclosure_title' => 'How this works',
+		'suggest_step1'            => '1. Send a free suggestion. We check whether the tool fits our directory.',
+		'suggest_step2'            => '2. We email the decision. A suggestion never creates a listing.',
+		'suggest_step3'            => '3. If it fits, you can publish it yourself for a one-time ' . $price . ' with instant listing. We publish the page and email you the live link.',
+		'suggest_now'              => 'Ready now? Publish your tool for ' . $price . ' (instant listing)',
+		'suggest_now_help'         => 'Skip the fit check. The page is labelled as a paid Maker Verified listing; payment is what makes it live.',
+		'suggest_success_extra'    => 'If approved, publishing is a one-time ' . $price . ' instant listing. This suggestion alone does not create a listing.',
 
 		'approve_maker_subject' => 'Good news: {tool} fits ' . $site,
 		'approve_maker_body'    => "Hi,\n\n{tool} fits {$site}. We would like to list it.\n\n"
