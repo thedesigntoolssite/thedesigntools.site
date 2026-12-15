@@ -3373,6 +3373,35 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
 		<?php endif; ?>
 	</section>
 	<?php endif; ?>
+	<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'agent_prompt' ) ) : ?>
+	<section class="tdt-agent-panel" aria-labelledby="tdt-agent-panel-title">
+		<h2 id="tdt-agent-panel-title"><?php echo esc_html( tdt_journey_copy_line( 'agent_panel_title' ) ); ?></h2>
+		<p><?php echo esc_html( tdt_journey_copy_line( 'agent_panel_intro' ) ); ?></p>
+		<label for="tdt-agent-prompt">Prompt to copy</label>
+		<textarea id="tdt-agent-prompt" rows="9" readonly><?php echo esc_textarea( tdt_journey_copy_line( 'agent_prompt' ) ); ?></textarea>
+		<p><button type="button" class="tdt-agent-copy" id="tdt-agent-copy">Copy prompt</button></p>
+		<ol>
+			<li><?php echo esc_html( tdt_journey_copy_line( 'agent_step1' ) ); ?></li>
+			<li><?php echo esc_html( tdt_journey_copy_line( 'agent_step2' ) ); ?></li>
+			<li><?php echo esc_html( tdt_journey_copy_line( 'agent_step3' ) ); ?></li>
+		</ol>
+		<p class="tdt-form-hint"><?php echo esc_html( tdt_journey_copy_line( 'agent_note' ) ); ?></p>
+		<p class="tdt-form-hint">Instructions: <a href="<?php echo esc_url( home_url( '/submit.md' ) ); ?>">/submit.md</a> · <a href="<?php echo esc_url( rest_url( 'tdt-sugg/v1/spec' ) ); ?>">machine-readable spec</a></p>
+	</section>
+	<script id="tdt-agent-copy-js">
+	(function () {
+		var btn = document.getElementById('tdt-agent-copy');
+		var box = document.getElementById('tdt-agent-prompt');
+		if (!btn || !box) return;
+		btn.addEventListener('click', function () {
+			function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy prompt'; }, 1800); }
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(box.value).then(done, function () { box.select(); document.execCommand('copy'); done(); });
+			} else { box.select(); document.execCommand('copy'); done(); }
+		});
+	})();
+	</script>
+	<?php endif; ?>
 	<form class="tdt-form" id="tdt-submit-form" novalidate>
 	<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
 	<div class="tdt-step" data-step="1" aria-label="Step 1: the basics">
@@ -3510,6 +3539,13 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
 	.tdt-submit-terms{margin-top:14px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-sm,8px);padding:10px 14px;font-size:var(--fs-sm,13px);color:var(--ink-2,#3F3F42);background:var(--wash,#FAFAFB)}
 	.tdt-submit-terms summary{cursor:pointer;font-weight:var(--fw-semi,600);color:var(--ink,#171717)}
 	.tdt-submit-terms p{margin:10px 0 0;line-height:1.55}
+	.tdt-agent-panel{margin:0 0 22px;padding:16px 18px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-sm,10px);background:var(--wash,#FAFAFB);font-size:13px;line-height:1.6;color:var(--ink-2,#3F3F42)}
+	.tdt-agent-panel h2{margin:0 0 8px;font-size:16px;color:var(--ink,#171717)}
+	.tdt-agent-panel label{display:block;font-weight:650;margin:12px 0 6px;color:var(--ink,#171717)}
+	.tdt-agent-panel textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--control-line,#8A8A94);border-radius:8px;font:13px/1.5 ui-monospace,monospace;background:var(--paper,#fff);color:var(--ink,#171717)}
+	.tdt-agent-panel ol{margin:10px 0;padding-left:22px}
+	.tdt-agent-copy{min-height:40px;padding:9px 18px;border-radius:999px;border:1px solid var(--control-line,#8A8A94);background:var(--paper,#fff);color:var(--ink,#171717);font:inherit;font-weight:650;cursor:pointer}
+	.tdt-agent-copy:focus-visible{outline:2px solid var(--accent,#2454FF);outline-offset:2px}
 	.tdt-journey-entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 18px}
 	.tdt-journey-entry{display:block;padding:14px 16px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-sm,10px);background:var(--paper,#fff);font-size:13px;line-height:1.5;color:var(--ink-2,#3F3F42);text-decoration:none}
 	.tdt-journey-entry strong{display:block;margin-bottom:4px;color:var(--ink,#171717);font-size:14px}

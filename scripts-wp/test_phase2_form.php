@@ -79,6 +79,17 @@ unset( $GLOBALS['opts'][ TDT_JOURNEY_FLAG_OPTION ] );
 apply_hooks( 'rest_api_init' );
 ok( ! isset( $GLOBALS['routes']['tdt-sub/v1/preview'] ), 'preview route absent with flag OFF' );
 
+echo "== coding-agent panel ==\n";
+unset( $GLOBALS['opts']['tdt_journey_flags'] );
+ok( ! tdt_journey_flag( 'agent_prompt' ), 'agent_prompt defaults OFF' );
+$GLOBALS['opts']['tdt_journey_flags'] = array( 'agent_prompt' => 1 );
+$prompt = tdt_journey_copy_line( 'agent_prompt' );
+ok( false !== strpos( $prompt, '/wp-json/tdt-sugg/v1/spec' ) && false !== strpos( $prompt, '/wp-json/tdt-sugg/v1/submit' ), 'prompt points at the public spec and free submit endpoint' );
+ok( false !== stripos( $prompt, 'FREE suggestion' ) && false !== strpos( $prompt, 'NO listing' ) && false !== strpos( $prompt, '$1.99' ), 'prompt explains free fit check vs paid listing' );
+ok( false !== strpos( $prompt, 'do not attempt a payment' ), 'prompt tells the agent not to pay' );
+$s329 = file_get_contents( __DIR__ . '/snippet_tool_rendering_329.php' );
+ok( false !== strpos( $s329, "tdt_journey_flag( 'agent_prompt' )" ) && false !== strpos( $s329, 'tdt-agent-copy' ), 'submit page panel and copy button are flag-gated' );
+
 echo "== source contracts ==\n";
 $s329 = file_get_contents( __DIR__ . '/snippet_tool_rendering_329.php' );
 ok( false !== strpos( $s329, 'Published verbatim on your page under' ), 'truthful why-field help present' );

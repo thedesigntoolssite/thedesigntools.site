@@ -31,6 +31,12 @@ now? Publish your tool for $1.99 (instant listing)", and the new page intro
 - Live proof: a test submission returned a `handoff_url`; `/wp-json/tdt-sub/v1/prefill?sg=…` returned name, URL, pricing, "why" and starting price, and **no email**. One test lead remains in the queue: **"ZZ HANDOFF TEST 2026-12-15" (id 15664)** — delete it.
 - A platform-array storage bug found during that test was fixed in 568/572 and verified offline; a second live end-to-end submission was blocked by the 5/hour per-IP suggestion rate limit, so the platform fix is deployed but not live-E2E verified.
 
+## Follow-up deploy — coding-agent panel
+
+- Updated **572** core and **329** tool rendering; health checks green.
+- Enabled `agent_prompt` with one-time setter snippet **575** (deactivated, self-guarded).
+- Live verification: `/en/submit-tool/` now shows "Use a coding agent", the copyable prompt, both lanes (free suggestion / $1.99 paid listing), and the "do not attempt a payment" line. Smoke: SMOKE PASS.
+
 - Page backup and rollback: restore `old_content` from the backup JSON via
   `POST /wp-json/wp/v2/pages/15641`; restore Snippet 568 from the pre-deploy
   mirror `scripts-wp/live_snippets/0568_*`; deactivate snippet 572.

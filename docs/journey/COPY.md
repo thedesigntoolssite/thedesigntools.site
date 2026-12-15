@@ -121,6 +121,23 @@ Appended when `suggest_disclosure` is on:
 `{reason}` comes from the single eligibility/reason list in `tdt_journey_copy()`/`tdt_journey_reasons()`.
 For `duplicate`, `{change}` links to the existing tool page found by `tdt_subx_find_tools()`; other reasons get a plain "you're welcome to suggest it again if it changes" line.
 
+## Submit-page "coding agent" panel (flag `agent_prompt`)
+
+- Title: **Use a coding agent (optional)**
+- Intro: **Paste this into your coding agent. It reads our instructions, drafts the submission and sends you a free suggestion you can review. If it is approved, we email you the link to review and pay $1.99 to publish.**
+- Prompt to copy:
+  ```
+  Read https://thedesigntools.site/submit.md and GET https://thedesigntools.site/wp-json/tdt-sugg/v1/spec first.
+  Collect these fields about the tool: name, official URL, a specific description, an optional discipline slug, and the maker's email (required).
+  POST them as JSON to https://thedesigntools.site/wp-json/tdt-sugg/v1/submit and report the reference ID to me.
+  Explain both lanes clearly: this is a FREE suggestion — it only checks whether the tool fits our directory and creates NO listing. Publishing is a separate one-time $1.99 instant listing done by the maker in a browser after approval. Never claim the tool is listed, and do not attempt a payment.
+  ```
+- Steps:
+  1. **1. Copy the prompt below.**
+  2. **2. Paste it into your coding agent and give it the tool URL and your email.**
+  3. **3. Check your inbox: a free suggestion gets a fit decision; if approved, the email has the link to review and pay $1.99 to publish.**
+- Note: **A free suggestion only checks fit — it does not publish anything. Payment in the browser is what makes a page live. To publish now without waiting, use the paid form above.**
+
 ## Corrections (tool pages)
 
 - Reader: **Spot something wrong? Submit a correction** — opens the Report widget; records the page URL. Secondary fallback: **Email us instead** → `mailto:hello@thedesigntools.site` with the tool URL in the subject. Never the paid form.

@@ -3,10 +3,10 @@
 
 diff --git a/scripts-wp/snippet_journey_core.php b/scripts-wp/snippet_journey_core.php
 new file mode 100644
-index 0000000..1cb9e1a
+index 0000000..e231e45
 --- /dev/null
 +++ b/scripts-wp/snippet_journey_core.php
-@@ -0,0 +1,488 @@
+@@ -0,0 +1,501 @@
 +/**
 + * Journey v2 — shared core (placeholder snippet NEW-journey_core)
 + *
@@ -41,6 +41,7 @@ index 0000000..1cb9e1a
 +		'status_tracker'     => 0,
 +		'correction_links'   => 0,
 +		'suggest_disclosure' => 0,
++		'agent_prompt'       => 0,
 +		'pipeline'           => 0,
 +		'i18n_emails'        => 0,
 +	);
@@ -106,6 +107,18 @@ index 0000000..1cb9e1a
 +		'suggest_publish_fields'   => 'Going straight to publishing? Add these now (optional)',
 +		'suggest_publish_hint'     => 'These are the fields the paid form asks for. Fill them once here and we will carry them over — nothing is paid or published by this suggestion.',
 +		'suggest_handoff_link'     => 'Publish this tool now for ' . $price . ' (details carried over) →',
++
++		// Submit-page "coding agent" panel — free suggestion vs paid listing.
++		'agent_panel_title'  => 'Use a coding agent (optional)',
++		'agent_panel_intro'  => 'Paste this into your coding agent. It reads our instructions, drafts the submission and sends you a free suggestion you can review. If it is approved, we email you the link to review and pay ' . $price . ' to publish.',
++		'agent_prompt'       => "Read https://thedesigntools.site/submit.md and GET https://thedesigntools.site/wp-json/tdt-sugg/v1/spec first.\n"
++			. "Collect these fields about the tool: name, official URL, a specific description, an optional discipline slug, and the maker's email (required).\n"
++			. "POST them as JSON to https://thedesigntools.site/wp-json/tdt-sugg/v1/submit and report the reference ID to me.\n"
++			. "Explain both lanes clearly: this is a FREE suggestion — it only checks whether the tool fits our directory and creates NO listing. Publishing is a separate one-time " . $price . " instant listing done by the maker in a browser after approval. Never claim the tool is listed, and do not attempt a payment.\n",
++		'agent_step1'        => '1. Copy the prompt below.',
++		'agent_step2'        => '2. Paste it into your coding agent and give it the tool URL and your email.',
++		'agent_step3'        => '3. Check your inbox: a free suggestion gets a fit decision; if approved, the email has the link to review and pay ' . $price . ' to publish.',
++		'agent_note'         => 'A free suggestion only checks fit — it does not publish anything. Payment in the browser is what makes a page live. To publish now without waiting, use the paid form above.',
 +
 +		'approve_maker_subject' => 'Good news: {tool} fits ' . $site,
 +		'approve_maker_body'    => "Hi,\n\n{tool} fits {$site}. We would like to list it.\n\n"

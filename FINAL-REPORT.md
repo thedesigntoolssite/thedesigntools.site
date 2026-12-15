@@ -13,6 +13,14 @@ and no email is returned; platform-array storage was fixed and verified offline
 (the live re-test hit the per-IP rate limit). Delete the test lead
 "ZZ HANDOFF TEST 2026-12-15" (id 15664).
 
+## Live follow-up: coding-agent panel
+
+Deployed 572/329 and enabled `agent_prompt`. `/en/submit-tool/` now offers a
+copyable prompt that tells an agent to read `/submit.md` + the public spec and
+submit a **free suggestion** via `/wp-json/tdt-sugg/v1/submit`, explaining both
+lanes (free fit check, no listing; $1.99 browser payment to publish) and that
+the agent must not attempt payment. Verified in the live HTML.
+
 ## Build checklist (section 5)
 
 | # | Item | Status | Notes |
