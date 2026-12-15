@@ -167,6 +167,16 @@ function tdt_sg_validate( $in ) {
 	$who    = sanitize_text_field( (string) ( $in['submitter'] ?? ( $in['agent'] ?? '' ) ) );
 	$rel    = sanitize_key( (string) ( $in['relationship'] ?? 'unknown' ) );
 	if ( ! in_array( $rel, array( 'maker', 'iuse', 'agent', 'unknown' ), true ) ) { $rel = 'unknown'; }
+	$price  = sanitize_key( (string) ( $in['price'] ?? '' ) );
+	if ( ! in_array( $price, array( 'free', 'freemium', 'subscription', 'one-time', 'quote' ), true ) ) { $price = ''; }
+	$why     = mb_substr( sanitize_textarea_field( (string) ( $in['why'] ?? '' ) ), 0, 2000 );
+	$starting = is_numeric( $in['starting_price'] ?? '' ) ? (string) (float) $in['starting_price'] : '';
+	$free    = empty( $in['free_plan'] ) ? '' : '1';
+	$plats   = array();
+	foreach ( (array) ( $in['platforms'] ?? array() ) as $p ) {
+		$p = sanitize_key( (string) $p );
+		if ( $p ) { $plats[] = $p; }
+	}
 
 	if ( '' === $name ) { $errors['name'] = 'Tool name is required.'; }
 	if ( strlen( $name ) > 120 ) { $errors['name'] = 'Tool name is too long (max 120 characters).'; }
@@ -196,6 +206,11 @@ function tdt_sg_validate( $in ) {
 			'submitter' => mb_substr( $who, 0, 120 ),
 			'relationship' => $rel,
 			'lang' => sanitize_key( (string) ( $in['lang'] ?? '' ) ),
+			'price' => $price,
+			'why' => $why,
+			'starting_price' => $starting,
+			'free_plan' => $free,
+			'platforms' => array_values( array_unique( $plats ) ),
 		),
 	);
 }
@@ -215,9 +230,10 @@ function tdt_sg_store( array $data, $source = 'human-form' ) {
 	), true );
 	if ( is_wp_error( $post_id ) || ! $post_id ) { return 0; }
 
-	foreach ( array( 'name', 'url', 'desc', 'email', 'category', 'submitter' ) as $key ) {
+	foreach ( array( 'name', 'url', 'desc', 'email', 'category', 'submitter', 'price', 'why', 'starting_price', 'free_plan', 'platforms' ) as $key ) {
 		if ( isset( $data[ $key ] ) ) {
-			update_post_meta( $post_id, '_tdt_sg_' . $key, (string) $data[ $key ] );
+			$value = is_array( $data[ $key ] ) ? wp_json_encode( array_values( $data[ $key ] ) ) : (string) $data[ $key ];
+			update_post_meta( $post_id, '_tdt_sg_' . $key, $value );
 		}
 	}
 	$dupes = tdt_sg_dupes( (string) ( $data['name'] ?? '' ), (string) ( $data['url'] ?? '' ) );
@@ -819,6 +835,48 @@ add_shortcode( 'tdt_suggest_tool_form', function () {
 			<label for="sg-who">Your name <span class="tdt-form-hint">(optional — maker, or the agent suggesting on their behalf)</span></label>
 			<input type="text" id="sg-who" name="sug_submitter" autocomplete="off" maxlength="120">
 		</div>
+		<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'suggest_disclosure' ) ) : ?>
+		<?php $sg_platforms = function_exists( 'tdt_platform_choices' ) ? tdt_platform_choices() : array(); ?>
+		<details class="tdt-sg-publish">
+			<summary><?php echo esc_html( tdt_journey_copy_line( 'suggest_publish_fields' ) ); ?></summary>
+			<p class="tdt-form-hint"><?php echo esc_html( tdt_journey_copy_line( 'suggest_publish_hint' ) ); ?></p>
+			<div class="tdt-form-group">
+				<label for="sg-price">Pricing</label>
+				<select id="sg-price" name="sug_price">
+					<option value="">Not provided</option>
+					<option value="free">Free</option>
+					<option value="freemium">Freemium</option>
+					<option value="subscription">Paid / Subscription</option>
+					<option value="one-time">One-time purchase</option>
+					<option value="quote">Quote / custom pricing</option>
+				</select>
+			</div>
+			<div class="tdt-form-group">
+				<label for="sg-starting">Starting price <span class="tdt-form-hint">(optional — USD per month)</span></label>
+				<input type="number" id="sg-starting" name="sug_starting_price" min="0" step="0.01" inputmode="decimal">
+			</div>
+			<div class="tdt-form-group tdt-form-checks">
+				<label class="tdt-check" for="sg-freeplan"><input type="checkbox" id="sg-freeplan" name="sug_free_plan" value="1"><span>It has a free plan</span></label>
+			</div>
+			<?php if ( $sg_platforms ) : ?>
+			<div class="tdt-form-group">
+				<span class="tdt-form-label">Where does it run? <span class="tdt-form-hint">(optional)</span></span>
+				<div class="tdt-form-platforms">
+					<?php foreach ( $sg_platforms as $slug => $label ) : ?>
+						<label class="tdt-check" for="sg-plat-<?php echo esc_attr( sanitize_title( $slug ) ); ?>">
+							<input type="checkbox" id="sg-plat-<?php echo esc_attr( sanitize_title( $slug ) ); ?>" name="sug_platforms[]" value="<?php echo esc_attr( $slug ); ?>">
+							<span><?php echo esc_html( $label ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</div>
+			<?php endif; ?>
+			<div class="tdt-form-group">
+				<label for="sg-why">Why it deserves a listing <span class="tdt-form-hint">(published verbatim as "What it is for" if you publish)</span></label>
+				<textarea id="sg-why" name="sug_why" rows="3" maxlength="2000" placeholder="What makes it worth including?"></textarea>
+			</div>
+		</details>
+		<?php endif; ?>
 		<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'relationship_flow' ) ) : ?>
 		<div class="tdt-form-group">
 			<label for="sg-rel"><?php echo esc_html( tdt_journey_copy_line( 'relationship_label' ) ); ?></label>
@@ -842,6 +900,9 @@ add_shortcode( 'tdt_suggest_tool_form', function () {
 		<p class="tdt-form-note"><strong>Suggesting is free; publishing is not.</strong> An approved suggestion does not put your tool on the site. To make a page live you choose the instant listing for a one-time <?php echo esc_html( function_exists( 'tdt_agent_mvp' ) ? tdt_agent_mvp() : '$1.99' ); ?>. <a href="<?php echo esc_url( home_url( '/submit-tool/' ) ); ?>">Publish now instead</a>.</p>
 		<?php endif; ?>
 		<div class="tdt-form-msg" id="tdt-sg-msg" hidden></div>
+		<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'signed_prefill' ) ) : ?>
+		<p id="tdt-sg-handoff" hidden><a href="#" class="tdt-form-submit"><?php echo esc_html( tdt_journey_copy_line( 'suggest_handoff_link' ) ); ?></a></p>
+		<?php endif; ?>
 	</form>
 	</div>
 	<style>
@@ -851,6 +912,13 @@ add_shortcode( 'tdt_suggest_tool_form', function () {
 	.tdt-sg-how h2{margin:0 0 8px;font-size:17px;color:var(--ink,#171717)}
 	.tdt-sg-how ol{margin:0 0 14px;padding-left:22px}
 	.tdt-sg-how li{margin:0 0 6px}
+	.tdt-sg-publish{margin:0 0 16px;padding:12px 14px;border:1px solid var(--line,#E6E6E6);border-radius:var(--r-sm,10px);background:var(--paper,#fff)}
+	.tdt-sg-publish summary{cursor:pointer;font-weight:600;color:var(--ink,#171717)}
+	.tdt-sg-publish .tdt-form-group{margin-top:12px}
+	.tdt-sg-publish .tdt-form-platforms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px}
+	.tdt-sg-publish label.tdt-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink-2,#3F3F42)}
+	.tdt-sg-publish label.tdt-check input{flex:0 0 auto;width:16px;height:16px}
+	#tdt-sg-handoff{margin:10px 0 0;font-weight:650}
 	</style>
 	<script>
 	(function(){
@@ -879,6 +947,11 @@ add_shortcode( 'tdt_suggest_tool_form', function () {
 				if (d && d.success) {
 					msg.className = 'tdt-form-msg';
 					msg.textContent = ((d.data && d.data.message) ? d.data.message : 'Thanks — suggestion received. We check every suggestion against our curation standards and email the decision to the address you gave (usually within a few days).') + (extra ? ' ' + extra : '');
+					var handoff = document.getElementById('tdt-sg-handoff');
+					if (handoff && d.data && d.data.handoff_url) {
+						var a = handoff.querySelector('a'); if (a) { a.href = d.data.handoff_url; }
+						handoff.hidden = false;
+					}
 					form.reset();
 					btn.disabled = false; btn.textContent = 'Suggest this tool';
 				} else {
@@ -927,6 +1000,11 @@ function tdt_sg_handle_ajax() {
 		'submitter' => wp_unslash( $_POST['sug_submitter'] ?? '' ),
 		'relationship' => wp_unslash( $_POST['sug_relationship'] ?? 'unknown' ),
 		'lang' => wp_unslash( $_POST['lang'] ?? '' ),
+		'price' => wp_unslash( $_POST['sug_price'] ?? '' ),
+		'why' => wp_unslash( $_POST['sug_why'] ?? '' ),
+		'starting_price' => wp_unslash( $_POST['sug_starting_price'] ?? '' ),
+		'free_plan' => wp_unslash( $_POST['sug_free_plan'] ?? '' ),
+		'platforms' => isset( $_POST['sug_platforms'] ) ? wp_unslash( (array) $_POST['sug_platforms'] ) : array(),
 	) );
 	if ( ! $v['ok'] ) {
 		wp_send_json_error( implode( ' ', $v['errors'] ), 400 );
@@ -941,6 +1019,10 @@ function tdt_sg_handle_ajax() {
 		$response['message'] = tdt_journey_fill( tdt_journey_copy_line( 'success' ), array(
 			'ref' => $response['ref'], 'email' => $v['data']['email'],
 		) );
+	}
+	if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'signed_prefill' ) && function_exists( 'tdt_journey_token' ) ) {
+		$token = tdt_journey_token( 'approval', array( 'id' => $id ), TDT_JOURNEY_APPROVAL_TTL );
+		$response['handoff_url'] = home_url( '/submit-tool/?sg=' . rawurlencode( $token ) );
 	}
 	wp_send_json_success( $response );
 }

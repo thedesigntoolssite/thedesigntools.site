@@ -3,6 +3,16 @@
 Branch `feature/journey-v2`. **Nothing deployed. No production writes. No push.**
 All features ship behind `tdt_journey_flags`, every flag default OFF.
 
+## Live follow-up: suggest → publish field handoff
+
+Deployed 572/568/329 and enabled `signed_prefill`. The suggest form can now
+collect the paid form's fields once (optional "Going straight to publishing?"
+section) and returns a signed handoff link after submission; the paid form
+prefills all maker-supplied fields. Verified live that the handoff token resolves
+and no email is returned; platform-array storage was fixed and verified offline
+(the live re-test hit the per-IP rate limit). Delete the test lead
+"ZZ HANDOFF TEST 2026-12-15" (id 15664).
+
 ## Build checklist (section 5)
 
 | # | Item | Status | Notes |

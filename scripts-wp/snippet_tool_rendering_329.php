@@ -3663,11 +3663,21 @@ add_shortcode( 'submit_tool_form', function ( $atts ) {
 			.then(function (r) { return r.ok ? r.json() : null; })
 			.then(function (d) {
 				if (!d) return;
-				var map = { tool_name: 'tool_name', tool_url: 'tool_url', tool_category: 'tool_category', tool_desc: 'tool_desc' };
+				var map = {
+					tool_name: 'tool_name', tool_url: 'tool_url', tool_category: 'tool_category', tool_desc: 'tool_desc',
+					tool_price: 'tool_price', tool_why: 'tool_why', tool_starting_price: 'tool_starting_price'
+				};
 				Object.keys(map).forEach(function (k) {
 					var el = form.elements[map[k]];
 					if (el && !el.value && d[k]) { el.value = d[k]; }
 				});
+				if (d.tool_free_plan && form.elements.tool_free_plan) { form.elements.tool_free_plan.checked = true; }
+				if (Array.isArray(d.tool_platforms)) {
+					d.tool_platforms.forEach(function (v) {
+						var box = form.querySelector('[name="tool_platforms[]"][value="' + v + '"]');
+						if (box) { box.checked = true; }
+					});
+				}
 			}).catch(function () {});
 	})();
 	</script>

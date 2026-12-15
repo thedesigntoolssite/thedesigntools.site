@@ -246,6 +246,24 @@ $srccompare = file_get_contents( __DIR__ . '/snippet_tool_compare.php' );
 ok( false !== strpos( $src329, 'data-tdt-bug-open' ) && false !== strpos( $src329, '/maker/?claim=' ), '329 has free correction + claim paths' );
 ok( false !== strpos( $srccompare, "home_url( '/suggest-tool/' )" ), 'compare routes to free suggest form' );
 
+echo "== field handoff (suggest -> paid form) ==\n";
+$stored = tdt_sg_store( array( 'name' => 'Array Test', 'url' => 'https://example.com/', 'desc' => 'A design tool for teams.', 'email' => 'x@example.com', 'platforms' => array( 'web', 'mac' ) ), 'human-form' );
+ok( is_string( get_post_meta( $stored, '_tdt_sg_platforms', true ) ) && '["web","mac"]' === get_post_meta( $stored, '_tdt_sg_platforms', true ), 'store keeps platform arrays as JSON' );
+$hand = seed( array(
+	'_tdt_sg_price' => 'freemium', '_tdt_sg_why' => 'Built for brand designers.',
+	'_tdt_sg_starting_price' => '12', '_tdt_sg_free_plan' => '1',
+	'_tdt_sg_platforms' => array( 'web', 'mac' ), '_tdt_sg_state' => 'pending',
+) );
+$hand_call = $GLOBALS['routes']['tdt-sub/v1/prefill']['callback'];
+$hand_out = $hand_call( new TDT_Test_Request( array( 'sg' => tdt_journey_token( 'approval', array( 'id' => $hand ) ) ) ) );
+ok( 'freemium' === $hand_out->data['tool_price'] && 'Built for brand designers.' === $hand_out->data['tool_why'], 'prefill carries pricing and why' );
+ok( array( 'web', 'mac' ) === $hand_out->data['tool_platforms'], 'prefill carries platforms' );
+ok( false === strpos( json_encode( $hand_out->data ), '@' ), 'handoff still carries no email' );
+$s568b = file_get_contents( __DIR__ . '/snippet_tool_suggestions.php' );
+$s329b = file_get_contents( __DIR__ . '/snippet_tool_rendering_329.php' );
+ok( false !== strpos( $s568b, 'handoff_url' ) && false !== strpos( $s568b, 'sug_why' ), 'suggest form collects publish fields and returns handoff URL' );
+ok( false !== strpos( $s329b, "tool_price: 'tool_price'" ) && false !== strpos( $s329b, 'tool_platforms' ), 'paid form prefills the handed-over fields' );
+
 echo "== suggest-page disclosure ==\n";
 unset( $GLOBALS['opts'][ TDT_JOURNEY_FLAG_OPTION ] );
 ok( ! tdt_journey_flag( 'suggest_disclosure' ), 'suggest_disclosure defaults OFF' );

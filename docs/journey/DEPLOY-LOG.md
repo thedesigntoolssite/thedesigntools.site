@@ -24,6 +24,13 @@ now? Publish your tool for $1.99 (instant listing)", and the new page intro
   REST; it is inert because of its guard option. Delete it in wp-admin if desired.
 - Only the core and suggest snippets were deployed. Preview, fit-check, status
   tracker, Pipeline and i18n snippets/plugins are NOT deployed; their flags stay OFF.
+## Follow-up deploy (same day) — field handoff
+
+- Updated **572** core, **568** suggestions and **329** tool rendering; all health checks green.
+- Enabled `signed_prefill` with one-time setter snippet **574** (deactivated after use; cannot be trashed via REST).
+- Live proof: a test submission returned a `handoff_url`; `/wp-json/tdt-sub/v1/prefill?sg=…` returned name, URL, pricing, "why" and starting price, and **no email**. One test lead remains in the queue: **"ZZ HANDOFF TEST 2026-12-15" (id 15664)** — delete it.
+- A platform-array storage bug found during that test was fixed in 568/572 and verified offline; a second live end-to-end submission was blocked by the 5/hour per-IP suggestion rate limit, so the platform fix is deployed but not live-E2E verified.
+
 - Page backup and rollback: restore `old_content` from the backup JSON via
   `POST /wp-json/wp/v2/pages/15641`; restore Snippet 568 from the pre-deploy
   mirror `scripts-wp/live_snippets/0568_*`; deactivate snippet 572.

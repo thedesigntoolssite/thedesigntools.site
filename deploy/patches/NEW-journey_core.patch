@@ -3,10 +3,10 @@
 
 diff --git a/scripts-wp/snippet_journey_core.php b/scripts-wp/snippet_journey_core.php
 new file mode 100644
-index 0000000..d20480c
+index 0000000..1cb9e1a
 --- /dev/null
 +++ b/scripts-wp/snippet_journey_core.php
-@@ -0,0 +1,472 @@
+@@ -0,0 +1,488 @@
 +/**
 + * Journey v2 — shared core (placeholder snippet NEW-journey_core)
 + *
@@ -103,6 +103,9 @@ index 0000000..d20480c
 +		'suggest_now'              => 'Ready now? Publish your tool for ' . $price . ' (instant listing)',
 +		'suggest_now_help'         => 'Skip the fit check. The page is labelled as a paid Maker Verified listing; payment is what makes it live.',
 +		'suggest_success_extra'    => 'If approved, publishing is a one-time ' . $price . ' instant listing. This suggestion alone does not create a listing.',
++		'suggest_publish_fields'   => 'Going straight to publishing? Add these now (optional)',
++		'suggest_publish_hint'     => 'These are the fields the paid form asks for. Fill them once here and we will carry them over — nothing is paid or published by this suggestion.',
++		'suggest_handoff_link'     => 'Publish this tool now for ' . $price . ' (details carried over) →',
 +
 +		'approve_maker_subject' => 'Good news: {tool} fits ' . $site,
 +		'approve_maker_body'    => "Hi,\n\n{tool} fits {$site}. We would like to list it.\n\n"
@@ -373,19 +376,32 @@ index 0000000..d20480c
 +				return new WP_Error( 'tdt_journey_token', tdt_journey_copy_line( 'prefill_unavailable' ), array( 'status' => 403 ) );
 +			}
 +			$state = (string) get_post_meta( $id, '_tdt_sg_state', true );
-+			if ( ! in_array( $state, array( 'approved', 'converted' ), true ) ) {
++			// A handoff token is issued to the person who just submitted (or
++			// to an approved suggester). The token is signed and bound to the
++			// suggestion id; pending is allowed only for this handoff path.
++			if ( ! in_array( $state, array( 'pending', 'approved', 'converted' ), true ) ) {
 +				return new WP_Error( 'tdt_journey_token', tdt_journey_copy_line( 'prefill_unavailable' ), array( 'status' => 403 ) );
 +			}
 +			$get = function ( $key ) use ( $id ) { return (string) get_post_meta( $id, '_tdt_sg_' . $key, true ); };
 +			// Maker-supplied tool fields only. The suggester's email and name
 +			// are never returned, including on the "I use it" path.
 +			$out = array(
-+				'reference'    => tdt_journey_ref( $id ),
-+				'tool_name'    => $get( 'name' ),
-+				'tool_url'     => $get( 'url' ),
-+				'tool_category' => $get( 'category' ),
-+				'tool_desc'    => $get( 'desc' ),
++				'reference'      => tdt_journey_ref( $id ),
++				'tool_name'      => $get( 'name' ),
++				'tool_url'       => $get( 'url' ),
++				'tool_category'  => $get( 'category' ),
++				'tool_desc'      => $get( 'desc' ),
++				'tool_price'     => $get( 'price' ),
++				'tool_why'       => $get( 'why' ),
++				'tool_starting_price' => $get( 'starting_price' ),
++				'tool_free_plan' => $get( 'free_plan' ),
 +			);
++			$platforms = get_post_meta( $id, '_tdt_sg_platforms', true );
++			if ( is_string( $platforms ) ) {
++				$decoded = json_decode( $platforms, true );
++				$platforms = is_array( $decoded ) ? $decoded : array();
++			}
++			$out['tool_platforms'] = is_array( $platforms ) ? array_values( $platforms ) : array();
 +			if ( ! get_post_meta( $id, '_tdt_sg_opened_at', true ) ) {
 +				update_post_meta( $id, '_tdt_sg_opened_at', current_time( 'mysql' ) );
 +			}
