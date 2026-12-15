@@ -93,10 +93,16 @@ function tdt_ia_public_on_sale() {
 function tdt_ia_create_session( $sub_id, $token, $email, $name ) {
 	$key = trim( (string) get_option( 'tdt_stripe_secret_key', '' ) );
 	if ( ! $key ) { return new WP_Error( 'no_key', 'Stripe is not connected.' ); }
+	$success_url = home_url( '/submit-tool/' ) . '?paid=1&session_id={CHECKOUT_SESSION_ID}';
+	$cancel_url  = home_url( '/submit-tool/' ) . '?instant=1';
+	if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'status_tracker' ) && function_exists( 'tdt_journey_status_token' ) ) {
+		$success_url .= '&st=' . rawurlencode( tdt_journey_status_token( (int) $sub_id ) );
+		$cancel_url  .= '&rt=' . rawurlencode( tdt_journey_resume_token( (int) $sub_id ) );
+	}
 	$body = array(
 		'mode' => 'payment', 'customer_email' => $email, 'client_reference_id' => $token, 'submit_type' => 'pay',
-		'success_url' => home_url( '/submit-tool/' ) . '?paid=1&session_id={CHECKOUT_SESSION_ID}',
-		'cancel_url'  => home_url( '/submit-tool/' ) . '?instant=1',
+		'success_url' => $success_url,
+		'cancel_url'  => $cancel_url,
 		'expires_at'  => time() + 32 * MINUTE_IN_SECONDS,
 		'line_items[0][quantity]' => 1,
 		'line_items[0][price_data][currency]' => 'usd',
@@ -286,7 +292,77 @@ function tdt_ia_session_is_paid( $sid ) {
 }
 
 add_action( 'wp_footer', function () {
-	if ( ! is_page( 'submit-tool' ) || empty( $_GET['paid'] ) ) { return; }
+	if ( ! is_page( 'submit-tool' ) ) { return; }
+
+	// Journey v2: status tracker replaces the static ?paid=1 banner.
+	if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'status_tracker' ) && ! empty( $_GET['st'] ) ) {
+		$st = sanitize_text_field( wp_unslash( $_GET['st'] ) ); // phpcs:ignore
+		?>
+	<div class="tdt-status" id="tdt-status" role="status" aria-live="polite">
+		<h3>Your listing</h3>
+		<ol class="tdt-status__steps">
+			<li data-state="paid">Payment confirmed</li>
+			<li data-state="writing">Writing your listing</li>
+			<li data-state="live">Live</li>
+		</ol>
+		<p class="tdt-status__msg" id="tdt-status-msg">Checking your order…</p>
+		<div class="tdt-status__actions" id="tdt-status-actions" hidden></div>
+	</div>
+	<script>
+	(function () {
+		var root = document.getElementById('tdt-status');
+		var msg = document.getElementById('tdt-status-msg');
+		var actions = document.getElementById('tdt-status-actions');
+		var url = <?php echo wp_json_encode( esc_url( rest_url( 'tdt-sub/v1/order-status' ) ) ); ?> + '?st=' + encodeURIComponent(<?php echo wp_json_encode( $st ); ?>);
+		var waited = 0;
+		var delays = [2000, 4000, 8000, 16000, 30000, 30000, 30000, 30000, 30000, 30000];
+		function step(state) {
+			var names = { awaiting_payment: 'paid', checkout_failed: 'paid', draft_pending: 'writing', needs_manual_draft: 'writing', paid: 'paid', live: 'live' };
+			var at = names[state] || 'paid';
+			Array.prototype.forEach.call(root.querySelectorAll('.tdt-status__steps li'), function (li) {
+				var order = { paid: 0, writing: 1, live: 2 };
+				li.classList.toggle('is-done', order[li.dataset.state] <= order[at]);
+			});
+		}
+		function poll(i) {
+			if (i >= delays.length || waited > 600000) {
+				msg.textContent = 'We are still working on it. We will email you the live link.';
+				return;
+			}
+			waited += delays[i];
+			setTimeout(function () {
+				fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+					if (!d) { poll(i + 1); return; }
+					step(d.state);
+					if ('live' === d.state && d.live_url) {
+						msg.textContent = 'Your page is live.';
+						actions.hidden = false;
+						actions.innerHTML = '<a href="' + d.live_url + '">View your live page</a>'
+							+ '<a href="/manage-listing/">Manage listing</a>'
+							+ '<a href="' + d.live_url + '">Get a badge for your site</a>'
+							+ '<a href="/launch-week/">Launch Week</a>';
+						if (root.querySelector('form')) { root.querySelector('form').hidden = true; }
+						return;
+					}
+					msg.textContent = 'draft_pending' === d.state ? 'We are writing your listing.' : 'Payment confirmed. We are preparing your listing.';
+					poll(i + 1);
+				}).catch(function () { poll(i + 1); });
+			}, delays[i]);
+		}
+		poll(0);
+	})();
+	</script>
+	<style>
+	.tdt-status{max-width:680px;margin:24px 0;padding:20px;border:1px solid var(--line,#E6E6E6);border-radius:14px;background:var(--paper,#fff)}
+	.tdt-status__steps{display:flex;gap:18px;flex-wrap:wrap;padding:0;margin:0 0 12px;list-style:none;font-size:14px;color:var(--sub,#71717A)}
+	.tdt-status__steps li.is-done{color:var(--ok,#2f7d5b);font-weight:650}
+	.tdt-status__actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+	</style>
+	<?php
+		return;
+	}
+
+	if ( empty( $_GET['paid'] ) ) { return; }
 	$paid = tdt_ia_session_is_paid( sanitize_text_field( wp_unslash( $_GET['session_id'] ?? '' ) ) ); // phpcs:ignore
 	$head = true === $paid ? 'Payment received' : 'Thank you';
 	$body = true === $paid
@@ -358,6 +434,23 @@ function tdt_ia_handle_submit() {
 	}
 	if ( ! $email || ! is_email( $email ) ) {
 		wp_send_json_error( array( 'message' => 'An email address is required for the instant listing: it is where we send your live link.' ), 400 );
+	}
+	// Journey v2 fit check: server-side, authoritative. An approved
+	// suggestion token skips this check; nothing from the client is trusted.
+	$sg_ok = false;
+	if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'fit_check' ) && ! empty( $_POST['sg'] ) && function_exists( 'tdt_journey_token_read' ) ) {
+		$sgd = tdt_journey_token_read( sanitize_text_field( wp_unslash( $_POST['sg'] ) ), 'approval' );
+		if ( is_array( $sgd ) && ! empty( $sgd['id'] ) && in_array( (string) get_post_meta( (int) $sgd['id'], '_tdt_sg_state', true ), array( 'approved', 'converted' ), true ) ) {
+			$sg_ok = true;
+		}
+	}
+	if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'fit_check' ) && ! $sg_ok && function_exists( 'tdt_journey_fit_check' ) ) {
+		$fit = tdt_journey_fit_check( array( 'tool_name' => $name, 'tool_url' => $url, 'tool_desc' => $desc ), true );
+		if ( 'blocked' === ( $fit['outcome'] ?? '' ) ) {
+			$rc = function_exists( 'tdt_journey_reasons' ) ? tdt_journey_reasons() : array();
+			$why = isset( $fit['reasons'][0], $rc[ $fit['reasons'][0] ] ) ? $rc[ $fit['reasons'][0] ] : 'It does not meet our listing criteria yet.';
+			wp_send_json_error( array( 'message' => 'We would not list this tool yet: ' . $why . ' You can suggest it free first at /suggest-tool/.' ), 400 );
+		}
 	}
 	// Don't take money for a tool that is already in the directory.
 	if ( function_exists( 'tdt_subx_find_tools' ) ) {
@@ -486,6 +579,9 @@ function tdt_ia_stripe_webhook( $req ) {
 	if ( $already && $already === $session_id ) { return tdt_ia_publish_confirmed( $sub_id ); }
 
 	update_post_meta( $sub_id, '_tdt_sub_ia_paid', time() );
+	if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'status_tracker' ) ) {
+		update_post_meta( $sub_id, '_tdt_sub_paid_at', time() );
+	}
 	update_post_meta( $sub_id, '_tdt_sub_ia_stripe_session_id', $session_id );
 	update_post_meta( $sub_id, '_tdt_sub_ia_state', 'draft_pending' );
 	delete_post_meta( $sub_id, '_tdt_sub_ia_pay_token_hash' ); // one-time use
@@ -659,6 +755,9 @@ add_action( 'transition_post_status', function ( $new, $old, $post ) {
 	if ( ! get_post_meta( $sid, '_tdt_sub_instant', true ) || ! get_post_meta( $sid, '_tdt_sub_ia_paid', true ) ) { return; }
 	update_post_meta( $post->ID, '_tdt_instant_listing', 1 ); // the tool page says it is a paid fast-track listing
 	update_post_meta( $sid, '_tdt_sub_ia_state', 'live' );
+	if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'status_tracker' ) ) {
+		update_post_meta( $sid, '_tdt_sub_live_at', time() );
+	}
 	if ( get_post_meta( $sid, '_tdt_sub_live_notified', true ) ) { return; }
 	update_post_meta( $sid, '_tdt_sub_live_notified', current_time( 'mysql' ) ); // 340 skips its generic email
 	$email = sanitize_email( (string) get_post_meta( $sid, '_tdt_sub_email', true ) );

@@ -266,6 +266,46 @@ function tdt_journey_expire_stale() {
 	return $n;
 }
 
+/** Short-lived tokens for checkout resume and the order tracker. */
+function tdt_journey_resume_token( $sub_id ) {
+	return tdt_journey_token( 'resume', array( 'id' => (int) $sub_id ), HOUR_IN_SECONDS );
+}
+function tdt_journey_status_token( $sub_id ) {
+	return tdt_journey_token( 'status', array( 'id' => (int) $sub_id ), 2 * DAY_IN_SECONDS );
+}
+
+/**
+ * Deterministic fit check. Cheapest first, no network write, no publish.
+ * The LLM layer (when enabled and under its daily cap) can only soften a
+ * pass into borderline — it can never emit "blocked".
+ */
+function tdt_journey_fit_check( $data, $allow_llm = false ) {
+	$data   = is_array( $data ) ? $data : array();
+	$name   = sanitize_text_field( (string) ( $data['tool_name'] ?? '' ) );
+	$url    = esc_url_raw( (string) ( $data['tool_url'] ?? '' ) );
+	$desc   = sanitize_textarea_field( (string) ( $data['tool_desc'] ?? '' ) );
+	$reasons = array();
+	if ( ! $name || ! $desc ) { $reasons[] = 'quality'; }
+	if ( ! tdt_journey_allowed_url( $url ) ) { $reasons[] = 'untestable'; }
+	if ( function_exists( 'tdt_subx_find_tools' ) && tdt_subx_find_tools( $name, $url, 1 ) ) { $reasons[] = 'duplicate'; }
+	if ( $reasons ) {
+		return array( 'outcome' => 'blocked', 'reasons' => array_values( array_unique( $reasons ) ) );
+	}
+	if ( $allow_llm && tdt_journey_flag( 'fit_check_llm' ) && function_exists( 'tdt_ca_llm' ) ) {
+		$cap = max( 0, (int) get_option( 'tdt_journey_llm_cap', 20 ) );
+		$key = 'tdt_journey_llm_day_' . gmdate( 'Ymd' );
+		if ( (int) get_transient( $key ) < $cap ) {
+			set_transient( $key, (int) get_transient( $key ) + 1, DAY_IN_SECONDS );
+			$raw = tdt_ca_llm( 'Reply JSON only: {"fit":"yes|no","reason":""}', mb_substr( $desc, 0, 800 ) );
+			$parsed = is_array( $raw ) ? $raw : json_decode( (string) $raw, true );
+			if ( is_array( $parsed ) && 'no' === ( $parsed['fit'] ?? '' ) ) {
+				return array( 'outcome' => 'borderline', 'reasons' => array( 'quality' ), 'advice' => 'Suggest it free first.' );
+			}
+		}
+	}
+	return array( 'outcome' => 'pass', 'reasons' => array() );
+}
+
 /** Public token issuer for stateless preview/fit-check. Never cached. */
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'tdt-sub/v1', '/form-token', array(
@@ -326,6 +366,88 @@ add_action( 'rest_api_init', function () {
 				update_post_meta( $id, '_tdt_sg_opened_at', current_time( 'mysql' ) );
 			}
 			$response = rest_ensure_response( $out );
+			if ( is_object( $response ) && method_exists( $response, 'header' ) ) {
+				$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+			}
+			return $response;
+		},
+	) );
+} );
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'tdt-sub/v1', '/fit-check', array(
+		'methods'             => 'POST',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( $request ) {
+			if ( ! tdt_journey_flag( 'fit_check' ) ) {
+				return new WP_Error( 'tdt_journey_off', 'Not available.', array( 'status' => 404 ) );
+			}
+			$data = tdt_journey_token_read( (string) $request->get_header( 'X-Journey-Token' ), 'form' );
+			if ( ! $data || ( $data['purpose'] ?? '' ) !== 'fit_check' ) {
+				return new WP_Error( 'tdt_journey_token', 'Fit-check token is invalid or expired.', array( 'status' => 403 ) );
+			}
+			if ( ! tdt_journey_rate_ok( 'fit_check', 20, HOUR_IN_SECONDS, tdt_journey_client_ip() ) ) {
+				return new WP_Error( 'tdt_journey_rate', 'Too many checks. Please try again later.', array( 'status' => 429 ) );
+			}
+			$body = (array) $request->get_json_params();
+			$url  = esc_url_raw( (string) ( $body['tool_url'] ?? '' ) );
+			$cache_key = 'tdt_journey_fit_' . md5( strtolower( $url ) );
+			$cached = get_transient( $cache_key );
+			if ( false !== $cached ) { return rest_ensure_response( $cached ); }
+			$result = tdt_journey_fit_check( $body, true );
+			set_transient( $cache_key, $result, 6 * HOUR_IN_SECONDS );
+			return rest_ensure_response( $result );
+		},
+	) );
+
+	register_rest_route( 'tdt-sub/v1', '/order-status', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( $request ) {
+			if ( ! tdt_journey_flag( 'status_tracker' ) ) {
+				return new WP_Error( 'tdt_journey_off', 'Not available.', array( 'status' => 404 ) );
+			}
+			$data = tdt_journey_token_read( (string) $request->get_param( 'st' ), 'status' );
+			if ( ! $data || empty( $data['id'] ) || 'tdt_submission' !== get_post_type( (int) $data['id'] ) ) {
+				return new WP_Error( 'tdt_journey_token', 'Status link is invalid or expired.', array( 'status' => 403 ) );
+			}
+			if ( ! tdt_journey_rate_ok( 'order_status', 120, HOUR_IN_SECONDS, tdt_journey_client_ip() ) ) {
+				return new WP_Error( 'tdt_journey_rate', 'Too many requests. Please try again later.', array( 'status' => 429 ) );
+			}
+			$id    = (int) $data['id'];
+			$state = (string) get_post_meta( $id, '_tdt_sub_ia_state', true );
+			$live  = (int) get_post_meta( $id, '_tdt_sub_created_post', true );
+			$out   = array( 'state' => $state ?: 'awaiting_payment' );
+			if ( 'live' === $state && $live ) { $out['live_url'] = get_permalink( $live ); }
+			$response = rest_ensure_response( $out );
+			if ( is_object( $response ) && method_exists( $response, 'header' ) ) {
+				$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+			}
+			return $response;
+		},
+	) );
+
+	register_rest_route( 'tdt-sub/v1', '/resume', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'callback'            => function ( $request ) {
+			if ( ! tdt_journey_flag( 'status_tracker' ) ) {
+				return new WP_Error( 'tdt_journey_off', 'Not available.', array( 'status' => 404 ) );
+			}
+			$data = tdt_journey_token_read( (string) $request->get_param( 'rt' ), 'resume' );
+			if ( ! $data || empty( $data['id'] ) || 'tdt_submission' !== get_post_type( (int) $data['id'] ) ) {
+				return new WP_Error( 'tdt_journey_token', 'Resume link is invalid or expired.', array( 'status' => 403 ) );
+			}
+			if ( 'awaiting_payment' !== (string) get_post_meta( (int) $data['id'], '_tdt_sub_ia_state', true ) ) {
+				return new WP_Error( 'tdt_journey_state', 'This submission can no longer be resumed.', array( 'status' => 409 ) );
+			}
+			$id  = (int) $data['id'];
+			$get = function ( $k ) use ( $id ) { return (string) get_post_meta( $id, '_tdt_sub_' . $k, true ); };
+			$response = rest_ensure_response( array(
+				'tool_name' => $get( 'name' ), 'tool_url' => $get( 'url' ),
+				'tool_category' => $get( 'category' ), 'tool_desc' => $get( 'desc' ),
+				'tool_price' => $get( 'price' ), 'tool_why' => $get( 'why' ),
+			) );
 			if ( is_object( $response ) && method_exists( $response, 'header' ) ) {
 				$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
 			}

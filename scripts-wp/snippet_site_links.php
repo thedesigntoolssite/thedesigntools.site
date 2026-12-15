@@ -40,7 +40,7 @@ if ( ! defined( 'TDT_SL_PAGE' ) ) { define( 'TDT_SL_PAGE', 'tdt-site-links' ); }
 
 function tdt_sl_seed() {
 	$json = <<<'TDTSEED'
-{"v":1,"desktop":[{"type":"link","label":"All Tools","url":"/tools/"},{"type":"link","label":"Prompts","url":"/prompts/"},{"type":"group","label":"Browse","key":"disciplines","wide":false,"children":[{"type":"link","label":"Digital Product Design","url":"/discipline/digital-product-design/"},{"type":"link","label":"Design Systems & UI Kits","url":"/discipline/design-systems-ui-kits/"},{"type":"link","label":"Web Builders & No-Code","url":"/discipline/web-builders-no-code/"},{"type":"link","label":"AI & Vibe Coding","url":"/discipline/ai-vibe-coding/"},{"type":"link","label":"Graphic Design","url":"/discipline/graphic-design/"},{"type":"link","label":"Physical Product Design","url":"/discipline/physical-product-design/"},{"type":"link","label":"Architecture","url":"/discipline/architecture/"},{"type":"heading","label":"Across disciplines"},{"type":"link","label":"Cross-Discipline","url":"/discipline/cross-discipline-workflow/"},{"type":"link","label":"Learning & Certification","url":"/discipline/learning-certification/"},{"type":"heading","label":"More ways to browse"},{"type":"link","label":"Open source","url":"/open-source/"},{"type":"link","label":"No sign-up needed","url":"/no-signup/"},{"type":"link","label":"Alternatives","url":"/alternatives/"},{"type":"link","label":"AI models","url":"/ai-models/"},{"type":"link","label":"A–Z index","url":"/all-tools/"}]},{"type":"group","label":"Free Tools","key":"freetools","wide":true,"children":[{"type":"heading","label":"Free in your browser · no sign-up"},{"type":"link","label":"Colour palette generator","url":"/color-palette-generator/"},{"type":"link","label":"Colour contrast checker","url":"/color-contrast-checker/"},{"type":"link","label":"CSS gradient generator","url":"/css-gradient-generator/"},{"type":"link","label":"Image compressor","url":"/image-compressor/"},{"type":"link","label":"Logo Maker","url":"/logo-maker/"},{"type":"link","label":"Favicon generator","url":"/favicon-generator/"},{"type":"link","label":"Icon Maker","url":"/icon-maker/"},{"type":"link","label":"OG image maker","url":"/og-image-maker/"},{"type":"link","label":"All free tools →","url":"/free-tools/"}]},{"type":"group","label":"Discover","key":"discover","wide":false,"children":[{"type":"link","label":"Inspiration","url":"/inspiration/"},{"type":"link","label":"Blog","url":"/blog/"},{"type":"link","label":"Jobs","url":"/jobs/"},{"type":"link","label":"Deals","url":"/deals/"}]},{"type":"group","label":"Submit","key":"submit","wide":false,"children":[{"type":"heading","label":"Share with the community"},{"type":"link","label":"A tool","url":"/submit-tool/"},{"type":"link","label":"An AI prompt","url":"/submit-prompt/"},{"type":"link","label":"An image for Inspiration","url":"/submit-trend/"},{"type":"heading","label":"Your listing"},{"type":"link","label":"Sign in / manage listing","url":"/manage-listing/"}]},{"type":"button","label":"Newsletter","url":"/newsletter/"}],"mobile":[{"type":"link","label":"All Tools","url":"/tools/"},{"type":"link","label":"Prompts","url":"/prompts/"},{"type":"group","label":"Browse","key":"browse","children":[{"type":"heading","label":"Browse by discipline"},{"type":"link","label":"Digital Product Design","url":"/discipline/digital-product-design/"},{"type":"link","label":"Design Systems & UI Kits","url":"/discipline/design-systems-ui-kits/"},{"type":"link","label":"Web Builders & No-Code","url":"/discipline/web-builders-no-code/"},{"type":"link","label":"AI & Vibe Coding","url":"/discipline/ai-vibe-coding/"},{"type":"link","label":"Graphic Design","url":"/discipline/graphic-design/"},{"type":"link","label":"Physical Product Design","url":"/discipline/physical-product-design/"},{"type":"link","label":"Architecture","url":"/discipline/architecture/"},{"type":"heading","label":"Across disciplines"},{"type":"link","label":"Cross-Discipline","url":"/discipline/cross-discipline-workflow/"},{"type":"link","label":"Learning & Certification","url":"/discipline/learning-certification/"},{"type":"heading","label":"More ways to browse"},{"type":"link","label":"Open source","url":"/open-source/"},{"type":"link","label":"No sign-up needed","url":"/no-signup/"},{"type":"link","label":"Alternatives","url":"/alternatives/"},{"type":"link","label":"AI models","url":"/ai-models/"},{"type":"link","label":"A–Z index","url":"/all-tools/"}]},{"type":"group","label":"Free Tools","key":"built","children":[{"type":"heading","label":"Free in your browser · no sign-up"},{"type":"link","label":"Colour palette generator","url":"/color-palette-generator/"},{"type":"link","label":"Colour contrast checker","url":"/color-contrast-checker/"},{"type":"link","label":"CSS gradient generator","url":"/css-gradient-generator/"},{"type":"link","label":"Image compressor","url":"/image-compressor/"},{"type":"link","label":"Logo Maker","url":"/logo-maker/"},{"type":"link","label":"Favicon generator","url":"/favicon-generator/"},{"type":"link","label":"Icon Maker","url":"/icon-maker/"},{"type":"link","label":"OG image maker","url":"/og-image-maker/"},{"type":"link","label":"All free tools →","url":"/free-tools/"}]},{"type":"heading","label":"Discover"},{"type":"link","label":"Inspiration","url":"/inspiration/"},{"type":"link","label":"Blog","url":"/blog/"},{"type":"link","label":"Jobs","url":"/jobs/"},{"type":"link","label":"Deals","url":"/deals/"},{"type":"heading","label":"Contribute"},{"type":"link","label":"Submit a tool","url":"/submit-tool/"},{"type":"link","label":"Submit a prompt","url":"/submit-prompt/"},{"type":"link","label":"Submit to Inspiration","url":"/submit-trend/"},{"type":"link","label":"Sign in / manage listing","url":"/manage-listing/"},{"type":"button","label":"Newsletter","url":"/newsletter/"},{"type":"heading","label":"Company"},{"type":"link","label":"About","url":"/about/"},{"type":"link","label":"Contact","url":"/contact/"},{"type":"link","label":"Advertise","url":"/advertise/"}],"footer":{"brand":"the design tools","blurb":"A hand-curated directory of design tools for product designers, graphic designers, industrial designers, architects, and creative directors. Every listing states its real drawbacks, not just its strengths.","columns":[{"type":"group","label":"Browse by discipline","children":[{"type":"link","label":"Digital Product Design","url":"/discipline/digital-product-design/"},{"type":"link","label":"Graphic Design","url":"/discipline/graphic-design/"},{"type":"link","label":"Physical Product Design","url":"/discipline/physical-product-design/"},{"type":"link","label":"Architecture","url":"/discipline/architecture/"},{"type":"link","label":"AI & Vibe Coding","url":"/discipline/ai-vibe-coding/"},{"type":"link","label":"Web Builders & No-Code","url":"/discipline/web-builders-no-code/"},{"type":"link","label":"Design Systems & UI Kits","url":"/discipline/design-systems-ui-kits/"},{"type":"link","label":"Learning & Certification","url":"/discipline/learning-certification/"},{"type":"link","label":"Cross-Discipline","url":"/discipline/cross-discipline-workflow/"}]},{"type":"group","label":"The directory","children":[{"type":"link","label":"Browse all tools","url":"/tools/"},{"type":"link","label":"Design & creative jobs","url":"/jobs/"},{"type":"link","label":"Browse AI prompts","url":"/prompts/"},{"type":"link","label":"Full A–Z index","url":"/all-tools/"},{"type":"link","label":"Open source alternatives","url":"/open-source/"},{"type":"link","label":"Alternatives guides","url":"/alternatives/"},{"type":"link","label":"No sign-up needed","url":"/no-signup/"},{"type":"link","label":"AI models","url":"/ai-models/"},{"type":"link","label":"Inspiration","url":"/inspiration/"},{"type":"link","label":"Deals & discounts","url":"/deals/"},{"type":"link","label":"Blog","url":"/blog/"}]},{"type":"group","label":"Free tools","children":[{"type":"link","label":"Colour palette generator","url":"/color-palette-generator/"},{"type":"link","label":"Colour contrast checker","url":"/color-contrast-checker/"},{"type":"link","label":"CSS gradient generator","url":"/css-gradient-generator/"},{"type":"link","label":"Image compressor","url":"/image-compressor/"},{"type":"link","label":"Logo maker","url":"/logo-maker/"},{"type":"link","label":"Favicon generator","url":"/favicon-generator/"},{"type":"link","label":"Icon maker","url":"/icon-maker/"},{"type":"link","label":"OG image maker","url":"/og-image-maker/"},{"type":"link","label":"All browser tools","url":"/free-tools/"}]},{"type":"group","label":"Submit something","children":[{"type":"link","label":"Submit a tool","url":"/submit-tool/"},{"type":"link","label":"Submit a prompt","url":"/submit-prompt/"},{"type":"link","label":"Submit to Inspiration","url":"/submit-trend/"},{"type":"link","label":"Advertise with us","url":"/advertise/"},{"type":"heading","label":"About"},{"type":"link","label":"About this directory","url":"/about/"},{"type":"link","label":"Editorial policy","url":"/editorial-policy/"},{"type":"link","label":"Newsletter","url":"/newsletter/"},{"type":"link","label":"Contact us","url":"/contact/"},{"type":"link","label":"Sign in / manage your listing","url":"/manage-listing/"}]}],"bottom_text":"© 2026 The Design Tools · Some links are affiliate or sponsored links.","bottom_links":[{"type":"link","label":"Advertise","url":"/advertise/"},{"type":"link","label":"Privacy Policy","url":"/privacy-policy/"},{"type":"link","label":"Terms of Service","url":"/terms/"},{"type":"cookie","label":"Privacy and cookie settings"}],"ai_label":"For AI agents:","ai_links":[{"type":"link","label":"llms.txt","url":"/llms.txt"},{"type":"link","label":"llms-full.txt","url":"/llms-full.txt"},{"type":"link","label":"index","url":"/index.md"},{"type":"link","label":"directories","url":"/directories.md"},{"type":"link","label":"product-review","url":"/product-review.md"},{"type":"link","label":"sponsor","url":"/sponsor.md"},{"type":"link","label":"about","url":"/about.md"},{"type":"link","label":"submit","url":"/submit.md"},{"type":"link","label":"free-tools","url":"/free-tools.md"}],"tm_text":"All product names, logos and brands are the property of their respective owners, and are used for identification purposes only. Their use does not imply affiliation with or endorsement by them."}}
+{"v":1,"desktop":[{"type":"link","label":"All Tools","url":"/tools/"},{"type":"link","label":"Prompts","url":"/prompts/"},{"type":"group","label":"Browse","key":"disciplines","wide":false,"children":[{"type":"link","label":"Digital Product Design","url":"/discipline/digital-product-design/"},{"type":"link","label":"Design Systems & UI Kits","url":"/discipline/design-systems-ui-kits/"},{"type":"link","label":"Web Builders & No-Code","url":"/discipline/web-builders-no-code/"},{"type":"link","label":"AI & Vibe Coding","url":"/discipline/ai-vibe-coding/"},{"type":"link","label":"Graphic Design","url":"/discipline/graphic-design/"},{"type":"link","label":"Physical Product Design","url":"/discipline/physical-product-design/"},{"type":"link","label":"Architecture","url":"/discipline/architecture/"},{"type":"heading","label":"Across disciplines"},{"type":"link","label":"Cross-Discipline","url":"/discipline/cross-discipline-workflow/"},{"type":"link","label":"Learning & Certification","url":"/discipline/learning-certification/"},{"type":"heading","label":"More ways to browse"},{"type":"link","label":"Open source","url":"/open-source/"},{"type":"link","label":"No sign-up needed","url":"/no-signup/"},{"type":"link","label":"Alternatives","url":"/alternatives/"},{"type":"link","label":"AI models","url":"/ai-models/"},{"type":"link","label":"A–Z index","url":"/all-tools/"}]},{"type":"group","label":"Free Tools","key":"freetools","wide":true,"children":[{"type":"heading","label":"Free in your browser · no sign-up"},{"type":"link","label":"Colour palette generator","url":"/color-palette-generator/"},{"type":"link","label":"Colour contrast checker","url":"/color-contrast-checker/"},{"type":"link","label":"CSS gradient generator","url":"/css-gradient-generator/"},{"type":"link","label":"Image compressor","url":"/image-compressor/"},{"type":"link","label":"Logo Maker","url":"/logo-maker/"},{"type":"link","label":"Favicon generator","url":"/favicon-generator/"},{"type":"link","label":"Icon Maker","url":"/icon-maker/"},{"type":"link","label":"OG image maker","url":"/og-image-maker/"}]},{"type":"group","label":"Discover","key":"discover","wide":false,"children":[{"type":"link","label":"Inspiration","url":"/inspiration/"},{"type":"link","label":"Blog","url":"/blog/"},{"type":"link","label":"Jobs","url":"/jobs/"},{"type":"link","label":"Deals","url":"/deals/"}]},{"type":"group","label":"Submit","key":"submit","wide":false,"children":[{"type":"heading","label":"Share with the community"},{"type":"link","label":"A tool","url":"/submit-tool/"},{"type":"link","label":"An AI prompt","url":"/submit-prompt/"},{"type":"link","label":"An image for Inspiration","url":"/submit-trend/"},{"type":"heading","label":"Your listing"},{"type":"link","label":"Sign in / manage listing","url":"/manage-listing/"}]},{"type":"button","label":"Newsletter","url":"/newsletter/"}],"mobile":[{"type":"link","label":"All Tools","url":"/tools/"},{"type":"link","label":"Prompts","url":"/prompts/"},{"type":"group","label":"Browse","key":"browse","children":[{"type":"heading","label":"Browse by discipline"},{"type":"link","label":"Digital Product Design","url":"/discipline/digital-product-design/"},{"type":"link","label":"Design Systems & UI Kits","url":"/discipline/design-systems-ui-kits/"},{"type":"link","label":"Web Builders & No-Code","url":"/discipline/web-builders-no-code/"},{"type":"link","label":"AI & Vibe Coding","url":"/discipline/ai-vibe-coding/"},{"type":"link","label":"Graphic Design","url":"/discipline/graphic-design/"},{"type":"link","label":"Physical Product Design","url":"/discipline/physical-product-design/"},{"type":"link","label":"Architecture","url":"/discipline/architecture/"},{"type":"heading","label":"Across disciplines"},{"type":"link","label":"Cross-Discipline","url":"/discipline/cross-discipline-workflow/"},{"type":"link","label":"Learning & Certification","url":"/discipline/learning-certification/"},{"type":"heading","label":"More ways to browse"},{"type":"link","label":"Open source","url":"/open-source/"},{"type":"link","label":"No sign-up needed","url":"/no-signup/"},{"type":"link","label":"Alternatives","url":"/alternatives/"},{"type":"link","label":"AI models","url":"/ai-models/"},{"type":"link","label":"A–Z index","url":"/all-tools/"}]},{"type":"group","label":"Free Tools","key":"built","children":[{"type":"heading","label":"Free in your browser · no sign-up"},{"type":"link","label":"Colour palette generator","url":"/color-palette-generator/"},{"type":"link","label":"Colour contrast checker","url":"/color-contrast-checker/"},{"type":"link","label":"CSS gradient generator","url":"/css-gradient-generator/"},{"type":"link","label":"Image compressor","url":"/image-compressor/"},{"type":"link","label":"Logo Maker","url":"/logo-maker/"},{"type":"link","label":"Favicon generator","url":"/favicon-generator/"},{"type":"link","label":"Icon Maker","url":"/icon-maker/"},{"type":"link","label":"OG image maker","url":"/og-image-maker/"}]},{"type":"heading","label":"Discover"},{"type":"link","label":"Inspiration","url":"/inspiration/"},{"type":"link","label":"Blog","url":"/blog/"},{"type":"link","label":"Jobs","url":"/jobs/"},{"type":"link","label":"Deals","url":"/deals/"},{"type":"heading","label":"Contribute"},{"type":"link","label":"Submit a tool","url":"/submit-tool/"},{"type":"link","label":"Submit a prompt","url":"/submit-prompt/"},{"type":"link","label":"Submit to Inspiration","url":"/submit-trend/"},{"type":"link","label":"Sign in / manage listing","url":"/manage-listing/"},{"type":"button","label":"Newsletter","url":"/newsletter/"},{"type":"heading","label":"Company"},{"type":"link","label":"About","url":"/about/"},{"type":"link","label":"Contact","url":"/contact/"},{"type":"link","label":"Advertise","url":"/advertise/"}],"footer":{"brand":"the design tools","blurb":"A hand-curated directory of design tools for product designers, graphic designers, industrial designers, architects, and creative directors. Every listing states its real drawbacks, not just its strengths.","columns":[{"type":"group","label":"Browse by discipline","children":[{"type":"link","label":"Digital Product Design","url":"/discipline/digital-product-design/"},{"type":"link","label":"Graphic Design","url":"/discipline/graphic-design/"},{"type":"link","label":"Physical Product Design","url":"/discipline/physical-product-design/"},{"type":"link","label":"Architecture","url":"/discipline/architecture/"},{"type":"link","label":"AI & Vibe Coding","url":"/discipline/ai-vibe-coding/"},{"type":"link","label":"Web Builders & No-Code","url":"/discipline/web-builders-no-code/"},{"type":"link","label":"Design Systems & UI Kits","url":"/discipline/design-systems-ui-kits/"},{"type":"link","label":"Learning & Certification","url":"/discipline/learning-certification/"},{"type":"link","label":"Cross-Discipline","url":"/discipline/cross-discipline-workflow/"}]},{"type":"group","label":"The directory","children":[{"type":"link","label":"Browse all tools","url":"/tools/"},{"type":"link","label":"Design & creative jobs","url":"/jobs/"},{"type":"link","label":"Browse AI prompts","url":"/prompts/"},{"type":"link","label":"Full A–Z index","url":"/all-tools/"},{"type":"link","label":"Open source alternatives","url":"/open-source/"},{"type":"link","label":"Alternatives guides","url":"/alternatives/"},{"type":"link","label":"No sign-up needed","url":"/no-signup/"},{"type":"link","label":"AI models","url":"/ai-models/"},{"type":"link","label":"Inspiration","url":"/inspiration/"},{"type":"link","label":"Deals & discounts","url":"/deals/"},{"type":"link","label":"Blog","url":"/blog/"}]},{"type":"group","label":"Free tools","children":[{"type":"link","label":"Colour palette generator","url":"/color-palette-generator/"},{"type":"link","label":"Colour contrast checker","url":"/color-contrast-checker/"},{"type":"link","label":"CSS gradient generator","url":"/css-gradient-generator/"},{"type":"link","label":"Image compressor","url":"/image-compressor/"},{"type":"link","label":"Logo maker","url":"/logo-maker/"},{"type":"link","label":"Favicon generator","url":"/favicon-generator/"},{"type":"link","label":"Icon maker","url":"/icon-maker/"},{"type":"link","label":"OG image maker","url":"/og-image-maker/"},{"type":"link","label":"In House Tools","url":"/free-tools/"}]},{"type":"group","label":"Submit something","children":[{"type":"link","label":"Submit a tool","url":"/submit-tool/"},{"type":"link","label":"Submit a prompt","url":"/submit-prompt/"},{"type":"link","label":"Submit to Inspiration","url":"/submit-trend/"},{"type":"link","label":"Advertise with us","url":"/advertise/"},{"type":"heading","label":"About"},{"type":"link","label":"About this directory","url":"/about/"},{"type":"link","label":"Editorial policy","url":"/editorial-policy/"},{"type":"link","label":"Newsletter","url":"/newsletter/"},{"type":"link","label":"Contact us","url":"/contact/"},{"type":"link","label":"Sign in / manage your listing","url":"/manage-listing/"}]}],"bottom_text":"© 2026 The Design Tools · Some links are affiliate or sponsored links.","bottom_links":[{"type":"link","label":"Advertise","url":"/advertise/"},{"type":"link","label":"Privacy Policy","url":"/privacy-policy/"},{"type":"link","label":"Terms of Service","url":"/terms/"},{"type":"cookie","label":"Privacy and cookie settings"}],"ai_label":"For AI agents:","ai_links":[{"type":"link","label":"llms.txt","url":"/llms.txt"},{"type":"link","label":"llms-full.txt","url":"/llms-full.txt"},{"type":"link","label":"index","url":"/index.md"},{"type":"link","label":"directories","url":"/directories.md"},{"type":"link","label":"product-review","url":"/product-review.md"},{"type":"link","label":"sponsor","url":"/sponsor.md"},{"type":"link","label":"about","url":"/about.md"},{"type":"link","label":"submit","url":"/submit.md"},{"type":"link","label":"free-tools","url":"/free-tools.md"}],"tm_text":"All product names, logos and brands are the property of their respective owners, and are used for identification purposes only. Their use does not imply affiliation with or endorsement by them."}}
 TDTSEED;
 	return json_decode( trim( $json ), true );
 }
@@ -49,6 +49,60 @@ function tdt_sl_get() {
 	$d = get_option( TDT_SL_OPTION );
 	if ( ! is_array( $d ) || empty( $d['v'] ) ) {
 		$d = tdt_sl_seed();
+	}
+	/* Label normalization, done at render time (23 Nov 2026, UI/flow audit):
+	   the free tool-submission path no longer exists — /submit-tool/ opens a
+	   $1.99 Stripe checkout or says checkout is unavailable (414) — but the
+	   saved nav still promised "Submit a tool (free)". A one-shot init
+	   migration was tried first (flags v6/v7/v8 in this snippet's history)
+	   and never fired: this snippet's code executes after init priority 20,
+	   so add_action('init', …, 20) callbacks registered here never run.
+	   Doing it here instead is guaranteed: the renderer calls this function
+	   on every render. The walk mirrors the verified v8 logic; when a label
+	   changes the stored config is written back once (idempotent — after the
+	   first write there is nothing left to replace). */
+	$walk = function ( $list ) use ( &$walk ) {
+		foreach ( $list as $i => $it ) {
+			if ( ! is_array( $it ) ) { continue; }
+			if ( isset( $it['label'] ) && is_string( $it['label'] ) ) {
+				$it['label'] = str_replace( 'Submit a tool (free)', 'Submit a tool ($1.99)', $it['label'] );
+			}
+			$list[ $i ] = $walk( $it );
+		}
+		return $list;
+	};
+	$fixed = $walk( $d );
+	if ( wp_json_encode( $fixed ) !== wp_json_encode( $d ) ) {
+		update_option( TDT_SL_OPTION, $fixed, true );
+		$d = $fixed;
+	}
+	/* Suggest-a-tool footer link (14 Dec 2026, lead-gen): same render-time
+	   pattern — insert once behind the v13 flag right after "Submit a tool"
+	   in the footer column that carries it. Footer only, deliberately NOT
+	   the header nav; PREV backup + purge like the migrations. */
+	if ( ! get_option( 'tdt_site_links_migrated_v13' ) ) {
+		$orig    = $d;
+		$changed = false;
+		foreach ( (array) ( $d['footer']['columns'] ?? array() ) as $ci => $col ) {
+			$kids = (array) ( $col['children'] ?? array() );
+			$urls = array();
+			foreach ( $kids as $k ) { $urls[] = $k['url'] ?? ''; }
+			if ( in_array( '/suggest-tool/', $urls, true ) ) { continue; }
+			foreach ( $kids as $i => $k ) {
+				if ( '/submit-tool/' === ( $k['url'] ?? '' ) ) {
+					array_splice( $kids, $i + 1, 0, array( array( 'type' => 'link', 'label' => 'Suggest a tool', 'url' => '/suggest-tool/' ) ) );
+					$d['footer']['columns'][ $ci ]['children'] = $kids;
+					$changed = true;
+					break;
+				}
+			}
+		}
+		update_option( 'tdt_site_links_migrated_v13', time(), false );
+		if ( $changed ) {
+			update_option( TDT_SL_PREV, $orig, false );
+			update_option( TDT_SL_OPTION, $d, true );
+			if ( function_exists( 'tdt_sl_purge' ) ) { tdt_sl_purge(); }
+		}
 	}
 	return $d;
 }
@@ -264,6 +318,13 @@ add_action( 'init', function () {
 	update_option( TDT_SL_MIGRATED_3, time(), false );
 	if ( function_exists( 'tdt_sl_purge' ) ) { tdt_sl_purge(); }
 }, 20 );
+
+/* The 23 Nov 2026 "(free)" label fix was first written here as init
+   migrations v6/v7/v8 (see git history of this file). None of them ever
+   ran: this snippet executes after init priority 20, so callbacks
+   registered on init at priority 20 are never reached. The fix now lives
+   in tdt_sl_get() above, which runs on every render. */
+
 
 /* One-time tidy (19 Sep 2026): Icon Maker and Logo Maker are one family (the
    Logo Maker is the Icon Maker plus text layers) but sat apart in every tools
@@ -512,7 +573,7 @@ add_action( 'init', function () {
 		) ),
 		$G( 'For makers', 'submit', array(
 			$H( 'Get listed' ),
-			$L( 'Submit a tool (free)', '/submit-tool/' ),
+			$L( 'Submit a tool ($1.99)', '/submit-tool/' ),
 			$L( 'Book a Launch Week spot', '/launch-week/#join' ),
 			$L( 'List your design studio', '/submit-designer/' ),
 			$H( 'Grow' ),
@@ -552,7 +613,7 @@ add_action( 'init', function () {
 			$L( 'Deals', '/deals/' ),
 		) ),
 		$G( 'For makers & studios', 'makers', array(
-			$L( 'Submit a tool (free)', '/submit-tool/' ),
+			$L( 'Submit a tool ($1.99)', '/submit-tool/' ),
 			$L( 'Book a Launch Week spot', '/launch-week/#join' ),
 			$L( 'List your design studio', '/submit-designer/' ),
 			$L( 'For tool makers', '/for-makers/' ),
@@ -620,18 +681,12 @@ add_action( 'init', function () {
 		'type' => 'group', 'label' => 'AI Models', 'key' => 'aimodels', 'wide' => true,
 		'badge' => 'New', 'badge_until' => $badge_until,
 		'children' => array(
-			$H( 'Browse by type' ),
-			$L( 'Text models', '/ai-models/text/' ),
-			$L( 'Image models', '/ai-models/image/' ),
-			$L( 'Speech & voice', '/ai-models/speech/' ),
-			$L( 'Music', '/ai-models/music/' ),
-			$L( 'Video', '/ai-models/video/' ),
+			$L( 'All models', '/ai-models/', true ),
 			$H( 'Best AI for…' ),
 			$L( 'Logo design', '/ai-models/best/best-for-logo-design/' ),
 			$L( 'Voiceover & podcast', '/ai-models/best/best-for-voiceover/' ),
 			$L( 'Product video', '/ai-models/best/best-for-product-video/' ),
 			$H( 'Do more' ),
-			$L( 'Compare models', '/ai-models/compare/', true ),
 			$L( 'Pricing changes', '/ai-models/changelog/' ),
 			$L( 'Submit an AI model', '/ai-models/submit/' ),
 		),
@@ -645,14 +700,7 @@ add_action( 'init', function () {
 		'type' => 'group', 'label' => 'AI Models', 'key' => 'aimodels',
 		'badge' => 'New', 'badge_until' => $badge_until,
 		'children' => array(
-			$H( 'Browse by type' ),
-			$L( 'Text models', '/ai-models/text/' ),
-			$L( 'Image models', '/ai-models/image/' ),
-			$L( 'Speech & voice', '/ai-models/speech/' ),
-			$L( 'Music', '/ai-models/music/' ),
-			$L( 'Video', '/ai-models/video/' ),
-			$H( 'Do more' ),
-			$L( 'Compare models', '/ai-models/compare/', true ),
+			$L( 'All models', '/ai-models/', true ),
 			$L( 'Best AI for…', '/ai-models/best/' ),
 			$L( 'Pricing changes', '/ai-models/changelog/' ),
 			$L( 'Submit an AI model', '/ai-models/submit/' ),
@@ -714,6 +762,368 @@ add_action( 'init', function () {
 	update_option( TDT_SL_MIGRATED_8, time(), false );
 	if ( $changed && function_exists( 'tdt_sl_purge' ) ) { tdt_sl_purge(); }
 }, 21 );
+
+/* One-time relocation (2 Oct 2026): the /free-tools/ hub had four routes to
+   it — the desktop "Free Tools" dropdown ("All free tools →"), the phone
+   drawer shortcut tile ("Free tools"), the phone "Free browser tools"
+   section ("All free tools →") and the footer column ("All browser tools").
+   Owner decision: exactly one route, in the footer, and it is called
+   "In House Tools".
+   - Desktop + phone: every item whose url is /free-tools/ is dropped, at the
+     top level and inside groups. The individual tool links in those groups
+     are untouched — only the hub route goes. Tool URLs that merely sit under
+     the path (e.g. /free-tools/qr-code-generator/) are not matched.
+   - Footer: the hub link stays where it is and is renamed "In House Tools".
+   Idempotent behind TDT_SL_MIGRATED_9; the current value is backed up to
+   TDT_SL_PREV so "Undo my last save" still works; the page cache is purged. */
+if ( ! defined( 'TDT_SL_MIGRATED_9' ) ) { define( 'TDT_SL_MIGRATED_9', 'tdt_site_links_migrated_v9' ); }
+add_action( 'init', function () {
+	if ( get_option( TDT_SL_MIGRATED_9 ) ) { return; }
+	$d = get_option( TDT_SL_OPTION );
+	if ( ! is_array( $d ) || empty( $d['v'] ) ) { return; }
+	$orig = $d;
+	$changed = false;
+	$HUB = '/free-tools/';
+
+	/* Drops hub links/tiles from a list, recursing into nested groups. */
+	$strip = function ( $items ) use ( $HUB, &$strip, &$changed ) {
+		$out = array();
+		foreach ( (array) $items as $it ) {
+			if ( ! is_array( $it ) ) { continue; }
+			$hit = in_array( $it['type'] ?? '', array( 'link', 'tile', 'button' ), true )
+				&& $HUB === ( $it['url'] ?? '' );
+			if ( $hit ) { $changed = true; continue; }
+			if ( 'group' === ( $it['type'] ?? '' ) && isset( $it['children'] ) ) {
+				$it['children'] = $strip( $it['children'] );
+			}
+			$out[] = $it;
+		}
+		return $out;
+	};
+
+	foreach ( array( 'desktop', 'mobile' ) as $region ) {
+		$d[ $region ] = $strip( $d[ $region ] ?? array() );
+	}
+
+	/* Footer: keep the route, rename it. */
+	foreach ( (array) ( $d['footer']['columns'] ?? array() ) as $ci => $col ) {
+		foreach ( (array) ( $col['children'] ?? array() ) as $k => $it ) {
+			if ( 'link' !== ( $it['type'] ?? '' ) || $HUB !== ( $it['url'] ?? '' ) ) { continue; }
+			if ( 'In House Tools' !== ( $it['label'] ?? '' ) ) {
+				$d['footer']['columns'][ $ci ]['children'][ $k ]['label'] = 'In House Tools';
+				$changed = true;
+			}
+		}
+	}
+
+	update_option( TDT_SL_MIGRATED_9, time(), false );
+	if ( $changed ) {
+		update_option( TDT_SL_PREV, $orig, false );
+		update_option( TDT_SL_OPTION, $d, true );
+		if ( function_exists( 'tdt_sl_purge' ) ) { tdt_sl_purge(); }
+	}
+}, 21 );
+
+
+/* ---------------------------------------------- mobile tile row (v10)
+
+   The mobile menu's tile row is a two-column grid. Migration 9 deliberately
+   removed the /free-tools/ tile, which left the row with three cells — the
+   third tile sits alone on its own line and reads as a layout bug. This adds
+   an "AI Models" tile (a top-level section, /ai-models/) directly after the
+   existing tile run, so the user's current order is untouched and the grid
+   fills to 2x2.
+
+   Insert-only, idempotent behind TDT_SL_MIGRATED_10: if a tile/link/button
+   pointing at /ai-models/ already exists (e.g. re-added by hand in the
+   visual editor) nothing is written. The previous value goes to TDT_SL_PREV
+   so "Undo my last save" still works, and the page cache is purged. */
+if ( ! defined( 'TDT_SL_MIGRATED_10' ) ) { define( 'TDT_SL_MIGRATED_10', 'tdt_site_links_migrated_v10' ); }
+add_action( 'init', function () {
+	if ( get_option( TDT_SL_MIGRATED_10 ) ) { return; }
+	$d = get_option( TDT_SL_OPTION );
+	if ( ! is_array( $d ) || empty( $d['v'] ) ) { return; }
+	$orig   = $d;
+	$AI     = '/ai-models/';
+	$mobile = is_array( $d['mobile'] ?? null ) ? $d['mobile'] : array();
+
+	$has       = false;
+	$last_tile = -1;
+	foreach ( $mobile as $i => $it ) {
+		if ( ! is_array( $it ) ) { continue; }
+		$type = (string) ( $it['type'] ?? '' );
+		if ( ! in_array( $type, array( 'tile', 'link', 'button' ), true ) ) { continue; }
+		if ( $AI === ( $it['url'] ?? '' ) ) { $has = true; }
+		if ( 'tile' === $type ) { $last_tile = $i; }
+	}
+
+	update_option( TDT_SL_MIGRATED_10, time(), false );
+	if ( $has ) { return; }
+
+	array_splice(
+		$mobile,
+		$last_tile + 1,
+		0,
+		array( array( 'type' => 'tile', 'label' => 'AI Models', 'url' => $AI ) )
+	);
+	$d['mobile'] = $mobile;
+	update_option( TDT_SL_PREV, $orig, false );
+	update_option( TDT_SL_OPTION, $d, true );
+	if ( function_exists( 'tdt_sl_purge' ) ) { tdt_sl_purge(); }
+}, 22 );
+
+
+/* ---------------------------------- AI Models nav consolidation (v11)
+
+   /ai-models/compare/ and the five modality pages are gone: the hub's type
+   chips and filters do that work now, and all six URLs 301 to the hub
+   (snippet 143). The stored menu was written by v8 and still links to all
+   six, so the header would advertise pages that only redirect. This drops
+   them from every region and nested group, removes headings left with
+   nothing under them, and makes sure the AI Models group opens with a link
+   to the hub itself. Previous value -> TDT_SL_PREV ("Undo my last save"
+   still works); the page cache is purged. */
+if ( ! defined( 'TDT_SL_MIGRATED_11' ) ) { define( 'TDT_SL_MIGRATED_11', 'tdt_site_links_migrated_v11' ); }
+add_action( 'init', function () {
+	if ( get_option( TDT_SL_MIGRATED_11 ) ) { return; }
+	$d = get_option( TDT_SL_OPTION );
+	if ( ! is_array( $d ) || empty( $d['v'] ) ) { return; }
+	$orig    = $d;
+	$changed = false;
+	$HUB     = '/ai-models/';
+	$gone    = array( '/ai-models/compare/', '/ai-models/text/', '/ai-models/image/', '/ai-models/speech/', '/ai-models/music/', '/ai-models/video/' );
+
+	$fix = function ( $items ) use ( $gone, $HUB, &$fix, &$changed ) {
+		$kept = array();
+		foreach ( (array) $items as $it ) {
+			if ( ! is_array( $it ) ) { continue; }
+			$type = (string) ( $it['type'] ?? '' );
+			if ( in_array( $type, array( 'link', 'tile', 'button' ), true )
+				&& in_array( (string) ( $it['url'] ?? '' ), $gone, true ) ) {
+				$changed = true;
+				continue;
+			}
+			if ( 'group' === $type && isset( $it['children'] ) ) {
+				$it['children'] = $fix( $it['children'] );
+				if ( 'aimodels' === ( $it['key'] ?? '' ) ) {
+					$has = false;
+					foreach ( $it['children'] as $c ) {
+						if ( in_array( (string) ( $c['type'] ?? '' ), array( 'link', 'tile', 'button' ), true )
+							&& $HUB === (string) ( $c['url'] ?? '' ) ) { $has = true; break; }
+					}
+					if ( ! $has ) {
+						array_unshift( $it['children'], array( 'type' => 'link', 'label' => 'All models', 'url' => $HUB, 'hi' => true ) );
+						$changed = true;
+					}
+				}
+			}
+			$kept[] = $it;
+		}
+
+		/* A heading is only worth keeping when a link follows it. */
+		$out = array();
+		foreach ( $kept as $i => $it ) {
+			if ( 'heading' === ( $it['type'] ?? '' ) ) {
+				$has = false;
+				for ( $j = $i + 1; $j < count( $kept ); $j++ ) {
+					$t = (string) ( $kept[ $j ]['type'] ?? '' );
+					if ( 'heading' === $t ) { break; }
+					if ( in_array( $t, array( 'link', 'tile', 'button' ), true ) ) { $has = true; break; }
+				}
+				if ( ! $has ) { $changed = true; continue; }
+			}
+			$out[] = $it;
+		}
+		return $out;
+	};
+
+	foreach ( array( 'desktop', 'mobile' ) as $region ) {
+		$d[ $region ] = $fix( $d[ $region ] ?? array() );
+	}
+
+	update_option( TDT_SL_MIGRATED_11, time(), false );
+	if ( $changed ) {
+		update_option( TDT_SL_PREV, $orig, false );
+		update_option( TDT_SL_OPTION, $d, true );
+		if ( function_exists( 'tdt_sl_purge' ) ) { tdt_sl_purge(); }
+	}
+}, 23 );
+
+
+/* ------------------------- IA rebuild v12 (approved Oct 2026)
+
+   What was wrong: 7 top-level entries + Newsletter + search + theme (10
+   targets, tight at 1024px). Browse had 14 links, Free Tools 11, Discover
+   was a vague grab-bag, AI lived in 3 places, and For makers mixed makers /
+   advertisers / community / account with Sign in buried last — and when
+   logged in the Account pill rendered INSIDE the For makers dropdown.
+
+   What this does (idempotent behind TDT_SL_MIGRATED_12, PREV backup, purge):
+   - Desktop: All Tools folds into a renamed "Tools" dropdown (first child,
+     highlighted); standalone All Tools link goes. Launch Week moves into a
+     renamed "Community" group (was Discover); standalone Launch Week link
+     goes. AI prompts moves into AI Models (kept as tile + footer route, so
+     no dead end). For makers loses "Your account" + Sign in entirely.
+     A top-level "Sign in" link is added after For makers (renderer tags it
+     data-tdt-signin, so snippet 466 hides it when logged in and shows the
+     top-level Account pill instead).
+   - Mobile: "Tools by discipline" → "Tools", "Explore" → "Community" (+
+     Launch Week if missing), maker groups stripped of account links,
+     standalone Sign in kept (already top-level).
+   Children are carried over from the live option — hand edits are kept. */
+if ( ! defined( 'TDT_SL_MIGRATED_12' ) ) { define( 'TDT_SL_MIGRATED_12', 'tdt_site_links_migrated_v12' ); }
+add_action( 'init', function () {
+	if ( get_option( TDT_SL_MIGRATED_12 ) ) { return; }
+	$d = get_option( TDT_SL_OPTION );
+	if ( ! is_array( $d ) || empty( $d['v'] ) ) { return; }
+	$orig = $d;
+	$changed = false;
+	$L = function ( $label, $url, $hi = false ) {
+		$row = array( 'type' => 'link', 'label' => $label, 'url' => $url );
+		if ( $hi ) { $row['hi'] = true; }
+		return $row;
+	};
+	$H = function ( $label ) { return array( 'type' => 'heading', 'label' => $label ); };
+	$G = function ( $label, $key, $kids, $wide = false ) {
+		$g = array( 'type' => 'group', 'label' => $label, 'key' => $key, 'children' => $kids );
+		if ( $wide ) { $g['wide'] = true; }
+		return $g;
+	};
+	$find_group = function ( $items, $key ) {
+		foreach ( (array) $items as $it ) {
+			if ( 'group' === ( $it['type'] ?? '' ) && $key === ( $it['key'] ?? '' ) ) { return $it; }
+		}
+		return null;
+	};
+	$has_url = function ( $items, $url ) {
+		foreach ( (array) $items as $it ) {
+			if ( in_array( $it['type'] ?? '', array( 'link', 'tile', 'button' ), true ) && $url === ( $it['url'] ?? '' ) ) { return true; }
+		}
+		return false;
+	};
+	$strip_urls = function ( $items, $urls ) {
+		return array_values( array_filter( (array) $items, function ( $c ) use ( $urls ) {
+			return ! ( in_array( $c['type'] ?? '', array( 'link', 'tile', 'button' ), true ) && in_array( $c['url'] ?? '', $urls, true ) );
+		} ) );
+	};
+	/* Drop trailing headings left with no link under them. */
+	$tidy_headings = function ( $items ) {
+		$kept = array_values( (array) $items );
+		$out = array();
+		foreach ( $kept as $i => $it ) {
+			if ( 'heading' === ( $it['type'] ?? '' ) ) {
+				$has = false;
+				for ( $j = $i + 1; $j < count( $kept ); $j++ ) {
+					$t = (string) ( $kept[ $j ]['type'] ?? '' );
+					if ( 'heading' === $t ) { break; }
+					if ( in_array( $t, array( 'link', 'tile', 'button' ), true ) ) { $has = true; break; }
+				}
+				if ( ! $has ) { continue; }
+			}
+			$out[] = $it;
+		}
+		return $out;
+	};
+
+	/* ---------- desktop ---------- */
+	$d_browse = $find_group( $d['desktop'] ?? array(), 'disciplines' );
+	$d_ai     = $find_group( $d['desktop'] ?? array(), 'aimodels' );
+	$d_free   = $find_group( $d['desktop'] ?? array(), 'freetools' );
+	$d_disc   = $find_group( $d['desktop'] ?? array(), 'discover' );
+	$d_submit = $find_group( $d['desktop'] ?? array(), 'submit' );
+	if ( $d_browse && $d_ai && $d_free && $d_disc && $d_submit ) {
+		/* Tools: Browse children + All tools on top (dedupe). */
+		$tools_kids = $strip_urls( $d_browse['children'] ?? array(), array( '/tools/', '/ai-models/' ) );
+		array_unshift( $tools_kids, $L( 'All tools', '/tools/', true ) );
+		$tools = $G( 'Tools', 'disciplines', $tools_kids, false );
+
+		/* AI: keep, add AI prompts if missing. */
+		$ai_kids = (array) ( $d_ai['children'] ?? array() );
+		if ( ! $has_url( $ai_kids, '/prompts/' ) ) { $ai_kids[] = $L( 'AI prompts', '/prompts/' ); $changed = true; }
+		$d_ai['children'] = $ai_kids;
+
+		/* Community: Discover minus prompts, plus Launch Week. */
+		$com_kids = $strip_urls( $d_disc['children'] ?? array(), array( '/prompts/' ) );
+		if ( ! $has_url( $com_kids, '/launch-week/' ) ) { $com_kids[] = $L( 'Launch Week', '/launch-week/' ); }
+		$community = $G( 'Community', 'discover', $com_kids, false );
+
+		/* For makers: strip every account route + its heading. */
+		$mk_kids = array();
+		foreach ( (array) ( $d_submit['children'] ?? array() ) as $c ) {
+			$u = (string) ( $c['url'] ?? '' );
+			$lab = strtolower( trim( (string) ( $c['label'] ?? '' ) ) );
+			if ( in_array( $c['type'] ?? '', array( 'link', 'tile', 'button' ), true )
+				&& ( false !== strpos( $u, '/account' ) || false !== strpos( $u, '/manage-listing' ) ) ) { $changed = true; continue; }
+			if ( 'heading' === ( $c['type'] ?? '' ) && 'your account' === $lab ) { $changed = true; continue; }
+			$mk_kids[] = $c;
+		}
+		$mk_kids = $tidy_headings( $mk_kids );
+		$makers = $G( 'For makers', 'submit', $mk_kids, false );
+
+		/* Keep Newsletter / other buttons, drop standalone All Tools + Launch Week links. */
+		$buttons = array();
+		foreach ( (array) ( $d['desktop'] ?? array() ) as $it ) {
+			if ( 'button' === ( $it['type'] ?? '' ) ) { $buttons[] = $it; }
+		}
+		if ( ! $buttons ) { $buttons[] = array( 'type' => 'button', 'label' => 'Newsletter', 'url' => '/newsletter/' ); }
+
+		$d['desktop'] = array_merge(
+			array( $tools, $d_ai, $d_free, $community, $makers, $L( 'Sign in', '/account/' ) ),
+			$buttons
+		);
+		$changed = true;
+	}
+
+	/* ---------- mobile ---------- */
+	foreach ( (array) ( $d['mobile'] ?? array() ) as $i => $it ) {
+		if ( 'group' !== ( $it['type'] ?? '' ) ) { continue; }
+		$key = $it['key'] ?? '';
+		if ( 'browse' === $key && 'Tools' !== ( $it['label'] ?? '' ) ) { $d['mobile'][ $i ]['label'] = 'Tools'; $changed = true; }
+		if ( 'discover' === $key ) {
+			if ( 'Community' !== ( $it['label'] ?? '' ) ) { $d['mobile'][ $i ]['label'] = 'Community'; $changed = true; }
+			$kids = (array) ( $it['children'] ?? array() );
+			if ( ! $has_url( $kids, '/launch-week/' ) ) { $kids[] = $L( 'Launch Week', '/launch-week/' ); $d['mobile'][ $i ]['children'] = $kids; $changed = true; }
+		}
+		if ( in_array( $key, array( 'makers', 'submit' ), true ) ) {
+			$kids = array();
+			foreach ( (array) ( $it['children'] ?? array() ) as $c ) {
+				$u = (string) ( $c['url'] ?? '' );
+				$lab = strtolower( trim( (string) ( $c['label'] ?? '' ) ) );
+				if ( in_array( $c['type'] ?? '', array( 'link', 'tile', 'button' ), true )
+					&& ( false !== strpos( $u, '/account' ) || false !== strpos( $u, '/manage-listing' ) ) ) { $changed = true; continue; }
+				if ( 'heading' === ( $c['type'] ?? '' ) && 'your account' === $lab ) { $changed = true; continue; }
+				$kids[] = $c;
+			}
+			$d['mobile'][ $i ]['children'] = $tidy_headings( $kids );
+		}
+	}
+	/* Mobile standalone Sign in must exist (already top-level, not a submenu). */
+	$mob_has_signin = false;
+	foreach ( (array) ( $d['mobile'] ?? array() ) as $it ) {
+		if ( in_array( $it['type'] ?? '', array( 'link', 'tile', 'button' ), true ) && false !== strpos( (string) ( $it['url'] ?? '' ), '/account' ) ) { $mob_has_signin = true; break; }
+	}
+	if ( ! $mob_has_signin ) {
+		$at = count( $d['mobile'] ?? array() );
+		foreach ( (array) ( $d['mobile'] ?? array() ) as $i => $it ) {
+			if ( 'button' === ( $it['type'] ?? '' ) ) { $at = $i; break; }
+		}
+		$mob = (array) ( $d['mobile'] ?? array() );
+		array_splice( $mob, $at, 0, array( $L( 'Sign in', '/account/' ) ) );
+		$d['mobile'] = $mob;
+		$changed = true;
+	}
+
+	update_option( TDT_SL_MIGRATED_12, time(), false );
+	if ( $changed ) {
+		update_option( TDT_SL_PREV, $orig, false );
+		update_option( TDT_SL_OPTION, $d, true );
+		if ( function_exists( 'tdt_sl_purge' ) ) { tdt_sl_purge(); }
+	}
+}, 24 );
+
+/* The suggest-a-tool footer link (14 Dec 2026) lives in tdt_sl_get() at
+   render time, behind the tdt_site_links_migrated_v13 flag — same reason
+   as the label fix above: init callbacks from this snippet don't run. */
 
 
 /* ------------------------------------------------------------ sanitising */
@@ -850,6 +1260,12 @@ function tdt_sl_a( $it, $attrs = '' ) {
 	if ( ! empty( $it['hi'] ) ) { $attrs = tdt_sl_with_class( $attrs, 'tdt-nav-hi' ); }
 	if ( $exact || $section ) { $attrs = tdt_sl_with_class( $attrs, 'is-current' ); }
 	if ( $exact ) { $attrs .= ' aria-current="page"'; }
+	/* Sign-in links hide the moment the logged-in cookie stamps <html>
+	   (snippet 466 CSS), so logged-in visitors see the top-level Account
+	   pill instead — no flash, no duplicate. */
+	if ( false !== strpos( (string) $url, '/account' ) || false !== strpos( (string) $url, '/manage-listing' ) ) {
+		$attrs .= ' data-tdt-signin';
+	}
 	return '<a' . $attrs . ' href="' . esc_url( $url ) . '">'
 		. esc_html( $it['label'] ) . tdt_sl_badge_html( $it ) . '</a>';
 }
@@ -874,10 +1290,20 @@ function tdt_sl_group_has_current( $it ) {
 	return false;
 }
 
+/* The MCP plugin also appends its link to headers without a site-links
+   region. Its class marks this menu entry as already rendered. */
+function tdt_sl_mcp_link() {
+	if ( ! shortcode_exists( 'tdt_mcp' ) ) { return ''; }
+	return '<a class="tdt-mcp-nav" href="' . esc_url( home_url( '/mcp/' ) ) . '">MCP</a>';
+}
+
 function tdt_sl_render_desktop( $items ) {
 	$chev   = '<svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true"><path d="M1 1L4.5 5L8 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-	$search = '<button type="button" class="tdt-search-toggle" aria-label="Search" title="Search (press /)"' . "\n" .
-		'              aria-expanded="false" aria-controls="tdt-search-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>';
+	/* Reference-UI (10 Oct 2026): the toggle doubles as the search field —
+	   icon + placeholder + Ctrl-K hint on wide screens (CSS), icon only
+	   below. Classes/ids/aria stay identical so the panel JS keeps working. */
+	$search = '<button type="button" class="tdt-search-toggle" aria-label="Search tools, prompts and articles" title="Search (press /)"' . "\n" .
+		'              aria-expanded="false" aria-controls="tdt-search-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><span class="tdt-search-toggle__ph" aria-hidden="true">Search tools, prompts and articles…</span><kbd aria-hidden="true">Ctrl K</kbd></button>';
 	$theme  = '<button type="button" class="tdt-theme" aria-label="Switch to dark theme" title="Switch theme"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>';
 
 	// The dropdown nearest the right edge opens right-aligned so it cannot run
@@ -889,13 +1315,17 @@ function tdt_sl_render_desktop( $items ) {
 	}
 
 	$i6  = "\n      ";
-	$out = '';
-	$searched = false;
+	/* Reference-UI: search sits right after the logo (first in the row),
+	   then groups/links, then CTA buttons, theme toggle and account avatar. */
+	$out = $i6 . $search;
+	$has_submit = false;
 	foreach ( $items as $i => $it ) {
 		if ( 'button' === $it['type'] ) {
-			if ( ! $searched ) { $out .= $i6 . $search; $searched = true; }
+			if ( '/submit-tool' === tdt_sl_rel_path( $it['url'] ?? '' ) ) { $has_submit = true; }
 			$out .= $i6 . tdt_sl_a( $it, ' class="tdt-cta"' );
 		} elseif ( 'link' === $it['type'] ) {
+			/* Desktop sign-in lives on the avatar now; mobile keeps its link. */
+			if ( '/account' === tdt_sl_rel_path( $it['url'] ?? '' ) ) { continue; }
 			$out .= $i6 . tdt_sl_a( $it );
 		} elseif ( 'group' === $it['type'] ) {
 			$k     = esc_attr( $it['key'] );
@@ -916,8 +1346,15 @@ function tdt_sl_render_desktop( $items ) {
 			$out .= $i6 . '  </div>' . $i6 . '</div>';
 		}
 	}
-	if ( ! $searched ) { $out .= $i6 . $search; }
-	return '<!-- tdt-site-links -->' . $out . $i6 . $theme . "\n";
+	/* Reference-UI: standalone Submit Tool button unless the saved menu
+	   already has one (dedup keeps the visual editor authoritative). */
+	if ( ! $has_submit ) {
+		$out .= $i6 . tdt_sl_a( array( 'label' => 'Submit Tool', 'url' => '/submit-tool/' ), ' class="tdt-cta"' );
+	}
+	/* Reference-UI: account avatar closes the header row (covers desktop
+	   sign-in; mobile keeps its own Sign in link). Plain <a>, no JS. */
+	$avatar = '<a class="tdt-avatar" href="/account/" aria-label="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.4 4-5 7-5s5.8 1.6 7 5"/></svg></a>';
+	return '<!-- tdt-site-links -->' . $out . $i6 . $theme . $i6 . $avatar . $i6 . tdt_sl_mcp_link() . "\n";
 }
 
 function tdt_sl_render_mobile( $items ) {
@@ -954,7 +1391,7 @@ function tdt_sl_render_mobile( $items ) {
 		. $i4 . '  <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>'
 		. $i4 . '  <span class="tdt-theme__label">Dark mode</span>'
 		. $i4 . '</button>';
-	return '<!-- tdt-site-links -->' . $out . $theme . "\n";
+	return '<!-- tdt-site-links -->' . $out . $theme . $i4 . tdt_sl_mcp_link() . "\n";
 }
 
 function tdt_sl_render_footer( $f ) {
@@ -1532,3 +1969,36 @@ function tdt_sl_admin_page() {
 	</script>
 	<?php
 }
+
+/**
+ * Journey v2: add "Suggest a tool" to the "Get listed" dropdown group.
+ * One-shot, flag-gated; never touches the intentional top-level CTA.
+ */
+add_action( 'init', function () {
+	if ( ! function_exists( 'tdt_journey_flag' ) || ! tdt_journey_flag( 'three_step_form' ) ) { return; }
+	if ( get_option( 'tdt_journey_nav_v1' ) ) { return; }
+	$d = get_option( TDT_SL_OPTION );
+	if ( ! is_array( $d ) || empty( $d['v'] ) ) { return; }
+	$changed = false;
+	foreach ( array( 'desktop' => 'submit', 'mobile' => 'makers' ) as $surface => $key ) {
+		if ( ! isset( $d[ $surface ] ) || ! is_array( $d[ $surface ] ) ) { continue; }
+		foreach ( $d[ $surface ] as $i => $it ) {
+			if ( 'group' !== ( $it['type'] ?? '' ) || $key !== ( $it['key'] ?? '' ) ) { continue; }
+			$kids = (array) ( $it['children'] ?? array() );
+			foreach ( $kids as $kid ) {
+				if ( '/suggest-tool/' === ( $kid['url'] ?? '' ) ) { continue 2; }
+			}
+			$new = array();
+			foreach ( $kids as $kid ) {
+				$new[] = $kid;
+				if ( '/submit-tool/' === ( $kid['url'] ?? '' ) ) {
+					$new[] = array( 'type' => 'link', 'label' => 'Suggest a tool', 'url' => '/suggest-tool/' );
+				}
+			}
+			$d[ $surface ][ $i ]['children'] = $new;
+			$changed = true;
+		}
+	}
+	if ( $changed ) { update_option( TDT_SL_OPTION, $d, false ); }
+	update_option( 'tdt_journey_nav_v1', time(), false );
+}, 20 );

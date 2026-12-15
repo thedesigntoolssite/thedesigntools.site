@@ -9,13 +9,13 @@ Last updated: 2026-12-15.
 - [x] Create branch `feature/journey-v2` (created from pre-existing dirty `audit/advertising-fixes`; only Journey-v2 files will be committed)
 - [x] Baseline: six existing suites run and recorded in `docs/journey/BASELINE.txt` — all PASS
 - [x] Check `scripts-wp/live_snippets_export_20261215/` — **absent**. Per continuation Part 1, continue and produce `deploy/patches/<snippet>.patch` marked `NOT VERIFIED AGAINST LIVE`
-- [ ] Set up docs skeleton (COPY.md, DECISIONS.md, BLOCKERS.md, TEST-MATRIX.md)
-- [ ] Verify B2 sub-items (claim flow behaviour, Report widget page URL) and B5 read-only check
-- [ ] Phase 1: linkage, receipt, timing constant, relationship, signed prefill, correction links, compare reroute, cron daily, tests
-- [ ] Phase 2: entry cards, disclosure/eligibility, 3-step form, shared renderer + preview, entry-card/nav changes, page-copy script diff, tests
-- [ ] Phase 3: fit check, checkout resume, status tracker, paid/live timestamps, tests
-- [ ] Phase 4: TDT Admin Pipeline, settings screen, dashboard summary, funnel, audit log, tests
-- [ ] Phase 5: i18n helper, string migration, language capture, translator CSV, tests
+- [x] Docs skeleton (COPY.md, DECISIONS.md, BLOCKERS.md, TEST-MATRIX.md)
+- [x] B2/B5 read-only verifications: Report widget records same-site page URL; claim flow works signed-out via one-time link/code and shows sign-in when claimed; three maker destinations reported
+- [x] Phase 1: linkage, receipt, timing, relationship, signed prefill, corrections, compare reroute, daily cron, tests (committed)
+- [x] Phase 2: entry cards, disclosure/eligibility, 3-step form, shared renderer + preview, nav, page-copy script diff, tests
+- [x] Phase 3: fit check, checkout resume, status tracker, paid/live timestamps, tests
+- [ ] Phase 4: TDT Admin Pipeline, settings screen, dashboard summary, funnel, audit log, tests (in progress)
+- [ ] Phase 5: i18n helper (delivered), call-site migration + language capture still to integrate
 - [ ] Test program: unit/offline, integration, E2E, admin E2E, security, performance, regression — honest PASS/FAIL/NOT RUN
 - [ ] Deploy kit (`deploy/DEPLOY.md`, patches, smoke script) and `FINAL-REPORT.md`
 

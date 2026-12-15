@@ -748,6 +748,18 @@ add_shortcode( 'tdt_suggest_tool_form', function () {
 
 	ob_start(); ?>
 	<div class="tdt-sg-section">
+	<?php if ( function_exists( 'tdt_journey_flag' ) && tdt_journey_flag( 'three_step_form' ) ) : ?>
+	<nav class="tdt-journey-entries" aria-label="Choose how to proceed">
+		<div class="tdt-journey-entry is-current" aria-current="step">
+			<strong>Not sure it fits? Suggest it (free)</strong>
+			<span>We check it against our curation standards and email the decision. Nothing is created or paid.</span>
+		</div>
+		<a class="tdt-journey-entry" href="<?php echo esc_url( home_url( '/submit-tool/' ) ); ?>">
+			<strong>Ready? Publish for $1.99</strong>
+			<span>Pay once, we write the page and email the live link. You can preview before paying.</span>
+		</a>
+	</nav>
+	<?php endif; ?>
 	<form class="tdt-form tdt-sg-form" id="tdt-suggest-form" novalidate>
 		<div class="tdt-form-group">
 			<label for="sg-name">Tool name <span class="req">*</span></label>
