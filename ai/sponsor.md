@@ -17,8 +17,8 @@ Contact: hello@thedesigntools.site. Advertise page + inquiry form: https://thede
 | Design tool pricing | List prices for every tool in the directory side by side, free tiers marked, checked by hand | https://thedesigntools.site/en/design-tool-pricing/ |
 | AI models | AI models for image, video, speech, music and text with live API pricing, plus open-weight models to self-host | https://thedesigntools.site/en/ai-models/ |
 | AI prompts (122+) | Free one-click-copy prompts | https://thedesigntools.site/en/prompts/ |
-| Inspiration (89 images) | Visitor-submitted gallery of design trends by discipline, hand-reviewed | https://thedesigntools.site/en/inspiration/ |
-| Design jobs (1248 open) | Design, architecture, industrial design and creative job openings, updated daily; apply on the original listing | https://thedesigntools.site/en/jobs/ |
+| Inspiration (88 images) | Visitor-submitted gallery of design trends by discipline, hand-reviewed | https://thedesigntools.site/en/inspiration/ |
+| Design jobs (1154 open) | Design, architecture, industrial design and creative job openings, updated daily; apply on the original listing | https://thedesigntools.site/en/jobs/ |
 | Deals | Genuinely free tools, trials, student and partner discounts, with free-tier limits spelled out (partners: Fiverr, Hostinger, UXCel) | https://thedesigntools.site/en/deals/ |
 | Launch Week | Weekly board of new design tools, Monday to Sunday. Visitors vote, votes alone set the order, and paid listings are labelled and never boosted. Makers book a week for free | https://thedesigntools.site/en/launch-week/ |
 | Launch guides for tool makers | Where to launch a design tool and in what order: plugin marketplaces, Launch Week, Product Hunt and 20+ other launch sites compared with prices, plus a Figma plugin launch checklist | https://thedesigntools.site/en/launch-your-design-tool/ |

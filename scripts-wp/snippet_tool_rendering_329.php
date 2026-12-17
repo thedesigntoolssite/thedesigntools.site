@@ -291,7 +291,7 @@ add_shortcode( 'toools_hero', function () {
 	<div class="tdt-hero-wrap">
 	<div class="tdt-hero tdt-hero--toools">
 		<div class="tdt-hero-copy">
-			<span class="tdt-pill tdt-pill--live"><span class="tdt-pill__dot"></span><?php echo (int) $n; ?>+ tools, reviewed by hand</span>
+			<span class="tdt-pill tdt-pill--live"><span class="tdt-pill__dot"></span><?php echo (int) $n; ?> design tools</span>
 			<h1>Every tool.<br>Every discipline.<br>One place.</h1>
 			<p class="tdt-hero-lede">A hand-curated directory for product, graphic and industrial designers, architects and creative directors — every tool reviewed honestly, with its drawbacks, not just its strengths.</p>
 			<div class="tdt-hero-ctas">

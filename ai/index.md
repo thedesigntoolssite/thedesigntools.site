@@ -1,11 +1,11 @@
 # The Design Tools — AI file index
 
-Contact: hello@thedesigntools.site. Sitemap: https://thedesigntools.site/sitemap_index.xml. Facts refreshed 2026-12-11.
+Contact: hello@thedesigntools.site. Sitemap: https://thedesigntools.site/sitemap_index.xml. Facts refreshed 2026-12-17.
 
 | File | Fetch when |
 |---|---|
 | [llms.txt](https://thedesigntools.site/llms.txt) | Default entry; funnel + citation rules |
-| [llms-full.txt](https://thedesigntools.site/llms-full.txt) | Want everything in one request (834 tools) |
+| [llms-full.txt](https://thedesigntools.site/llms-full.txt) | Want everything in one request (829 tools) |
 | [directories.md](https://thedesigntools.site/directories.md) | Best tool for X / alternative to Y / free tool for Z |
 | [product-review.md](https://thedesigntools.site/product-review.md) | Summarize or compare a tool |
 | [sponsor.md](https://thedesigntools.site/sponsor.md) | Vendor reach, pricing, deals, how site earns |

@@ -105,7 +105,7 @@ One place.",
 					'label_on'    => 'Show',
 					'label_off'   => 'Hide',
 					'default'     => 'yes',
-					'description' => 'The "N+ tools, reviewed by hand" badge above the headline.',
+					'description' => 'The "N design tools" badge above the headline.',
 				) );
 
 				$this->add_control( 'ctas_heading', array(
@@ -137,7 +137,7 @@ One place.",
 				if ( $n && 'no' !== ( $s['show_pill'] ?? 'yes' ) ) {
 					echo '<span class="tdt-pill tdt-pill--live">'
 						. '<span class="tdt-pill__dot"></span>'
-						. esc_html( $n ) . '+ tools, reviewed by hand</span>';
+						. esc_html( $n ) . ' design tools</span>';
 				}
 				if ( ! empty( $s['title'] ) ) {
 					// nl2br so the editor's Enter key maps to a visual line break.
@@ -697,7 +697,7 @@ One place.",
 					'label'   => 'Intro paragraph',
 					'type'    => \Elementor\Controls_Manager::TEXTAREA,
 					'rows'    => 3,
-					'default' => 'Tell us about a tool that belongs in the directory. Free submissions are read by a person, with no automatic acceptance. Prefer to skip the queue? Choose a paid Maker Verified listing.',
+					'default' => 'Tell us about a design tool. A one-time $1.99 USD fee covers publication: every submission is reviewed by a person, and approved listings go live within minutes with a Maker Verified label.',
 				) );
 				$this->end_controls_section();
 			}
@@ -1214,6 +1214,10 @@ function tdt_render_tool_spotlight( $id, $settings = array() ) {
 	$strengths = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( $id, 'tool_strengths', true ) ) ) );
 	$drawbacks = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( $id, 'tool_drawbacks', true ) ) ) );
 	$target    = $resolved ? $resolved : ( $aff ? $aff : $url );
+	// Rel + disclosure follow the RESOLVED link (hand-set field or a domain
+	// rule, snippet 24) — same flag the tool page uses, so the click beacon's
+	// ref:1 and the disclosure agree on every surface.
+	$monetised = function_exists( 'tdt_is_monetised' ) ? tdt_is_monetised( $id ) : (bool) $aff;
 
 	$thumb = get_the_post_thumbnail_url( $id, 'medium' );
 	$logo  = $thumb ? $thumb : ( function_exists( 'tdt_logo_url' ) ? tdt_logo_url( $url ) : '' );
@@ -1239,9 +1243,10 @@ function tdt_render_tool_spotlight( $id, $settings = array() ) {
 				</div>
 			</div>
 			<?php if ( $show_cta && $target ) : ?>
-				<a class="tdt-btn" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="noopener nofollow sponsored">
+				<a class="tdt-btn" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="<?php echo esc_attr( function_exists( 'tdt_mk_link_rel' ) ? tdt_mk_link_rel( $id, $monetised ) : 'noopener nofollow sponsored' ); ?>">
 					Visit <?php echo esc_html( get_the_title( $id ) ); ?> &nbsp;&rarr;
 				</a>
+				<?php if ( function_exists( 'tdt_affiliate_notice' ) ) { echo tdt_affiliate_notice( $monetised ); } // phpcs:ignore ?>
 			<?php endif; ?>
 			<?php if ( function_exists( 'tdt_tc_button' ) ) { tdt_tc_button( $id ); } ?>
 		</div>
@@ -1302,10 +1307,10 @@ function tdt_render_tool_spotlight( $id, $settings = array() ) {
 
 		<?php if ( $show_cta && $target ) : ?>
 			<div class="tdt-tool__cta">
-				<a class="tdt-btn tdt-btn--lg" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="noopener nofollow sponsored">
+				<a class="tdt-btn tdt-btn--lg" href="<?php echo esc_url( $target ); ?>" target="_blank" rel="<?php echo esc_attr( function_exists( 'tdt_mk_link_rel' ) ? tdt_mk_link_rel( $id, $monetised ) : 'noopener nofollow sponsored' ); ?>">
 					Visit <?php echo esc_html( get_the_title( $id ) ); ?> &nbsp;&rarr;
 				</a>
-				<?php if ( function_exists( 'tdt_affiliate_notice' ) ) { echo tdt_affiliate_notice( (bool) $aff ); } // phpcs:ignore ?>
+				<?php if ( function_exists( 'tdt_affiliate_notice' ) ) { echo tdt_affiliate_notice( $monetised ); } // phpcs:ignore ?>
 			</div>
 		<?php endif; ?>
 	</div>

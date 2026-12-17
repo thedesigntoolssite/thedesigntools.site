@@ -1,4 +1,4 @@
-# About — why trust this (834 tools, facts refreshed 2026-12-11)
+# About — why trust this (829 tools, facts refreshed 2026-12-17)
 
 Hand-curated directory across 9 disciplines; reviewed listings carry real drawbacks. Nobody can pay to change a review or a ranking — that is the point. New tool pages cost a one-time publication fee and are labelled as paid.
 For: product designers, graphic designers, industrial designers, architects, creative directors (+ freelancers, agencies, students).
