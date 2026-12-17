@@ -1,0 +1,70 @@
+name: Design tool request
+description: Ask for a design tool that does not exist yet — mirrored to the Design Tools Requests board.
+title: "[Request] "
+labels: ["board-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping us understand what designers actually need.
+
+        **Use this form for tools that do not exist yet.** If the tool exists but
+        is missing from the directory, use the free [tool suggestion form](https://thedesigntools.site/suggest-tool/) instead.
+
+        A request is a wish, not a promise that anyone will build it. Requests
+        are published on the [public board](https://thedesigntools.site/design-tools-requests/)
+        once a maintainer adds the `board-request` label.
+
+  - type: input
+    id: title
+    attributes:
+      label: Short title
+      description: What is missing? (The issue title is used as the board title.)
+      placeholder: Offline design token sync for Figma
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and why is it hard today?
+      placeholder: When the team works offline, tokens drift out of sync for days…
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What would a good tool do? Optional, but it helps developers.
+    validations:
+      required: false
+
+  - type: input
+    id: software
+    attributes:
+      label: Affected software
+      description: Comma-separated products this would work with or replace.
+      placeholder: Figma, Adobe XD, Penpot
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Links to discussions, docs or examples, one per line or comma-separated.
+      placeholder: https://example.com/discussion
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the public board and the directory first.
+          required: true
+        - label: I understand this is a request, not a commitment that it will be built.
+          required: true

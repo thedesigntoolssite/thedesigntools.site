@@ -35,6 +35,18 @@ Notion, which covers the same ground more briefly.
 
 ---
 
+## Three ways a tool request enters the site
+
+| Where a visitor starts | Where it lands | Who acts on it |
+|---|---|---|
+| **`/suggest-tool/`** (snippet 568) — "I know a tool that exists" | Private `tdt_suggestion` queue → TDT Dashboard "Tool suggestions" block | Owner approves (emails the $1.99 listing link) or rejects with a reason. From each queue row, **Send to Requests board** hands a missing tool over. |
+| **`/design-tools-requests/`** — "this tool does not exist yet" | Public `tdt_request` board + moderation queue | Community votes/comments; verified developers declare what they are building. |
+| **GitHub issue form** — [open one](https://github.com/thedesigntoolssite/thedesigntools.site/issues/new/choose) and pick "Design tool request" | When a maintainer adds `board-request`, the workflow mirrors it through the public API to the board and comments with the link | Same moderation as any board request; no secrets in the repo. |
+
+There is also an **internal form** in wp-admin: **Design Requests → New request (internal)** (`manage_options` only), for seeding a request on a designer's behalf. All three entry points are linked from the TDT Dashboard.
+
+---
+
 ## What's in this repository
 
 This repo holds **documentation and reference copies** — not the running site.

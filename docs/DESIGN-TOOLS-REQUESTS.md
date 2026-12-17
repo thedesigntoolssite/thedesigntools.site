@@ -136,14 +136,27 @@ Defence in depth, following the bug-report and tool-suggestion snippets:
 
 ---
 
-## 5. Tests
+## 5. Connected entry points (how this links to the rest of the site)
+
+| Entry | Where it goes today | The link added here |
+|---|---|---|
+| `/suggest-tool/` free form (snippet 568, private CPT `tdt_suggestion`) | Owner's **Tool Suggestions** queue + TDT Dashboard block. Approving sends the paid-listing email; it never creates a listing. | A note at the bottom of `/suggest-tool/` points "can't find the tool at all?" readers to the Requests board. Each suggestion row in wp-admin gets **Send to Requests board** (idempotent, `manage_options` + per-record nonce) which creates an approved request and stores the link both ways. |
+| `/design-tools-requests/` public board | `tdt_request`, community votes/comments, developer commitments | The submit form points back to `/suggest-tool/` for tools that already exist. |
+| GitHub issue form `.github/ISSUE_TEMPLATE/design-tool-request.yml` | A maintainer adds the `board-request` label | `.github/workflows/requests-from-issues.yml` submits it through the **public** REST API (GET `/token` → POST `/submit`), then comments on the issue with the board link. No secret or token is stored in the repo, and double-mirroring is guarded by a hidden marker comment. |
+| wp-admin **Design Requests → New request (internal)** | Creates an approved `tdt_request` directly | `manage_options` + nonce; for seeding a request on a designer's behalf. Linked from the dashboard notice and finder. |
+
+The TDT Dashboard `tdt_dash_tasks` finder now has four entries (board, review queue, internal form, tool suggestions), and the dashboard home shows a live one-line summary with all four links. Everything degrades gracefully when snippet 568 or 341 is inactive — the CPT checks and `function_exists()` guards mean no fatal errors.
+
+---
+
+## 6. Tests
 
 `scripts-wp/test_requests.php` is an offline harness — WordPress function stubs,
 no network or database. It runs the actual snippet body.
 
 ```
 php -l <wrapped snippet>                       # PHP syntax
-php scripts-wp/test_requests.php all           # 53 assertions, exit 1 on FAIL
+php scripts-wp/test_requests.php all           # 64 assertions, exit 1 on FAIL
 php scripts-wp/test_requests.php dump_js_raw   # JS source for a browser syntax check
 ```
 
@@ -152,14 +165,16 @@ dropping), duplicate detection inputs, token issue/use/reuse/forgery/expiry,
 vote dedup and state gating, comment moderation, developer registration and
 verification, signed-cookie session, commitment upsert and state transitions,
 opportunity scoring, list/search/export, render guards (no inline script),
-CSS/JS placement, origin/JSON guards, and admin capability denial.
+CSS/JS placement, origin/JSON guards, admin capability denial, suggestion →
+request hand-off (including idempotency), cross-links, dashboard finder and
+summary, and the internal form's capability and fields.
 
 The JS was additionally parsed by Chromium's engine (`new Function(...)`) with
 no syntax errors.
 
 ---
 
-## 6. Deployment (not done — requires approval)
+## 7. Deployment (not done — requires approval)
 
 ```
 python3 scripts-wp/deploy_new_snippet.py \
@@ -176,7 +191,7 @@ from a logged-out browser window and moderate it from wp-admin.
 
 ---
 
-## 7. Remaining tasks / deliberate scope cuts
+## 8. Remaining tasks / deliberate scope cuts
 
 - **Email templates** are plain text; they could be moved into the editable
   content system later.
@@ -190,3 +205,9 @@ from a logged-out browser window and moderate it from wp-admin.
 - **No gamification or email digests** yet — the board is the single source.
 - An owner settings screen for thresholds (`vote_limit`, `auto_publish`,
   `show_scores`) is not built; values are filterable via `tdt_req_cfg`.
+- GitHub mirroring is deliberately **maintainer-triggered** (`board-request`
+  label) rather than automatic on every new issue, so the public API cannot be
+  used as a drive-by posting channel from GitHub.
+- The TDT Dashboard integration is a finder entry plus a plain summary line;
+  adding a native card inside snippet 341 would require editing that snippet,
+  which was intentionally left untouched.

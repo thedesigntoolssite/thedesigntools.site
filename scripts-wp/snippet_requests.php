@@ -1106,7 +1106,8 @@ add_shortcode( 'tdt_requests_board', function () {
 
 				<section class="tdt-req__panel" id="tdt-req-submit-panel">
 					<h3>Request a design tool</h3>
-					<p class="tdt-req__small">Two minutes. We check duplicates and obvious spam before a request goes live.</p>
+					<p class="tdt-req__small">Two minutes. We check duplicates and obvious spam before a request goes live.
+					Looking for a tool that already exists? <a href="<?php echo esc_url( home_url( '/suggest-tool/' ) ); ?>">Suggest it instead</a>.</p>
 					<form class="tdt-req__form" id="tdt-req-form" novalidate>
 						<label>Title <span class="tdt-req__req">*</span><input type="text" name="title" maxlength="120" required placeholder="What is missing?"></label>
 						<label>The problem <span class="tdt-req__req">*</span><textarea name="problem" rows="3" maxlength="3000" required placeholder="What are you trying to do and why is it hard today?"></textarea></label>
@@ -1489,13 +1490,188 @@ add_action( 'admin_post_tdt_req_decide', function () {
 	exit;
 } );
 
+/* =========================================== linked internal workflows ===== */
+
+/**
+ * Turn a free /suggest-tool/ lead (snippet 568, CPT tdt_suggestion) into a
+ * board request. The two queues stay separate: a suggestion is a lead about a
+ * tool that EXISTS; a request is a wish for something that does not. This is a
+ * deliberate hand-off for the "I can't find a tool for this" case.
+ */
+function tdt_req_from_suggestion( $suggestion_id ) {
+	$suggestion_id = (int) $suggestion_id;
+	$post = get_post( $suggestion_id );
+	if ( ! $post || 'tdt_suggestion' !== $post->post_type ) {
+		return new WP_Error( 'not_suggestion', 'That is not a tool suggestion.' );
+	}
+	$existing = (int) get_post_meta( $suggestion_id, '_tdt_sg_request_id', true );
+	if ( $existing && TDT_REQ_CPT === get_post_type( $existing ) ) {
+		return $existing; // idempotent — a second click does nothing
+	}
+	$get = function ( $k ) use ( $suggestion_id ) { return trim( (string) get_post_meta( $suggestion_id, '_tdt_sg_' . $k, true ) ); };
+	$name = $get( 'name' ) ?: get_the_title( $suggestion_id );
+	$url  = tdt_req_clean_url( $get( 'url' ) );
+	$desc = $get( 'desc' );
+	$cat  = sanitize_key( $get( 'category' ) );
+	if ( ! isset( tdt_req_categories()[ $cat ] ) ) { $cat = ''; }
+	$data = array(
+		'title' => mb_substr( $name, 0, 120 ),
+		'problem' => mb_substr( $desc ?: 'Requested from a /suggest-tool/ lead: ' . $name, 0, 3000 ),
+		'solution' => $url ? 'An existing tool: ' . $url : '',
+		'category' => $cat,
+		'software' => array(),
+		'references' => $url ? array( $url ) : array(),
+		'name' => $get( 'submitter' ),
+		'email' => sanitize_email( $get( 'email' ) ),
+	);
+	$v = tdt_req_validate( $data );
+	// A short suggestion description is fine in the lead queue; pad it for the
+	// board's stricter problem rule rather than blocking the hand-off.
+	if ( ! $v['ok'] && isset( $v['errors']['problem'] ) && count( $v['errors'] ) === 1 ) {
+		$data['problem'] = mb_substr( $desc . ' — a tool for this already exists: ' . $name . '.', 0, 3000 );
+		$v = tdt_req_validate( $data );
+	}
+	if ( ! $v['ok'] ) { return new WP_Error( 'invalid', 'This suggestion cannot be converted as-is.' ); }
+	$id = tdt_req_store( $v['data'], 'suggestion-handoff' );
+	if ( ! $id ) { return new WP_Error( 'db', 'Could not create the board request.' ); }
+	update_post_meta( $id, '_tdt_req_state', 'approved' ); // owner-initiated, already triaged
+	update_post_meta( $id, '_tdt_req_from_suggestion', $suggestion_id );
+	update_post_meta( $suggestion_id, '_tdt_sg_request_id', $id );
+	return $id;
+}
+
+/** Row action in the existing Tool Suggestions queue → board. */
+add_filter( 'post_row_actions', function ( $actions, $post ) {
+	if ( 'tdt_suggestion' !== $post->post_type || ! current_user_can( 'manage_options' ) ) { return $actions; }
+	$url = add_query_arg( array( 'action' => 'tdt_req_from_suggestion', 'id' => (int) $post->ID ), admin_url( 'admin-post.php' ) );
+	$actions['tdt_to_request'] = sprintf(
+		'<a href="%s">%s</a>',
+		esc_url( wp_nonce_url( $url, 'tdt_req_from_suggestion_' . (int) $post->ID ) ),
+		esc_html( get_post_meta( $post->ID, '_tdt_sg_request_id', true ) ? 'View board request' : 'Send to Requests board' )
+	);
+	return $actions;
+}, 20, 2 );
+
+add_action( 'admin_post_tdt_req_from_suggestion', function () {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Permission denied.' ); }
+	$id = absint( $_GET['id'] ?? 0 );
+	check_admin_referer( 'tdt_req_from_suggestion_' . $id );
+	$result = tdt_req_from_suggestion( $id );
+	if ( is_wp_error( $result ) ) {
+		wp_safe_redirect( add_query_arg( array( 'post_type' => 'tdt_suggestion', 'tdt_req_error' => '1' ), admin_url( 'edit.php' ) ) );
+		exit;
+	}
+	wp_safe_redirect( tdt_req_board_url( array( 'req' => $result ) ) );
+	exit;
+} );
+
+/** Cross-link on /suggest-tool/: if it does not exist, request it instead. */
+add_filter( 'the_content', function ( $content ) {
+	if ( is_admin() || ! is_page( 'suggest-tool' ) || empty( tdt_req_cfg()['enabled'] ) ) { return $content; }
+	$note = '<p class="tdt-req-crosslink"><strong>Can’t find the tool at all?</strong> '
+		. 'Suggestions are for tools that exist. If what you need does <em>not</em> exist yet, '
+		. '<a href="' . esc_url( tdt_req_board_url() ) . '">request it on the Design Tools Requests board</a> '
+		. '— designers vote, and developers can say what they are building.</p>';
+	return $content . $note;
+}, 20 );
+
+/** Internal form under the Requests CPT: owner creates a request directly. */
+add_action( 'admin_menu', function () {
+	add_submenu_page(
+		'edit.php?post_type=' . TDT_REQ_CPT,
+		'New request (internal)', 'New request (internal)', 'manage_options',
+		'tdt-req-new', 'tdt_req_internal_page'
+	);
+} );
+
+function tdt_req_internal_page() {
+	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Permission denied.' ); }
+	$done = 0;
+	if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && ! empty( $_POST['tdt_req_internal'] ) ) {
+		check_admin_referer( 'tdt_req_internal' );
+		$v = tdt_req_validate( wp_unslash( $_POST ) );
+		if ( ! $v['ok'] ) {
+			echo '<div class="notice notice-error"><p>Please check: ' . esc_html( implode( ' ', $v['errors'] ) ) . '</p></div>';
+		} else {
+			$done = tdt_req_store( $v['data'], 'internal-admin' );
+			if ( $done ) {
+				update_post_meta( $done, '_tdt_req_state', 'approved' );
+				echo '<div class="notice notice-success"><p>Request published. '
+					. '<a href="' . esc_url( tdt_req_board_url( array( 'req' => $done ) ) ) . '">View it on the board ↗</a></p></div>';
+			}
+		}
+	}
+	$cats = tdt_req_categories();
+	?>
+	<div class="wrap">
+		<h1>New request (internal)</h1>
+		<p>Create a request on behalf of a designer, or seed a request you have validated elsewhere. It goes live immediately and is labelled as an internal entry in the queue.</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'edit.php?post_type=' . TDT_REQ_CPT . '&page=tdt-req-new' ) ); ?>">
+			<?php wp_nonce_field( 'tdt_req_internal' ); ?>
+			<input type="hidden" name="tdt_req_internal" value="1">
+			<table class="form-table">
+				<tr><th><label for="ri-title">Title</label></th><td><input type="text" id="ri-title" name="title" class="regular-text" maxlength="120" required></td></tr>
+				<tr><th><label for="ri-problem">Problem</label></th><td><textarea id="ri-problem" name="problem" rows="4" class="large-text" required></textarea></td></tr>
+				<tr><th><label for="ri-solution">Proposed solution</label></th><td><textarea id="ri-solution" name="solution" rows="3" class="large-text"></textarea></td></tr>
+				<tr><th><label for="ri-software">Affected software</label></th><td><input type="text" id="ri-software" name="software" class="regular-text" placeholder="Figma, Adobe XD (comma separated)"></td></tr>
+				<tr><th><label for="ri-refs">References</label></th><td><input type="text" id="ri-refs" name="references" class="regular-text" placeholder="https://… (comma separated)"></td></tr>
+				<tr><th><label for="ri-cat">Category</label></th><td><select id="ri-cat" name="category"><option value="">Not sure</option>
+					<?php foreach ( $cats as $slug => $label ) : ?>
+						<option value="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select></td></tr>
+				<tr><th><label for="ri-name">Submitter name</label></th><td><input type="text" id="ri-name" name="name" class="regular-text"></td></tr>
+				<tr><th><label for="ri-email">Submitter email</label></th><td><input type="email" id="ri-email" name="email" class="regular-text"></td></tr>
+			</table>
+			<?php submit_button( 'Publish request' ); ?>
+		</form>
+		<p><a href="<?php echo esc_url( tdt_req_board_url() ); ?>">View the public board ↗</a> ·
+		<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . TDT_REQ_CPT ) ); ?>">Review all requests</a> ·
+		<a href="https://github.com/<?php echo esc_attr( 'thedesigntoolssite/thedesigntools.site' ); ?>/issues/new/choose">GitHub issue form ↗</a></p>
+	</div>
+	<?php
+}
+
 add_filter( 'tdt_dash_tasks', function ( $t ) {
-	$row = array( 'Design Tools Requests board', tdt_req_board_url(), 'requests board developer opportunity demand vote comments build github wishlist', 'Review incoming requests, developer profiles and what is getting built' );
-	if ( isset( $t['Inbox'] ) ) { $t['Inbox'][] = $row; } else { $t['Inbox'] = array( $row ); }
+	$rows = array(
+		array( 'Design Tools Requests board', tdt_req_board_url(), 'requests board developer opportunity demand vote comments build github wishlist', 'See what designers are asking for and what developers are building' ),
+		array( 'Review incoming requests', admin_url( 'edit.php?post_type=' . TDT_REQ_CPT . '&tdt_req_state=pending' ), 'requests moderation pending review new board', 'Requests flagged as duplicates or link-heavy wait here' ),
+		array( 'Add a request internally', admin_url( 'edit.php?post_type=' . TDT_REQ_CPT . '&page=tdt-req-new' ), 'new request internal form seed create board', 'Publish a request on behalf of a designer from inside wp-admin' ),
+		array( 'Tool suggestions waiting for a decision', admin_url( 'edit.php?post_type=tdt_suggestion' ), 'suggest tool leads /suggest-tool/ maker existing tool', 'Free leads from /suggest-tool/ — send a missing tool to the Requests board from each row' ),
+	);
+	foreach ( $rows as $row ) {
+		if ( isset( $t['Inbox'] ) ) { $t['Inbox'][] = $row; } else { $t['Inbox'] = array( $row ); }
+	}
 	return $t;
 } );
 
+/** Dashboard home: a plain, honest summary with the three entry points. */
 add_action( 'admin_notices', function () {
-	if ( empty( $_GET['tdt_req_notice'] ) ) { return; }
-	echo '<div class="notice notice-success is-dismissible"><p>Request state updated.</p></div>';
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	$is_dash = $screen && 'dashboard' === ( $screen->id ?? '' );
+	$is_tdt  = ! empty( $_GET['page'] ) && 'tdt-dashboard' === $_GET['page'];
+	if ( ! $is_dash && ! $is_tdt ) {
+		if ( ! empty( $_GET['tdt_req_notice'] ) ) {
+			echo '<div class="notice notice-success is-dismissible"><p>Request state updated.</p></div>';
+		}
+		return;
+	}
+	if ( ! current_user_can( 'edit_posts' ) ) { return; }
+	$stats = tdt_req_stats();
+	$pending = 0;
+	$ids = get_posts( array( 'post_type' => TDT_REQ_CPT, 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids',
+		'meta_query' => array( array( 'key' => '_tdt_req_state', 'value' => 'pending', 'compare' => '=' ) ) ) );
+	$pending = count( (array) $ids );
+	$waiting = $pending ? sprintf( ' · <strong>%d waiting for review</strong>', (int) $pending ) : '';
+	$suggest = post_type_exists( 'tdt_suggestion' )
+		? ' · <a href="' . esc_url( admin_url( 'edit.php?post_type=tdt_suggestion' ) ) . '">Tool suggestions</a>' : '';
+	printf(
+		'<div class="notice notice-info"><p><strong>Design Tools Requests:</strong> %d public requests · %d votes · %d developers%s'
+		. ' — <a href="%s">Board ↗</a> · <a href="%s">Review queue</a> · <a href="%s">Add internally</a>%s</p></div>',
+		(int) $stats['requests'], (int) $stats['votes'], (int) $stats['developers'], $waiting,
+		esc_url( tdt_req_board_url() ),
+		esc_url( admin_url( 'edit.php?post_type=' . TDT_REQ_CPT ) ),
+		esc_url( admin_url( 'edit.php?post_type=' . TDT_REQ_CPT . '&page=tdt-req-new' ) ),
+		$suggest
+	);
 } );

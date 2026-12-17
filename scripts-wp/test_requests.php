@@ -11,6 +11,7 @@
  */
 error_reporting( E_ALL & ~E_DEPRECATED & ~E_WARNING );
 if ( ! function_exists( 'mb_strlen' ) ) { function mb_strlen( $s, $e = null ) { return strlen( (string) $s ); } }
+if ( ! function_exists( 'mb_substr' ) ) { function mb_substr( $s, $start, $len = null, $e = null ) { return substr( (string) $s, $start, $len ); } }
 define( 'ABSPATH', 'C:/tmp/' );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
@@ -101,7 +102,10 @@ function admin_url( $p = '' ) { return 'https://thedesigntools.site/wp-admin/' .
 function rest_url( $p = '' ) { return 'https://thedesigntools.site/wp-json/' . $p; }
 function get_option( $k, $d = false ) { return array_key_exists( $k, $GLOBALS['options'] ) ? $GLOBALS['options'][ $k ] : $d; }
 function update_option( $k, $v, $a = null ) { $GLOBALS['options'][ $k ] = $v; return true; }
-function apply_filters( $t, $v ) { return $v; }
+function apply_filters( $t, $v, ...$rest ) {
+	foreach ( (array) ( $GLOBALS['filters'][ $t ] ?? array() ) as $cb ) { $v = $cb( $v, ...$rest ); }
+	return $v;
+}
 function do_action() {}
 function did_action() { return 1; }
 function nocache_headers() {}
@@ -168,6 +172,11 @@ function wp_count_posts( $t ) { return (object) array( 'publish' => 0 ); }
 function add_query_arg( $a, $u = '' ) { return $u . ( strpos( $u, '?' ) === false ? '?' : '&' ) . http_build_query( $a ); }
 function wp_nonce_url( $u, $a ) { return $u . '&_wpnonce=test'; }
 function selected( $a, $b, $e = true ) { return $a == $b ? ' selected="selected"' : ''; }
+function add_submenu_page( $parent, $title, $menu, $cap, $slug, $cb ) { $GLOBALS['submenus'][ $slug ] = compact( 'parent', 'cap', 'cb' ); }
+function wp_nonce_field( $a, $n = '_wpnonce', $r = true, $e = true ) { echo '<input type="hidden" name="' . $n . '" value="test">'; }
+function submit_button( $t = 'Save' ) { echo '<button type="submit">' . htmlspecialchars( $t ) . '</button>'; }
+function get_current_screen() { return (object) array( 'id' => 'dashboard' ); }
+function check_admin_referer( $a ) { return true; }
 
 /* Snippet bodies have no PHP opening tag — wrap before requiring. */
 $wrapped = sys_get_temp_dir() . '/tdt_req_snippet_' . getmypid() . '.php';
@@ -343,6 +352,42 @@ if ( $run( 'security' ) ) {
 	$thrown = false;
 	try { ( $GLOBALS['hooks']['admin_post_tdt_req_decide'][0] )(); } catch ( DieException $e ) { $thrown = true; }
 	ok( $thrown, 'non-admin moderation action denied' );
+}
+
+if ( $run( 'integrate' ) ) {
+	// A free /suggest-tool/ lead handed over to the board.
+	register_post_type( 'tdt_suggestion', array( 'public' => false ) );
+	$sid = wp_insert_post( array( 'post_type' => 'tdt_suggestion', 'post_title' => 'StudioLink', 'post_status' => 'publish', 'post_content' => 'A design tool that already exists.' ) );
+	update_post_meta( $sid, '_tdt_sg_name', 'StudioLink' );
+	update_post_meta( $sid, '_tdt_sg_desc', 'A real-time collaborative design handoff tool for product teams.' );
+	update_post_meta( $sid, '_tdt_sg_url', 'https://studio.example.com' );
+	update_post_meta( $sid, '_tdt_sg_category', 'ui-ux' );
+	update_post_meta( $sid, '_tdt_sg_email', 'maker@example.com' );
+	$rid = tdt_req_from_suggestion( $sid );
+	ok( is_int( $rid ) && TDT_REQ_CPT === get_post_type( $rid ), 'suggestion converts into a board request' );
+	ok( 'approved' === get_post_meta( $rid, '_tdt_req_state', true ), 'handed-off request is live immediately' );
+	ok( (int) get_post_meta( $sid, '_tdt_sg_request_id', true ) === $rid, 'suggestion stores the link back to the request' );
+	ok( tdt_req_from_suggestion( $sid ) === $rid, 'hand-off is idempotent' );
+
+	$GLOBALS['caps'] = true;
+	$acts = apply_filters( 'post_row_actions', array( 'edit' => 'Edit' ), get_post( $sid ) );
+	ok( isset( $acts['tdt_to_request'] ) && false !== strpos( $acts['tdt_to_request'], 'View board request' ), 'suggestion row action becomes "View board request" after hand-off' );
+	$html = apply_filters( 'the_content', '<p>Form</p>' );
+	ok( false !== strpos( $html, '/design-tools-requests/' ), '/suggest-tool/ points readers to the board' );
+	$tasks = apply_filters( 'tdt_dash_tasks', array() );
+	ok( count( $tasks['Inbox'] ) === 4, 'dashboard finder has four request-related entries' );
+	$GLOBALS['caps'] = false;
+
+	// Internal admin form (owner only).
+	do_action_stub( 'admin_menu' );
+	ok( isset( $GLOBALS['submenus']['tdt-req-new'] ) && 'manage_options' === $GLOBALS['submenus']['tdt-req-new']['cap'], 'internal form submenu registered with manage_options' );
+	$GLOBALS['caps'] = true;
+	ob_start(); tdt_req_internal_page(); $page = ob_get_clean();
+	ok( false !== strpos( $page, 'New request (internal)' ) && false !== strpos( $page, 'name="problem"' ), 'internal form renders all key fields' );
+	ok( false !== strpos( $page, 'github.com/thedesigntoolssite/thedesigntools.site/issues/new/choose' ), 'internal form links to the GitHub issue form' );
+	ob_start(); ( $GLOBALS['hooks']['admin_notices'][0] )(); $notice = ob_get_clean();
+	$GLOBALS['caps'] = false;
+	ok( false !== strpos( $notice, 'Design Tools Requests:' ) && false !== strpos( $notice, 'Tool suggestions' ), 'dashboard summary links board, queue, internal form and suggestions (' . substr( $notice, 0, 160 ) . ')' );
 }
 
 if ( $fails ) { echo "\n$fails FAILURE(S)\n"; exit( 1 ); }
