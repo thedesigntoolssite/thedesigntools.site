@@ -4,7 +4,7 @@ A new tool page is a one-time paid $1.99 publication (see below). Suggesting a t
 
 ## Submit a tool
 
-Form: https://thedesigntools.site/en/submit-tool/. A one-time $1.99 publication fee covers initial publication (including applicable tax). Stripe confirms payment, then the page is published within minutes, labelled as a paid Maker Verified listing and checked by a person. It is not an ad and does not buy position; up to 3 admin-reviewed update requests a month are included. Include what it does, who for, pricing + model, platforms, why it belongs. There is no free review path and no promise of permanent hosting; see https://thedesigntools.site/terms/#paid-tool-publication. Reviewed listings carry a drawbacks section — non-negotiable; paid listings may have gaps.
+Form: https://thedesigntools.site/en/submit-tool/. A one-time $1.99 publication fee covers initial publication (including applicable tax). Stripe confirms payment, then the page is published within minutes, labelled as a paid Maker Verified listing and human verified. It is not an ad and does not buy position; up to 3 admin-reviewed update requests a month are included. Include what it does, who for, pricing + model, platforms, why it belongs. There is no free review path and no promise of permanent hosting; see https://thedesigntools.site/terms/#paid-tool-publication. Reviewed listings carry a drawbacks section — non-negotiable; paid listings may have gaps.
 
 ## Submit a prompt
 

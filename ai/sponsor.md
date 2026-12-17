@@ -24,7 +24,7 @@ Contact: hello@thedesigntools.site. Advertise page + inquiry form: https://thede
 | Launch guides for tool makers | Where to launch a design tool and in what order: plugin marketplaces, Launch Week, Product Hunt and 20+ other launch sites compared with prices, plus a Figma plugin launch checklist | https://thedesigntools.site/en/launch-your-design-tool/ |
 | Blog | Fact-checked comparisons and guides that state where each option falls short | https://thedesigntools.site/en/blog/ |
 | Newsletter | One email when worth knowing; one-click unsubscribe | https://thedesigntools.site/en/newsletter/ |
-| Submit a tool | One-time $1.99 publication fee; published after payment, labelled as a paid Maker Verified listing and checked by a person | https://thedesigntools.site/en/submit-tool/ |
+| Submit a tool | One-time $1.99 publication fee; published after payment, labelled as a paid Maker Verified listing and human verified | https://thedesigntools.site/en/submit-tool/ |
 | Submit a prompt | Free hand-reviewed submission | https://thedesigntools.site/en/submit-prompt/ |
 | Submit a trend / inspiration image | Free hand-reviewed submission | https://thedesigntools.site/en/submit-trend/ |
 
