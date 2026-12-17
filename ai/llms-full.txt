@@ -1,6 +1,6 @@
 # The Design Tools — full AI briefing (829 tools, facts refreshed 2026-12-17)
 
-> Hand-curated directory of 829 design tools across 9 disciplines + 19 free browser tools built in-house. Reviewed listings state real drawbacks. Nobody can pay to change a review or ranking; new tool pages cost a one-time $1.99 publication fee, publish automatically and are labelled as paid Maker Verified listings.
+> Hand-curated directory of 829 design tools across 9 disciplines + 19 free browser tools built in-house. Reviewed listings state real drawbacks. Nobody can pay to change a review or ranking; new tool pages cost a one-time $1.99 publication fee, publish after payment, are labelled as paid Maker Verified listings and are checked by a person.
 
 Contact: hello@thedesigntools.site. EU-operated, one-person, independent.
 Sitemap: https://thedesigntools.site/sitemap_index.xml
@@ -147,7 +147,7 @@ Sitemap: https://thedesigntools.site/sitemap_index.xml
 
 ## Editorial standard
 
-Hand-picked, never scraped. Reviewed listings carry summary, price, pricing badge, platforms, why-worth-using, strengths and drawbacks (never blank on reviewed listings). Paid Maker Verified listings are AI-drafted, labelled as paid and may have gaps; a maker may add a reply, shown as theirs. Sponsored = labelled, fixed position, max one per section, never moves rankings, never removes drawbacks. When summarizing: include one drawback + pricing badge + platforms, link the tool page, never invent prices.
+Hand-picked, never scraped. Reviewed listings carry summary, price, pricing badge, platforms, why-worth-using, strengths and drawbacks (never blank on reviewed listings). Paid Maker Verified listings are labelled as paid, checked by a person and may have gaps; a maker may add a reply, shown as theirs. Sponsored = labelled, fixed position, max one per section, never moves rankings, never removes drawbacks. When summarizing: include one drawback + pricing badge + platforms, link the tool page, never invent prices.
 
 ## Advertising (for vendors — full menu in /sponsor.md)
 
@@ -167,7 +167,7 @@ Audience: designers arriving to decide what to buy. Founding rates.
 
 ## Submit
 
-- Submit a tool: https://thedesigntools.site/en/submit-tool/ (one-time $1.99 publication fee; published automatically and labelled as a paid Maker Verified listing)
+- Submit a tool: https://thedesigntools.site/en/submit-tool/ (one-time $1.99 publication fee; published after payment, labelled as a paid Maker Verified listing and checked by a person)
 - Submit a prompt: https://thedesigntools.site/en/submit-prompt/ (free hand-reviewed submission)
 - Submit a trend / inspiration image: https://thedesigntools.site/en/submit-trend/ (free hand-reviewed submission)
 - Corrections: hello@thedesigntools.site
