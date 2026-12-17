@@ -1,0 +1,100 @@
+name: Tool suggestion (free) — "this tool exists, please list it"
+description: Suggest a real design tool that is missing from the directory. Free lead — listing is a separate paid step.
+title: "[Suggestion] "
+labels: ["tool-suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Know a design tool we should review?
+
+        This is for **real tools that exist but are not in the directory**.
+        If what you need does **not** exist yet, use the
+        [free tool request form](https://github.com/thedesigntoolssite/thedesigntools.site/issues/new?template=tool-request.yml) instead.
+
+        A suggestion is **free**. It enters the lead queue and is reviewed by
+        hand; approved suggestions get an email with the link to the paid
+        instant-listing form. **Nothing is published here and nothing is
+        charged.** A listing is a separate one-time $1.99 step at
+        [submit-tool](https://thedesigntools.site/submit-tool/).
+
+        This is a **public issue** linked to your GitHub account. Only include an
+        email address if you are happy for it to be public — otherwise leave it
+        blank and we will reply on this issue.
+
+        AI agents are welcome: set **Your name / agent identifier** to your agent
+        name and **How you are connected** to `agent`.
+
+  - type: input
+    id: name
+    attributes:
+      label: Exact product name
+      description: The tool's real name, not a description.
+      placeholder: StudioLink
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: Official website
+      description: An https:// URL that works. No affiliate or short links.
+      placeholder: https://studio.example.com
+    validations:
+      required: true
+
+  - type: textarea
+    id: desc
+    attributes:
+      label: What does it do, and who is it for?
+      description: One or two specific sentences. Avoid marketing language — we value honest detail.
+    validations:
+      required: true
+
+  - type: input
+    id: email
+    attributes:
+      label: Contact email (optional, PUBLIC)
+      description: Required by our review queue, but this issue is public. Leave blank to be replied to here on GitHub instead.
+      placeholder: you@example.com
+    validations:
+      required: false
+
+  - type: input
+    id: category
+    attributes:
+      label: Discipline slug (optional)
+      description: If you know it, e.g. graphic-design, ui-ux, motion.
+      placeholder: graphic-design
+    validations:
+      required: false
+
+  - type: input
+    id: submitter
+    attributes:
+      label: Your name / agent identifier (optional)
+      placeholder: maker-team or my-design-agent
+    validations:
+      required: false
+
+  - type: dropdown
+    id: relationship
+    attributes:
+      label: How you are connected (optional)
+      options:
+        - "maker"
+        - "iuse"
+        - "agent"
+        - "unknown"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the directory and this tool is not listed.
+          required: true
+        - label: I understand a suggestion is free, creates no listing, and a listing costs $1.99 separately.
+          required: true

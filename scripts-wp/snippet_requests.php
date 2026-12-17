@@ -934,7 +934,8 @@ add_action( 'rest_api_init', function () {
 		$v = tdt_req_validate( $p );
 		if ( ! $v['ok'] ) { return new WP_Error( 'invalid', 'Please check the highlighted fields.', array( 'status' => 400, 'errors' => $v['errors'] ) ); }
 		$dupes = tdt_req_duplicates( $v['data']['title'], $v['data']['references'] );
-		$id = tdt_req_store( $v['data'], 'form' );
+		$source = ( 'github' === sanitize_key( (string) ( $p['source'] ?? '' ) ) ) ? 'github' : 'form';
+		$id = tdt_req_store( $v['data'], $source );
 		if ( ! $id ) { return new WP_Error( 'db', 'Could not save the request.', array( 'status' => 500 ) ); }
 		return array( 'ok' => true, 'id' => $id, 'state' => (string) get_post_meta( $id, '_tdt_req_state', true ),
 			'message' => 'pending' === (string) get_post_meta( $id, '_tdt_req_state', true ) ? 'Saved for review — thank you.' : 'Request published — thank you.',
@@ -1426,7 +1427,7 @@ add_action( 'pre_get_posts', function ( $q ) {
 
 add_filter( 'manage_' . TDT_REQ_CPT . '_posts_columns', function ( $cols ) {
 	unset( $cols['date'] );
-	return array( 'cb' => $cols['cb'] ?? '', 'title' => 'Request', 'tdt_state' => 'State', 'tdt_cat' => 'Category', 'tdt_votes' => 'Votes', 'tdt_comments' => 'Comments', 'tdt_devs' => 'Developers', 'tdt_when' => 'Received' );
+	return array( 'cb' => $cols['cb'] ?? '', 'title' => 'Request', 'tdt_state' => 'State', 'tdt_cat' => 'Category', 'tdt_source' => 'From', 'tdt_votes' => 'Votes', 'tdt_comments' => 'Comments', 'tdt_devs' => 'Developers', 'tdt_when' => 'Received' );
 } );
 
 add_action( 'manage_' . TDT_REQ_CPT . '_posts_custom_column', function ( $col, $id ) {
@@ -1436,6 +1437,10 @@ add_action( 'manage_' . TDT_REQ_CPT . '_posts_custom_column', function ( $col, $
 	switch ( $col ) {
 		case 'tdt_state': echo esc_html( tdt_req_states()[ $state ] ?? $state ); break;
 		case 'tdt_cat': echo esc_html( tdt_req_categories()[ $cat ] ?? $cat ); break;
+		case 'tdt_source':
+			$src = (string) get_post_meta( $id, '_tdt_req_source', true );
+			echo esc_html( array( 'github' => 'GitHub (free)', 'suggestion-handoff' => 'Suggestion (free)', 'internal-admin' => 'Internal' )[ $src ] ?? ucfirst( $src ?: 'Form (free)' ) );
+			break;
 		case 'tdt_votes': echo (int) $c['votes']; break;
 		case 'tdt_comments': echo (int) $c['comments']; break;
 		case 'tdt_devs': echo (int) $c['commits']; break;
@@ -1642,6 +1647,18 @@ add_filter( 'tdt_dash_tasks', function ( $t ) {
 	foreach ( $rows as $row ) {
 		if ( isset( $t['Inbox'] ) ) { $t['Inbox'][] = $row; } else { $t['Inbox'] = array( $row ); }
 	}
+	/* GitHub is a free entry point, not a paid one — say so in the labels.
+	   Modelled on remade.wiki: public issues, maintainer review, no private data. */
+	$gh = array(
+		array( 'GitHub: free tool request ("I wish this existed")', 'https://github.com/thedesigntoolssite/thedesigntools.site/issues/new?template=tool-request.yml', 'github issue request free wish missing build agent remade', 'Public issue → Requests board after review. Free; never publishes a listing.' ),
+		array( 'GitHub: free tool suggestion ("this tool exists")', 'https://github.com/thedesigntoolssite/thedesigntools.site/issues/new?template=tool-suggestion.yml', 'github issue suggest existing tool free lead agent', 'Public issue → free lead queue. Free; listing is a separate paid step.' ),
+		array( 'Agent API specs (requests + suggestions)', 'https://github.com/thedesigntoolssite/thedesigntools.site/blob/main/docs/GITHUB-SUBMISSIONS.md', 'api agent llms json spec endpoints free request suggestion', 'Machine-readable fields for agents that submit through the API or GitHub.' ),
+	);
+	foreach ( $gh as $row ) {
+		if ( isset( $t['GitHub & agents'] ) ) { $t['GitHub & agents'][] = $row; } else { $t['GitHub & agents'] = array( $row ); }
+	}
+	if ( ! isset( $t['For makers'] ) ) { $t['For makers'] = array(); }
+	$t['For makers'][] = array( 'Publish a listing — $1.99 (paid)', home_url( '/submit-tool/' ), 'paid listing publish price submit tool maker 1.99', 'The only paid path. Suggestions and requests are free.' );
 	return $t;
 } );
 
@@ -1665,13 +1682,20 @@ add_action( 'admin_notices', function () {
 	$waiting = $pending ? sprintf( ' · <strong>%d waiting for review</strong>', (int) $pending ) : '';
 	$suggest = post_type_exists( 'tdt_suggestion' )
 		? ' · <a href="' . esc_url( admin_url( 'edit.php?post_type=tdt_suggestion' ) ) . '">Tool suggestions</a>' : '';
+	$gh_requests = count( (array) get_posts( array( 'post_type' => TDT_REQ_CPT, 'post_status' => 'any', 'posts_per_page' => -1,
+		'fields' => 'ids', 'meta_query' => array( array( 'key' => '_tdt_req_source', 'value' => 'github', 'compare' => '=' ) ) ) ) );
+	$gh_suggestions = post_type_exists( 'tdt_suggestion' ) ? count( (array) get_posts( array( 'post_type' => 'tdt_suggestion',
+		'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids',
+		'meta_query' => array( array( 'key' => '_tdt_sg_source', 'value' => 'agent-rest', 'compare' => '=' ) ) ) ) ) : 0;
+	$github = ' · GitHub (free): ' . (int) $gh_requests . ' requests, ' . (int) $gh_suggestions
+		. ' suggestions — <a href="https://github.com/thedesigntoolssite/thedesigntools.site/issues">open issues ↗</a>';
 	printf(
 		'<div class="notice notice-info"><p><strong>Design Tools Requests:</strong> %d public requests · %d votes · %d developers%s'
-		. ' — <a href="%s">Board ↗</a> · <a href="%s">Review queue</a> · <a href="%s">Add internally</a>%s</p></div>',
+		. ' — <a href="%s">Board ↗</a> · <a href="%s">Review queue</a> · <a href="%s">Add internally</a>%s%s</p></div>',
 		(int) $stats['requests'], (int) $stats['votes'], (int) $stats['developers'], $waiting,
 		esc_url( tdt_req_board_url() ),
 		esc_url( admin_url( 'edit.php?post_type=' . TDT_REQ_CPT ) ),
 		esc_url( admin_url( 'edit.php?post_type=' . TDT_REQ_CPT . '&page=tdt-req-new' ) ),
-		$suggest
+		$suggest, $github
 	);
 } );

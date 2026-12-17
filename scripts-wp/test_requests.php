@@ -376,6 +376,10 @@ if ( $run( 'integrate' ) ) {
 	ok( false !== strpos( $html, '/design-tools-requests/' ), '/suggest-tool/ points readers to the board' );
 	$tasks = apply_filters( 'tdt_dash_tasks', array() );
 	ok( count( $tasks['Inbox'] ) === 4, 'dashboard finder has four request-related entries' );
+	ok( count( $tasks['GitHub & agents'] ) === 3 && count( $tasks['For makers'] ) === 1, 'dashboard has separate GitHub and paid-listing groups' );
+	ok( false !== strpos( $tasks['For makers'][0][0], '$1.99' ), 'paid listing entry states the price' );
+	$gh_id = tdt_req_store( array( 'title' => 'A GitHub-submitted request', 'problem' => 'A problem submitted through the public GitHub issue form.', 'solution' => '', 'category' => 'ui-ux', 'software' => array(), 'references' => array(), 'name' => '@agent', 'email' => '' ), 'github' );
+	ok( 'github' === get_post_meta( $gh_id, '_tdt_req_source', true ), 'GitHub source is recorded for the admin column' );
 	$GLOBALS['caps'] = false;
 
 	// Internal admin form (owner only).
@@ -387,7 +391,7 @@ if ( $run( 'integrate' ) ) {
 	ok( false !== strpos( $page, 'github.com/thedesigntoolssite/thedesigntools.site/issues/new/choose' ), 'internal form links to the GitHub issue form' );
 	ob_start(); ( $GLOBALS['hooks']['admin_notices'][0] )(); $notice = ob_get_clean();
 	$GLOBALS['caps'] = false;
-	ok( false !== strpos( $notice, 'Design Tools Requests:' ) && false !== strpos( $notice, 'Tool suggestions' ), 'dashboard summary links board, queue, internal form and suggestions (' . substr( $notice, 0, 160 ) . ')' );
+	ok( false !== strpos( $notice, 'Design Tools Requests:' ) && false !== strpos( $notice, 'Tool suggestions' ) && false !== strpos( $notice, 'GitHub (free)' ), 'dashboard summary links board, queue, suggestions and GitHub (' . substr( $notice, 0, 160 ) . ')' );
 }
 
 if ( $fails ) { echo "\n$fails FAILURE(S)\n"; exit( 1 ); }

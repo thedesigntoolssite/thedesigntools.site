@@ -142,7 +142,9 @@ Defence in depth, following the bug-report and tool-suggestion snippets:
 |---|---|---|
 | `/suggest-tool/` free form (snippet 568, private CPT `tdt_suggestion`) | Owner's **Tool Suggestions** queue + TDT Dashboard block. Approving sends the paid-listing email; it never creates a listing. | A note at the bottom of `/suggest-tool/` points "can't find the tool at all?" readers to the Requests board. Each suggestion row in wp-admin gets **Send to Requests board** (idempotent, `manage_options` + per-record nonce) which creates an approved request and stores the link both ways. |
 | `/design-tools-requests/` public board | `tdt_request`, community votes/comments, developer commitments | The submit form points back to `/suggest-tool/` for tools that already exist. |
-| GitHub issue form `.github/ISSUE_TEMPLATE/design-tool-request.yml` | A maintainer adds the `board-request` label | `.github/workflows/requests-from-issues.yml` submits it through the **public** REST API (GET `/token` → POST `/submit`), then comments on the issue with the board link. No secret or token is stored in the repo, and double-mirroring is guarded by a hidden marker comment. |
+| GitHub request form `.github/ISSUE_TEMPLATE/tool-request.yml` — "I wish this existed" | A maintainer adds the `board-request` label | Board via the public REST API (GET `/token` → POST `/submit`). **Free.** |
+| GitHub suggestion form `.github/ISSUE_TEMPLATE/tool-suggestion.yml` — "this tool exists" | A maintainer adds the `tool-suggestion` label | Free lead queue via snippet 568's agent REST API. **Free.** AI agents welcome. |
+| Both forms → `.github/workflows/mirror-submissions.yml` | Public issues, maintainer review | Mirrors through public APIs, comments with the destination, duplicate hints and the explicit note that listing is a separate $1.99 step. No secret or token in the repo; a hidden marker prevents double-posting. See [docs/GITHUB-SUBMISSIONS.md](GITHUB-SUBMISSIONS.md). |
 | wp-admin **Design Requests → New request (internal)** | Creates an approved `tdt_request` directly | `manage_options` + nonce; for seeding a request on a designer's behalf. Linked from the dashboard notice and finder. |
 
 The TDT Dashboard `tdt_dash_tasks` finder now has four entries (board, review queue, internal form, tool suggestions), and the dashboard home shows a live one-line summary with all four links. Everything degrades gracefully when snippet 568 or 341 is inactive — the CPT checks and `function_exists()` guards mean no fatal errors.
@@ -156,7 +158,7 @@ no network or database. It runs the actual snippet body.
 
 ```
 php -l <wrapped snippet>                       # PHP syntax
-php scripts-wp/test_requests.php all           # 64 assertions, exit 1 on FAIL
+php scripts-wp/test_requests.php all           # 67 assertions, exit 1 on FAIL
 php scripts-wp/test_requests.php dump_js_raw   # JS source for a browser syntax check
 ```
 

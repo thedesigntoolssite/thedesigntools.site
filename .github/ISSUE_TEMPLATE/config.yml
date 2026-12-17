@@ -1,0 +1,17 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Publish a listing — $1.99 (paid)
+    url: https://thedesigntools.site/submit-tool/
+    about: The only paid path. Publishes a reviewed listing within minutes. GitHub issues never publish or charge.
+  - name: Free tool request — "I wish this existed"
+    url: https://github.com/thedesigntoolssite/thedesigntools.site/issues/new?template=tool-request.yml
+    about: Missing tool or feature. Goes to the public Requests board after maintainer review. Free.
+  - name: Free tool suggestion — "this exists, please list it"
+    url: https://github.com/thedesigntoolssite/thedesigntools.site/issues/new?template=tool-suggestion.yml
+    about: A real tool missing from the directory. Goes to the lead queue. Free; listing is a separate paid step.
+  - name: Agent API — tool requests
+    url: https://thedesigntools.site/wp-json/tdt-req/v1/spec
+    about: Machine-readable fields and endpoints for free tool requests.
+  - name: Agent API — tool suggestions
+    url: https://thedesigntools.site/wp-json/tdt-sugg/v1/spec
+    about: Machine-readable fields and endpoints for free tool suggestions.

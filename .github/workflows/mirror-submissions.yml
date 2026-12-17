@@ -1,0 +1,138 @@
+name: Mirror free GitHub submissions to the site
+
+# Two free, GitHub-first paths (modelled on remade.wiki's request flow):
+#   [board-request]    -> /tdt-req/v1/submit     (missing tool → public board)
+#   [tool-suggestion]  -> /tdt-sugg/v1/submit    (existing tool → free lead queue)
+#
+# Both use PUBLIC APIs. No token or secret is stored in this repository.
+# Publishing a listing is a separate PAID step (/submit-tool/, $1.99) and is
+# never performed by this workflow.
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  mirror:
+    if: >-
+      !github.event.issue.pull_request &&
+      contains(fromJSON('["board-request", "tool-suggestion"]'), github.event.label.name)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the issue to the right free queue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const { owner, repo } = context.repo;
+            const label = context.payload.label.name;
+            const isRequest = label === 'board-request';
+            const kind = isRequest ? 'request' : 'suggestion';
+            const marker = `<!-- tdt-mirror:${kind}:${issue.id} -->`;
+            const site = 'https://thedesigntools.site';
+            const reqApi = site + '/wp-json/tdt-req/v1';
+            const suggApi = site + '/wp-json/tdt-sugg/v1';
+
+            // Idempotent: the same label can be added more than once.
+            const prior = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: issue.number, per_page: 100
+            });
+            if (prior.some(c => (c.body || '').includes(marker))) {
+              core.info('Already mirrored — nothing to do.');
+              return;
+            }
+
+            // Parse the issue form headings, which may contain spaces or "?".
+            const body = issue.body || '';
+            const sections = {};
+            let current = null;
+            for (const line of body.split('\n')) {
+              const h = line.match(/^###\s+(.*)$/);
+              if (h) { current = h[1].trim(); sections[current] = []; }
+              else if (current) { sections[current].push(line); }
+            }
+            const find = (...keys) => {
+              for (const k of keys) {
+                for (const [heading, lines] of Object.entries(sections)) {
+                  if (heading.toLowerCase().includes(k.toLowerCase())) return lines.join('\n').trim();
+                }
+              }
+              return '';
+            };
+            const list = (s) => s.split(/[,\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 8);
+            const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            const login = issue.user && issue.user.login ? '@' + issue.user.login : '';
+
+            let payload, endpoint;
+            if (isRequest) {
+              // Free request: the board mints a short-lived write token.
+              const tokenRes = await fetch(reqApi + '/token');
+              const tokenJson = await tokenRes.json();
+              const token = tokenJson.token || (tokenJson.data && tokenJson.data.token);
+              if (!token) { throw new Error('The board did not issue a write token.'); }
+              payload = {
+                title: String(issue.title || '').replace(/^\[Request\]\s*/i, '').slice(0, 120),
+                problem: find('what matters', 'the problem') || body.slice(0, 2000),
+                solution: find('proposed solution'),
+                software: list(find('affected software')),
+                references: list(find('references')).filter(u => /^https?:\/\//i.test(u)).slice(0, 6),
+                name: login,
+                source: 'github',
+                token
+                // Category is omitted: GitHub labels do not map 1:1 to disciplines.
+              };
+              endpoint = reqApi + '/submit';
+            } else {
+              // Free suggestion: snippet 568's agent endpoint needs no token.
+              const email = find('contact email');
+              const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : 'hello@thedesigntools.site';
+              payload = {
+                name: find('exact product name') || String(issue.title || '').replace(/^\[Suggestion\]\s*/i, '').slice(0, 120),
+                url: find('official website'),
+                desc: find('what does it do'),
+                email: validEmail,
+                category: slug(find('discipline slug')),
+                submitter: find('your name') || login,
+                relationship: slug(find('how you are connected')) || 'agent',
+                _hp: ''
+              };
+              endpoint = suggApi + '/submit';
+            }
+
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            const pricing = '\n\n**This is free.** No listing is published and nothing is charged. '
+              + 'Publishing a reviewed listing is a separate one-time $1.99 step at '
+              + site + '/submit-tool/.';
+
+            if (!res.ok) {
+              const reason = (data && data.message) || ('HTTP ' + res.status);
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: issue.number,
+                body: marker + '\nCould not send this ' + kind + ' to the site: ' + reason + pricing
+              });
+              return;
+            }
+
+            const where = isRequest
+              ? site + '/design-tools-requests/?req=' + data.id
+              : site + '/wp-admin/edit.php?post_type=tdt_suggestion';
+            const whereLabel = isRequest ? 'Design Tools Requests board' : 'free tool-suggestion lead queue';
+            const dupes = (data.duplicates || []).map(d => '- ' + d.title).join('\n');
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue.number,
+              body: marker + '\nSent to the **' + whereLabel + '**: ' + where
+                + (isRequest ? ' (request #' + data.id + ').' : '.')
+                + (data.state === 'pending' ? '\n\nHeld for owner review (possible duplicate or many links).' : '')
+                + (dupes ? '\n\nSimilar requests already on the board:\n' + dupes : '')
+                + (!isRequest && email !== validEmail ? '\n\nNo public email was supplied — the decision will be posted here on GitHub.' : '')
+                + '\n\nA request is a wish, not a promise that it will be built.' + pricing
+            });

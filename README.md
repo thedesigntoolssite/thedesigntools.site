@@ -28,6 +28,7 @@ real drawbacks, not just its strengths.
 | [5-INSPIRATIONS.md](5-INSPIRATIONS.md) | Reference sites for design/UX, with what to take from each |
 | [6-CONTENT-CALENDAR.md](6-CONTENT-CALENDAR.md) | The next 12 articles, one per week through November |
 | [docs/DESIGN-TOOLS-REQUESTS.md](docs/DESIGN-TOOLS-REQUESTS.md) | Architecture, schema, API, security and tests for the Design Tools Requests opportunity board |
+| [docs/GITHUB-SUBMISSIONS.md](docs/GITHUB-SUBMISSIONS.md) | The two free GitHub forms, what costs money, agent submission and dashboard wiring |
 - **[7-DESIGN-SYSTEM.md](7-DESIGN-SYSTEM.md)** — typography, colour, spacing and the design language. Read before changing anything visual.
 
 If you're only editing content, you just need file 1 — or the Site Manual in
@@ -35,15 +36,18 @@ Notion, which covers the same ground more briefly.
 
 ---
 
-## Three ways a tool request enters the site
+## Free submissions vs paid listings
 
-| Where a visitor starts | Where it lands | Who acts on it |
+**Publishing a listing costs $1.99 once** at [`/submit-tool/`](https://thedesigntools.site/submit-tool/) — that is the only paid path. **Suggesting and requesting are free**, and no GitHub issue ever publishes a listing or charges anyone. Details: [docs/GITHUB-SUBMISSIONS.md](docs/GITHUB-SUBMISSIONS.md).
+
+| Entry point (all **free**) | For | Where it lands |
 |---|---|---|
-| **`/suggest-tool/`** (snippet 568) — "I know a tool that exists" | Private `tdt_suggestion` queue → TDT Dashboard "Tool suggestions" block | Owner approves (emails the $1.99 listing link) or rejects with a reason. From each queue row, **Send to Requests board** hands a missing tool over. |
-| **`/design-tools-requests/`** — "this tool does not exist yet" | Public `tdt_request` board + moderation queue | Community votes/comments; verified developers declare what they are building. |
-| **GitHub issue form** — [open one](https://github.com/thedesigntoolssite/thedesigntools.site/issues/new/choose) and pick "Design tool request" | When a maintainer adds `board-request`, the workflow mirrors it through the public API to the board and comments with the link | Same moderation as any board request; no secrets in the repo. |
+| [`/suggest-tool/`](https://thedesigntools.site/suggest-tool/) (snippet 568) — "this tool exists, please list it" | Real tools missing from the directory | Private `tdt_suggestion` lead queue + TDT Dashboard. Approval emails the paid-listing link; nothing is published. Each row can hand a missing tool over to the board. |
+| [`/design-tools-requests/`](https://thedesigntools.site/design-tools-requests/) — "I wish this existed" | Tools that do not exist yet | Public `tdt_request` board: votes, comments and developer commitments. |
+| [GitHub: tool request](https://github.com/thedesigntoolssite/thedesigntools.site/issues/new?template=tool-request.yml) (`board-request`) — modelled on remade.wiki | Missing tools, GitHub-first and public | Maintainer label → public REST API → board; the workflow comments with the link. |
+| [GitHub: tool suggestion](https://github.com/thedesigntoolssite/thedesigntools.site/issues/new?template=tool-suggestion.yml) (`tool-suggestion`) | Existing tools, AI agents welcome | Maintainer label → agent REST API → free lead queue. |
 
-There is also an **internal form** in wp-admin: **Design Requests → New request (internal)** (`manage_options` only), for seeding a request on a designer's behalf. All three entry points are linked from the TDT Dashboard.
+There is also an **internal form** in wp-admin: **Design Requests → New request (internal)** (`manage_options` only), for seeding a request on a designer's behalf. All entry points — free and paid — are grouped in the TDT Dashboard finder and summarised on its home screen.
 
 ---
 

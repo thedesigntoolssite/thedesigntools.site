@@ -1,0 +1,74 @@
+name: Tool request (free) — "I wish this existed"
+description: Ask for a design tool that does not exist yet. Free request — no listing is published or charged.
+title: "[Request] "
+labels: ["board-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## What would you like to see built?
+
+        Tell the community which design tool you miss and what matters to you.
+        **You do not need a repository or a technical specification.**
+
+        This is a **free request**. It is published on the
+        [Design Tools Requests board](https://thedesigntools.site/design-tools-requests/)
+        after maintainer review. **A request does not publish a listing and does
+        not cost anything.** Publishing a listing is a separate, paid step at
+        [submit-tool](https://thedesigntools.site/submit-tool/) (one-time $1.99).
+
+        Your submission is a **public issue** linked to your GitHub account. Its
+        text and links are visible to others — **do not include private information.**
+
+  - type: input
+    id: title
+    attributes:
+      label: What is missing?
+      description: A short descriptive title. The issue title is used as the board title.
+      placeholder: Offline design token sync for Figma
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What matters to you? (the problem)
+      description: What are you trying to do, and why is it hard today? Be specific — it helps others vote.
+      placeholder: When the team works offline, tokens drift out of sync for days…
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution (optional)
+      description: What would a good tool do? You do not need a technical spec.
+    validations:
+      required: false
+
+  - type: input
+    id: software
+    attributes:
+      label: Affected software (optional)
+      description: Comma-separated tools this would replace or work with.
+      placeholder: Figma, Penpot, Adobe XD
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: References (optional)
+      description: Links to discussions, docs or examples — one per line or comma-separated.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the public board and the directory first.
+          required: true
+        - label: I understand this is a free request, not a paid listing, and that it may not be built.
+          required: true
