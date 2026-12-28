@@ -14,6 +14,7 @@ import base64
 import json
 import subprocess
 import sys
+import time
 
 OWNER = "thedesigntoolssite"
 SITE = "https://thedesigntools.site"
@@ -125,14 +126,30 @@ def main():
         payload = json.dumps({"name": OWNER, "description": "Profile of The Design Tools — 853 hand-reviewed design tools with honest drawbacks, at thedesigntools.site",
                               "homepage": SITE, "private": False, "has_issues": False, "has_wiki": False})
         gh("api", "-X", "POST", "/user/repos", "--input", "-", input_text=payload)
-    fields = {"message": "Profile README", "content": base64.b64encode(profile_md.encode()).decode()}
-    if exists:
+    content_b64 = base64.b64encode(profile_md.encode()).decode()
+    if not exists:
+        # Brand-new repo: initial commit straight to the default branch.
+        payload = json.dumps({"message": "Profile README", "content": content_b64})
+        gh("api", "-X", "PUT", f"/repos/{OWNER}/{OWNER}/contents/README.md", "--input", "-", input_text=payload)
+    else:
+        # main is branch-protected (audit 28 Dec 2026): branch -> PR -> merge.
+        repo_path = f"/repos/{OWNER}/{OWNER}"
+        main_sha = json.loads(gh("api", f"{repo_path}/git/ref/heads/main"))["object"]["sha"]
+        branch = f"audit/profile-readme-{int(time.time())}"
+        gh("api", "-X", "POST", f"{repo_path}/git/refs", "--input", "-",
+           input_text=json.dumps({"ref": f"refs/heads/{branch}", "sha": main_sha}))
+        body = {"message": "Profile README", "branch": branch, "content": content_b64}
         try:
-            cur = json.loads(gh("api", f"/repos/{OWNER}/{OWNER}/contents/README.md"))
-            fields["sha"] = cur["sha"]
+            body["sha"] = json.loads(gh("api", f"{repo_path}/contents/README.md?ref={branch}"))["sha"]
         except RuntimeError:
             pass
-    api("PUT", f"/repos/{OWNER}/{OWNER}/contents/README.md", **fields)
+        gh("api", "-X", "PUT", f"{repo_path}/contents/README.md", "--input", "-", input_text=json.dumps(body))
+        pr = json.loads(gh("api", "-X", "POST", f"{repo_path}/pulls", "--input", "-",
+                           input_text=json.dumps({"title": "Profile README (shopfront script)",
+                                                    "head": branch, "base": "main",
+                                                    "body": "Automated by scripts-wp/github_shopfront.py — main is PR-protected."})))
+        gh("api", "-X", "PUT", f"{repo_path}/pulls/{pr['number']}/merge", "--input", "-",
+           input_text=json.dumps({"merge_method": "merge"}))
     print(f"  profile README: {OWNER}/{OWNER}")
 
     for name, color, desc in MAIN_REPO_LABELS:
