@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Suggest privately by email decision
+    url: https://thedesigntools.site/suggest-tool/
+    about: Same free suggestion queue as the GitHub form, but the decision is emailed to you privately instead of posted on a public issue.
+  - name: Paid instant listing ($1.99 Maker Verified)
+    url: https://thedesigntools.site/en/submit-tool/
+    about: Skip the queue — publishes in minutes, labelled as a paid Maker Verified listing. Never buys ranking or position.
+  - name: Correct an existing listing
+    url: https://thedesigntools.site/en/tools/
+    about: Find the tool's page and use its contact/correction route, or suggest the correction via the private form above.

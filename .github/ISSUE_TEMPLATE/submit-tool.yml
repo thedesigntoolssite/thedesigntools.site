@@ -1,0 +1,92 @@
+name: Suggest a design tool
+description: Suggest a tool for The Design Tools directory (free suggestion — creates no listing by itself)
+title: "Tool suggestion: "
+labels: ["tool-suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a tool. Please read this first:
+
+        - **Free suggestion, not a listing.** Suggestions go into the same review queue as the site's [suggest-a-tool form](https://thedesigntools.site/suggest-tool/). Nothing is published from a suggestion alone.
+        - Approved suggestions are emailed an invitation to our one-time $1.99 Maker Verified instant-listing form. Payment publishes the page — it never buys ranking, position or a better review.
+        - **Issues are public.** Don't post a private email address or anything confidential here. If you want a private decision by email, use the [suggest-a-tool form](https://thedesigntools.site/suggest-tool/) instead.
+        - Check first: if the tool is already listed (or already suggested), we'll close this as a duplicate and link the existing thread.
+
+  - type: input
+    id: tool-name
+    attributes:
+      label: Tool name
+      description: Exact product name.
+      placeholder: e.g. Penpot
+    validations:
+      required: true
+
+  - type: input
+    id: tool-url
+    attributes:
+      label: Official website
+      description: The tool's own site, https:// please.
+      placeholder: https://example.com/
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Discipline
+      description: Pick the closest fit. "Not sure" is fine.
+      options:
+        - Graphic Design
+        - Digital Product Design
+        - AI & Vibe Coding
+        - Architecture
+        - Physical Product Design
+        - Web Builders & No-Code
+        - Design Systems & UI Kits
+        - Learning & Certification
+        - Cross-Discipline & Workflow
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: pricing
+    attributes:
+      label: Pricing model (if you know it)
+      options:
+        - Free
+        - Freemium
+        - Paid
+        - Open source
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What it does, and who it's for
+      description: One or two specific sentences. Specific beats salesy — pricing and free-tier details help too.
+      placeholder: Browser-based vector design tool for product designers; free tier included, paid plans from $X.
+    validations:
+      required: true
+
+  - type: textarea
+    id: drawback
+    attributes:
+      label: What's the catch?
+      description: Our reviewed listings publish the real drawbacks of every tool. An honest catch (limits, price jumps, missing features) makes a suggestion much more likely to be approved.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: affiliation
+    attributes:
+      label: Your relationship to this tool
+      description: Required, for transparency. Maker submissions are welcome — just declare it.
+      options:
+        - label: I am affiliated with this tool (maker, employee or contractor)
+        - label: I have no affiliation with this tool — I just use it / found it
+    validations:
+      required: true
