@@ -18,11 +18,12 @@ Visitor on GitHub
        · POSTs each new one to the site's existing PUBLIC suggestion endpoint
          POST https://thedesigntools.site/wp-json/tdt-sugg/v1/submit
          {name, url, desc, email, category, submitter, relationship}
-       · email = submitter's own address if they opted in (decision + private
-         payment link go straight to them, exactly like the site form); if blank,
-         the site's public contact inbox receives it and the owner relays the
-         OUTCOME (never the link) on the issue. GitHub issue URL + handle ride
-         inside `desc` for traceability either way.
+       · email = submitter's own address ONLY if they ticked the maker box AND
+         the email domain matches the tool's domain (audit hardening 28 Dec:
+         stops tokens/decision mail being aimed at arbitrary victim addresses
+         or impersonators); in every other case the site's public contact inbox
+         receives it and the owner relays the OUTCOME (never the link) on the
+         issue. GitHub issue URL + handle ride inside `desc` either way.
        · labels the issue `forwarded` so re-runs never double-post
   └─ Site automation (already live, unchanged): curation review ~5 days
        (owner can approve sooner from the WP suggestion queue; fit + score
@@ -60,10 +61,9 @@ third-party runner and a place for mistakes, for zero benefit over a local scrip
   involved; see `.cursor/rules/customer-account-security.mdc`.)
 - **The approval/payment link is never posted on GitHub.** The site's approval email
   carries a signed token link (`/submit-tool/?sg=…`) that also waives the fit-check
-  on the paid form — a capability link. It goes only to the maker's email (opt-in
-  field, with a public warning) or the site inbox. GitHub comments state outcomes
-  only. The optional email is the submitter's informed choice, mirroring the site
-  form's required email; leaving it blank keeps them anonymous on GitHub.
+  on the paid form — a capability link. It goes only to a domain-verified maker
+  address (see flow above) or the site inbox. GitHub comments state outcomes
+  only. The optional email field stays opt-in with its public warning.
 - **No PII beyond that opt-in.** Makers who want a fully private decision use the
   site form instead; the GitHub form says so up front.
 - **Spam control.** Posting an issue requires a GitHub account; the form forces
@@ -72,6 +72,26 @@ third-party runner and a place for mistakes, for zero benefit over a local scrip
   never automatic on issue creation.
 - **Dry-run by default.** The sync script prints payloads and posts nothing unless
   `--forward` is passed; incomplete issues are skipped and reported.
+
+## Audit follow-ups (28 Dec 2026)
+
+Done: 2FA on the account (owner) · branch protection on `main` for both this repo
+and the profile repo (PR required, force-push/deletion blocked, admins enforced) ·
+profile repo accidentally created private — fixed to public (script boolean bug
+fixed) · sync script `--limit 200` · email routing domain-gated (above) · shields.io
+badges removed from the profile README (no third-party fetch).
+
+Prepared locally, **live deploy pending**: WP prompt-injection hardening in
+`scripts-wp/snippet_tool_suggestions.php` (untrusted-data fencing + whitespace
+flattening in the AI review prompt; missing/invalid `fit` now defaults to `no`).
+The repo copy — byte-identical to live snippet 568 except 8 copy lines — fails
+`php -l` with “Unmatched '}'” at the shortcode close, before and after the patch,
+while the live site runs it fine; deploy therefore needs the snippet-editor path
+(patch the two anchored regions in snippet 568), not a blind file replace.
+
+Still yours: remove the `workflow` scope from the laptop tokens
+(`gh auth refresh -h github.com --remove-scopes workflow` per account) and enable
+2FA check on `fuzzman22` too.
 
 ## Shopfront (built, awaiting owner login)
 

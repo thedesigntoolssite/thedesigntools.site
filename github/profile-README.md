@@ -1,9 +1,6 @@
 # The Design Tools
 
-[![853 tools reviewed](https://img.shields.io/badge/853_tools_reviewed-2454FF?style=flat-square)](#)
-[![9 disciplines](https://img.shields.io/badge/9_disciplines-171717?style=flat-square)](#)
-[![19 free tools we built](https://img.shields.io/badge/19_free_tools_we_built-076B43?style=flat-square)](https://thedesigntools.site/en/free-tools/)
-[![Independent · EU](https://img.shields.io/badge/Independent_EU-71717A?style=flat-square)](#)
+**853 tools reviewed · 9 disciplines · [19 free tools we built](https://thedesigntools.site/en/free-tools/) · Independent, EU-based**
 
 **853 design tools, hand-reviewed — with their real drawbacks stated, including our own.**
 

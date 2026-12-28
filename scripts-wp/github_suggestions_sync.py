@@ -14,13 +14,17 @@ from the WP queue) and emails the decision to the address in the payload — exa
 like a site-form suggestion. Approval email carries the private $1.99 payment link;
 that link is a signed token and must NEVER be pasted into a public GitHub comment.
 
-Email routing mirrors the site: if the submitter left the optional (public!) contact
-email in the issue form, the decision + payment link go straight to them. If blank,
-the site's public contact inbox (hello@thedesigntools.site) receives the decision and
-the owner comments the *outcome* (never the link) on the GitHub issue, inviting the
-maker to use the site form for the private link. Either way, stage gates are identical
-to the site: Submitted -> In review (forwarded) -> Approved: pay $1.99 -> Listed,
-or Declined with the site's reason (duplicate / offtopic / untestable / quality).
+Email routing (audit hardening 28 Dec 2026): the decision + private payment link go
+straight to the submitter ONLY when the address is plausibly theirs — the maker
+checkbox is ticked AND the email domain matches the tool's own domain. In every
+other case (blank, personal-mailbox for a maker claim, domain mismatch) the decision
+routes to the site's public contact inbox (hello@thedesigntools.site); the owner
+comments the *outcome* (never the link) on the GitHub issue. This stops issue authors
+aiming site decision mail (incl. approval tokens) at arbitrary victim addresses, and
+stops token links being issued to impersonators of someone else's tool. Stage gates
+are otherwise identical to the site: Submitted -> In review (forwarded) ->
+Approved: pay $1.99 -> Listed, or Declined with the site's reason
+(duplicate / offtopic / untestable / quality).
 
 Usage:
     python3 scripts-wp/github_suggestions_sync.py             # dry-run: print payloads
@@ -36,6 +40,7 @@ import re
 import subprocess
 import sys
 import urllib.request
+from urllib.parse import urlparse
 
 REPO = "thedesigntoolssite/thedesigntools.site"
 ENDPOINT = "https://thedesigntools.site/wp-json/tdt-sugg/v1/submit"
@@ -81,11 +86,16 @@ def payload(issue):
         f"Known drawback (per suggester): {drawback}\n"
         f"[GitHub suggestion by @{author}: {issue['url']}]"
     )[:2000]
-    # Decision email: submitter's own address when they opted in (public field),
-    # else the site inbox routes it to the owner. Same queue either way.
-    email = field(body, "Contact email (optional — public!)")
-    email = email if EMAIL_RE.match(email or "") else CONTACT
+    # Decision email routing (audit hardening): direct to submitter ONLY for a
+    # maker whose email domain matches the tool's domain. Otherwise the site
+    # inbox receives it and the owner relays the outcome on the issue —
+    # never route approval tokens to unverified third-party addresses.
     affiliated = "I am affiliated with this tool" in body
+    claimed = field(body, "Contact email (optional — public!)")
+    host = (urlparse(url).hostname or "").lower()
+    domain = claimed.rsplit("@", 1)[-1].lower() if claimed else ""
+    own_domain = bool(host and domain and (domain == host or domain.endswith("." + host) or host.endswith("." + domain)))
+    email = claimed if (affiliated and own_domain and EMAIL_RE.match(claimed or "")) else CONTACT
     p = {"name": name[:120], "url": url[:300], "desc": full_desc,
          "email": email, "submitter": f"github:@{author}",
          "relationship": "maker" if affiliated else "iuse"}
