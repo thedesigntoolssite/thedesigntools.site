@@ -120,8 +120,11 @@ def main():
     except RuntimeError:
         exists = False
     if not exists:
-        api("POST", "/user/repos", name=OWNER, description="Profile of The Design Tools — 853 hand-reviewed design tools with honest drawbacks, at thedesigntools.site",
-            homepage=SITE, private="false", has_issues="false", has_wiki="false")
+        # JSON body, NOT -f form fields: -f sends strings, and "false" for a
+        # boolean field created the profile repo PRIVATE (audit 28 Dec 2026).
+        payload = json.dumps({"name": OWNER, "description": "Profile of The Design Tools — 853 hand-reviewed design tools with honest drawbacks, at thedesigntools.site",
+                              "homepage": SITE, "private": False, "has_issues": False, "has_wiki": False})
+        gh("api", "-X", "POST", "/user/repos", "--input", "-", input_text=payload)
     fields = {"message": "Profile README", "content": base64.b64encode(profile_md.encode()).decode()}
     if exists:
         try:

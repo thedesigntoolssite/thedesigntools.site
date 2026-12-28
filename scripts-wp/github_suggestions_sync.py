@@ -114,7 +114,7 @@ def main():
     args = ap.parse_args()
 
     issues = json.loads(gh("issue", "list", "--repo", REPO, "--label", "tool-suggestion",
-                           "--state", "open", "--json",
+                           "--state", "open", "--limit", "200", "--json",
                            "number,title,url,body,author,labels"))
     new = [i for i in issues if "forwarded" not in {l["name"] for l in i["labels"]}]
     print(f"{len(issues)} open suggestion(s), {len(new)} not yet forwarded.")
