@@ -81,9 +81,19 @@ profile repo accidentally created private — fixed to public (script boolean bu
 fixed) · sync script `--limit 200` · email routing domain-gated (above) · shields.io
 badges removed from the profile README (no third-party fetch).
 
+Second-pass hardening (same day): secret scanning + push protection + Dependabot
+security updates enabled on both repos (validity checks remain off — GitHub gates
+them behind GHAS); **Actions disabled** on both repos (zero workflows exist — re-enable
+deliberately if ever needed); vulnerability alerts on; sync script now (a) only
+honours the actually-ticked affiliation checkbox parsed from its own form section,
+(b) compares registrable domains for the email gate, (c) warns when an issue was
+edited after creation, (d) stops gracefully on HTTP 429 instead of dying mid-run.
+
 Prepared locally, **live deploy pending**: WP prompt-injection hardening in
 `scripts-wp/snippet_tool_suggestions.php` (untrusted-data fencing + whitespace
-flattening in the AI review prompt; missing/invalid `fit` now defaults to `no`).
+flattening in the AI review prompt; missing/invalid `fit` now defaults to `no`),
+plus a bounded retention purge (`tdt_sg_purge_pii`: IP/UA meta deleted from decided
+suggestions older than 30 days, run at the end of each review run).
 The repo copy — byte-identical to live snippet 568 except 8 copy lines — fails
 `php -l` with “Unmatched '}'” at the shortcode close, before and after the patch,
 while the live site runs it fine; deploy therefore needs the snippet-editor path

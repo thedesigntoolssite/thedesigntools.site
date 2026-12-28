@@ -40,6 +40,7 @@ import re
 import subprocess
 import sys
 import urllib.request
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 
 REPO = "thedesigntoolssite/thedesigntools.site"
@@ -90,12 +91,23 @@ def payload(issue):
     # maker whose email domain matches the tool's domain. Otherwise the site
     # inbox receives it and the owner relays the outcome on the issue —
     # never route approval tokens to unverified third-party addresses.
-    affiliated = "I am affiliated with this tool" in body
+    # Affiliation must be the actually-ticked checkbox in its own form section,
+    # not the phrase appearing anywhere (e.g. quoted inside the description).
+    rel_section = field(body, "Your relationship to this tool")
+    affiliated = bool(re.search(r"-\s*\[x\]\s*I am affiliated", rel_section, re.I))
     claimed = field(body, "Contact email (optional — public!)")
     host = (urlparse(url).hostname or "").lower()
     domain = claimed.rsplit("@", 1)[-1].lower() if claimed else ""
-    own_domain = bool(host and domain and (domain == host or domain.endswith("." + host) or host.endswith("." + domain)))
-    email = claimed if (affiliated and own_domain and EMAIL_RE.match(claimed or "")) else CONTACT
+
+    def root(d):
+        parts = d.split(".")
+        return ".".join(parts[-2:]) if len(parts) >= 2 else d
+
+    bare_suffixes = {"co.uk", "com.au", "co.nz", "com.br", "co.jp"}
+    own_domain = bool(host and domain and EMAIL_RE.match(claimed or "")
+                      and root(domain) == root(host)
+                      and domain not in bare_suffixes and host not in bare_suffixes)
+    email = claimed if (affiliated and own_domain) else CONTACT
     p = {"name": name[:120], "url": url[:300], "desc": full_desc,
          "email": email, "submitter": f"github:@{author}",
          "relationship": "maker" if affiliated else "iuse"}
@@ -125,7 +137,7 @@ def main():
 
     issues = json.loads(gh("issue", "list", "--repo", REPO, "--label", "tool-suggestion",
                            "--state", "open", "--limit", "200", "--json",
-                           "number,title,url,body,author,labels"))
+                           "number,title,url,body,author,labels,createdAt,updatedAt"))
     new = [i for i in issues if "forwarded" not in {l["name"] for l in i["labels"]}]
     print(f"{len(issues)} open suggestion(s), {len(new)} not yet forwarded.")
     for issue in new:
@@ -136,9 +148,21 @@ def main():
         print(f"  #{issue['number']} -> {json.dumps(p)[:240]}...")
         if not p["url"].lower().startswith("https://"):
             print(f"    WARNING: tool URL is not https:// ({p['url']}) — check it manually before trusting/forwarding.")
+        if issue.get("createdAt") and issue.get("updatedAt") and issue["updatedAt"] != issue["createdAt"]:
+            print(f"    WARNING: issue edited since creation (created {issue['createdAt']}, updated {issue['updatedAt']}) — re-check the fields above before forwarding.")
         if not args.forward:
             continue
-        status, resp = post(p)
+        try:
+            status, resp = post(p)
+        except HTTPError as e:
+            if e.code == 429:
+                print("    POST 429 — site rate limit hit; stopping this run (unforwarded issues keep no label and will retry next run).")
+                break
+            print(f"    POST failed HTTP {e.code} — skipping this issue.")
+            continue
+        except URLError as e:
+            print(f"    POST network error ({e.reason}) — skipping this issue.")
+            continue
         print(f"    POST {status}: {resp}")
         gh("issue", "edit", str(issue["number"]), "--repo", REPO, "--add-label", "forwarded")
         if args.project_id:

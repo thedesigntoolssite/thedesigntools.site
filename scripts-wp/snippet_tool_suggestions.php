@@ -655,6 +655,24 @@ function tdt_sg_ai_review( $id, $apply = false, $via = 'ai-check', $dry_run = fa
 
 /* ------------------------------------------------------------------- run -- */
 
+/** Retention (security audit 28 Dec 2026): IP/UA meta on decided suggestions
+ *  is deleted once older than 30 days (bounded batch per run). */
+function tdt_sg_purge_pii() {
+	$q = new WP_Query( array(
+		'post_type'      => TDT_SG_CPT,
+		'post_status'    => 'publish',
+		'posts_per_page' => 50,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+		'date_query'     => array( array( 'before' => gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS ) ) ),
+		'meta_query'     => array( array( 'key' => '_tdt_sg_state', 'value' => array( 'approved', 'rejected' ), 'compare' => 'IN' ) ),
+	) );
+	foreach ( (array) $q->posts as $pid ) {
+		delete_post_meta( $pid, '_tdt_sg_ip' );
+		delete_post_meta( $pid, '_tdt_sg_ua' );
+	}
+}
+
 function tdt_sg_run( $trigger = 'manual', $dry_run = false ) {
 	if ( get_transient( 'tdt_sg_running' ) ) {
 		return array( 'ok' => false, 'message' => 'A suggestion review run is already in progress.', 'rows' => array(), 'reviewed' => 0, 'approved' => 0, 'rejected' => 0, 'error' => 0, 'skipped' => 0, 'stopped' => '' );
@@ -699,6 +717,7 @@ function tdt_sg_run( $trigger = 'manual', $dry_run = false ) {
 		$result['rows'][] = $r['title'] . ' — ' . strtoupper( $r['action'] ) . ( ! empty( $r['reason_key'] ) ? ' [' . $r['reason_key'] . ']' : '' ) . ( $r['score'] ? ' ' . $r['score'] . '/100' : '' ) . ( $r['reason'] ? ' · ' . $r['reason'] : '' );
 	}
 
+	if ( ! $dry_run ) { tdt_sg_purge_pii(); }
 	tdt_sg_finish( $result, $trigger );
 	return $result;
 }
