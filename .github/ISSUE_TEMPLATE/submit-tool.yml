@@ -6,12 +6,18 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for suggesting a tool. Please read this first:
+        Thanks for suggesting a tool. This form runs the **same workflow as the site's own suggestion form**, step for step:
 
-        - **Free suggestion, not a listing.** Suggestions go into the same review queue as the site's [suggest-a-tool form](https://thedesigntools.site/suggest-tool/). Nothing is published from a suggestion alone.
-        - Approved suggestions are emailed an invitation to our one-time $1.99 Maker Verified instant-listing form. Payment publishes the page — it never buys ranking, position or a better review.
-        - **Issues are public.** Don't post a private email address or anything confidential here. If you want a private decision by email, use the [suggest-a-tool form](https://thedesigntools.site/suggest-tool/) instead.
-        - Check first: if the tool is already listed (or already suggested), we'll close this as a duplicate and link the existing thread.
+        1. **You submit (free).** A suggestion creates no listing by itself.
+        2. **Curation review (~5 days, sometimes sooner).** Your suggestion is forwarded into the site's review queue and judged against the same standards as every site suggestion: a real, working design tool with a clear place in the directory. The owner can approve sooner from the review queue; anything undecided is swept by the 5-day review.
+        3. **Approval first, payment second.** Only if your suggestion is *approved* do you get the one-time **$1.99** Maker Verified instant-listing link — sent privately by email when you leave an email below. Stripe confirms payment and the page publishes within minutes, labelled as a paid Maker Verified listing. Payment never buys ranking, position or a better review.
+        4. **If declined**, you'll get the specific reason (already listed, off-topic, not testable yet, or quality) — here on GitHub, and by email if you left one.
+
+        Prefer not to wait? The [paid instant-listing form](https://thedesigntools.site/en/submit-tool/) is open to everyone at the same $1.99 — but the free suggestion above is how you know it fits before paying.
+
+        ⚠️ **Issues are public — anything you type here is world-readable.** The email field below is optional and only used to send your private approval link; leave it blank and we'll reply here instead (then use the site's [suggest-a-tool form](https://thedesigntools.site/suggest-tool/) to receive the decision email privately). Never post passwords or anything confidential.
+
+        Check first: if the tool is already listed (or already suggested), we'll close this as a duplicate and link the existing thread.
 
   - type: input
     id: tool-name
@@ -79,6 +85,13 @@ body:
       description: Our reviewed listings publish the real drawbacks of every tool. An honest catch (limits, price jumps, missing features) makes a suggestion much more likely to be approved.
     validations:
       required: true
+
+  - type: input
+    id: contact-email
+    attributes:
+      label: Contact email (optional — public!)
+      description: "Only used to email you the private approval link and decision, exactly like the site form. WARNING: GitHub issues are public — anyone can see this address. Leave blank to stay private here and use the site form instead."
+      placeholder: you@yourtool.com
 
   - type: checkboxes
     id: affiliation

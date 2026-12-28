@@ -10,26 +10,36 @@ existing logins.
 ```
 Visitor on GitHub
   └─ "Suggest a design tool" issue form (.github/ISSUE_TEMPLATE/submit-tool.yml)
-       · public issue, NO private email collected (template warns about this)
+       · public issue; email field OPTIONAL with a stark public warning
        · auto-labelled `tool-suggestion` by the form itself
   └─ Owner/agent runs (locally, on demand):
        python3 scripts-wp/github_suggestions_sync.py --forward
        · reads open labelled issues via `gh`
        · POSTs each new one to the site's existing PUBLIC suggestion endpoint
          POST https://thedesigntools.site/wp-json/tdt-sugg/v1/submit
-         {name, url, desc, email, category, submitter}
-       · email = the site's public contact inbox; the GitHub issue URL and
-         submitter handle ride inside `desc`, so the decision email is
-         traceable back to the issue thread
+         {name, url, desc, email, category, submitter, relationship}
+       · email = submitter's own address if they opted in (decision + private
+         payment link go straight to them, exactly like the site form); if blank,
+         the site's public contact inbox receives it and the owner relays the
+         OUTCOME (never the link) on the issue. GitHub issue URL + handle ride
+         inside `desc` for traceability either way.
        · labels the issue `forwarded` so re-runs never double-post
-  └─ Site automation (already live, unchanged): ~5-day AI review →
-       approval emails the $1.99 Maker Verified instant-listing link,
-       rejection emails the curation reason. A suggestion creates no listing.
-  └─ Owner comments the outcome on the GitHub issue and moves it on the board.
+  └─ Site automation (already live, unchanged): curation review ~5 days
+       (owner can approve sooner from the WP suggestion queue; fit + score
+       gate, same as site suggestions) →
+       · APPROVED → decision email carries the private $1.99 Maker Verified
+         payment link (signed token). Payment -> Stripe -> page publishes in
+         minutes, labelled Maker Verified. Owner labels issue `approved-pay`,
+         then `listed` once the page is live.
+       · DECLINED → decision email + GitHub comment with the site's specific
+         reason (duplicate / offtopic / untestable / quality). Owner labels
+         issue `declined` and closes it.
+       A suggestion alone never creates a listing at any stage.
 ```
 
-Optional GitHub Project board ("Tool suggestions", Status:
-Proposed → Forwarded → Listed / Declined): creation needs the `project` OAuth
+Optional GitHub Project board ("Tool suggestions", Status mirroring the site
+stages: Submitted → In review → Approved: pay $1.99 → Listed / Declined):
+creation needs the `project` OAuth
 scope, which the current login lacks — one-time:
 `gh auth refresh -h github.com -s project`, then
 `gh project create --owner thedesigntoolssite --title "Tool suggestions"`.
@@ -47,8 +57,14 @@ third-party runner and a place for mistakes, for zero benefit over a local scrip
   nothing, and cannot touch listings, accounts or admin. (This changes nothing about
   customer/vendor account security — no login, session or `wp-admin` surface is
   involved; see `.cursor/rules/customer-account-security.mdc`.)
-- **No PII beyond the site's public contact.** GitHub issues are public, so the form
-  collects no email. Makers who want a private email decision use the site form.
+- **The approval/payment link is never posted on GitHub.** The site's approval email
+  carries a signed token link (`/submit-tool/?sg=…`) that also waives the fit-check
+  on the paid form — a capability link. It goes only to the maker's email (opt-in
+  field, with a public warning) or the site inbox. GitHub comments state outcomes
+  only. The optional email is the submitter's informed choice, mirroring the site
+  form's required email; leaving it blank keeps them anonymous on GitHub.
+- **No PII beyond that opt-in.** Makers who want a fully private decision use the
+  site form instead; the GitHub form says so up front.
 - **Spam control.** Posting an issue requires a GitHub account; the form forces
   structured fields (official URL, discipline, pricing, an honest drawback,
   affiliation declaration), and forwarding is a deliberate owner/agent action,

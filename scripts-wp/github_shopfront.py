@@ -59,6 +59,16 @@ REPOS = {
 }
 PIN_ORDER = ["thedesigntools.site", "design-resources-for-developers", "awesome-product-design"]
 
+# Suggestion pipeline labels on the main repo (site workflow stages:
+# submit -> in review -> approved/pay $1.99 -> listed, or declined).
+MAIN_REPO_LABELS = [
+    ("tool-suggestion", "2454FF", "Free tool suggestion via GitHub form — enters the site review queue, creates no listing"),
+    ("forwarded", "71717A", "Forwarded to the site suggestion queue (tdt-sugg) — in curation review"),
+    ("approved-pay", "076B43", "Approved on the site — maker invited to pay the one-time $1.99 Maker Verified listing"),
+    ("listed", "171717", "Paid and published on thedesigntools.site as a Maker Verified listing"),
+    ("declined", "B42318", "Declined in curation review — outcome + reason commented on the issue"),
+]
+
 
 def gh(*args, input_text=None):
     r = subprocess.run(["gh", *args], capture_output=True, text=True, input=input_text)
@@ -89,6 +99,7 @@ def main():
     ] + [f"PATCH /repos/{OWNER}/{r}  description+homepage; PUT topics={m['topics']}" for r, m in REPOS.items()] + [
         f"Ensure public repo {OWNER}/{OWNER} exists; PUT contents README.md ({len(profile_md)} bytes)",
         f"Pin: {PIN_ORDER}",
+        f"Labels on {OWNER}/thedesigntools.site: {[l for l, _, _ in MAIN_REPO_LABELS]}",
     ]
     print("\n".join(plan))
     if dry:
@@ -120,6 +131,11 @@ def main():
             pass
     api("PUT", f"/repos/{OWNER}/{OWNER}/contents/README.md", **fields)
     print(f"  profile README: {OWNER}/{OWNER}")
+
+    for name, color, desc in MAIN_REPO_LABELS:
+        gh("label", "create", name, "--repo", f"{OWNER}/thedesigntools.site",
+           "--description", desc, "--color", color, "--force")
+        print(f"  label: {name}")
 
     # Pins (best-effort: GraphQL pin budget is 6)
     user_node = json.loads(gh("api", "user"))["node_id"]

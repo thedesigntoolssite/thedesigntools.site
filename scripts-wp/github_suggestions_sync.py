@@ -9,14 +9,18 @@ the site's PUBLIC, unauthenticated suggestion endpoint:
     {name, url, desc, email, category, submitter}   (email required)
 
 No WordPress credentials are used anywhere — the endpoint is public by design.
-It creates NO listing: the site AI-reviews within ~5 days and emails the decision;
-approval sends the maker the paid ($1.99 Maker Verified) instant-listing link.
+It creates NO listing: the site reviews within ~5 days (owner can approve sooner
+from the WP queue) and emails the decision to the address in the payload — exactly
+like a site-form suggestion. Approval email carries the private $1.99 payment link;
+that link is a signed token and must NEVER be pasted into a public GitHub comment.
 
-GitHub issues are public, so no private submitter email is collected there.
-Forwarding therefore uses the site's public contact inbox (hello@thedesigntools.site)
-as the decision address, with the GitHub issue URL + submitter handle inside `desc`,
-so the decision lands in the owner inbox traceable back to the issue. The owner then
-comments the outcome on the GitHub issue and moves it on the Projects board.
+Email routing mirrors the site: if the submitter left the optional (public!) contact
+email in the issue form, the decision + payment link go straight to them. If blank,
+the site's public contact inbox (hello@thedesigntools.site) receives the decision and
+the owner comments the *outcome* (never the link) on the GitHub issue, inviting the
+maker to use the site form for the private link. Either way, stage gates are identical
+to the site: Submitted -> In review (forwarded) -> Approved: pay $1.99 -> Listed,
+or Declined with the site's reason (duplicate / offtopic / untestable / quality).
 
 Usage:
     python3 scripts-wp/github_suggestions_sync.py             # dry-run: print payloads
@@ -35,7 +39,8 @@ import urllib.request
 
 REPO = "thedesigntoolssite/thedesigntools.site"
 ENDPOINT = "https://thedesigntools.site/wp-json/tdt-sugg/v1/submit"
-CONTACT = "hello@thedesigntools.site"  # public site contact; decision email routing only
+CONTACT = "hello@thedesigntools.site"  # fallback decision address when issue has no email
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 CATEGORY_SLUG = {
     "graphic design": "graphic-design",
@@ -76,8 +81,14 @@ def payload(issue):
         f"Known drawback (per suggester): {drawback}\n"
         f"[GitHub suggestion by @{author}: {issue['url']}]"
     )[:2000]
+    # Decision email: submitter's own address when they opted in (public field),
+    # else the site inbox routes it to the owner. Same queue either way.
+    email = field(body, "Contact email (optional — public!)")
+    email = email if EMAIL_RE.match(email or "") else CONTACT
+    affiliated = "I am affiliated with this tool" in body
     p = {"name": name[:120], "url": url[:300], "desc": full_desc,
-         "email": CONTACT, "submitter": f"github:@{author}"}
+         "email": email, "submitter": f"github:@{author}",
+         "relationship": "maker" if affiliated else "iuse"}
     if cat_label in CATEGORY_SLUG:
         p["category"] = CATEGORY_SLUG[cat_label]
     return p
