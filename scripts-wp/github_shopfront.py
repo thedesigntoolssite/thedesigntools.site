@@ -137,16 +137,9 @@ def main():
            "--description", desc, "--color", color, "--force")
         print(f"  label: {name}")
 
-    # Pins (best-effort: GraphQL pin budget is 6)
-    user_node = json.loads(gh("api", "user"))["node_id"]
-    for repo in PIN_ORDER:
-        try:
-            node = json.loads(gh("api", f"/repos/{OWNER}/{repo}"))["node_id"]
-            q = ("mutation($id: ID!) { addPinnedItem(input: { pinnedItemId: $id }) "
-                 "{ pinnedItem { ... on Repository { nameWithOwner } } } }")
-            print("  pinned:", gh("api", "graphql", "-f", f"query={q}", "-f", f"id={node}").strip()[:120])
-        except RuntimeError as e:
-            print(f"  pin skipped for {repo}: {e}")
+    # Pins: GitHub's public API cannot pin repos (no addPinnedItem mutation) —
+    # pin in the UI: Repositories tab -> hover a repo card -> pin icon.
+    print(f"  pins are manual (UI only): {PIN_ORDER}")
     print("Done.")
     return 0
 

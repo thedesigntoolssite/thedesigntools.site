@@ -27,7 +27,7 @@ Found a design tool we're missing? Suggest it here on GitHub — pick **"Suggest
 
 Prefer privacy? Use the site's [suggest-a-tool form](https://thedesigntools.site/suggest-tool/) (decision by email) or the [paid instant-listing form](https://thedesigntools.site/en/submit-tool/) to publish in minutes.
 
-How a GitHub suggestion flows — identical to the site's own workflow: **1.** You submit free (no listing created) → **2.** curation review against the same standards as site suggestions, about 5 days (we can approve sooner) → **3.** approval first: only approved tools get the private one-time $1.99 Maker Verified payment link; Stripe confirms and the page publishes within minutes → **4.** declined? You get the specific reason (already listed, off-topic, not testable yet, or quality). Every stage is tracked on your issue and our public project board. No inbox full of marketing, no listing sold by the back door, payment never buys ranking.
+How a GitHub suggestion flows — identical to the site's own workflow: **1.** You submit free (no listing created) → **2.** curation review against the same standards as site suggestions, about 5 days (we can approve sooner) → **3.** approval first: only approved tools get the private one-time $1.99 Maker Verified payment link; Stripe confirms and the page publishes within minutes → **4.** declined? You get the specific reason (already listed, off-topic, not testable yet, or quality). Every stage is tracked on your issue and our public [Tool suggestions board](https://github.com/users/thedesigntoolssite/projects/1). No inbox full of marketing, no listing sold by the back door, payment never buys ranking.
 
 ## Around here
 

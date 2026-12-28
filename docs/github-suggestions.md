@@ -37,13 +37,14 @@ Visitor on GitHub
        A suggestion alone never creates a listing at any stage.
 ```
 
-Optional GitHub Project board ("Tool suggestions", Status mirroring the site
-stages: Submitted → In review → Approved: pay $1.99 → Listed / Declined):
-creation needs the `project` OAuth
-scope, which the current login lacks — one-time:
-`gh auth refresh -h github.com -s project`, then
-`gh project create --owner thedesigntoolssite --title "Tool suggestions"`.
-After that, pass its node id: `github_suggestions_sync.py --forward --project-id PVT_...`.
+GitHub Project board **"Tool suggestions"** is live and public:
+https://github.com/users/thedesigntoolssite/projects/1 (node `PVT_kwHOFFweXs4Bxb4E`,
+linked to the main repo). Its Status field mirrors the site stages exactly:
+Submitted → In review → Approved: pay $1.99 → Listed / Declined.
+Pass the node id when forwarding so issues land on the board:
+`github_suggestions_sync.py --forward --project-id PVT_kwHOFFweXs4Bxb4E`.
+(Board creation itself needed the `project` OAuth scope — added 28 Dec 2026
+via `gh auth refresh -s user,project`.)
 There is no GitHub Actions workflow and none is needed: Actions would add a
 third-party runner and a place for mistakes, for zero benefit over a local script.
 
