@@ -85,7 +85,7 @@ def main():
     profile_md = open("github/profile-README.md", encoding="utf-8").read()
 
     plan = [
-        f"PATCH /user  bio={BIO!r} blog={SITE}",
+        f"PATCH /user  name='The Design Tools' location='European Union' bio={BIO!r} blog={SITE}",
     ] + [f"PATCH /repos/{OWNER}/{r}  description+homepage; PUT topics={m['topics']}" for r, m in REPOS.items()] + [
         f"Ensure public repo {OWNER}/{OWNER} exists; PUT contents README.md ({len(profile_md)} bytes)",
         f"Pin: {PIN_ORDER}",
@@ -95,7 +95,7 @@ def main():
         print("\nDry run — nothing changed.")
         return 0
 
-    api("PATCH", "/user", bio=BIO, blog=SITE)
+    api("PATCH", "/user", name="The Design Tools", location="European Union", bio=BIO, blog=SITE)
     for repo, meta in REPOS.items():
         api("PATCH", f"/repos/{OWNER}/{repo}", description=meta["description"], homepage=meta["homepage"])
         payload = json.dumps({"names": meta["topics"]})

@@ -1,5 +1,10 @@
 # The Design Tools
 
+[![853 tools reviewed](https://img.shields.io/badge/853_tools_reviewed-2454FF?style=flat-square)](#)
+[![9 disciplines](https://img.shields.io/badge/9_disciplines-171717?style=flat-square)](#)
+[![19 free tools we built](https://img.shields.io/badge/19_free_tools_we_built-076B43?style=flat-square)](https://thedesigntools.site/en/free-tools/)
+[![Independent · EU](https://img.shields.io/badge/Independent_EU-71717A?style=flat-square)](#)
+
 **853 design tools, hand-reviewed — with their real drawbacks stated, including our own.**
 
 I'm one person (EU-based) keeping [thedesigntools.site](https://thedesigntools.site): a curated directory of 853 design tools across 9 disciplines, alternatives guides, and 19 free browser tools we built ourselves (palette and gradient generators, contrast checker, favicon maker, image tools — no signup, nothing uploaded).
@@ -14,11 +19,15 @@ Nobody can pay to change a review or a ranking. Paid listings are labelled as pa
 - **No signup** — [tools you can use right now without an account](https://thedesigntools.site/en/no-signup/)
 - **Free tools we built** — [19 browser tools, no signup, nothing leaves your browser](https://thedesigntools.site/en/free-tools/)
 
+Explore by discipline: [Graphic Design](https://thedesigntools.site/discipline/graphic-design/) · [Digital Product Design](https://thedesigntools.site/discipline/digital-product-design/) · [AI & Vibe Coding](https://thedesigntools.site/discipline/ai-vibe-coding/) · [Architecture](https://thedesigntools.site/discipline/architecture/) · [Physical Product Design](https://thedesigntools.site/discipline/physical-product-design/) · [Web Builders & No-Code](https://thedesigntools.site/discipline/web-builders-no-code/) · [Design Systems & UI Kits](https://thedesigntools.site/discipline/design-systems-ui-kits/) · [Learning & Certification](https://thedesigntools.site/discipline/learning-certification/) · [Cross-Discipline & Workflow](https://thedesigntools.site/discipline/cross-discipline-workflow/)
+
 ## Suggest a tool
 
 Found a design tool we're missing? Suggest it here on GitHub — pick **"Suggest a design tool"** when opening an issue in [thedesigntools.site](https://github.com/thedesigntoolssite/thedesigntools.site/issues/new?template=submit-tool.yml). Suggestions are free, reviewed through the same queue as the site's form, and create no listing by themselves. Approved suggestions are invited to our one-time $1.99 Maker Verified instant-listing form; payment never buys ranking or position. Maker submissions are welcome — just declare your affiliation in the form.
 
 Prefer privacy? Use the site's [suggest-a-tool form](https://thedesigntools.site/suggest-tool/) (decision by email) or the [paid instant-listing form](https://thedesigntools.site/en/submit-tool/) to publish in minutes.
+
+How a GitHub suggestion flows: **1.** You file the form above → **2.** we forward it to the site's review queue (about 5 days) → **3.** we comment the outcome on your issue and track it on our public project board. No inbox full of marketing, no listing sold by the back door.
 
 ## Around here
 
