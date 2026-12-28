@@ -134,6 +134,8 @@ def main():
             print(f"  #{issue['number']}: SKIPPED — issue form incomplete (name/url/desc).")
             continue
         print(f"  #{issue['number']} -> {json.dumps(p)[:240]}...")
+        if not p["url"].lower().startswith("https://"):
+            print(f"    WARNING: tool URL is not https:// ({p['url']}) — check it manually before trusting/forwarding.")
         if not args.forward:
             continue
         status, resp = post(p)
