@@ -48,3 +48,37 @@ scratchpad/
 .env.backup
 Desktop.ini
 .claude/settings.local.json
+
+# local credential handoff (never commit)
+wp_app_password.txt
+
+# Local credential directories — whole dirs, never commit (see SECURITY-AUDIT-2026-12-28)
+wp-access/
+fal-access/
+brevo-access/
+hostinger-access/
+.mcp.json.local
+
+# Vendor/account runbooks — structure of every third-party account (never commit)
+11-VENDOR-ACCOUNTS.md
+10-MEMBERSHIP-SIGNIN.md
+7-AI-CONNECTION-GUIDE.md
+9-FINDLY-REVIEWS-REPORT.md
+8-SEO-STRATEGY.md
+11-AI-AGENT-REVENUE.md
+
+# mirrored live Code Snippets — fetched, not authored (see fetch_snippets.py)
+scripts-wp/live_snippets/
+
+# Live-site dumps & backups — may contain snippet source with embedded keys
+backups/
+snip_p*.json
+snip23.tmp
+dash_tmp.json
+live_339.tmp
+audit/live/
+scripts-wp/backups/
+scripts-wp/backup_*.php
+scripts-wp/live_*.php
+scripts-wp/*_before_*.php
+wordpress-plugins/*-*.zip

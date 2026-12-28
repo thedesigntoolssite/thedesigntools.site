@@ -355,7 +355,10 @@ class TDTA_REST {
 	}
 
 	public static function can_edit() {
-		return current_user_can( 'edit_posts' );
+		// Mirror the pipeline gate (class-tdta-pipeline.php): a customer
+		// account is refused even if some plugin grants it edit_posts.
+		// Routes behind this return draft/pending titles + edit links.
+		return class_exists( 'TDTA_Pipeline' ) && ! TDTA_Pipeline::is_customer() && current_user_can( 'edit_posts' );
 	}
 
 	/* Suggestions decide by email — stricter than the read screens. */
